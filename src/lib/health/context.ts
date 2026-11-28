@@ -13,26 +13,45 @@ export interface ActivityContext {
   goals: GoalRow[];
   settings: ActivitySettings[];
   imported: Array<ImportedDay & { resting_kcal: number | null; distance_km: number | null }>;
-  workouts: Array<WorkoutForAdjust & { local_date: string; activity: string; duration_min: number | null; distance_km: number | null }>;
-  plans: Map<string, { plan: "rest" | "workout" | "unsure" | null; dismissed: boolean }>;
+  workouts: Array<WorkoutForAdjust & { local_date: string; activity: string; duration_min: number | null; distance_km: number | null; logged_at: string }>;
+  plans: Map<string, { plan: "rest" | "workout" | "unsure" | null; dismissed: boolean; override_kcal: number | null }>;
+  /** Body-weight history (ascending) for resting-energy corrections. */
+  weights: Array<{ date: string; kg: number }>;
+  startWeightKg: number | null;
 }
+
+/** Most recent body weight on or before a date (else the earliest known, else onboarding weight). */
+export function bodyKgOn(ctx: Pick<ActivityContext, "weights" | "startWeightKg">, date: string): number | null {
+  let kg: number | null = null;
+  for (const w of ctx.weights) {
+    if (w.date <= date) kg = w.kg;
+    else break;
+  }
+  return kg ?? ctx.weights[0]?.kg ?? ctx.startWeightKg;
+}
+
+export const WORKOUT_SELECT = "id, status, calories, calories_source, source, matched_entry_id, override_kcal, excluded, local_date, logged_at, activity, duration_min, distance_km";
 
 const n = (v: unknown) => (v === null || v === undefined ? null : Number(v));
 
 export async function loadActivityContext(supabase: SupabaseClient, start: string, end: string): Promise<ActivityContext> {
-  const [goals, settings, imported, workouts, plans] = await Promise.all([
+  const [goals, settings, imported, workouts, plans, weights, hp] = await Promise.all([
     supabase.from("nutrition_goals").select("*").order("effective_from"),
     supabase.from("activity_settings").select("*").order("effective_from"),
     supabase.from("daily_activity").select("source, local_date, active_kcal, resting_kcal, steps, exercise_min, distance_km, synced_at").gte("local_date", start).lte("local_date", end),
-    supabase.from("exercise_entries").select("id, status, calories, source, matched_entry_id, local_date, activity, duration_min, distance_km").gte("local_date", start).lte("local_date", end),
-    supabase.from("daily_activity_plans").select("local_date, plan, dismissed").gte("local_date", start).lte("local_date", end),
+    supabase.from("exercise_entries").select(WORKOUT_SELECT).gte("local_date", start).lte("local_date", end).order("logged_at"),
+    supabase.from("daily_activity_plans").select("local_date, plan, dismissed, override_kcal").gte("local_date", start).lte("local_date", end),
+    supabase.from("weight_entries").select("local_date, weight_kg").eq("excluded", false).lte("local_date", end).order("local_date").limit(2000),
+    supabase.from("user_health_profiles").select("starting_weight_kg").maybeSingle(),
   ]);
   return {
     goals: normalizeGoals(goals.data ?? []),
     settings: (settings.data ?? []).map((s) => normalizeSettings(s as ActivitySettings)),
     imported: (imported.data ?? []).map((r) => ({ ...r, active_kcal: n(r.active_kcal), resting_kcal: n(r.resting_kcal), steps: n(r.steps), exercise_min: n(r.exercise_min), distance_km: n(r.distance_km) })),
-    workouts: (workouts.data ?? []).map((w) => ({ ...w, calories: n(w.calories), duration_min: n(w.duration_min), distance_km: n(w.distance_km) })),
-    plans: new Map((plans.data ?? []).map((p) => [p.local_date, { plan: p.plan, dismissed: p.dismissed }])),
+    workouts: (workouts.data ?? []).map((w) => ({ ...w, calories: n(w.calories), override_kcal: n(w.override_kcal), duration_min: n(w.duration_min), distance_km: n(w.distance_km) })),
+    plans: new Map((plans.data ?? []).map((p) => [p.local_date, { plan: p.plan, dismissed: p.dismissed, override_kcal: n(p.override_kcal) }])),
+    weights: (weights.data ?? []).map((w) => ({ date: w.local_date, kg: Number(w.weight_kg) })),
+    startWeightKg: n(hp.data?.starting_weight_kg),
   };
 }
 
@@ -42,9 +61,8 @@ export function adjustmentFor(ctx: ActivityContext, date: string): Adjustment | 
   if (!t) return null;
   const s = settingsForDate(ctx.settings, date);
   const imported = ctx.imported.find((r) => r.local_date === date && r.source === s.primary_source) ?? null;
-  // In wearable mode only manual workouts matter for "planned"; imported workouts are represented by all-day energy.
-  const workouts = ctx.workouts.filter((w) => w.local_date === date && (s.mode === "manual" ? true : w.source === "manual"));
-  return computeAdjustment({ targets: t, settings: s, date, imported, workouts });
+  const workouts = ctx.workouts.filter((w) => w.local_date === date);
+  return computeAdjustment({ targets: t, settings: s, date, imported, workouts, bodyKg: bodyKgOn(ctx, date), dayOverride: ctx.plans.get(date)?.override_kcal ?? null });
 }
 
 interface Totals {
@@ -102,7 +120,7 @@ export async function scoreRange(supabase: SupabaseClient, profile: Profile, sta
     const sm = smoothWeights(windowW);
     const slope = sm.length >= 6 ? trendSlope(sm, 28) : null;
     const plan = ctx.plans.get(date)?.plan ?? null;
-    const wos = ctx.workouts.filter((w) => w.local_date === date && w.status !== "cancelled");
+    const wos = ctx.workouts.filter((w) => w.local_date === date && w.status !== "cancelled" && !w.excluded && !w.matched_entry_id);
     const score = scoreDay({
       date,
       goal: health?.goal ?? null,

@@ -23,7 +23,7 @@ export const GET = handler(async (req: Request) => {
       .is("deleted_at", null)
       .limit(5000),
     supabase.from("daily_activity").select("source, local_date, active_kcal, resting_kcal, steps, exercise_min, distance_km, synced_at").eq("local_date", date),
-    supabase.from("daily_activity_plans").select("plan, dismissed").eq("local_date", date).maybeSingle(),
+    supabase.from("daily_activity_plans").select("plan, dismissed, override_kcal").eq("local_date", date).maybeSingle(),
     supabase.from("weight_entries").select("weight_kg, local_date, source").eq("excluded", false).order("measured_at", { ascending: false }).limit(2),
     createAdminClient().from("health_integrations").select("provider, status, last_success_at, last_error").eq("user_id", profile.id),
   ]);
@@ -34,9 +34,9 @@ export const GET = handler(async (req: Request) => {
     today,
     entries: await hydrateEntries(supabase, check(entries) ?? []),
     water: (check(water) ?? []).map((w: { amount_ml: number }) => ({ ...w, amount_ml: Number(w.amount_ml) })),
-    exercise: (check(exercise) ?? []).map((x: Record<string, unknown>) => ({ ...x, calories: x.calories === null ? null : Number(x.calories), duration_min: x.duration_min === null ? null : Number(x.duration_min), distance_km: x.distance_km === null ? null : Number(x.distance_km) })),
+    exercise: (check(exercise) ?? []).map((x: Record<string, unknown>) => ({ ...x, calories: numOrNull(x.calories), override_kcal: numOrNull(x.override_kcal), excluded: Boolean(x.excluded), duration_min: numOrNull(x.duration_min), distance_km: numOrNull(x.distance_km) })),
     imported: (imported.data ?? []).map((r) => ({ ...r, active_kcal: r.active_kcal === null ? null : Number(r.active_kcal), resting_kcal: r.resting_kcal === null ? null : Number(r.resting_kcal), exercise_min: r.exercise_min === null ? null : Number(r.exercise_min), distance_km: r.distance_km === null ? null : Number(r.distance_km) })),
-    plan: plan.data ?? null,
+    plan: plan.data ? { ...plan.data, override_kcal: numOrNull(plan.data.override_kcal) } : null,
     weights: (lastWeight.data ?? []).map((w) => ({ ...w, weight_kg: Number(w.weight_kg) })),
     integrations: (integ.data ?? []).map((i) => ({ provider: i.provider, status: i.status, last_success_at: i.last_success_at, error: Boolean(i.last_error) })),
     completed: Boolean(status.data?.completed),
@@ -44,3 +44,7 @@ export const GET = handler(async (req: Request) => {
     streak: loggingStreak(loggedDates, today),
   });
 });
+
+function numOrNull(v: unknown): number | null {
+  return v === null || v === undefined ? null : Number(v);
+}

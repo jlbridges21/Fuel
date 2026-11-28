@@ -94,27 +94,47 @@ const arrayFrom = (j: unknown, keys: string[]): Obj[] => {
   return [];
 };
 
+/** Read a number at a dotted path ("calories.burnedActive"), or any of several flat names. */
+const pathNum = (o: Obj, paths: string[]): number | null => {
+  for (const p of paths) {
+    let cur: unknown = o;
+    for (const k of p.split(".")) cur = cur && typeof cur === "object" ? (cur as Obj)[k] : undefined;
+    if (typeof cur === "number" && Number.isFinite(cur)) return cur;
+    if (typeof cur === "string" && cur.trim() !== "" && Number.isFinite(Number(cur))) return Number(cur);
+  }
+  return null;
+};
+
+/**
+ * Daily summaries. Verified response shape (Personal API, 2026-11):
+ *   { data: [{ calendarDate, includesActivityData,
+ *              calories: { burnedResting, burnedActive, burnedTotal },
+ *              movement: { steps: { value, goal, distanceInMeters } },
+ *              intensityMinutes: { moderate, vigorous, goal }, ... }] }
+ * Older flat field names are still accepted.
+ */
 export function parseDailies(j: unknown): DayRow[] {
   return arrayFrom(j, ["data", "dailies", "summaries"])
     .map((d): DayRow | null => {
       const date = pickStr(d, ["calendarDate", "summaryDate", "date"]);
       if (!date || !/^\d{4}-\d{2}-\d{2}/.test(date)) return null;
-      const meters = pickNum(d, ["totalDistanceMeters", "distanceInMeters", "totalDistance"]);
-      const activeSec = pickNum(d, ["activeTimeInSeconds", "activeSeconds"]);
-      const mod = pickNum(d, ["moderateIntensityMinutes", "moderateIntensityDurationInMinutes"]);
-      const vig = pickNum(d, ["vigorousIntensityMinutes", "vigorousIntensityDurationInMinutes"]);
-      const active = pickNum(d, ["activeKilocalories", "activeCalories", "activeKiloCalories"]);
-      const bmr = pickNum(d, ["bmrKilocalories", "bmrCalories", "restingKilocalories"]);
-      const total = pickNum(d, ["totalKilocalories", "totalCalories"]);
+      const meters = pathNum(d, ["movement.steps.distanceInMeters", "totalDistanceMeters", "distanceInMeters", "totalDistance"]);
+      const activeSec = pathNum(d, ["activeTimeInSeconds", "activeSeconds"]);
+      const mod = pathNum(d, ["intensityMinutes.moderate", "moderateIntensityMinutes", "moderateIntensityDurationInMinutes"]);
+      const vig = pathNum(d, ["intensityMinutes.vigorous", "vigorousIntensityMinutes", "vigorousIntensityDurationInMinutes"]);
+      const active = pathNum(d, ["calories.burnedActive", "activeKilocalories", "activeCalories", "activeKiloCalories"]);
+      const bmr = pathNum(d, ["calories.burnedResting", "bmrKilocalories", "bmrCalories", "restingKilocalories"]);
+      const total = pathNum(d, ["calories.burnedTotal", "totalKilocalories", "totalCalories"]);
+      const window = d.wellnessChronology && typeof d.wellnessChronology === "object" ? (d.wellnessChronology as Obj) : null;
       return {
         date: date.slice(0, 10),
         active_kcal: active,
         resting_kcal: bmr,
         total_kcal: total ?? (active !== null && bmr !== null ? active + bmr : null),
-        steps: pickNum(d, ["totalSteps", "steps"]),
+        steps: pathNum(d, ["movement.steps.value", "totalSteps", "steps"]),
         exercise_min: mod !== null || vig !== null ? (mod ?? 0) + (vig ?? 0) : activeSec !== null ? activeSec / 60 : null,
         distance_km: meters !== null ? meters / 1000 : null,
-        metadata: { fields: Object.keys(d).slice(0, 40) },
+        metadata: { through: typeof window?.endTimestampLocal === "string" ? window.endTimestampLocal : null },
       };
     })
     .filter((x): x is DayRow => Boolean(x));
@@ -163,13 +183,17 @@ export function parseActivities(j: unknown): WorkoutRow[] {
       if (!id || !started || Number.isNaN(started.getTime())) return null;
       const dur = pickNum(a, ["duration", "durationInSeconds", "movingDuration"]);
       const dist = pickNum(a, ["distance", "distanceInMeters"]);
+      // Garmin gives the local start time of the activity itself — the right calendar day even when travelling.
+      const localStart = pickStr(a, ["startTimeLocal"]);
       return {
         external_id: String(id),
+        local_date: localStart && /^\d{4}-\d{2}-\d{2}/.test(localStart) ? localStart.slice(0, 10) : undefined,
         activity: TYPE_MAP.find(([re]) => re.test(typeKey ?? ""))?.[1] ?? "other",
         started_at: started.toISOString(),
         duration_min: dur !== null ? dur / 60 : null,
         distance_km: dist !== null ? dist / 1000 : null,
-        calories: pickNum(a, ["activeKilocalories", "calories"]),
+        // Per-activity "calories" are gross (include resting energy); the adjustment engine nets them.
+        calories: pickNum(a, ["calories", "activeKilocalories"]),
       };
     })
     .filter((x): x is WorkoutRow => Boolean(x));
@@ -180,7 +204,22 @@ export async function validateKey(apiKey: string) {
   await exchangeToken(apiKey);
 }
 
-/** Sync one user's Garmin data. `days` of history (30 on connect, 3 for routine syncs). */
+/** Bump to re-import history once after a parser fix (no reconnect needed). */
+export const GARMIN_PARSER_VERSION = 2;
+const BACKFILL_DAYS = 90;
+
+async function fetchActivities(token: string, start: string, end: string): Promise<unknown[]> {
+  const out: unknown[] = [];
+  for (let page = 0; page < 5; page++) {
+    const j = await getJson(token, `/activitylist-service/activities/search/activities?start=${page * 100}&limit=100&startDate=${start}&endDate=${end}`).catch(() => null);
+    const rows = arrayFrom(j, ["activities", "data", "activityList"]);
+    out.push(...rows);
+    if (rows.length < 100) break;
+  }
+  return out;
+}
+
+/** Sync one user's Garmin data. `days` of history (30 on connect, 3 for routine syncs; 90 once after a parser upgrade). */
 export async function syncGarmin(userId: string, days = 3) {
   const admin = createAdminClient();
   const { data: integ } = await admin.from("health_integrations").select("*").eq("user_id", userId).eq("provider", "garmin").maybeSingle();
@@ -191,24 +230,45 @@ export async function syncGarmin(userId: string, days = 3) {
   try {
     const apiKey = decrypt(integ.encrypted_credentials);
     const { token } = await exchangeToken(apiKey);
+    const caps = (integ.capabilities ?? {}) as { parser?: number };
+    const backfill = caps.parser !== GARMIN_PARSER_VERSION;
+    const span = backfill ? Math.max(days, BACKFILL_DAYS) : days;
     const end = todayIn(tz);
-    const start = addDaysIso(end, -(days - 1));
+    const start = addDaysIso(end, -(span - 1));
     const [dailies, weights, activities] = await Promise.all([
       getJson(token, `/usersummary-service/v2/dailysummaries?startDate=${start}&endDate=${end}`),
       getJson(token, `/weight-service/weight/range/${start}/${end}?includeAll=true`).catch(() => null),
-      getJson(token, `/activitylist-service/activities/search/activities?start=0&limit=40&startDate=${start}&endDate=${end}`).catch(() => null),
+      fetchActivities(token, start, end),
     ]);
+    const dayRows = parseDailies(dailies);
+    const workoutRows = parseActivities(activities);
     const res = await ingest({
       userId,
       provider: "garmin",
       integrationId: integ.id,
       timezone: tz,
       snapshotAt: new Date(),
-      days: parseDailies(dailies),
+      days: dayRows,
       weights: parseWeights(weights),
-      workouts: parseActivities(activities),
+      workouts: workoutRows,
     });
-    return res;
+    // Record what Garmin actually provides for this account (shown in the app; never fabricated).
+    const has = (k: keyof DayRow) => dayRows.some((r) => r[k] !== null && r[k] !== undefined);
+    await admin
+      .from("health_integrations")
+      .update({
+        capabilities: {
+          parser: GARMIN_PARSER_VERSION,
+          activeKcal: has("active_kcal"),
+          restingKcal: has("resting_kcal"),
+          steps: has("steps"),
+          workouts: workoutRows.length > 0 || Boolean((caps as Record<string, unknown>).workouts),
+          workoutCalories: workoutRows.some((w) => w.calories !== null) || Boolean((caps as Record<string, unknown>).workoutCalories),
+          backfilledAt: backfill ? new Date().toISOString() : ((caps as Record<string, unknown>).backfilledAt ?? null),
+        },
+      })
+      .eq("id", integ.id);
+    return { ...res, backfill };
   } catch (e) {
     const err = e instanceof GarminError ? e : new GarminError("unexpected", "Garmin sync failed.");
     await logSyncError(userId, integ.id, "garmin", err.message);

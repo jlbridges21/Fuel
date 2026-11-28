@@ -1,6 +1,8 @@
 import "server-only";
 import { z } from "zod";
 import { addDaysIso, localDateOf, todayIn } from "../dates";
+import { ACTIVITIES, estimateWorkout, type Activity } from "../activity/exercise";
+import { bodyWeightForEstimates } from "../activity/server";
 import { createAdminClient } from "../supabase/server";
 
 /**
@@ -39,6 +41,8 @@ export interface WeightRow {
 
 export interface WorkoutRow {
   external_id: string;
+  /** Local calendar date reported by the source (preferred over converting the UTC start). */
+  local_date?: string;
   activity: string;
   started_at: string;
   duration_min: number | null;
@@ -60,7 +64,7 @@ export async function ingest(args: {
 }) {
   const admin = createAdminClient();
   const today = todayIn(args.timezone);
-  const minDate = addDaysIso(today, -45);
+  const minDate = addDaysIso(today, -120);
   const maxDate = addDaysIso(today, 1);
   let records = 0;
   const results: Record<string, string> = {};
@@ -100,18 +104,34 @@ export async function ingest(args: {
     records++;
   }
 
+  let bodyWeight: Awaited<ReturnType<typeof bodyWeightForEstimates>> | null = null;
   for (const wo of args.workouts ?? []) {
-    const local = localDateOf(wo.started_at, args.timezone);
-    if (local < minDate) continue;
-    const { data: existing } = await admin.from("exercise_entries").select("id").eq("user_id", args.userId).eq("source", args.provider).eq("external_id", wo.external_id).maybeSingle();
-    const payload = {
+    const local = wo.local_date && /^\d{4}-\d{2}-\d{2}$/.test(wo.local_date) ? wo.local_date : localDateOf(wo.started_at, args.timezone);
+    if (local < minDate || local > maxDate) continue;
+    const { data: existing } = await admin.from("exercise_entries").select("id, calories, calories_source, duration_min, distance_km").eq("user_id", args.userId).eq("source", args.provider).eq("external_id", wo.external_id).maybeSingle();
+
+    // No calories from the source → deterministic Fuel estimate (net), clearly labelled.
+    let calories = bounded(wo.calories, 10000);
+    let caloriesSource: "imported" | "estimate" = "imported";
+    let estimate: Record<string, unknown> | null = null;
+    if (calories === null) {
+      bodyWeight ??= await bodyWeightForEstimates(admin, args.userId);
+      const est = estimateWorkout({ activity: (ACTIVITIES as readonly string[]).includes(wo.activity) ? (wo.activity as Activity) : "other", weightKg: bodyWeight.kg, durationMin: wo.duration_min, distanceKm: wo.distance_km, intensity: null });
+      if (est) {
+        calories = est.kcal;
+        caloriesSource = "estimate";
+        estimate = { ...est, bodyWeightSource: bodyWeight.source, bodyWeightDate: bodyWeight.date };
+      }
+    }
+    const payload: Record<string, unknown> = {
       user_id: args.userId,
       activity: wo.activity,
       status: "completed",
       duration_min: wo.duration_min,
       distance_km: wo.distance_km,
-      calories: wo.calories,
-      calories_source: "imported",
+      calories,
+      calories_source: caloriesSource,
+      estimate,
       logged_at: wo.started_at,
       local_date: local,
       source: args.provider,
@@ -119,8 +139,17 @@ export async function ingest(args: {
       completed_at: wo.started_at,
       updated_at: new Date().toISOString(),
     };
-    if (existing) await admin.from("exercise_entries").update(payload).eq("id", existing.id);
-    else {
+    if (existing) {
+      // Corrections from the source are applied, but a metric missing this time never wipes a known value.
+      // User overrides/exclusions live in separate columns and are never touched here.
+      for (const k of ["duration_min", "distance_km"] as const) if (payload[k] === null) delete payload[k];
+      if (caloriesSource !== "imported" && existing.calories !== null && existing.calories_source === "imported") {
+        delete payload.calories;
+        delete payload.calories_source;
+        delete payload.estimate;
+      }
+      await admin.from("exercise_entries").update(payload).eq("id", existing.id);
+    } else {
       const { data: ins } = await admin.from("exercise_entries").insert(payload).select("id").single();
       if (ins) await autoMatchPlanned(args.userId, ins.id, { ...wo, local_date: local });
     }

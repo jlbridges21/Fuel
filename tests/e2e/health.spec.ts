@@ -28,6 +28,8 @@ test.describe.serial("Health, activity, weight & score", () => {
     await signIn(page, "alice@fuel.test");
     expect((await page.request.put("/api/activity/settings", { data: baseSettings })).ok()).toBeTruthy();
     await page.request.put("/api/activity/plan", { data: { date: today(), plan: null, dismissed: false } });
+    // Start from a day with no workouts (the check-in only asks when nothing is logged or synced yet).
+    for (const w of (await (await page.request.get(`/api/exercise?from=${today()}&to=${today()}`)).json()).exercise) await page.request.delete(`/api/exercise/${w.id}`);
     // Weigh in first so estimates use a real body weight.
     await page.goto("/");
     await page.getByRole("button", { name: "Log food" }).click();
@@ -46,16 +48,16 @@ test.describe.serial("Health, activity, weight & score", () => {
     await expect(page.getByText("Planned calorie target")).toBeVisible();
     await page.screenshot({ path: `${SHOTS}/workout-sheet.png` });
     await page.getByRole("button", { name: "Plan workout" }).click();
-    await expect(page.getByText(/Includes \+\d+ activity kcal \(planned\)/)).toBeVisible();
-    const planned = Number((await page.getByText(/Includes \+\d+ activity kcal/).textContent())!.match(/\+(\d+)/)![1]);
+    await expect(page.getByText(/Includes \+\d+ activity calories \(\d+ planned\)/)).toBeVisible();
+    const planned = Number((await page.getByText(/Includes \+\d+ activity calories/).textContent())!.match(/\+(\d+)/)![1]);
     expect(planned).toBeGreaterThan(250);
     await page.screenshot({ path: `${SHOTS}/home-activity.png`, fullPage: true });
 
     await page.getByRole("button", { name: "Done?" }).click();
     await page.getByPlaceholder(/Calories from watch/).fill("500");
     await page.getByRole("button", { name: "Mark complete" }).click();
-    await expect(page.getByText("Includes +250 activity kcal")).toBeVisible(); // 500 × 50%, planned estimate replaced, not added
-    await page.getByText("Includes +250 activity kcal").click();
+    await expect(page.getByText("Includes +250 activity calories")).toBeVisible(); // 500 × 50%, planned estimate replaced, not added
+    await page.getByText("Includes +250 activity calories").click();
     await expect(page.getByText("Adjusted calorie goal")).toBeVisible();
     await page.screenshot({ path: `${SHOTS}/adjustment-sheet.png` });
   });
@@ -90,7 +92,8 @@ test.describe.serial("Health, activity, weight & score", () => {
     await page.goto("/");
     await expect(page.getByText("650").first()).toBeVisible();
     await expect(page.getByText("8,426")).toBeVisible();
-    await expect(page.getByText("Includes +338 activity kcal")).toBeVisible(); // (650 − 200) × 75%
+    // max(all-day 650 − 200 baseline, completed workout 500) × 75% — never the sum
+    await expect(page.getByText("Includes +375 activity calories")).toBeVisible();
     await page.goto("/profile/integrations");
     await expect(page.getByText("Connected").first()).toBeVisible();
     await page.screenshot({ path: `${SHOTS}/integrations.png`, fullPage: true });

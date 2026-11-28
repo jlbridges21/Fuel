@@ -7,7 +7,7 @@
  */
 import type { DayTargets } from "../nutrition/goals";
 
-export type ActivityMode = "fixed" | "wearable" | "manual";
+export type ActivityMode = "fixed" | "wearable" | "manual" | "override";
 export type PrimarySource = "manual" | "apple_health" | "garmin";
 
 export interface ActivitySettings {
@@ -21,6 +21,7 @@ export interface ActivitySettings {
   planned_adjust: boolean;
   max_adjust_kcal: number | null;
   macro_mode: "calories" | "carbs" | "carbs_fats" | "custom";
+  protein_pct?: number;
   carb_pct: number;
   fat_pct: number;
 }
@@ -35,7 +36,8 @@ export const DEFAULT_ACTIVITY_SETTINGS: ActivitySettings = {
   base_includes: "unknown",
   planned_adjust: true,
   max_adjust_kcal: null,
-  macro_mode: "calories",
+  macro_mode: "carbs_fats",
+  protein_pct: 0,
   carb_pct: 70,
   fat_pct: 30,
 };
@@ -63,6 +65,7 @@ export function normalizeSettings(s: ActivitySettings): ActivitySettings {
     baseline_kcal: Number(s.baseline_kcal),
     workout_allowance_kcal: Number(s.workout_allowance_kcal),
     max_adjust_kcal: s.max_adjust_kcal === null || s.max_adjust_kcal === undefined ? null : Number(s.max_adjust_kcal),
+    protein_pct: Number(s.protein_pct ?? 0),
     carb_pct: Number(s.carb_pct),
     fat_pct: Number(s.fat_pct),
   };
@@ -80,10 +83,82 @@ export interface ImportedDay {
 export interface WorkoutForAdjust {
   id: string;
   status: "planned" | "completed" | "cancelled";
-  calories: number | null; // net active estimate or user/imported value
+  /** As stored: wearable-reported, Fuel estimate (net), or user-entered. */
+  calories: number | null;
   source: "manual" | "apple_health" | "garmin";
+  calories_source?: "manual" | "estimate" | "imported";
   matched_entry_id?: string | null;
+  override_kcal?: number | null;
+  excluded?: boolean;
+  activity?: string;
+  duration_min?: number | null;
+  logged_at?: string;
 }
+
+/** Where a workout's counted calories came from. */
+export type CalorieBasis = "override" | "wearable_gross" | "wearable" | "estimate" | "manual" | "unknown";
+
+export const CALORIE_BASIS_LABEL: Record<CalorieBasis, string> = {
+  override: "Your override",
+  wearable_gross: "Watch-reported, minus resting",
+  wearable: "Watch-reported",
+  estimate: "Fuel estimate",
+  manual: "Entered by you",
+  unknown: "Calories unknown",
+};
+
+/** Resting energy ≈ 1 kcal per kg per hour (1 MET), the same convention as the estimate engine. */
+const restingKcal = (bodyKg: number | null, minutes: number) => ((bodyKg ?? 80) * minutes) / 60;
+
+/**
+ * Exercise energy a workout adds ABOVE resting (the energy you'd have burned anyway).
+ * Garmin's per-activity "calories" are gross (they include resting energy during
+ * the activity), so resting energy for the duration is subtracted. Fuel's own
+ * estimates are already net. A user override always wins.
+ */
+export function workoutNetKcal(w: WorkoutForAdjust, bodyKg: number | null): { kcal: number | null; basis: CalorieBasis; reported: number | null } {
+  if (w.override_kcal !== null && w.override_kcal !== undefined) return { kcal: Math.max(0, w.override_kcal), basis: "override", reported: w.calories };
+  if (w.calories === null || w.calories === undefined) return { kcal: null, basis: "unknown", reported: null };
+  if (w.source === "garmin" && (w.calories_source ?? "imported") === "imported") {
+    const rest = w.duration_min ? restingKcal(bodyKg, w.duration_min) : 0;
+    return { kcal: Math.max(0, Math.round(w.calories - rest)), basis: "wearable_gross", reported: w.calories };
+  }
+  if (w.source === "apple_health" && (w.calories_source ?? "imported") === "imported") return { kcal: w.calories, basis: "wearable", reported: w.calories };
+  return { kcal: w.calories, basis: w.calories_source === "manual" ? "manual" : "estimate", reported: w.calories };
+}
+
+const startMs = (w: WorkoutForAdjust) => (w.logged_at ? new Date(w.logged_at).getTime() : NaN);
+
+/**
+ * The workouts that count for a day — each real session exactly once:
+ *  - cancelled and excluded workouts are dropped, as are manual entries linked to an imported workout;
+ *  - with a wearable primary source, only that source's imports are used (Garmin
+ *    often also writes to Apple Health);
+ *  - otherwise an Apple Health import that overlaps a Garmin import is dropped.
+ */
+export function countedWorkouts(all: WorkoutForAdjust[], primary: PrimarySource): WorkoutForAdjust[] {
+  const alive = (w: WorkoutForAdjust) => w.status !== "cancelled" && !w.excluded;
+  // A manual entry linked to an import is represented by that import — unless the import was excluded.
+  const live = all.filter((w) => alive(w) && !(w.matched_entry_id && all.some((x) => x.id === w.matched_entry_id && alive(x))));
+  if (primary !== "manual") return live.filter((w) => w.source === "manual" || w.source === primary);
+  const garmin = live.filter((w) => w.source === "garmin");
+  return live.filter((w) => {
+    if (w.source !== "apple_health") return true;
+    return !garmin.some((g) => g.activity === w.activity && Math.abs(startMs(g) - startMs(w)) <= 20 * 60_000);
+  });
+}
+
+export interface CountedWorkout {
+  id: string;
+  status: "planned" | "completed";
+  activity: string | null;
+  source: WorkoutForAdjust["source"];
+  kcal: number | null;
+  reported: number | null;
+  basis: CalorieBasis;
+}
+
+export type AdjustmentBasis = "none" | "all_day" | "workouts" | "override";
 
 export interface Adjustment {
   mode: ActivityMode;
@@ -94,11 +169,14 @@ export interface Adjustment {
   planned: number;
   total: number;
   adjusted: { calories: number; protein_g: number; carbs_g: number; fat_g: number };
+  extraProtein: number;
   extraCarbs: number;
   extraFat: number;
   provisional: boolean;
   capped: boolean;
-  /** Why no adjustment was applied (if none). */
+  /** Which data the actual adjustment is based on. */
+  basis: AdjustmentBasis;
+  /** Why no adjustment was applied (if none), or a caveat about the data used. */
   note: string | null;
   detail: {
     activeKcal: number | null;
@@ -109,51 +187,79 @@ export interface Adjustment {
     completedKcal: number;
     plannedKcal: number;
     allowance: number;
+    dayOverride: number | null;
+    workouts: CountedWorkout[];
   };
 }
 
-const sumKcal = (ws: WorkoutForAdjust[]) => ws.reduce((s, w) => s + (w.calories && w.calories > 0 ? w.calories : 0), 0);
-
+/**
+ * Single calculation used by the server, the Home screen and previews.
+ *
+ *  Automatic (wearable):  eligible = max( active − baseline , workout exercise − usual exercise )
+ *     All-day active energy already contains the day's workouts, so the two are
+ *     never added together; the larger covers a watch summary that lags behind a
+ *     just-synced workout, and workouts alone are used when all-day data is missing.
+ *  Workout-based (manual): eligible = workout exercise − usual exercise
+ *  Override:               eligible = the calories you entered for that day
+ *  A per-day override replaces the calculation in every adjusting mode.
+ *  adjustment = eligible × eat-back %, optionally capped; protein unchanged unless configured.
+ */
 export function computeAdjustment(args: {
   targets: Pick<DayTargets, "calories" | "protein_g" | "carbs_g" | "fat_g">;
   settings: ActivitySettings;
   date: string;
   imported: ImportedDay | null; // must already be from the primary source
-  workouts: WorkoutForAdjust[];
+  workouts: WorkoutForAdjust[]; // every workout for the date; filtering happens here
+  bodyKg?: number | null;
+  dayOverride?: number | null;
 }): Adjustment {
   const { targets, settings: s, date } = args;
   const base = { calories: targets.calories, protein_g: targets.protein_g, carbs_g: targets.carbs_g, fat_g: targets.fat_g };
   const pct = Math.max(0, Math.min(100, s.eat_back_pct)) / 100;
-  // Manual completed workouts that were matched to an imported workout are represented by the import.
-  const live = args.workouts.filter((w) => w.status !== "cancelled" && !w.matched_entry_id);
-  const completed = live.filter((w) => w.status === "completed");
-  const planned = live.filter((w) => w.status === "planned");
-  const completedKcal = sumKcal(completed);
-  const plannedKcal = s.planned_adjust ? sumKcal(planned) : 0;
+  const counted: CountedWorkout[] = countedWorkouts(args.workouts, s.primary_source).map((w) => {
+    const n = workoutNetKcal(w, args.bodyKg ?? null);
+    return { id: w.id, status: w.status === "planned" ? "planned" : "completed", activity: w.activity ?? null, source: w.source, kcal: n.kcal, reported: n.reported, basis: n.basis };
+  });
+  const sum = (ws: CountedWorkout[]) => ws.reduce((a, w) => a + (w.kcal && w.kcal > 0 ? w.kcal : 0), 0);
+  const completedKcal = Math.round(sum(counted.filter((w) => w.status === "completed")));
+  const plannedKcal = s.planned_adjust ? Math.round(sum(counted.filter((w) => w.status === "planned"))) : 0;
+  const allowance = s.workout_allowance_kcal;
+  const dayOverride = args.dayOverride ?? null;
 
   let eligibleActual = 0;
   let eligibleProjected = 0;
   let note: string | null = null;
-  let activeKcal: number | null = null;
-  const allowance = s.workout_allowance_kcal;
+  let basis: AdjustmentBasis = "none";
+  const imp = args.imported && args.imported.local_date === date && args.imported.source === s.primary_source ? args.imported : null;
+  const activeKcal = imp?.active_kcal ?? null;
+  const fromWorkouts = Math.max(0, completedKcal - allowance);
+  const projectedWorkouts = Math.max(0, completedKcal + plannedKcal - allowance);
 
-  if (s.mode === "wearable") {
-    const imp = args.imported && args.imported.local_date === date && args.imported.source === s.primary_source ? args.imported : null;
-    activeKcal = imp?.active_kcal ?? null;
-    if (activeKcal === null) {
-      note = s.primary_source === "manual" ? "Choose Garmin or Apple Health as your activity source." : "No activity synced for this day yet.";
+  if (s.mode === "fixed") {
+    note = "Activity is shown but doesn't change your goals.";
+  } else if (dayOverride !== null) {
+    eligibleActual = eligibleProjected = Math.max(0, dayOverride);
+    basis = "override";
+  } else if (s.mode === "override") {
+    note = "Enter extra activity calories for this day to adjust your goal.";
+  } else if (s.mode === "wearable") {
+    if (s.primary_source === "manual") note = "Choose Garmin or Apple Health as your activity source, or use workout-based adjustment.";
+    if (activeKcal !== null) {
+      const fromDay = Math.max(0, activeKcal - s.baseline_kcal);
+      eligibleActual = Math.max(fromDay, fromWorkouts);
+      basis = fromDay >= fromWorkouts ? (fromDay > 0 ? "all_day" : fromWorkouts > 0 ? "workouts" : "all_day") : "workouts";
+      eligibleProjected = Math.max(eligibleActual, Math.max(0, activeKcal + plannedKcal - s.baseline_kcal), projectedWorkouts);
     } else {
-      // Imported all-day active energy already includes any workouts — manual workouts are not added on top.
-      eligibleActual = Math.max(0, activeKcal - s.baseline_kcal);
-      // Planned workouts not yet reflected: compare projected end-of-day vs current (never double counts).
-      eligibleProjected = Math.max(eligibleActual, Math.max(0, activeKcal + plannedKcal - s.baseline_kcal));
+      eligibleActual = fromWorkouts;
+      eligibleProjected = Math.max(eligibleActual, projectedWorkouts);
+      basis = completedKcal > 0 ? "workouts" : "none";
+      if (s.primary_source !== "manual") note = completedKcal + plannedKcal > 0 ? "All-day activity isn't available for this day, so workout calories are used." : "No activity synced for this day yet.";
     }
-  } else if (s.mode === "manual") {
-    eligibleActual = Math.max(0, completedKcal - allowance);
-    eligibleProjected = Math.max(eligibleActual, Math.max(0, completedKcal + plannedKcal - allowance));
-    if (completedKcal + plannedKcal === 0) note = "No workouts logged for this day.";
   } else {
-    note = "Activity doesn't change your goals (fixed goals).";
+    eligibleActual = fromWorkouts;
+    eligibleProjected = Math.max(eligibleActual, projectedWorkouts);
+    basis = completedKcal > 0 ? "workouts" : "none";
+    if (completedKcal + plannedKcal === 0) note = "No workouts for this day.";
   }
 
   let actual = eligibleActual * pct;
@@ -168,14 +274,17 @@ export function computeAdjustment(args: {
   total = Math.round(total);
   const plannedPart = Math.max(0, total - actual);
 
+  let extraProtein = 0;
   let extraCarbs = 0;
   let extraFat = 0;
   if (total > 0) {
     if (s.macro_mode === "carbs") extraCarbs = total / 4;
     else if (s.macro_mode === "carbs_fats" || s.macro_mode === "custom") {
+      const p = s.macro_mode === "custom" ? (s.protein_pct ?? 0) / 100 : 0;
       const c = s.carb_pct / 100;
       const f = s.fat_pct / 100;
-      const norm = c + f > 1 ? c + f : 1;
+      const norm = p + c + f > 1 ? p + c + f : 1;
+      extraProtein = (total * (p / norm)) / 4;
       extraCarbs = (total * (c / norm)) / 4;
       extraFat = (total * (f / norm)) / 9;
     }
@@ -189,16 +298,18 @@ export function computeAdjustment(args: {
     total,
     adjusted: {
       calories: base.calories + total,
-      protein_g: base.protein_g,
+      protein_g: Math.round(base.protein_g + extraProtein),
       carbs_g: Math.round(base.carbs_g + extraCarbs),
       fat_g: Math.round(base.fat_g + extraFat),
     },
+    extraProtein: Math.round(extraProtein),
     extraCarbs: Math.round(extraCarbs),
     extraFat: Math.round(extraFat),
     provisional: plannedPart > 0,
     capped,
-    note: total > 0 ? null : note,
-    detail: { activeKcal, baseline: s.baseline_kcal, eligibleActual, eligibleProjected, pct: pct * 100, completedKcal, plannedKcal, allowance },
+    basis,
+    note: total > 0 ? (basis === "workouts" && s.mode === "wearable" && activeKcal === null ? note : null) : note,
+    detail: { activeKcal, baseline: s.baseline_kcal, eligibleActual, eligibleProjected, pct: pct * 100, completedKcal, plannedKcal, allowance, dayOverride, workouts: counted },
   };
 }
 

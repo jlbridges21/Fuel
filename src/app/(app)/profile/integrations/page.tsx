@@ -11,7 +11,8 @@ import { Button, Card, cn, Field, Input, PageHeader, Section, Segmented, Skeleto
 import { Sheet } from "@/components/ui/sheet";
 import { DEFAULT_ACTIVITY_SETTINGS, EAT_BACK_PRESETS, normalizeSettings, settingsForDate, suggestBaseline, suggestEatBack, type ActivitySettings } from "@/lib/activity/adjust";
 import { api, errorMessage } from "@/lib/client/api";
-import { useMe } from "@/lib/client/hooks";
+import { useDay, useMe } from "@/lib/client/hooks";
+import { dayAdjustment } from "@/lib/client/use-adjustment";
 import { todayIn } from "@/lib/dates";
 
 const ago = (iso: string | null) => (iso ? `${formatDistanceToNowStrict(new Date(iso))} ago` : "never");
@@ -233,7 +234,7 @@ function ActivitySettingsForm({ status }: { status: HealthStatus }) {
       delete clean.effective_from;
       for (const k of ["id", "user_id", "created_at"]) delete clean[k];
       await api("/api/activity/settings", { method: "PUT", json: clean });
-      ["me", "health-status", "day", "health-score"].forEach((k) => qc.invalidateQueries({ queryKey: [k] }));
+      ["me", "health-status", "day", "health-score", "achievements", "activity-history", "progress"].forEach((k) => qc.invalidateQueries({ queryKey: [k] }));
       toast.success("Saved — applies from today. Past days keep their settings.");
     } catch (e) {
       toast.error(errorMessage(e));
@@ -241,14 +242,26 @@ function ActivitySettingsForm({ status }: { status: HealthStatus }) {
     setSaving(false);
   };
 
+  const set = (patch: Partial<ActivitySettings>) => setS({ ...s, ...patch });
+  const num = (v: string) => Number(v.replace(/\D/g, "")) || 0;
+  const macrosOn = s.macro_mode !== "calories";
+  const adjusting = s.mode !== "fixed";
+  const usesPct = adjusting;
+  const MODES = [
+    ["wearable", "Automatic", "Recommended for connected watches", "Uses all-day active calories from Garmin or Apple Health. If those aren't available, uses your workout calories instead."],
+    ["manual", "Workout-based", null, "Uses completed workouts — imported from your watch or logged in Fuel — plus planned ones if you choose."],
+    ["override", "Manual override", null, "Your goal only changes on days you enter extra activity calories yourself (from Home → activity breakdown)."],
+    ["fixed", "Show activity only", null, "Activity is shown, but your calorie and macro goals stay the same every day."],
+  ] as const;
+
   return (
     <Section title="Activity & nutrition">
-      <Card className="space-y-4 p-4">
-        <Field label="Primary activity source" hint="Only one source is used for calories burned, so nothing is counted twice (Garmin data can also appear in Apple Health).">
+      <Card className="space-y-5 p-4">
+        <Field label="Primary activity source" hint="Only one source counts for calories burned, so nothing is counted twice (Garmin data can also appear in Apple Health).">
           <Segmented
             size="sm"
             value={s.primary_source}
-            onChange={(v) => setS({ ...s, primary_source: v, mode: v === "manual" && s.mode === "wearable" ? "manual" : v !== "manual" && s.mode === "manual" ? "wearable" : s.mode })}
+            onChange={(v) => set({ primary_source: v, mode: v === "manual" && s.mode === "wearable" ? "manual" : s.mode })}
             options={[
               { value: "garmin", label: "Garmin" },
               { value: "apple_health", label: "Apple Health" },
@@ -257,74 +270,78 @@ function ActivitySettingsForm({ status }: { status: HealthStatus }) {
           />
         </Field>
 
-        <Field label="Use activity to adjust my calorie goal?">
-          <div className="space-y-2">
-            {(
-              [
-                ["fixed", "Show activity only", "Your calorie and macro goals stay the same every day."],
-                ["wearable", "Adjust from my watch", "Uses all-day active calories from your selected watch source."],
-                ["manual", "Adjust from logged workouts", "Uses workouts you plan or log in Fuel — no watch needed."],
-              ] as const
-            ).map(([v, title, d]) => (
-              <button key={v} onClick={() => setS({ ...s, mode: v, eat_back_pct: s.mode === "fixed" && v !== "fixed" ? eatSuggestion : s.eat_back_pct })} className={cn("w-full rounded-2xl border p-3 text-left", s.mode === v ? "border-primary ring-4 ring-primary/15" : "border-line")} aria-pressed={s.mode === v}>
-                <div className="font-semibold">{title}</div>
+        <Field label="How should activity change your goals?">
+          <div className="space-y-2" role="radiogroup">
+            {MODES.filter(([v]) => !(v === "wearable" && s.primary_source === "manual")).map(([v, title, badge, d]) => (
+              <button key={v} role="radio" onClick={() => set({ mode: v, eat_back_pct: s.mode === "fixed" && v !== "fixed" ? eatSuggestion : s.eat_back_pct })} className={cn("w-full rounded-2xl border p-3 text-left", s.mode === v ? "border-primary ring-4 ring-primary/15" : "border-line")} aria-checked={s.mode === v}>
+                <div className="flex flex-wrap items-center gap-2 font-semibold">
+                  {title}
+                  {badge && <Tag tone="primary">{badge}</Tag>}
+                </div>
                 <div className="text-xs text-fg-muted">{d}</div>
               </button>
             ))}
           </div>
         </Field>
 
-        {s.mode !== "fixed" && (
-          <>
-            <Field label="How much extra exercise energy to eat back?" hint={`Watch and formula estimates can be off. A starting point for your goal: ${eatSuggestion}%.`}>
-              <div className="flex flex-wrap gap-2">
-                {EAT_BACK_PRESETS.map((p) => (
-                  <button key={p.value} onClick={() => setS({ ...s, eat_back_pct: p.value })} className={cn("rounded-full px-3 py-1.5 text-sm", s.eat_back_pct === p.value ? "bg-primary text-white" : "bg-muted")}>
-                    {p.label} {p.value}%
-                  </button>
-                ))}
-                <Input className="h-9 w-24" inputMode="numeric" aria-label="Custom percentage" value={s.eat_back_pct} onChange={(e) => setS({ ...s, eat_back_pct: Math.min(100, Number(e.target.value.replace(/\D/g, "")) || 0) })} />
+        {usesPct && (
+          <Field label="How much of the extra calories to add back?" hint={`Watch and formula numbers can run high, so many people add back less than 100%. A starting point for your goal: ${eatSuggestion}%.`}>
+            <div className="flex flex-wrap gap-2">
+              {EAT_BACK_PRESETS.map((p) => (
+                <button key={p.value} onClick={() => set({ eat_back_pct: p.value })} className={cn("rounded-full px-3 py-1.5 text-sm", s.eat_back_pct === p.value ? "bg-primary text-white" : "bg-muted")}>
+                  {p.value}%
+                </button>
+              ))}
+              <div className="flex items-center gap-1">
+                <Input className="h-9 w-20" inputMode="numeric" aria-label="Custom percentage" value={s.eat_back_pct} onChange={(e) => set({ eat_back_pct: Math.min(100, num(e.target.value)) })} />
+                <span className="text-sm text-fg-muted">% custom</span>
               </div>
-            </Field>
+            </div>
+          </Field>
+        )}
 
-            {s.mode === "wearable" ? (
-              <Field label="Active calories already in my base goal" hint={baselineSuggestion ? `Your goal was calculated with your activity level, which already covers about ${baselineSuggestion} kcal of daily activity. Only activity above this is added.` : "If your goal already accounts for normal daily movement, enter roughly how much (e.g. 300–600). Only activity above this is added."}>
-                <div className="flex gap-2">
-                  <Input inputMode="numeric" value={s.baseline_kcal} onChange={(e) => setS({ ...s, baseline_kcal: Number(e.target.value.replace(/\D/g, "")) || 0 })} />
-                  {baselineSuggestion !== null && (
-                    <Button variant="secondary" onClick={() => setS({ ...s, baseline_kcal: baselineSuggestion })}>
-                      Use {baselineSuggestion}
-                    </Button>
-                  )}
-                </div>
-              </Field>
-            ) : (
-              <Field label="Does your base goal already include your workouts?">
-                <Segmented
-                  size="sm"
-                  value={s.base_includes}
-                  onChange={(v) => setS({ ...s, base_includes: v, workout_allowance_kcal: v === "excludes_workouts" ? 0 : s.workout_allowance_kcal })}
-                  options={[
-                    { value: "excludes_workouts", label: "No" },
-                    { value: "includes_routine", label: "Yes, usual" },
-                    { value: "unknown", label: "Not sure" },
-                  ]}
-                />
-                {s.base_includes !== "excludes_workouts" && (
-                  <div className="mt-2">
-                    <Input inputMode="numeric" aria-label="Usual daily exercise already included" placeholder="kcal/day already included" value={s.workout_allowance_kcal} onChange={(e) => setS({ ...s, workout_allowance_kcal: Number(e.target.value.replace(/\D/g, "")) || 0 })} />
-                    <p className="mt-1 text-xs text-fg-subtle">Workout calories up to this amount are treated as already in your goal. Leave 0 if unsure — then use a conservative eat-back percentage.</p>
-                  </div>
-                )}
-              </Field>
-            )}
-
+        {(s.mode === "wearable" || s.mode === "manual") && (
+          <>
             <label className="flex items-center justify-between gap-3 text-sm">
               <span>
                 <span className="block font-medium">Count planned workouts ahead of time</span>
-                <span className="block text-xs text-fg-muted">Eat for a planned run before you do it. Shown as “planned” until done.</span>
+                <span className="block text-xs text-fg-muted">Eat for a planned run before you do it. Shown as “planned” until it&apos;s done, then replaced by the real workout.</span>
               </span>
-              <Switch checked={s.planned_adjust} onChange={(v) => setS({ ...s, planned_adjust: v })} label="Planned workouts" />
+              <Switch checked={s.planned_adjust} onChange={(v) => set({ planned_adjust: v })} label="Count planned workouts" />
+            </label>
+
+            <div className="space-y-2 rounded-2xl bg-muted p-3">
+              <div className="text-sm font-semibold">Is some activity already in your base goal?</div>
+              <p className="text-xs text-fg-muted">
+                If your calorie goal was set with an activity level (like “moderately active”) or already assumes your usual workouts, that energy is already counted. Tell Fuel roughly how much, so it isn&apos;t added a second time. If your goal was set for a mostly sitting day, leave these at 0.
+              </p>
+              {s.mode === "wearable" && (
+                <Field label="Daily active calories already included" htmlFor="baseline" hint={baselineSuggestion ? `Your goal used your activity level, which covers about ${baselineSuggestion} kcal/day.` : undefined}>
+                  <div className="flex gap-2">
+                    <Input id="baseline" inputMode="numeric" value={s.baseline_kcal} onChange={(e) => set({ baseline_kcal: num(e.target.value) })} />
+                    {baselineSuggestion !== null && s.baseline_kcal !== baselineSuggestion && (
+                      <Button variant="secondary" onClick={() => set({ baseline_kcal: baselineSuggestion })}>
+                        Use {baselineSuggestion}
+                      </Button>
+                    )}
+                  </div>
+                </Field>
+              )}
+              <Field label="Workout calories already included (per day)" htmlFor="allowance" hint={s.mode === "wearable" ? "Used when Fuel falls back to workout calories." : "Workout calories up to this amount are treated as already in your goal."}>
+                <Input id="allowance" inputMode="numeric" value={s.workout_allowance_kcal} onChange={(e) => set({ workout_allowance_kcal: num(e.target.value), base_includes: num(e.target.value) > 0 ? "includes_routine" : "excludes_workouts" })} />
+              </Field>
+            </div>
+          </>
+        )}
+
+        {adjusting && (
+          <>
+            <label className="flex items-center justify-between gap-3 text-sm">
+              <span>
+                <span className="block font-medium">Adjust macros too</span>
+                <span className="block text-xs text-fg-muted">Protein stays the same; extra calories go to carbs and fat.</span>
+              </span>
+              <Switch checked={macrosOn} onChange={(v) => set(v ? { macro_mode: "carbs_fats", carb_pct: 70, fat_pct: 30, protein_pct: 0 } : { macro_mode: "calories" })} label="Adjust macros" />
             </label>
 
             <button onClick={() => setAdvanced((a) => !a)} className="flex w-full items-center justify-between rounded-2xl bg-muted px-4 py-3 text-sm font-semibold" aria-expanded={advanced}>
@@ -333,28 +350,32 @@ function ActivitySettingsForm({ status }: { status: HealthStatus }) {
             {advanced && (
               <div className="space-y-4">
                 <Field label="Daily maximum adjustment (kcal, optional)" htmlFor="maxadj">
-                  <Input id="maxadj" inputMode="numeric" placeholder="No limit" value={s.max_adjust_kcal ?? ""} onChange={(e) => setS({ ...s, max_adjust_kcal: e.target.value === "" ? null : Number(e.target.value.replace(/\D/g, "")) })} />
+                  <Input id="maxadj" inputMode="numeric" placeholder="No limit" value={s.max_adjust_kcal ?? ""} onChange={(e) => set({ max_adjust_kcal: e.target.value === "" ? null : num(e.target.value) })} />
                 </Field>
-                <Field label="Where do the extra calories go?" hint="Protein stays the same.">
-                  <Segmented
-                    size="sm"
-                    value={s.macro_mode}
-                    onChange={(v) => setS({ ...s, macro_mode: v, ...(v === "carbs_fats" ? { carb_pct: 70, fat_pct: 30 } : {}) })}
-                    options={[
-                      { value: "calories", label: "Calories" },
-                      { value: "carbs", label: "+ Carbs" },
-                      { value: "carbs_fats", label: "+ Carbs & fat" },
-                      { value: "custom", label: "Custom" },
-                    ]}
-                  />
-                </Field>
+                {macrosOn && (
+                  <Field label="Where extra calories go">
+                    <Segmented
+                      size="sm"
+                      value={s.macro_mode === "carbs" ? "carbs" : s.macro_mode === "custom" ? "custom" : "carbs_fats"}
+                      onChange={(v) => set({ macro_mode: v, ...(v === "carbs_fats" ? { carb_pct: 70, fat_pct: 30, protein_pct: 0 } : {}) })}
+                      options={[
+                        { value: "carbs_fats", label: "70% carbs · 30% fat" },
+                        { value: "carbs", label: "All carbs" },
+                        { value: "custom", label: "Custom" },
+                      ]}
+                    />
+                  </Field>
+                )}
                 {s.macro_mode === "custom" && (
-                  <div className="grid grid-cols-2 gap-2">
+                  <div className="grid grid-cols-3 gap-2">
+                    <Field label="Protein %" htmlFor="pp">
+                      <Input id="pp" inputMode="numeric" value={s.protein_pct ?? 0} onChange={(e) => set({ protein_pct: num(e.target.value) })} />
+                    </Field>
                     <Field label="Carbs %" htmlFor="cp">
-                      <Input id="cp" inputMode="numeric" value={s.carb_pct} onChange={(e) => setS({ ...s, carb_pct: Number(e.target.value.replace(/\D/g, "")) || 0 })} />
+                      <Input id="cp" inputMode="numeric" value={s.carb_pct} onChange={(e) => set({ carb_pct: num(e.target.value) })} />
                     </Field>
                     <Field label="Fat %" htmlFor="fp">
-                      <Input id="fp" inputMode="numeric" value={s.fat_pct} onChange={(e) => setS({ ...s, fat_pct: Number(e.target.value.replace(/\D/g, "")) || 0 })} />
+                      <Input id="fp" inputMode="numeric" value={s.fat_pct} onChange={(e) => set({ fat_pct: num(e.target.value) })} />
                     </Field>
                   </div>
                 )}
@@ -362,11 +383,48 @@ function ActivitySettingsForm({ status }: { status: HealthStatus }) {
             )}
           </>
         )}
+
+        <SettingsPreview s={s} today={today} />
+
         <Button className="w-full" onClick={save} loading={saving}>
           Save activity settings
         </Button>
         <p className="text-xs text-fg-subtle">Fuel never lowers your goal because you were inactive, and never changes your base targets. Estimates aren&apos;t exact — adjust if your progress suggests otherwise.</p>
       </Card>
     </Section>
+  );
+}
+
+/** Live preview: today's real data run through the unsaved settings. */
+function SettingsPreview({ s, today }: { s: ActivitySettings; today: string }) {
+  const me = useMe();
+  const day = useDay(today);
+  if (!me.data || !day.data) return null;
+  const draft = { ...me.data, activitySettings: [{ ...s, effective_from: today }] };
+  const a = dayAdjustment(draft, day.data, today);
+  if (!a) return null;
+  const real = a.detail.eligibleProjected > 0 || a.detail.activeKcal !== null || a.detail.workouts.length > 0;
+  // With no activity yet today, show a clearly labelled example (1,000 kcal of exercise).
+  const eligible = real ? a.detail.eligibleProjected : s.mode === "fixed" ? 0 : 1000;
+  const pct = s.mode === "fixed" ? 0 : s.eat_back_pct;
+  let extra = real ? a.total : Math.round(eligible * (pct / 100));
+  if (!real && s.max_adjust_kcal !== null) extra = Math.min(extra, s.max_adjust_kcal);
+  const row = (l: string, v: string, strong = false) => (
+    <div className="flex justify-between text-sm">
+      <span className="text-fg-muted">{l}</span>
+      <span className={cn("tabular", strong && "font-bold")}>{v}</span>
+    </div>
+  );
+  return (
+    <div className="space-y-1 rounded-2xl border border-primary/25 bg-primary-soft/40 p-3" data-testid="settings-preview">
+      <div className="mb-1 text-sm font-semibold">{real ? "Today with these settings" : "Example (no activity yet today)"}</div>
+      {row("Base calorie goal", `${a.base.calories.toLocaleString()} kcal`)}
+      {row(real ? "Eligible exercise calories" : "Example exercise calories", `${Math.round(eligible).toLocaleString()} kcal`)}
+      {row("Add-back percentage", `${pct}%`)}
+      {row("Extra allowance", `+${extra.toLocaleString()} kcal`)}
+      {row("Adjusted calorie goal", `${(a.base.calories + extra).toLocaleString()} kcal`, true)}
+      {real && a.planned > 0 && <p className="text-xs text-fg-muted">Includes +{a.planned} from planned workouts (provisional).</p>}
+      {real && s.mode === "override" && <p className="text-xs text-fg-muted">Override mode only changes days where you enter activity calories.</p>}
+    </div>
   );
 }

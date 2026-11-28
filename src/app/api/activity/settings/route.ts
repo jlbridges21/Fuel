@@ -4,7 +4,7 @@ import { todayIn } from "@/lib/dates";
 
 const schema = z.object({
   primary_source: z.enum(["manual", "apple_health", "garmin"]),
-  mode: z.enum(["fixed", "wearable", "manual"]),
+  mode: z.enum(["fixed", "wearable", "manual", "override"]),
   eat_back_pct: z.number().min(0).max(100),
   baseline_kcal: z.number().min(0).max(3000),
   workout_allowance_kcal: z.number().min(0).max(3000),
@@ -12,6 +12,7 @@ const schema = z.object({
   planned_adjust: z.boolean(),
   max_adjust_kcal: z.number().min(0).max(5000).nullable(),
   macro_mode: z.enum(["calories", "carbs", "carbs_fats", "custom"]),
+  protein_pct: z.number().min(0).max(100).default(0),
   carb_pct: z.number().min(0).max(100),
   fat_pct: z.number().min(0).max(100),
 });
@@ -25,7 +26,7 @@ export const GET = handler(async () => {
 export const PUT = handler(async (req: Request) => {
   const { profile, supabase } = await requireUser();
   const body = await parseJson(req, schema);
-  if (body.carb_pct + body.fat_pct > 100) return Response.json({ error: "Carb and fat shares can't exceed 100%." }, { status: 400 });
+  if (body.protein_pct + body.carb_pct + body.fat_pct > 100.5) return Response.json({ error: "Protein, carb and fat shares can't add up to more than 100%." }, { status: 400 });
   const row = check(
     await supabase.from("activity_settings").upsert({ ...body, user_id: profile.id, effective_from: todayIn(profile.timezone) }, { onConflict: "user_id,effective_from" }).select("*").single(),
   );

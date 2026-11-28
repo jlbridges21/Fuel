@@ -18,6 +18,10 @@ const patchSchema = z.object({
   /** Explicit calories (wearable/gym). null = recalculate the estimate. */
   calories: z.number().min(0).max(10000).nullable().optional(),
   note: z.string().max(500).nullable().optional(),
+  /** Calories this workout should count for (any source). null = clear the override. */
+  override_kcal: z.number().min(0).max(5000).nullable().optional(),
+  /** Leave the workout out of goals and analytics (imported workouts stay excluded on future syncs). */
+  excluded: z.boolean().optional(),
 });
 
 /** Complete, edit, cancel or re-estimate a workout. Completing replaces the planned estimate (never adds to it). */
@@ -43,9 +47,16 @@ export const PATCH = handler(async (req: Request, ctx: Ctx) => {
   return ok({ exercise: check(await supabase.from("exercise_entries").update(update).eq("id", id).select("*").single()) });
 });
 
+/** Manual workouts are deleted. Imported ones are excluded instead, so the next sync doesn't bring them back. */
 export const DELETE = handler(async (_req: Request, ctx: Ctx) => {
   const id = await idOf(ctx);
   const { supabase } = await requireUser();
+  const cur = check(await supabase.from("exercise_entries").select("id, source").eq("id", id).maybeSingle());
+  if (!cur) throw new HttpError(404, "not_found", "Workout not found.");
+  if (cur.source !== "manual") {
+    check(await supabase.from("exercise_entries").update({ excluded: true, updated_at: new Date().toISOString() }).eq("id", id));
+    return ok({ deleted: false, excluded: true });
+  }
   check(await supabase.from("exercise_entries").delete().eq("id", id));
   return ok({ deleted: true });
 });

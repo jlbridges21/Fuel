@@ -71,6 +71,8 @@ export interface WorkoutRow {
   estimate: { label?: string; low?: number; high?: number; weightKg?: number; bodyWeightSource?: string } | null;
   source: "manual" | "apple_health" | "garmin";
   matched_entry_id: string | null;
+  override_kcal: number | null;
+  excluded: boolean;
   logged_at: string;
   local_date: string;
   note: string | null;
@@ -83,7 +85,7 @@ export interface DayResponse {
   water: Array<{ id: string; amount_ml: number; logged_at: string }>;
   exercise: WorkoutRow[];
   imported: Array<{ source: "apple_health" | "garmin"; local_date: string; active_kcal: number | null; resting_kcal: number | null; steps: number | null; exercise_min: number | null; distance_km: number | null; synced_at: string }>;
-  plan: { plan: "rest" | "workout" | "unsure" | null; dismissed: boolean } | null;
+  plan: { plan: "rest" | "workout" | "unsure" | null; dismissed: boolean; override_kcal: number | null } | null;
   weights: Array<{ weight_kg: number; local_date: string; source: string }>;
   integrations: Array<{ provider: "apple_health" | "garmin"; status: string; last_success_at: string | null; error: boolean }>;
   completed: boolean;
@@ -146,6 +148,7 @@ export function useRefreshNutrition() {
     qc.invalidateQueries({ queryKey: ["recent"] });
     qc.invalidateQueries({ queryKey: ["achievements"] });
     qc.invalidateQueries({ queryKey: ["health-score"] });
+    qc.invalidateQueries({ queryKey: ["activity-history"] });
   }, [qc]);
 }
 

@@ -84,7 +84,7 @@ describe("activity adjustment engine", () => {
     expect(a.total).toBe(600); // max(0, 300 + 500 − 200)
   });
   it("manual workouts matched to an imported workout aren't counted again", () => {
-    const a = computeAdjustment({ targets, settings: S({ mode: "manual", eat_back_pct: 100 }), date: "d", imported: null, workouts: [wo({ calories: 400, matched_entry_id: "x" }), wo({ calories: 400, source: "garmin" })] });
+    const a = computeAdjustment({ targets, settings: S({ mode: "manual", eat_back_pct: 100 }), date: "d", imported: null, workouts: [wo({ calories: 400, matched_entry_id: "x" }), wo({ id: "x", calories: 400, source: "garmin" })] });
     expect(a.total).toBe(400);
   });
   it("respects workout allowance and daily maximum", () => {

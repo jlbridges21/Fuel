@@ -50,8 +50,9 @@ export function CalorieCard({ totals, target, adjustment, mode, onToggle }: { to
               e.stopPropagation();
               openSheet({ kind: "adjustment" });
             }}
+            data-testid="activity-bonus"
             className="mt-1.5 inline-flex items-center gap-1 rounded-full bg-success/10 px-2.5 py-1 text-[12px] font-semibold text-success">
-            Includes +{bonus} activity kcal{adjustment?.provisional ? " (planned)" : ""}
+            Includes +{bonus.toLocaleString()} activity calories{adjustment?.planned ? ` (${adjustment.planned.toLocaleString()} planned)` : ""}
           </button>
         )}
         {totals.incomplete.includes("calories") && (

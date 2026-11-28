@@ -75,7 +75,8 @@ for (const f of fs.readdirSync(path.join(ROOT, "supabase/migrations")).sort()) p
 const db = new pg.Pool({ host: "127.0.0.1", port: PG_PORT, user: "postgres", database: "postgres", max: 5 });
 await db.query(`
   insert into public.approved_emails (email, grant_role) values
-    ('alice@fuel.test','user'), ('bob@fuel.test','user')
+    ('alice@fuel.test','user'), ('bob@fuel.test','user'),
+    ('carol@fuel.test','user'), ('dave@fuel.test','user'), ('erin@fuel.test','user')
   on conflict do nothing;
   notify pgrst, 'reload schema';
 `);
