@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { ACTIVITIES } from "./activity/exercise";
 
 /** Shared request validation schemas (used by API routes and client forms). */
 
@@ -65,4 +66,13 @@ export const aiLogContext = z.object({
   local_date: isoDateStr,
   time: timeStr.optional(),
   meal_type: mealType.optional(),
+});
+
+export const templateSchema = z.object({
+  name: z.string().trim().min(1).max(80),
+  activity: z.enum(ACTIVITIES),
+  duration_min: z.number().positive().max(1440).nullable().optional(),
+  distance_km: z.number().positive().max(1000).nullable().optional(),
+  intensity: z.enum(["light", "moderate", "vigorous"]).nullable().optional(),
+  calories: z.number().min(0).max(10000).nullable().optional(),
 });

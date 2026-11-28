@@ -614,6 +614,46 @@ function PriceForm({ onSaved }: { onSaved: () => void }) {
   );
 }
 
+function IntegrationsPanel() {
+  const q = useQuery({
+    queryKey: ["admin-integrations"],
+    queryFn: () =>
+      api<{
+        integrations: Array<{ user: string; provider: string; method: string; status: string; last_success_at: string | null; last_error: string | null; expiringSoon: boolean; credential_expires_at: string | null }>;
+        counts: { garmin: number; apple_health: number; success7d: number; failed7d: number };
+        recentErrors: Array<{ provider: string; error: string | null; created_at: string }>;
+        note: string;
+      }>("/api/admin/integrations"),
+  });
+  if (!q.data) return <Skeleton className="h-32" />;
+  const d = q.data;
+  return (
+    <Card className="space-y-3 p-4">
+      <div className="font-bold">Health integrations</div>
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+        <Metric label="Garmin connected" value={`${d.counts.garmin}`} />
+        <Metric label="Apple Health connected" value={`${d.counts.apple_health}`} />
+        <Metric label="Syncs (7d)" value={`${d.counts.success7d}`} />
+        <Metric label="Failed (7d)" value={`${d.counts.failed7d}`} />
+      </div>
+      <div className="divide-y divide-line rounded-2xl border border-line">
+        {d.integrations.map((i, idx) => (
+          <div key={idx} className="flex flex-wrap items-center gap-2 px-3 py-2 text-sm">
+            <span className="flex-1">
+              {i.user} · {i.provider === "garmin" ? "Garmin" : "Apple Health"} ({i.method === "personal_api" ? "Personal API" : "Shortcut"})
+              <span className="block text-xs text-fg-muted">last sync {i.last_success_at ? new Date(i.last_success_at).toLocaleString() : "never"}{i.last_error ? ` · ${i.last_error}` : ""}</span>
+            </span>
+            {i.expiringSoon && <Tag tone="warning">key expires {i.credential_expires_at ? new Date(i.credential_expires_at).toLocaleDateString() : ""}</Tag>}
+            <Tag tone={i.status === "connected" ? "success" : i.status === "error" ? "warning" : "neutral"}>{i.status}</Tag>
+          </div>
+        ))}
+        {d.integrations.length === 0 && <p className="p-3 text-sm text-fg-muted">No integrations yet.</p>}
+      </div>
+      <p className="text-xs text-fg-subtle">{d.note} Users&apos; activity, weight and score values are not shown here.</p>
+    </Card>
+  );
+}
+
 function Health() {
   const [cat, setCat] = useState("");
   const errors = useQuery({ queryKey: ["admin-errors", cat], queryFn: () => api<{ errors: Array<{ id: number; category: string; message: string; request_id: string | null; created_at: string; detail: Record<string, unknown> | null }>; last7Days: Record<string, number> }>(`/api/admin/errors${cat ? `?category=${cat}` : ""}`) });
@@ -622,6 +662,7 @@ function Health() {
   const mb = (b: number) => `${(b / 1024 / 1024).toFixed(1)} MB`;
   return (
     <div className="space-y-4">
+      <IntegrationsPanel />
       <Card className="space-y-2 p-4">
         <div className="font-bold">Storage</div>
         {storage.data && (

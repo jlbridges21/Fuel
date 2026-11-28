@@ -1,5 +1,6 @@
 "use client";
-import { Barcode, Camera, Clock, Droplets, Image as ImageIcon, Keyboard, Mic, PenLine, ScanText, Search, Star } from "lucide-react";
+import { Barcode, Camera, Clock, Droplets, Dumbbell, Image as ImageIcon, Keyboard, Mic, PenLine, Scale, ScanText, Search, Star } from "lucide-react";
+import { openSheet } from "@/components/health/sheet-bus";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Sheet } from "@/components/ui/sheet";
@@ -11,11 +12,11 @@ import { prettyDate, todayIn } from "@/lib/dates";
 type Method = { key: string; label: string; icon: typeof Camera; href?: string; ai?: "photo" | "label" | "text" };
 
 const SECONDARY: Method[] = [
-  { key: "upload", label: "Upload Photo", icon: ImageIcon, href: "/log/scan?upload=1", ai: "photo" },
   { key: "describe", label: "Describe", icon: PenLine, href: "/log/describe", ai: "text" },
   { key: "voice", label: "Voice Log", icon: Mic, href: "/log/describe?voice=1", ai: "text" },
-  { key: "label", label: "Scan Label", icon: ScanText, href: "/log/label", ai: "label" },
+  { key: "upload", label: "Upload Photo", icon: ImageIcon, href: "/log/scan?upload=1", ai: "photo" },
   { key: "search", label: "Search Food", icon: Search, href: "/log/search" },
+  { key: "label", label: "Scan Label", icon: ScanText, href: "/log/label", ai: "label" },
   { key: "barcode", label: "Barcode", icon: Barcode, href: "/log/barcode" },
   { key: "favorites", label: "Favorites", icon: Star, href: "/log/favorites" },
   { key: "recent", label: "Recent", icon: Clock, href: "/log/favorites?tab=recent" },
@@ -96,10 +97,21 @@ export function LogSheet({ open, onOpenChange }: { open: boolean; onOpenChange: 
             })}
           </div>
 
-          <button onClick={() => setView("water")} className="flex w-full items-center gap-3 rounded-2xl border border-line bg-card px-4 py-3 text-left font-medium transition active:scale-[0.98]">
-            <Droplets className="h-6 w-6 text-water" />
-            <span className="flex-1">Log Water</span>
-          </button>
+          <p className="pt-1 text-[12px] font-semibold uppercase tracking-wide text-fg-muted">Health & activity</p>
+          <div className="grid grid-cols-3 gap-2">
+            <button onClick={() => (onOpenChange(false), openSheet({ kind: "weigh" }))} className="flex flex-col items-center gap-1.5 rounded-2xl border border-line bg-card px-2 py-3.5 text-[13px] font-medium transition active:scale-[0.97]">
+              <Scale className="h-6 w-6 text-primary dark:text-primary-bright" />
+              Weigh In
+            </button>
+            <button onClick={() => (onOpenChange(false), openSheet({ kind: "workout" }))} className="flex flex-col items-center gap-1.5 rounded-2xl border border-line bg-card px-2 py-3.5 text-[13px] font-medium transition active:scale-[0.97]">
+              <Dumbbell className="h-6 w-6 text-success" />
+              Log Workout
+            </button>
+            <button onClick={() => setView("water")} className="flex flex-col items-center gap-1.5 rounded-2xl border border-line bg-card px-2 py-3.5 text-[13px] font-medium transition active:scale-[0.97]">
+              <Droplets className="h-6 w-6 text-water" />
+              Log Water
+            </button>
+          </div>
           {me.data?.ai.budgetBlocked && (
             <p className="text-center text-xs text-fg-muted">The monthly AI budget has been reached. Search, favorites and manual entry still work.</p>
           )}

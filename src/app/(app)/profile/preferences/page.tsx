@@ -2,7 +2,8 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { applyTheme } from "@/components/providers";
-import { Card, Field, PageHeader, Segmented, Select, Skeleton } from "@/components/ui/primitives";
+import { Card, Field, PageHeader, Segmented, Select, Skeleton, Switch } from "@/components/ui/primitives";
+
 import { api, errorMessage } from "@/lib/client/api";
 import { useMe, type MeResponse } from "@/lib/client/hooks";
 
@@ -62,11 +63,23 @@ export default function PreferencesPage() {
           <Field label="Home cards show">
             <Segmented value={p.preferences.calorieDisplay ?? "remaining"} onChange={(v) => patch({ preferences: { calorieDisplay: v } })} options={[{ value: "remaining", label: "Remaining" }, { value: "consumed", label: "Eaten" }]} />
           </Field>
+          <ToggleRow label="Show Fuel Health Score" checked={p.preferences.healthScore !== false} onChange={(v) => patch({ preferences: { healthScore: v } })} />
+          <ToggleRow label="Daily workout check-in" checked={p.preferences.workoutCheckin !== false} onChange={(v) => patch({ preferences: { workoutCheckin: v } })} />
+          <ToggleRow label="Weight card on Home" checked={p.preferences.weightCard !== false} onChange={(v) => patch({ preferences: { weightCard: v } })} />
           <Field label="The + button opens">
             <Segmented value={p.preferences.logButtonAction ?? "sheet"} onChange={(v) => patch({ preferences: { logButtonAction: v } })} options={[{ value: "sheet", label: "Logging options" }, { value: "camera", label: "Camera directly" }]} />
           </Field>
         </Card>
       </div>
     </div>
+  );
+}
+
+function ToggleRow({ label, checked, onChange }: { label: string; checked: boolean; onChange: (v: boolean) => void }) {
+  return (
+    <label className="flex items-center justify-between gap-3 text-[15px]">
+      <span>{label}</span>
+      <Switch checked={checked} onChange={onChange} label={label} />
+    </label>
   );
 }

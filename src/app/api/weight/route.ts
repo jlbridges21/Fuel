@@ -5,7 +5,7 @@ import { isoDateStr, timeStr } from "@/lib/validation";
 
 export const GET = handler(async () => {
   const { supabase } = await requireUser();
-  const weights = check(await supabase.from("weight_entries").select("*").order("measured_at", { ascending: false }).limit(1000));
+  const weights = check(await supabase.from("weight_entries").select("id, weight_kg, measured_at, local_date, note, source, excluded").order("measured_at", { ascending: false }).limit(3000));
   return ok({ weights: (weights ?? []).map((w: { weight_kg: number }) => ({ ...w, weight_kg: Number(w.weight_kg) })) });
 });
 
@@ -16,7 +16,7 @@ export const POST = handler(async (req: Request) => {
   const weight = check(
     await supabase
       .from("weight_entries")
-      .insert({ user_id: profile.id, weight_kg: body.weight_kg, measured_at: t.logged_at, local_date: t.local_date, note: body.note ?? null })
+      .insert({ user_id: profile.id, weight_kg: body.weight_kg, measured_at: t.logged_at, local_date: t.local_date, timezone: t.timezone, note: body.note ?? null, source: "manual" })
       .select("*")
       .single(),
   );

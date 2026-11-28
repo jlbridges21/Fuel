@@ -111,6 +111,28 @@ Fuel blocks sign-ups from any email you haven't approved — enforced inside the
 
 ---
 
+## Health integrations & activity (optional)
+
+Everything here is free and uses no AI.
+
+1. **Apply the second migration.** Supabase → SQL Editor → paste and run [`supabase/migrations/20261128000001_health_activity.sql`](supabase/migrations/20261128000001_health_activity.sql).
+2. **Garmin (direct).** Each person connects in Fuel: **Profile → Integrations & activity → Garmin → Connect**.
+   - The wizard walks them through creating their own free Garmin **Personal API** key and pasting it in.
+   - Fuel stores the key encrypted on the server and refreshes Garmin data every 3 hours using the existing 5-minute reminder job. Re-running `supabase/scheduled-jobs.sql` isn't needed.
+3. **Apple Health.** Build the **Fuel Health Sync** shortcut once by following [docs/APPLE_HEALTH_SHORTCUT.md](docs/APPLE_HEALTH_SHORTCUT.md).
+   - Then put its iCloud link in Vercel as `FUEL_APPLE_HEALTH_SHORTCUT_URL` and redeploy.
+   - Everyone else installs it from the in-app wizard.
+4. **Manual workouts.** These need no setup.
+
+**How the calculations work** (all deterministic):
+- **Exercise estimates.** Running uses about 1 kcal per kg per km minus resting energy. Other activities use net METs: (MET − 1) × 3.5 × kg ÷ 200 per minute.
+- **Calorie adjustment.** Additional activity = max(0, active − baseline already in your goal). That amount × your eat-back % is added to the base goal, optionally capped.
+  - Planned workouts count provisionally and are replaced (never added again) when completed or synced.
+  - Only one activity source is used, so nothing is counted twice.
+- **History.** Base goals and activity settings are both versioned by date, so past days keep the targets that applied at the time.
+- **Weight trend.** A daily average of weigh-ins is smoothed with a gap-aware exponentially weighted average.
+- **Health Score.** Seven weighted components (see the in-app "How is my score calculated?"). Missing data is excluded and the rest re-weighted, never counted as zero.
+
 ## Push notifications (optional)
 1. Run `npm run vapid` and add the three printed values to Vercel → redeploy.
 2. Make sure the scheduled jobs from step 5 are set up (reminders are checked every 5 minutes).
@@ -147,9 +169,9 @@ Open http://localhost:3000.
 |---|---|
 | `npm run typecheck` | TypeScript strict type checking |
 | `npm run lint` | ESLint |
-| `npm test` | 75 unit tests: nutrition math, units, Mifflin-St Jeor, historical goals, time zones/DST, trends, AI cost math, schema validation, CSV safety, notification scheduling |
-| `npm run test:db` | Applies the migration to a throwaway PostgreSQL and runs 22 security/integrity tests (RLS isolation, no self-promotion, idempotency, version conflicts, budget safeguard, cascade delete). Needs `brew install postgresql@17`. |
-| `npm run test:e2e` | 11 Playwright end-to-end workflows on a phone viewport against a local Supabase-compatible stack (real Postgres + PostgREST; emulated auth/storage) with a deterministic AI test double. Needs PostgreSQL and `brew install postgrest`, then `npx playwright install chromium`. |
+| `npm test` | 109 unit tests (incl. exercise estimates, activity adjustments, Health Score, weight analytics, Garmin parsing, encryption): nutrition math, units, Mifflin-St Jeor, historical goals, time zones/DST, trends, AI cost math, schema validation, CSV safety, notification scheduling |
+| `npm run test:db` | Applies the migrations to a throwaway PostgreSQL and runs 26 security/integrity tests (RLS isolation, no self-promotion, idempotency, version conflicts, budget safeguard, cascade delete). Needs `brew install postgresql@17`. |
+| `npm run test:e2e` | 15 Playwright end-to-end workflows on a phone viewport against a local Supabase-compatible stack (real Postgres + PostgREST; emulated auth/storage) with a deterministic AI test double. Needs PostgreSQL and `brew install postgrest`, then `npx playwright install chromium`. |
 | `npm run build` then `npm run check:secrets` | Production build; verifies no secret keys are in the browser bundle |
 
 The AI test double (`FUEL_MOCK_AI=1`) is refused in production builds.

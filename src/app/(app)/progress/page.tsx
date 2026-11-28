@@ -5,10 +5,10 @@ import dynamic from "next/dynamic";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
 import { toast } from "sonner";
-import { ExerciseSection } from "@/components/progress/exercise-section";
+import { ActivityTab, ScoreTab } from "@/components/progress/activity-score-tabs";
 import { MeasurementsSection } from "@/components/progress/measurements-section";
 import { PhotosSection } from "@/components/progress/photos-section";
-import { WeightSection } from "@/components/progress/weight-section";
+import { WeightAnalytics } from "@/components/progress/weight-analytics";
 import { Button, Card, cn, PageHeader, Segmented, Skeleton } from "@/components/ui/primitives";
 import { ProgressBar } from "@/components/ui/rings";
 import { api, errorMessage } from "@/lib/client/api";
@@ -39,7 +39,10 @@ function ProgressInner() {
   const me = useMe();
   const qc = useQueryClient();
   const [range, setRange] = useState<"7" | "30" | "90" | "all">("7");
-  const [tab, setTab] = useState<"nutrition" | "body" | "exercise">(params.get("tab") === "exercise" ? "exercise" : params.get("weigh") === "1" ? "body" : "nutrition");
+  const initialTab = params.get("tab");
+  const [tab, setTab] = useState<"nutrition" | "weight" | "activity" | "score">(
+    initialTab === "exercise" || initialTab === "activity" ? "activity" : initialTab === "weight" || params.get("weigh") === "1" ? "weight" : initialTab === "score" ? "score" : "nutrition",
+  );
   const [macro, setMacro] = useState<"calories" | "protein_g" | "carbs_g" | "fat_g">("calories");
   const p = useQuery({ queryKey: ["progress", range], queryFn: () => api<ProgressResponse>(`/api/progress?range=${range}`) });
   const units = me.data?.profile.units ?? "imperial";
@@ -65,7 +68,7 @@ function ProgressInner() {
         }
       />
       <div className="space-y-4 px-4">
-        <Segmented value={tab} onChange={setTab} options={[{ value: "nutrition", label: "Nutrition" }, { value: "body", label: "Body" }, { value: "exercise", label: "Exercise" }]} />
+        <Segmented size="sm" value={tab} onChange={setTab} options={[{ value: "nutrition", label: "Nutrition" }, { value: "weight", label: "Weight" }, { value: "activity", label: "Activity" }, { value: "score", label: "Score" }]} />
 
         {tab === "nutrition" && (
           <>
@@ -127,14 +130,15 @@ function ProgressInner() {
           </>
         )}
 
-        {tab === "body" && (
+        {tab === "weight" && (
           <>
-            <WeightSection progress={d} units={units} autoOpen={params.get("weigh") === "1"} />
+            <WeightAnalytics />
             <MeasurementsSection units={units} />
             <PhotosSection />
           </>
         )}
-        {tab === "exercise" && <ExerciseSection />}
+        {tab === "activity" && <ActivityTab />}
+        {tab === "score" && <ScoreTab />}
       </div>
     </div>
   );

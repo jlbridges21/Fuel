@@ -41,7 +41,7 @@ export interface WeightChartPoint {
   trend: number;
 }
 
-export function WeightChart({ data, target, unit, height = 220 }: { data: WeightChartPoint[]; target: number | null; unit: string; height?: number }) {
+export function WeightChart({ data, target, unit, height = 220, showTrend = true }: { data: WeightChartPoint[]; target: number | null; unit: string; height?: number; showTrend?: boolean }) {
   const vals = data.flatMap((d) => [d.weight, d.trend]).concat(target ? [target] : []);
   const min = Math.floor(Math.min(...vals) - 1);
   const max = Math.ceil(Math.max(...vals) + 1);
@@ -57,8 +57,8 @@ export function WeightChart({ data, target, unit, height = 220 }: { data: Weight
           formatter={(v, name) => [`${Number(v).toFixed(1)} ${unit}`, name === "trend" ? "Trend" : "Weigh-in"]}
         />
         {target ? <ReferenceLine y={target} stroke="var(--success)" strokeDasharray="4 4" label={{ value: "Goal", fill: "var(--success)", fontSize: 11, position: "insideTopRight" }} /> : null}
-        <Scatter dataKey="weight" fill="var(--text-subtle)" />
-        <Line type="monotone" dataKey="trend" stroke="var(--primary)" strokeWidth={2.5} dot={false} />
+        <Scatter dataKey="weight" fill={showTrend ? "var(--text-subtle)" : "var(--primary)"} />
+        {showTrend && <Line type="monotone" dataKey="trend" stroke="var(--primary)" strokeWidth={2.5} dot={false} />}
       </ComposedChart>
     </ResponsiveContainer>
   );
@@ -73,6 +73,21 @@ export function SimpleLineChart({ data, unit, height = 160, color = "var(--prima
         <YAxis tick={axis} tickLine={false} axisLine={false} width={44} domain={["auto", "auto"]} />
         <Tooltip contentStyle={tooltipStyle} formatter={(v) => [`${Number(v).toFixed(1)} ${unit}`, ""]} labelFormatter={(d) => format(parseISO(String(d)), "MMM d, yyyy")} />
         <Line type="monotone" dataKey="value" stroke={color} strokeWidth={2.5} dot={{ r: 3 }} />
+      </ComposedChart>
+    </ResponsiveContainer>
+  );
+}
+
+/** Health Score trend; days without a finalized score are gaps, never zero. */
+export function ScoreChart({ data, height = 180 }: { data: Array<{ date: string; value: number | null }>; height?: number }) {
+  return (
+    <ResponsiveContainer width="100%" height={height}>
+      <ComposedChart data={data} margin={{ top: 8, right: 4, left: 0, bottom: 0 }}>
+        <CartesianGrid vertical={false} stroke="var(--border)" strokeDasharray="3 3" />
+        <XAxis dataKey="date" tickFormatter={fmtDay} tick={axis} tickLine={false} axisLine={false} minTickGap={20} />
+        <YAxis domain={[0, 100]} tick={axis} tickLine={false} axisLine={false} width={32} />
+        <Tooltip contentStyle={tooltipStyle} labelFormatter={(d) => format(parseISO(String(d)), "EEE, MMM d")} formatter={(v) => (v === null ? ["Not scored", ""] : [`${v}`, "Score"])} />
+        <Line type="monotone" dataKey="value" stroke="var(--primary)" strokeWidth={2.5} dot={{ r: 3 }} connectNulls={false} />
       </ComposedChart>
     </ResponsiveContainer>
   );

@@ -1,9 +1,11 @@
 "use client";
+import { useQueryClient } from "@tanstack/react-query";
 import { BarChart3, Home, Plus, Sparkles, User, WifiOff } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState, type ReactNode } from "react";
+import { GlobalSheets } from "@/components/health/global-sheets";
 import { LogSheet } from "@/components/log/log-sheet";
 import { applyTheme } from "@/components/providers";
 import { Button, cn } from "@/components/ui/primitives";
@@ -29,8 +31,20 @@ export function AppShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
   const me = useMe();
+  const qc = useQueryClient();
   const online = useOnline();
   const [logOpen, setLogOpen] = useState(false);
+
+  useEffect(() => {
+    const onVisible = () => {
+      if (document.visibilityState === "visible") {
+        qc.invalidateQueries({ queryKey: ["day"] });
+        qc.invalidateQueries({ queryKey: ["health-status"] });
+      }
+    };
+    document.addEventListener("visibilitychange", onVisible);
+    return () => document.removeEventListener("visibilitychange", onVisible);
+  }, [qc]);
 
   useEffect(() => {
     if (me.data?.profile.theme) applyTheme(me.data.profile.theme);
@@ -92,6 +106,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         </nav>
       )}
       <LogSheet open={logOpen} onOpenChange={setLogOpen} />
+      <GlobalSheets />
     </div>
   );
 }

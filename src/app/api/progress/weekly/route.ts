@@ -6,6 +6,8 @@ import { check, handler, ok, parseJson, parseQuery, requireUser } from "@/lib/ap
 import { addDaysIso, todayIn, weekStartOf } from "@/lib/dates";
 import { smoothWeights, summarizeDays } from "@/lib/nutrition/trends";
 import { dayStats, normalizeGoals } from "@/lib/progress";
+import { scoreRange } from "@/lib/health/context";
+import { periodScore } from "@/lib/health-score";
 import { createAdminClient } from "@/lib/supabase/server";
 
 export const maxDuration = 60;
@@ -50,6 +52,7 @@ async function build(req: Request, refresh: boolean, weekParam?: string) {
     target_calories: days.find((d) => d.target_calories)?.target_calories ?? null,
     target_protein_g: days.find((d) => d.target_protein)?.target_protein ?? null,
     unlogged_dates: days.filter((d) => !d.logged).map((d) => d.date),
+    ...(await activityWeek(supabase, profile, weekStart, weekEnd)),
   };
 
   let narrative: string | null = null;
@@ -86,6 +89,22 @@ async function build(req: Request, refresh: boolean, weekParam?: string) {
       .single(),
   );
   return ok({ summary: saved, cached: false });
+}
+
+async function activityWeek(supabase: Awaited<ReturnType<typeof requireUser>>["supabase"], profile: Awaited<ReturnType<typeof requireUser>>["profile"], start: string, end: string) {
+  const { data: h } = await supabase.from("user_health_profiles").select("goal").maybeSingle();
+  const { days, ctx } = await scoreRange(supabase, profile, start, end, { goal: h?.goal ?? null });
+  const ps = periodScore(days);
+  const imported = ctx.imported.filter((r) => r.active_kcal !== null);
+  const completed = ctx.workouts.filter((w) => w.status === "completed" && !w.matched_entry_id);
+  const adjDays = days.filter((d) => d.adjustment && d.adjustment.total > 0);
+  return {
+    avg_active_kcal: imported.length ? Math.round(imported.reduce((s, r) => s + (r.active_kcal ?? 0), 0) / new Set(imported.map((r) => r.local_date)).size) : null,
+    completed_workouts: completed.length,
+    days_with_activity_adjustment: adjDays.length,
+    avg_health_score: ps.score,
+    health_score_days: ps.days,
+  };
 }
 
 export const GET = handler(async (req: Request) => {

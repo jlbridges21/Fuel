@@ -1,0 +1,140 @@
+import "server-only";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import type { Profile } from "../api";
+import { computeAdjustment, normalizeSettings, settingsForDate, type ActivitySettings, type Adjustment, type ImportedDay, type WorkoutForAdjust } from "../activity/adjust";
+import { addDaysIso, dateRange, todayIn } from "../dates";
+import { assessWeightTrend, scoreDay, type DayScore } from "../health-score";
+import { targetsForDate, type GoalRow } from "../nutrition/goals";
+import { smoothWeights, trendSlope } from "../nutrition/trends";
+import { normalizeGoals } from "../progress";
+
+export interface ActivityContext {
+  goals: GoalRow[];
+  settings: ActivitySettings[];
+  imported: Array<ImportedDay & { resting_kcal: number | null; distance_km: number | null }>;
+  workouts: Array<WorkoutForAdjust & { local_date: string; activity: string; duration_min: number | null; distance_km: number | null }>;
+  plans: Map<string, { plan: "rest" | "workout" | "unsure" | null; dismissed: boolean }>;
+}
+
+const n = (v: unknown) => (v === null || v === undefined ? null : Number(v));
+
+export async function loadActivityContext(supabase: SupabaseClient, start: string, end: string): Promise<ActivityContext> {
+  const [goals, settings, imported, workouts, plans] = await Promise.all([
+    supabase.from("nutrition_goals").select("*").order("effective_from"),
+    supabase.from("activity_settings").select("*").order("effective_from"),
+    supabase.from("daily_activity").select("source, local_date, active_kcal, resting_kcal, steps, exercise_min, distance_km, synced_at").gte("local_date", start).lte("local_date", end),
+    supabase.from("exercise_entries").select("id, status, calories, source, matched_entry_id, local_date, activity, duration_min, distance_km").gte("local_date", start).lte("local_date", end),
+    supabase.from("daily_activity_plans").select("local_date, plan, dismissed").gte("local_date", start).lte("local_date", end),
+  ]);
+  return {
+    goals: normalizeGoals(goals.data ?? []),
+    settings: (settings.data ?? []).map((s) => normalizeSettings(s as ActivitySettings)),
+    imported: (imported.data ?? []).map((r) => ({ ...r, active_kcal: n(r.active_kcal), resting_kcal: n(r.resting_kcal), steps: n(r.steps), exercise_min: n(r.exercise_min), distance_km: n(r.distance_km) })),
+    workouts: (workouts.data ?? []).map((w) => ({ ...w, calories: n(w.calories), duration_min: n(w.duration_min), distance_km: n(w.distance_km) })),
+    plans: new Map((plans.data ?? []).map((p) => [p.local_date, { plan: p.plan, dismissed: p.dismissed }])),
+  };
+}
+
+/** Adjustment for a date using that date's goal + settings versions (never today's settings retroactively). */
+export function adjustmentFor(ctx: ActivityContext, date: string): Adjustment | null {
+  const t = targetsForDate(ctx.goals, date);
+  if (!t) return null;
+  const s = settingsForDate(ctx.settings, date);
+  const imported = ctx.imported.find((r) => r.local_date === date && r.source === s.primary_source) ?? null;
+  // In wearable mode only manual workouts matter for "planned"; imported workouts are represented by all-day energy.
+  const workouts = ctx.workouts.filter((w) => w.local_date === date && (s.mode === "manual" ? true : w.source === "manual"));
+  return computeAdjustment({ targets: t, settings: s, date, imported, workouts });
+}
+
+interface Totals {
+  calories: number | null;
+  protein_g: number | null;
+  carbs_g: number | null;
+  fat_g: number | null;
+  fiber_g: number | null;
+  sat_fat_g: number | null;
+  sodium_mg: number | null;
+  entries: number;
+  unknownSecondary: number;
+}
+
+/** Deterministic per-day Health Scores for a date range. */
+export async function scoreRange(supabase: SupabaseClient, profile: Profile, start: string, end: string, health?: { goal: string | null }) {
+  const today = todayIn(profile.timezone);
+  const ctx = await loadActivityContext(supabase, start, end);
+  const [totals, water, status, weights, waterHist] = await Promise.all([
+    supabase.from("food_entry_totals").select("local_date, calories, protein_g, carbs_g, fat_g, fiber_g, sat_fat_g, sodium_mg, unknown_secondary").gte("local_date", start).lte("local_date", end).limit(20000),
+    supabase.from("water_entries").select("local_date, amount_ml").gte("local_date", start).lte("local_date", end),
+    supabase.from("daily_log_status").select("local_date, completed").gte("local_date", start).lte("local_date", end),
+    supabase.from("weight_entries").select("local_date, weight_kg, excluded").lte("local_date", end).order("measured_at"),
+    supabase.from("water_entries").select("local_date").gte("local_date", addDaysIso(start, -14)).lte("local_date", end),
+  ]);
+  const byDay = new Map<string, Totals>();
+  const add = (a: number | null, b: unknown) => (b === null || b === undefined ? a : (a ?? 0) + Number(b));
+  for (const r of totals.data ?? []) {
+    const t = byDay.get(r.local_date) ?? { calories: null, protein_g: null, carbs_g: null, fat_g: null, fiber_g: null, sat_fat_g: null, sodium_mg: null, entries: 0, unknownSecondary: 0 };
+    t.calories = add(t.calories, r.calories);
+    t.protein_g = add(t.protein_g, r.protein_g);
+    t.carbs_g = add(t.carbs_g, r.carbs_g);
+    t.fat_g = add(t.fat_g, r.fat_g);
+    t.fiber_g = add(t.fiber_g, r.fiber_g);
+    t.sat_fat_g = add(t.sat_fat_g, r.sat_fat_g);
+    t.sodium_mg = add(t.sodium_mg, r.sodium_mg);
+    t.entries++;
+    t.unknownSecondary += Number(r.unknown_secondary ?? 0);
+    byDay.set(r.local_date, t);
+  }
+  const waterBy = new Map<string, number>();
+  for (const w of water.data ?? []) waterBy.set(w.local_date, (waterBy.get(w.local_date) ?? 0) + Number(w.amount_ml));
+  const waterDays = [...new Set((waterHist.data ?? []).map((w) => w.local_date))].sort();
+  const done = new Set((status.data ?? []).filter((s) => s.completed).map((s) => s.local_date));
+  const wts = (weights.data ?? []).filter((w) => !w.excluded).map((w) => ({ date: w.local_date, weight_kg: Number(w.weight_kg) }));
+
+  const days: Array<DayScore & { adjustment: Adjustment | null }> = [];
+  for (const date of dateRange(start, end)) {
+    const t = byDay.get(date);
+    const base = targetsForDate(ctx.goals, date);
+    const adj = adjustmentFor(ctx, date);
+    const logged = Boolean(t && t.entries > 0);
+    const dayStatus = !logged ? (date === today ? "in_progress" : "not_logged") : date === today && !done.has(date) ? "in_progress" : "complete";
+    const windowW = wts.filter((w) => w.date <= date && w.date >= addDaysIso(date, -28));
+    const sm = smoothWeights(windowW);
+    const slope = sm.length >= 6 ? trendSlope(sm, 28) : null;
+    const plan = ctx.plans.get(date)?.plan ?? null;
+    const wos = ctx.workouts.filter((w) => w.local_date === date && w.status !== "cancelled");
+    const score = scoreDay({
+      date,
+      status: dayStatus === "in_progress" && !logged ? "in_progress" : (dayStatus as DayScore["status"]),
+      totals: {
+        calories: t?.calories ?? null,
+        protein_g: t?.protein_g ?? null,
+        carbs_g: t?.carbs_g ?? null,
+        fat_g: t?.fat_g ?? null,
+        fiber_g: t?.fiber_g ?? null,
+        sat_fat_g: t?.sat_fat_g ?? null,
+        sodium_mg: t?.sodium_mg ?? null,
+        fiberKnown: Boolean(t && t.fiber_g !== null),
+      },
+      targets: base
+        ? {
+            calories: adj?.adjusted.calories ?? base.calories,
+            protein_g: base.protein_g,
+            carbs_g: adj?.adjusted.carbs_g ?? base.carbs_g,
+            fat_g: adj?.adjusted.fat_g ?? base.fat_g,
+            fiber_g: base.fiber_g,
+            water_ml: base.water_ml,
+            sat_fat_max_g: base.sat_fat_max_g ? Number(base.sat_fat_max_g) : null,
+            sodium_max_mg: base.sodium_max_mg ? Number(base.sodium_max_mg) : null,
+          }
+        : null,
+      water_ml: waterBy.get(date) ?? 0,
+      tracksWater: waterDays.some((d) => d >= addDaysIso(date, -14) && d <= date),
+      plan,
+      workoutsPlanned: wos.filter((w) => w.status === "planned").length,
+      workoutsCompleted: wos.filter((w) => w.status === "completed").length,
+      weight: assessWeightTrend(health?.goal ?? null, slope === null ? null : slope * 7, slope !== null && sm.length >= 6),
+    });
+    days.push({ ...score, adjustment: adj });
+  }
+  return { days, ctx };
+}

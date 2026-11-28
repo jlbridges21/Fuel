@@ -38,6 +38,14 @@ export default function CoachPage() {
   const available = me.data?.ai.features.coach !== false;
 
   useEffect(() => {
+    const q = new URLSearchParams(window.location.search).get("q");
+    if (q && available) {
+      window.history.replaceState(null, "", "/coach");
+      void send(q);
+    }
+  }, [available]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
     bottom.current?.scrollIntoView({ behavior: "smooth", block: "end" });
   }, [messages, sending]);
 

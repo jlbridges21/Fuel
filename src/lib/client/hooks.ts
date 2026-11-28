@@ -1,6 +1,7 @@
 "use client";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
+import type { ActivitySettings } from "@/lib/activity/adjust";
 import type { AppSettings } from "@/lib/ai/settings";
 import { todayIn } from "@/lib/dates";
 import type { GoalRow } from "@/lib/nutrition/goals";
@@ -25,6 +26,10 @@ export interface MeResponse {
       installDismissed?: boolean;
       lastLogMethod?: string;
       notificationsIntroSeen?: boolean;
+      healthScore?: boolean;
+      workoutCheckin?: boolean;
+      weightCard?: boolean;
+      connectCardDismissed?: boolean;
     };
   };
   health: {
@@ -41,6 +46,7 @@ export interface MeResponse {
     protein_priority: "standard" | "high";
   } | null;
   goals: GoalRow[];
+  activitySettings: ActivitySettings[];
   ai: { features: Partial<Record<keyof AppSettings["features"], boolean>>; budgetBlocked: boolean; maxPhotos: number; maxRecordingSeconds: number };
   integrations: { push: boolean; vapidPublicKey: string | null; transcription: boolean };
 }
@@ -53,12 +59,33 @@ export function useMe() {
   });
 }
 
+export interface WorkoutRow {
+  id: string;
+  activity: string;
+  status: "planned" | "completed" | "cancelled";
+  duration_min: number | null;
+  distance_km: number | null;
+  intensity: "light" | "moderate" | "vigorous" | null;
+  calories: number | null;
+  calories_source: "manual" | "estimate" | "imported";
+  estimate: { label?: string; low?: number; high?: number; weightKg?: number; bodyWeightSource?: string } | null;
+  source: "manual" | "apple_health" | "garmin";
+  matched_entry_id: string | null;
+  logged_at: string;
+  local_date: string;
+  note: string | null;
+}
+
 export interface DayResponse {
   date: string;
   today: string;
   entries: FoodEntry[];
   water: Array<{ id: string; amount_ml: number; logged_at: string }>;
-  exercise: Array<{ id: string; activity: string; duration_min: number | null; calories: number | null; calories_source: string; logged_at: string }>;
+  exercise: WorkoutRow[];
+  imported: Array<{ source: "apple_health" | "garmin"; local_date: string; active_kcal: number | null; resting_kcal: number | null; steps: number | null; exercise_min: number | null; distance_km: number | null; synced_at: string }>;
+  plan: { plan: "rest" | "workout" | "unsure" | null; dismissed: boolean } | null;
+  weights: Array<{ weight_kg: number; local_date: string; source: string }>;
+  integrations: Array<{ provider: "apple_health" | "garmin"; status: string; last_success_at: string | null; error: boolean }>;
   completed: boolean;
   loggedDates: string[];
   streak: number;

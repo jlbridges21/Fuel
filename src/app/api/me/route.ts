@@ -6,15 +6,17 @@ import { integrations, serverEnv } from "@/lib/env";
 
 export const GET = handler(async () => {
   const { profile, supabase } = await requireUser();
-  const [health, goals, ai] = await Promise.all([
+  const [health, goals, ai, activitySettings] = await Promise.all([
     supabase.from("user_health_profiles").select("*").maybeSingle(),
     supabase.from("nutrition_goals").select("*").order("effective_from", { ascending: true }),
     aiAvailability().catch(() => null),
+    supabase.from("activity_settings").select("*").order("effective_from"),
   ]);
   return ok({
     profile,
     health: health.data ?? null,
     goals: check(goals),
+    activitySettings: activitySettings.data ?? [],
     ai: ai ?? { features: {}, budgetBlocked: false, maxPhotos: 3, maxRecordingSeconds: 60 },
     integrations: {
       push: integrations.push,
@@ -33,6 +35,10 @@ const preferencesSchema = z
     installDismissed: z.boolean(),
     lastLogMethod: z.string().max(20),
     notificationsIntroSeen: z.boolean(),
+    healthScore: z.boolean(),
+    workoutCheckin: z.boolean(),
+    weightCard: z.boolean(),
+    connectCardDismissed: z.boolean(),
   })
   .partial();
 

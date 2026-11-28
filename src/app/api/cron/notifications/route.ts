@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import * as webpush from "web-push";
 import { logAppError } from "@/lib/api";
+import { syncGarmin } from "@/lib/health/garmin";
 import { isAuthorizedCron } from "@/lib/cron";
 import { integrations, serverEnv } from "@/lib/env";
 import { dueOccurrence, NOTIFICATION_TEXT, type PrefRow } from "@/lib/notifications";
@@ -15,7 +16,8 @@ export const maxDuration = 60;
  */
 export async function GET(req: Request) {
   if (!isAuthorizedCron(req)) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
-  if (!integrations.push) return NextResponse.json({ ok: true, skipped: "push not configured" });
+  const garmin = await backgroundGarminSync();
+  if (!integrations.push) return NextResponse.json({ ok: true, garmin, skipped: "push not configured" });
   webpush.setVapidDetails(serverEnv.vapidSubject, serverEnv.vapidPublic!, serverEnv.vapidPrivate!);
   const admin = createAdminClient();
   await admin.from("maintenance_runs").upsert({ job: "notifications", last_run_at: new Date().toISOString() });
@@ -64,6 +66,23 @@ export async function GET(req: Request) {
     if (anyOk) sent++;
     else await admin.from("notification_delivery_log").update({ status: "failed" }).match({ user_id: p.user_id, kind: p.kind, occurrence_key: occurrence });
   }
-  return NextResponse.json({ ok: true, sent });
+  return NextResponse.json({ ok: true, sent, garmin });
+}
+
+/** Piggybacks on this 5-minute job: refresh Garmin data at most every 3 hours per user (free, no AI). */
+async function backgroundGarminSync() {
+  const admin = createAdminClient();
+  const cutoff = new Date(Date.now() - 3 * 3_600_000).toISOString();
+  const { data } = await admin.from("health_integrations").select("user_id, last_attempt_at").eq("provider", "garmin").eq("status", "connected").or(`last_attempt_at.is.null,last_attempt_at.lt.${cutoff}`).limit(3);
+  let synced = 0;
+  for (const i of data ?? []) {
+    try {
+      await syncGarmin(i.user_id, 2);
+      synced++;
+    } catch {
+      /* logged in syncGarmin */
+    }
+  }
+  return synced;
 }
 export const POST = GET;

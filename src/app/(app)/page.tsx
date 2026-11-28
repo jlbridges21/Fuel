@@ -1,5 +1,5 @@
 "use client";
-import { CheckCircle2, Circle, Dumbbell, Flame } from "lucide-react";
+import { CheckCircle2, Circle, Flame } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useMemo, useState } from "react";
@@ -15,7 +15,9 @@ import { api, errorMessage } from "@/lib/client/api";
 import { useDay, useMe, useRefreshNutrition, useSelectedDate } from "@/lib/client/hooks";
 import { prettyDate } from "@/lib/dates";
 import { dailyTotals } from "@/lib/nutrition/calc";
-import { exerciseAdjustment, goalForDate, targetsForDate } from "@/lib/nutrition/goals";
+import { targetsForDate } from "@/lib/nutrition/goals";
+import { ActivityCard, HealthScoreCard, WeightCard } from "@/components/home/health-cards";
+import { useAdjustment } from "@/lib/client/use-adjustment";
 
 function greeting() {
   const h = new Date().getHours();
@@ -33,9 +35,7 @@ export default function HomePage() {
   const totals = useMemo(() => dailyTotals(day.data?.entries ?? []), [day.data?.entries]);
   const goals = me.data?.goals ?? [];
   const targets = date ? targetsForDate(goals, date) : null;
-  const goal = date ? goalForDate(goals, date) : null;
-  const exerciseCals = (day.data?.exercise ?? []).reduce((s, x) => s + (Number(x.calories) || 0), 0);
-  const bonus = exerciseAdjustment(Boolean(goal?.exercise_adjust_enabled), exerciseCals);
+  const adjustment = useAdjustment(me.data, day.data, date);
   const mode = me.data?.profile.preferences?.calorieDisplay ?? "remaining";
   const loggedDates = useMemo(() => new Set(day.data?.loggedDates ?? []), [day.data?.loggedDates]);
   const today = day.data?.today ?? date ?? "";
@@ -91,26 +91,8 @@ export default function HomePage() {
                 Set your daily targets to see what&apos;s remaining →
               </Link>
             )}
-            <CalorieCard totals={totals} target={targets?.calories ?? null} exerciseBonus={bonus} mode={mode} />
-            <MacroCards totals={totals} targets={targets} mode={mode} />
-            <NutritionDetails totals={totals} targets={targets} />
-            <WaterCard date={date} water={day.data?.water ?? []} targetMl={targets?.water_ml ?? null} />
-
-            {(day.data?.exercise.length ?? 0) > 0 && (
-              <Link href="/progress?tab=exercise" className="block">
-                <Card className="flex items-center gap-3 p-4">
-                  <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-success/10 text-success">
-                    <Dumbbell className="h-5 w-5" />
-                  </span>
-                  <div className="flex-1">
-                    <div className="text-[15px] font-semibold">Exercise</div>
-                    <div className="text-[13px] text-fg-muted">
-                      {day.data!.exercise.length} {day.data!.exercise.length === 1 ? "activity" : "activities"} · ~{Math.round(exerciseCals)} cal (estimate)
-                    </div>
-                  </div>
-                </Card>
-              </Link>
-            )}
+            <CalorieCard totals={totals} target={targets?.calories ?? null} adjustment={adjustment} mode={mode} />
+            <MacroCards totals={totals} targets={adjustment ? adjustment.adjusted : targets} mode={mode} />
 
             <InstallCard />
 
@@ -135,6 +117,14 @@ export default function HomePage() {
               )}
             </div>
             {day.data && day.data.entries.length > 0 ? <FoodFeed entries={day.data.entries} timeZone={tz!} date={date} today={today} /> : <EmptyFeed onLog={() => setLogOpen(true)} />}
+
+            <div className="space-y-3 pt-2">
+              {day.data && <ActivityCard me={me.data} day={day.data} date={date} today={today} adjustment={adjustment} />}
+              <WaterCard date={date} water={day.data?.water ?? []} targetMl={targets?.water_ml ?? null} />
+              {date === today && me.data.profile.preferences.healthScore !== false && <HealthScoreCard />}
+              {date === today && me.data.profile.preferences.weightCard !== false && day.data && <WeightCard me={me.data} day={day.data} />}
+              <NutritionDetails totals={totals} targets={targets} />
+            </div>
           </>
         )}
       </div>

@@ -3,13 +3,16 @@ import { ChevronDown, Info } from "lucide-react";
 import { useState } from "react";
 import { Card, cn } from "@/components/ui/primitives";
 import { ProgressBar, ProgressRing } from "@/components/ui/rings";
+import { openSheet } from "@/components/health/sheet-bus";
+import type { Adjustment } from "@/lib/activity/adjust";
 import { fmt, type Totals } from "@/lib/nutrition/calc";
 import type { DayTargets } from "@/lib/nutrition/goals";
 import type { NutrientKey } from "@/lib/nutrition/types";
 
-export function CalorieCard({ totals, target, exerciseBonus, mode }: { totals: Totals; target: number | null; exerciseBonus: number; mode: "remaining" | "consumed" }) {
+export function CalorieCard({ totals, target, adjustment, mode }: { totals: Totals; target: number | null; adjustment: Adjustment | null; mode: "remaining" | "consumed" }) {
   const consumed = totals.calories ?? 0;
-  const goal = target !== null ? target + exerciseBonus : null;
+  const bonus = adjustment?.total ?? 0;
+  const goal = target !== null ? target + bonus : null;
   const remaining = goal !== null ? goal - consumed : null;
   const over = remaining !== null && remaining < 0;
   const big = mode === "remaining" && remaining !== null ? Math.abs(remaining) : consumed;
@@ -24,8 +27,12 @@ export function CalorieCard({ totals, target, exerciseBonus, mode }: { totals: T
         <div className={cn("mt-1 text-[15px] font-medium", over ? "text-warning" : "text-fg-muted")}>{label}</div>
         <div className="mt-2 text-[13px] text-fg-subtle tabular">
           {Math.round(consumed).toLocaleString()} {goal !== null ? `of ${Math.round(goal).toLocaleString()}` : ""} cal eaten
-          {exerciseBonus > 0 && <span className="text-success"> · +{exerciseBonus} exercise</span>}
         </div>
+        {bonus > 0 && (
+          <button onClick={() => openSheet({ kind: "adjustment" })} className="mt-1.5 inline-flex items-center gap-1 rounded-full bg-success/10 px-2.5 py-1 text-[12px] font-semibold text-success">
+            Includes +{bonus} activity kcal{adjustment?.provisional ? " (planned)" : ""}
+          </button>
+        )}
         {totals.incomplete.includes("calories") && (
           <div className="mt-1 flex items-center gap-1 text-[11px] text-fg-subtle">
             <Info className="h-3 w-3" /> Some items have unknown calories
@@ -53,7 +60,7 @@ const MACROS: Array<{ key: "protein_g" | "carbs_g" | "fat_g"; label: string; col
   { key: "fat_g", label: "Fat", color: "var(--fat)" },
 ];
 
-export function MacroCards({ totals, targets, mode }: { totals: Totals; targets: DayTargets | null; mode: "remaining" | "consumed" }) {
+export function MacroCards({ totals, targets, mode }: { totals: Totals; targets: Pick<DayTargets, "protein_g" | "carbs_g" | "fat_g"> | null; mode: "remaining" | "consumed" }) {
   return (
     <div className="grid grid-cols-3 gap-3">
       {MACROS.map((m) => {

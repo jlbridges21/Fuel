@@ -261,4 +261,77 @@ begin
   raise notice 'PASS: photo expiry preserves meal, ingredients and nutrition';
 end $$;
 
+-- ================================================================ health & activity (migration 2)
+reset role;
+insert into public.approved_emails (email) values ('dave@example.com');
+insert into auth.users (id, email, email_confirmed_at) values ('33333333-3333-3333-3333-333333333333', 'dave@example.com', now());
+
+-- Service role ingest: idempotent and out-of-order safe.
+do $$
+declare r text;
+begin
+  r := public.upsert_daily_activity('11111111-1111-1111-1111-111111111111', 'garmin', '{"local_date":"2026-11-27","active_kcal":250,"snapshot_at":"2026-11-27T10:00:00Z"}');
+  r := public.upsert_daily_activity('11111111-1111-1111-1111-111111111111', 'garmin', '{"local_date":"2026-11-27","active_kcal":400,"snapshot_at":"2026-11-27T14:00:00Z"}');
+  r := public.upsert_daily_activity('11111111-1111-1111-1111-111111111111', 'garmin', '{"local_date":"2026-11-27","active_kcal":650,"snapshot_at":"2026-11-27T20:00:00Z"}');
+  if (select active_kcal from public.daily_activity where user_id = '11111111-1111-1111-1111-111111111111' and local_date = '2026-11-27') <> 650 then raise exception 'FAIL: repeated syncs did not replace'; end if;
+  if (select count(*) from public.daily_activity) <> 1 then raise exception 'FAIL: duplicate activity rows'; end if;
+  r := public.upsert_daily_activity('11111111-1111-1111-1111-111111111111', 'garmin', '{"local_date":"2026-11-27","active_kcal":250,"snapshot_at":"2026-11-27T10:00:00Z"}');
+  if r <> 'stale_ignored' or (select active_kcal from public.daily_activity where local_date = '2026-11-27') <> 650 then raise exception 'FAIL: older snapshot overwrote newer'; end if;
+  -- A second source is stored separately (never summed).
+  r := public.upsert_daily_activity('11111111-1111-1111-1111-111111111111', 'apple_health', '{"local_date":"2026-11-27","active_kcal":640,"snapshot_at":"2026-11-27T20:00:00Z"}');
+  if (select count(*) from public.daily_activity) <> 2 then raise exception 'FAIL: sources not kept separate'; end if;
+  insert into public.health_integrations (user_id, provider, method, status, encrypted_credentials) values ('11111111-1111-1111-1111-111111111111', 'garmin', 'personal_api', 'connected', 'v1.secret');
+  insert into public.health_pairing_codes (user_id, code_hash, expires_at) values ('11111111-1111-1111-1111-111111111111', 'abc', now() + interval '10 minutes');
+  raise notice 'PASS: activity sync is idempotent, order-safe and per-source';
+end $$;
+
+set role authenticated;
+do $$ begin perform set_config('request.jwt.claims', '{"sub":"33333333-3333-3333-3333-333333333333","role":"authenticated"}', false); end $$;
+do $$ begin
+  if (select count(*) from public.daily_activity) <> 0 then raise exception 'FAIL: Dave sees Alice activity'; end if;
+  if (select count(*) from public.health_integrations) <> 0 or (select count(*) from public.health_pairing_codes) <> 0 or (select count(*) from public.health_sync_credentials) <> 0 then raise exception 'FAIL: integration secrets visible'; end if;
+  begin
+    insert into public.daily_activity (user_id, source, local_date, active_kcal, snapshot_at) values ('11111111-1111-1111-1111-111111111111', 'garmin', '2026-11-28', 9999, now());
+    raise exception 'FAIL: user wrote activity into another account';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    insert into public.daily_activity (user_id, source, local_date, active_kcal, snapshot_at) values ('33333333-3333-3333-3333-333333333333', 'garmin', '2026-11-28', 9999, now());
+    raise exception 'FAIL: user wrote activity directly (must go through sync)';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    perform public.upsert_daily_activity('11111111-1111-1111-1111-111111111111', 'garmin', '{"local_date":"2026-11-28","active_kcal":1,"snapshot_at":"2026-11-28T10:00:00Z"}');
+    raise exception 'FAIL: user called upsert_daily_activity';
+  exception when insufficient_privilege then null;
+  end;
+  raise notice 'PASS: activity & integration data isolated; only the server can write imported activity';
+end $$;
+
+-- Own settings/plans/templates/workouts work; others' are invisible.
+insert into public.activity_settings (user_id, effective_from, mode) values ('33333333-3333-3333-3333-333333333333', '2026-11-01', 'manual');
+insert into public.daily_activity_plans (user_id, local_date, plan) values ('33333333-3333-3333-3333-333333333333', '2026-11-27', 'rest');
+insert into public.workout_templates (user_id, name, activity) values ('33333333-3333-3333-3333-333333333333', 'Easy run', 'running');
+insert into public.exercise_entries (user_id, activity, status, logged_at, local_date) values ('33333333-3333-3333-3333-333333333333', 'hiit', 'planned', now(), '2026-11-27');
+do $$ begin
+  begin
+    insert into public.activity_settings (user_id, effective_from, mode) values ('11111111-1111-1111-1111-111111111111', '2026-11-01', 'manual');
+    raise exception 'FAIL: wrote another user''s settings';
+  exception when insufficient_privilege then null;
+  end;
+  raise notice 'PASS: settings, plans, templates and workouts are per-user';
+end $$;
+
+reset role;
+set role authenticated;
+do $$ begin perform set_config('request.jwt.claims', '{"sub":"11111111-1111-1111-1111-111111111111","role":"authenticated"}', false); end $$;
+do $$ begin
+  if (select count(*) from public.workout_templates) <> 0 or (select count(*) from public.daily_activity_plans) <> 0 or (select count(*) from public.exercise_entries where activity = 'hiit') <> 0 then raise exception 'FAIL: Alice sees Dave data'; end if;
+  if (select count(*) from public.daily_activity) <> 2 then raise exception 'FAIL: Alice cannot read own activity'; end if;
+  delete from public.daily_activity where source = 'apple_health';
+  if (select count(*) from public.daily_activity) <> 1 then raise exception 'FAIL: user cannot delete own imported data'; end if;
+  raise notice 'PASS: users can read and delete their own imported activity';
+end $$;
+reset role;
+
 \echo 'ALL DATABASE TESTS PASSED'

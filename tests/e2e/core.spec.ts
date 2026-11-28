@@ -146,11 +146,11 @@ test.describe.serial("Fuel core workflows", () => {
     await page.goto("/progress");
     await expect(page.getByText(/Daily calories/)).toBeVisible();
     await page.screenshot({ path: `${SHOTS}/progress.png`, fullPage: true });
-    await page.getByRole("radio", { name: "Body" }).click();
-    await page.getByRole("button", { name: "Log weight" }).click();
-    await page.getByLabel(/Weight \(lb\)/).fill("179.4");
-    await page.getByRole("button", { name: "Save" }).click();
-    await expect(page.getByText(/History \(\d+\)/)).toBeVisible();
+    await page.getByRole("radio", { name: "Weight" }).click();
+    await page.getByRole("button", { name: "Weigh in" }).first().click();
+    await page.getByLabel("Weight in lb").fill("179.4");
+    await page.getByRole("button", { name: "Save weigh-in" }).click();
+    await expect(page.getByText(/Saved 179.4 lb/)).toBeVisible();
   });
 
   test("coach answers using the user's data", async ({ page }) => {
