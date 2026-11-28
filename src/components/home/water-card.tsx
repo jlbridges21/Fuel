@@ -1,23 +1,73 @@
 "use client";
 import { Droplets, Minus, Plus, Trash2 } from "lucide-react";
+import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { toast } from "sonner";
 import { Button, Card, Input } from "@/components/ui/primitives";
 import { ProgressBar } from "@/components/ui/rings";
 import { Sheet } from "@/components/ui/sheet";
 import { api, errorMessage, haptic } from "@/lib/client/api";
-import { useMe, useRefreshNutrition } from "@/lib/client/hooks";
+import { useMe, useRefreshNutrition, type DayResponse } from "@/lib/client/hooks";
 import { formatTime } from "@/lib/dates";
 import { flOzToMl, formatWater, mlToFlOz } from "@/lib/nutrition/units";
 
+type WaterEntry = { id: string; amount_ml: number; logged_at: string };
+
+/** Saves still in flight: temp id → promise of the real id (so "−" on a just-added glass works). */
+const pendingWater = new Map<string, Promise<string | null>>();
+
+/**
+ * Optimistic water logging: the Home card updates the instant you tap, the
+ * request runs in the background, and a failure rolls the change back.
+ */
+function useWaterCache() {
+  const qc = useQueryClient();
+  const edit = (date: string, fn: (w: WaterEntry[]) => WaterEntry[]) => {
+    void qc.cancelQueries({ queryKey: ["day", date] });
+    qc.setQueryData<DayResponse>(["day", date], (d) => (d ? { ...d, water: fn(d.water) } : d));
+  };
+  // Water feeds the Health Score; the day itself is already correct in the cache.
+  const settle = () => qc.invalidateQueries({ queryKey: ["health-score"] });
+  return { edit, settle };
+}
+
 export function useAddWater() {
-  const refresh = useRefreshNutrition();
+  const { edit, settle } = useWaterCache();
   return async (amount_ml: number, local_date: string) => {
+    const tempId = `temp-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+    haptic("success");
+    edit(local_date, (w) => [...w, { id: tempId, amount_ml, logged_at: new Date().toISOString() }]);
+    const saving = api<{ water: WaterEntry }>("/api/water", { method: "POST", json: { amount_ml, local_date } }).then(
+      (r) => {
+        edit(local_date, (w) => w.map((x) => (x.id === tempId ? { ...r.water, amount_ml: Number(r.water.amount_ml) } : x)));
+        settle();
+        return r.water.id;
+      },
+      (e) => {
+        edit(local_date, (w) => w.filter((x) => x.id !== tempId));
+        toast.error(errorMessage(e));
+        return null;
+      },
+    );
+    pendingWater.set(tempId, saving);
+    void saving.finally(() => pendingWater.delete(tempId));
+  };
+}
+
+export function useRemoveWater() {
+  const { edit, settle } = useWaterCache();
+  return async (entry: WaterEntry, local_date: string) => {
+    haptic("light");
+    edit(local_date, (w) => w.filter((x) => x.id !== entry.id));
+    // If it's still being saved, wait for the real id before deleting.
+    const id = entry.id.startsWith("temp-") ? await (pendingWater.get(entry.id) ?? Promise.resolve(null)) : entry.id;
+    if (!id) return;
+    edit(local_date, (w) => w.filter((x) => x.id !== id)); // the save may have swapped the temp row back in
     try {
-      await api("/api/water", { method: "POST", json: { amount_ml, local_date } });
-      haptic("success");
-      refresh();
+      await api(`/api/water/${id}`, { method: "DELETE" });
+      settle();
     } catch (e) {
+      edit(local_date, (w) => [...w, entry].sort((a, b) => a.logged_at.localeCompare(b.logged_at)));
       toast.error(errorMessage(e));
     }
   };
@@ -37,8 +87,8 @@ export function WaterQuickAdd({ date, onDone }: { date: string; onDone?: () => v
             key={p.label}
             variant="secondary"
             size="lg"
-            onClick={async () => {
-              await add(p.ml, date);
+              onClick={() => {
+              void add(p.ml, date);
               onDone?.();
             }}
           >
@@ -54,7 +104,7 @@ export function WaterQuickAdd({ date, onDone }: { date: string; onDone?: () => v
           if (!(n > 0)) return;
           const ml = units === "imperial" ? flOzToMl(n) : n;
           if (ml > 5000) return toast.error("That's more than 5 liters at once.");
-          await add(ml, date);
+          void add(ml, date);
           setCustom("");
           onDone?.();
         }}
@@ -73,20 +123,14 @@ export function WaterCard({ date, water, targetMl }: { date: string; water: Arra
   const units = me.data?.profile.units ?? "imperial";
   const tz = me.data?.profile.timezone ?? "UTC";
   const add = useAddWater();
-  const refresh = useRefreshNutrition();
+  const remove = useRemoveWater();
   const [open, setOpen] = useState(false);
   const total = water.reduce((s, w) => s + w.amount_ml, 0);
   const step = units === "imperial" ? flOzToMl(8) : 250;
 
-  const removeLast = async () => {
+  const removeLast = () => {
     const last = water[water.length - 1];
-    if (!last) return;
-    try {
-      await api(`/api/water/${last.id}`, { method: "DELETE" });
-      refresh();
-    } catch (e) {
-      toast.error(errorMessage(e));
-    }
+    if (last) void remove(last, date);
   };
 
   return (
@@ -116,7 +160,7 @@ export function WaterCard({ date, water, targetMl }: { date: string; water: Arra
         {water.length > 0 && (
           <div className="mt-4 divide-y divide-line rounded-2xl border border-line">
             {water.map((w) => (
-              <WaterRow key={w.id} w={w} units={units} tz={tz} />
+              <WaterRow key={w.id} w={w} units={units} tz={tz} date={date} />
             ))}
           </div>
         )}
@@ -125,8 +169,9 @@ export function WaterCard({ date, water, targetMl }: { date: string; water: Arra
   );
 }
 
-function WaterRow({ w, units, tz }: { w: { id: string; amount_ml: number; logged_at: string }; units: "imperial" | "metric"; tz: string }) {
+function WaterRow({ w, units, tz, date }: { w: WaterEntry; units: "imperial" | "metric"; tz: string; date: string }) {
   const refresh = useRefreshNutrition();
+  const remove = useRemoveWater();
   const [editing, setEditing] = useState(false);
   const [val, setVal] = useState(String(Math.round(units === "imperial" ? mlToFlOz(w.amount_ml) : w.amount_ml)));
   const save = async () => {
@@ -158,14 +203,7 @@ function WaterRow({ w, units, tz }: { w: { id: string; amount_ml: number; logged
       <button
         aria-label="Delete water entry"
         className="rounded-full p-2 text-fg-subtle hover:bg-muted"
-        onClick={async () => {
-          try {
-            await api(`/api/water/${w.id}`, { method: "DELETE" });
-            refresh();
-          } catch (e) {
-            toast.error(errorMessage(e));
-          }
-        }}
+        onClick={() => void remove(w, date)}
       >
         <Trash2 className="h-4 w-4" />
       </button>
