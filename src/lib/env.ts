@@ -52,7 +52,11 @@ export const serverEnv = {
     return read("VAPID_PRIVATE_KEY");
   },
   get vapidSubject() {
-    return read("VAPID_SUBJECT") ?? "mailto:admin@example.com";
+    // web-push (and Apple) require a mailto: or https: URL; accept a bare email too.
+    const v = read("VAPID_SUBJECT");
+    if (!v) return "mailto:admin@example.com";
+    if (/^(mailto:|https:\/\/)/i.test(v)) return v;
+    return v.includes("@") ? `mailto:${v}` : "mailto:admin@example.com";
   },
   get monthlyBudgetDefault() {
     const n = Number(read("MONTHLY_AI_BUDGET_USD") ?? "2");

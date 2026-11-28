@@ -1,6 +1,6 @@
 "use client";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { BellRing, Info } from "lucide-react";
+import { BellRing, Info, Send } from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { InstallSteps } from "@/components/home/install-card";
@@ -25,6 +25,20 @@ function urlBase64ToUint8Array(base64: string) {
 
 const DAY = ["S", "M", "T", "W", "T", "F", "S"];
 
+/** navigator.serviceWorker.ready never settles if no worker is registered; don't hang the UI on it. */
+async function swReady(ms = 4000): Promise<ServiceWorkerRegistration> {
+  const reg = await Promise.race([navigator.serviceWorker.ready, new Promise<null>((r) => setTimeout(() => r(null), ms))]);
+  if (!reg) throw new Error("Fuel's background service isn't running. Close and reopen the app, then try again.");
+  return reg;
+}
+
+interface TestResult {
+  device: string;
+  ok: boolean;
+  reason?: string;
+  thisDevice: boolean;
+}
+
 export default function NotificationsPage() {
   const me = useMe();
   const qc = useQueryClient();
@@ -32,6 +46,10 @@ export default function NotificationsPage() {
   const [prefs, setPrefs] = useState<Pref[] | null>(null);
   const [support, setSupport] = useState<"ok" | "needs-install" | "unsupported" | "denied">("ok");
   const [busy, setBusy] = useState(false);
+  const [testing, setTesting] = useState(false);
+  const [testResults, setTestResults] = useState<TestResult[] | null>(null);
+  // This device's push endpoint: undefined = still checking, null = not subscribed here.
+  const [deviceEndpoint, setDeviceEndpoint] = useState<string | null | undefined>(undefined);
   const vapid = me.data?.integrations.vapidPublicKey;
 
   useEffect(() => {
@@ -44,6 +62,29 @@ export default function NotificationsPage() {
     else if (Notification.permission === "denied") setSupport("denied");
   }, []);
 
+  // Check this device's own subscription and re-send it to the server. iOS can
+  // silently rotate push endpoints; re-syncing keeps reminders reaching the phone.
+  useEffect(() => {
+    if (!("serviceWorker" in navigator) || !("PushManager" in window)) return setDeviceEndpoint(null);
+    let cancelled = false;
+    (async () => {
+      try {
+        const reg = await swReady();
+        const sub = await reg.pushManager.getSubscription();
+        if (sub && Notification.permission === "granted") {
+          await api("/api/push", { method: "POST", json: sub.toJSON() });
+          qc.invalidateQueries({ queryKey: ["notif"] });
+        }
+        if (!cancelled) setDeviceEndpoint(sub?.endpoint ?? null);
+      } catch {
+        if (!cancelled) setDeviceEndpoint(null);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [qc]);
+
   const enable = async () => {
     if (!vapid) return;
     setBusy(true);
@@ -53,9 +94,11 @@ export default function NotificationsPage() {
         setSupport(perm === "denied" ? "denied" : "ok");
         throw new Error("Notifications weren't allowed.");
       }
-      const reg = await navigator.serviceWorker.ready;
+      const reg = await swReady();
       const sub = (await reg.pushManager.getSubscription()) ?? (await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: urlBase64ToUint8Array(vapid) }));
       await api("/api/push", { method: "POST", json: sub.toJSON() });
+      setDeviceEndpoint(sub.endpoint);
+      setTestResults(null);
       qc.invalidateQueries({ queryKey: ["notif"] });
       toast.success("Reminders enabled on this device");
     } catch (e) {
@@ -66,15 +109,39 @@ export default function NotificationsPage() {
 
   const disable = async () => {
     try {
-      const reg = await navigator.serviceWorker.ready;
+      const reg = await swReady();
       const sub = await reg.pushManager.getSubscription();
-      await api("/api/push", { method: "DELETE", json: { endpoint: sub?.endpoint } });
-      await sub?.unsubscribe();
+      if (!sub) return;
+      await api("/api/push", { method: "DELETE", json: { endpoint: sub.endpoint } });
+      await sub.unsubscribe();
+      setDeviceEndpoint(null);
+      setTestResults(null);
       qc.invalidateQueries({ queryKey: ["notif"] });
     } catch (e) {
       toast.error(errorMessage(e));
     }
   };
+
+  const sendTest = async () => {
+    setTesting(true);
+    setTestResults(null);
+    try {
+      const r = await api<{ results: TestResult[] }>("/api/push/test", { method: "POST", json: { endpoint: deviceEndpoint ?? undefined } });
+      setTestResults(r.results);
+      const okCount = r.results.filter((x) => x.ok).length;
+      if (okCount === r.results.length) toast.success(okCount === 1 ? "Test sent. It should appear in a few seconds." : `Test sent to ${okCount} devices.`);
+      else if (okCount) toast.warning(`Sent to ${okCount} of ${r.results.length} devices.`);
+      else toast.error("The test couldn't be delivered.");
+      qc.invalidateQueries({ queryKey: ["notif"] });
+    } catch (e) {
+      toast.error(errorMessage(e));
+    }
+    setTesting(false);
+  };
+
+  // On this device, trust the browser's own subscription once we've checked it.
+  const onHere = deviceEndpoint === undefined ? Boolean(q.data?.subscribed) : Boolean(deviceEndpoint);
+  const elsewhereOnly = deviceEndpoint === null && Boolean(q.data?.subscribed);
 
   const save = async (next: Pref[]) => {
     setPrefs(next);
@@ -103,20 +170,39 @@ export default function NotificationsPage() {
         ) : support === "denied" ? (
           <Card className="p-4 text-sm text-fg-muted">Notifications are blocked. Enable them in Settings → Notifications → Fuel, then return here.</Card>
         ) : (
-          <Card className="flex items-center gap-3 p-4">
-            <BellRing className="h-6 w-6 text-primary" />
-            <div className="flex-1">
-              <div className="font-semibold">{q.data?.subscribed ? "Reminders are on" : "Get gentle reminders"}</div>
-              <div className="text-xs text-fg-muted">Notifications never show your nutrition numbers.</div>
+          <Card className="p-4">
+            <div className="flex items-center gap-3">
+              <BellRing className="h-6 w-6 shrink-0 text-primary" />
+              <div className="min-w-0 flex-1">
+                <div className="font-semibold">{onHere ? "Reminders are on" : elsewhereOnly ? "Reminders are on for another device" : "Get gentle reminders"}</div>
+                <div className="text-xs text-fg-muted">Notifications never show your nutrition numbers.</div>
+              </div>
+              {onHere ? (
+                <Button size="sm" variant="secondary" onClick={disable}>
+                  Turn off
+                </Button>
+              ) : (
+                <Button size="sm" onClick={enable} loading={busy}>
+                  {elsewhereOnly ? "Enable here" : "Enable"}
+                </Button>
+              )}
             </div>
-            {q.data?.subscribed ? (
-              <Button size="sm" variant="secondary" onClick={disable}>
-                Turn off
-              </Button>
-            ) : (
-              <Button size="sm" onClick={enable} loading={busy}>
-                Enable
-              </Button>
+            {q.data?.subscribed && (
+              <div className="mt-3 border-t border-line pt-3">
+                <Button size="sm" variant="secondary" className="w-full" onClick={sendTest} loading={testing} data-testid="test-push">
+                  <Send className="h-4 w-4" /> Send test notification
+                </Button>
+                {testResults && (
+                  <ul className="mt-2 space-y-1 text-xs" data-testid="test-push-results">
+                    {testResults.map((r, i) => (
+                      <li key={i} className={r.ok ? "text-success" : "text-danger"}>
+                        {r.ok ? "✓" : "✕"} {r.device}
+                        {r.thisDevice ? " (this device)" : ""} — {r.ok ? "sent. If nothing appears, check Settings → Notifications → Fuel and Focus mode." : r.reason}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
             )}
           </Card>
         )}
@@ -131,8 +217,8 @@ export default function NotificationsPage() {
                     <Switch checked={p.enabled} label={NOTIFICATION_DEFAULTS[p.kind].label} onChange={(v) => save(prefs.map((x, i) => (i === idx ? { ...x, enabled: v } : x)))} />
                   </div>
                   {p.enabled && (
-                    <div className="flex items-center gap-2">
-                      <Input type="time" className="h-9 w-32" value={p.time_local} onChange={(e) => e.target.value && save(prefs.map((x, i) => (i === idx ? { ...x, time_local: e.target.value } : x)))} aria-label="Time" />
+                    <div className="flex flex-wrap items-center gap-2">
+                      <Input type="time" className="h-9 w-36" value={p.time_local} onChange={(e) => e.target.value && save(prefs.map((x, i) => (i === idx ? { ...x, time_local: e.target.value } : x)))} aria-label="Time" />
                       <div className="flex gap-1">
                         {DAY.map((d, di) => (
                           <button
