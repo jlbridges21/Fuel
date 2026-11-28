@@ -35,7 +35,7 @@ const payloadSchema = z.object({
 
 /**
  * Health sync endpoint. Authenticated ONLY by a restricted sync token
- * (Authorization: Bearer fhs_…). The user is resolved from the token; any
+ * (Authorization: Bearer fhs_…, or a "key" field in the JSON body). The user is resolved from the token; any
  * user id in the payload is ignored. Token can only write activity data.
  */
 export const POST = handler(async (req: Request) => {
@@ -43,7 +43,9 @@ export const POST = handler(async (req: Request) => {
   // the upload, iOS Shortcuts reports "The network connection was lost"
   // instead of showing our error message.
   const text = await req.text();
-  const token = extractSyncToken(req.headers.get("authorization"));
+  // The key may come in the Authorization header or as a "key" field in the
+  // JSON body (simpler in Shortcuts: no custom headers to mistype).
+  const token = extractSyncToken(req.headers.get("authorization")) ?? (text.length <= MAX_BYTES ? extractSyncToken(text) : null);
   if (!token) throw new HttpError(401, "unauthorized", "Missing or invalid Fuel sync key. Run setup again from Fuel → Integrations.");
   if (text.length > MAX_BYTES) throw new HttpError(413, "too_large", "Sync data too large.");
   const admin = createAdminClient();
