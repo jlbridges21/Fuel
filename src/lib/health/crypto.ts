@@ -42,6 +42,16 @@ export function newSyncToken(): string {
   return `fhs_${randomBytes(32).toString("base64url")}`;
 }
 
+/**
+ * Pull the sync token out of an Authorization header. Tolerant of what
+ * Shortcuts users end up typing: missing space after "Bearer", any case,
+ * stray quotes, or a trailing newline from the saved key file.
+ */
+export function extractSyncToken(header: string | null | undefined): string | null {
+  const m = (header ?? "").match(/fhs_[A-Za-z0-9_-]{30,}/);
+  return m ? m[0] : null;
+}
+
 const CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // no 0/O/1/I
 export function newPairingCode(): string {
   const bytes = randomBytes(8);

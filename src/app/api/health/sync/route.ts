@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { handler, HttpError, ok } from "@/lib/api";
 import { addDaysIso, isValidTimeZone, todayIn } from "@/lib/dates";
-import { sha256 } from "@/lib/health/crypto";
+import { extractSyncToken, sha256 } from "@/lib/health/crypto";
 import { dayRowSchema, ingest, type DayRow } from "@/lib/health/ingest";
 import { createAdminClient } from "@/lib/supabase/server";
 
@@ -39,9 +39,13 @@ const payloadSchema = z.object({
  * user id in the payload is ignored. Token can only write activity data.
  */
 export const POST = handler(async (req: Request) => {
-  const auth = req.headers.get("authorization") ?? "";
-  const token = auth.startsWith("Bearer ") ? auth.slice(7).trim() : "";
-  if (!/^fhs_[A-Za-z0-9_-]{30,}$/.test(token)) throw new HttpError(401, "unauthorized", "Missing or invalid Fuel sync key. Run setup again from Fuel → Integrations.");
+  // Read the body before any early rejection: if we answer without consuming
+  // the upload, iOS Shortcuts reports "The network connection was lost"
+  // instead of showing our error message.
+  const text = await req.text();
+  const token = extractSyncToken(req.headers.get("authorization"));
+  if (!token) throw new HttpError(401, "unauthorized", "Missing or invalid Fuel sync key. Run setup again from Fuel → Integrations.");
+  if (text.length > MAX_BYTES) throw new HttpError(413, "too_large", "Sync data too large.");
   const admin = createAdminClient();
   const { data: cred } = await admin.from("health_sync_credentials").select("id, user_id, integration_id, revoked_at").eq("token_hash", sha256(token)).maybeSingle();
   if (!cred || cred.revoked_at) throw new HttpError(401, "revoked", "This sync key was disconnected. Set up Apple Health again in Fuel.");
@@ -49,8 +53,6 @@ export const POST = handler(async (req: Request) => {
   const { count } = await admin.from("health_sync_logs").select("id", { count: "exact", head: true }).eq("integration_id", cred.integration_id).gte("created_at", new Date(Date.now() - 10 * 60_000).toISOString());
   if ((count ?? 0) >= 30) throw new HttpError(429, "rate_limited", "Syncing too often. Try again in a few minutes.");
 
-  const text = await req.text();
-  if (text.length > MAX_BYTES) throw new HttpError(413, "too_large", "Sync data too large.");
   let json: unknown;
   try {
     json = JSON.parse(text || "{}");

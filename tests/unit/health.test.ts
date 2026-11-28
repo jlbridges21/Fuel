@@ -237,3 +237,14 @@ describe("integrations helpers", async () => {
     expect(normalizePairingCode(code.toLowerCase().replace("-", " "))).toBe(code);
   });
 });
+
+describe("extractSyncToken", () => {
+  it("accepts the token however Shortcuts formats the header", async () => {
+    const { extractSyncToken, newSyncToken } = await import("@/lib/health/crypto");
+    const t = newSyncToken();
+    for (const h of [`Bearer ${t}`, `Bearer${t}`, `bearer ${t}\n`, `Bearer "${t}"`, `Bearer  ${t}\r\n`]) expect(extractSyncToken(h)).toBe(t);
+    expect(extractSyncToken("Bearer ")).toBeNull();
+    expect(extractSyncToken(null)).toBeNull();
+    expect(extractSyncToken("Bearer fhs_short")).toBeNull();
+  });
+});
