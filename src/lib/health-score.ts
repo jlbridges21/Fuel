@@ -6,7 +6,9 @@
  * Missing data is "not assessed" (excluded, weights renormalized), never zero.
  */
 
-export const SCORE_VERSION = "hs-1";
+import { bandedCalorieRatio } from "./nutrition/achievement";
+
+export const SCORE_VERSION = "hs-2";
 
 export const SCORE_WEIGHTS = {
   calories: 25,
@@ -34,6 +36,8 @@ export const MIN_COVERAGE = 0.45;
 
 export interface DayInput {
   date: string;
+  /** User objective; makes calorie alignment goal-aware (shared with the calendar achievement). */
+  goal?: string | null;
   status: "in_progress" | "complete" | "not_logged";
   totals: { calories: number | null; protein_g: number | null; carbs_g: number | null; fat_g: number | null; fiber_g: number | null; sat_fat_g: number | null; sodium_mg: number | null; fiberKnown: boolean };
   targets: { calories: number; protein_g: number; carbs_g: number; fat_g: number; fiber_g: number | null; water_ml: number | null; sat_fat_max_g: number | null; sodium_max_mg: number | null } | null;
@@ -117,7 +121,7 @@ export function scoreDay(d: DayInput): DayScore {
   const cal = d.totals.calories ?? 0;
   const calRatio = t.calories > 0 ? cal / t.calories : 0;
   if (inProgress && calRatio <= 1.05) comps.push(pending("calories", `${Math.round(cal).toLocaleString("en-US")} of ${Math.round(t.calories).toLocaleString("en-US")} kcal so far.`));
-  else comps.push(ok("calories", closeness(calRatio), calRatio > 1.05 ? `About ${Math.round((calRatio - 1) * 100)}% above your target.` : calRatio < 0.95 ? `About ${Math.round((1 - calRatio) * 100)}% below your target.` : "Close to your calorie target."));
+  else comps.push(ok("calories", closeness(d.goal !== undefined ? bandedCalorieRatio(calRatio, d.goal) : calRatio), calRatio > 1.05 ? `About ${Math.round((calRatio - 1) * 100)}% above your target.` : calRatio < 0.95 ? `About ${Math.round((1 - calRatio) * 100)}% below your target.` : "Close to your calorie target."));
 
   // Protein
   if (!t.protein_g) comps.push(na("protein", "No protein target."));

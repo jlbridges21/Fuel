@@ -24,6 +24,7 @@ export interface ProgressResponse {
   today: string;
   days: DayStat[];
   summary: RangeSummary;
+  goalDays: { met: number; assessed: number };
   weights: Array<{ date: string; weight_kg: number; trend: number }>;
   rawWeightCount: number;
   startWeight: number | null;
@@ -97,7 +98,7 @@ function ProgressInner() {
                   <Stat label="Avg protein" value={d.summary.avgProtein !== null ? `${Math.round(d.summary.avgProtein)}g` : "—"} sub={d.summary.proteinAdherence !== null ? `target hit ${Math.round(d.summary.proteinAdherence * 100)}% of days` : undefined} color="text-protein" />
                   <Stat label="Avg carbs" value={d.summary.avgCarbs !== null ? `${Math.round(d.summary.avgCarbs)}g` : "—"} color="text-carbs" />
                   <Stat label="Avg fat" value={d.summary.avgFat !== null ? `${Math.round(d.summary.avgFat)}g` : "—"} color="text-fat" />
-                  <Stat label="Calorie adherence" value={d.summary.calorieAdherence !== null ? `${Math.round(d.summary.calorieAdherence * 100)}%` : "—"} sub="days within ±10%" />
+                  <Stat label="Calorie goal met" value={d.goalDays.assessed ? `${d.goalDays.met} of ${d.goalDays.assessed}` : "—"} sub="completed days, goal-specific range" />
                   <Stat label="Avg water" value={d.summary.avgWater !== null ? (units === "imperial" ? `${Math.round(d.summary.avgWater / 29.57)} fl oz` : `${Math.round(d.summary.avgWater)} ml`) : "—"} color="text-water" />
                 </div>
 

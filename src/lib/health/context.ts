@@ -4,6 +4,7 @@ import type { Profile } from "../api";
 import { computeAdjustment, normalizeSettings, settingsForDate, type ActivitySettings, type Adjustment, type ImportedDay, type WorkoutForAdjust } from "../activity/adjust";
 import { addDaysIso, dateRange, todayIn } from "../dates";
 import { assessWeightTrend, scoreDay, type DayScore } from "../health-score";
+import { dayAchievement, type Achievement } from "../nutrition/achievement";
 import { targetsForDate, type GoalRow } from "../nutrition/goals";
 import { smoothWeights, trendSlope } from "../nutrition/trends";
 import { normalizeGoals } from "../progress";
@@ -90,7 +91,7 @@ export async function scoreRange(supabase: SupabaseClient, profile: Profile, sta
   const done = new Set((status.data ?? []).filter((s) => s.completed).map((s) => s.local_date));
   const wts = (weights.data ?? []).filter((w) => !w.excluded).map((w) => ({ date: w.local_date, weight_kg: Number(w.weight_kg) }));
 
-  const days: Array<DayScore & { adjustment: Adjustment | null }> = [];
+  const days: Array<DayScore & { adjustment: Adjustment | null; achievement: Achievement }> = [];
   for (const date of dateRange(start, end)) {
     const t = byDay.get(date);
     const base = targetsForDate(ctx.goals, date);
@@ -104,6 +105,7 @@ export async function scoreRange(supabase: SupabaseClient, profile: Profile, sta
     const wos = ctx.workouts.filter((w) => w.local_date === date && w.status !== "cancelled");
     const score = scoreDay({
       date,
+      goal: health?.goal ?? null,
       status: dayStatus === "in_progress" && !logged ? "in_progress" : (dayStatus as DayScore["status"]),
       totals: {
         calories: t?.calories ?? null,
@@ -134,7 +136,36 @@ export async function scoreRange(supabase: SupabaseClient, profile: Profile, sta
       workoutsCompleted: wos.filter((w) => w.status === "completed").length,
       weight: assessWeightTrend(health?.goal ?? null, slope === null ? null : slope * 7, slope !== null && sm.length >= 6),
     });
-    days.push({ ...score, adjustment: adj });
+    const achievement = dayAchievement({ date, today, goal: health?.goal, consumed: t?.calories ?? null, entries: t?.entries ?? 0, target: adj?.adjusted.calories ?? base?.calories ?? null, markedComplete: done.has(date) });
+    days.push({ ...score, adjustment: adj, achievement });
   }
   return { days, ctx };
+}
+
+/** Calendar achievement per date (lightweight: calories only). Future dates are omitted. */
+export async function achievementRange(supabase: SupabaseClient, profile: Profile, start: string, end: string): Promise<Record<string, Achievement>> {
+  const today = todayIn(profile.timezone);
+  const last = end > today ? today : end;
+  if (start > last) return {};
+  const [ctx, totals, status, health] = await Promise.all([
+    loadActivityContext(supabase, start, last),
+    supabase.from("food_entry_totals").select("local_date, calories").gte("local_date", start).lte("local_date", last).limit(10000),
+    supabase.from("daily_log_status").select("local_date, completed").gte("local_date", start).lte("local_date", last),
+    supabase.from("user_health_profiles").select("goal").maybeSingle(),
+  ]);
+  const cal = new Map<string, { kcal: number; n: number }>();
+  for (const r of totals.data ?? []) {
+    const c = cal.get(r.local_date) ?? { kcal: 0, n: 0 };
+    c.kcal += Number(r.calories ?? 0);
+    c.n++;
+    cal.set(r.local_date, c);
+  }
+  const done = new Set((status.data ?? []).filter((s) => s.completed).map((s) => s.local_date));
+  const out: Record<string, Achievement> = {};
+  for (const date of dateRange(start, last)) {
+    const base = targetsForDate(ctx.goals, date);
+    const adj = adjustmentFor(ctx, date);
+    out[date] = dayAchievement({ date, today, goal: health.data?.goal, consumed: cal.get(date)?.kcal ?? null, entries: cal.get(date)?.n ?? 0, target: adj?.adjusted.calories ?? base?.calories ?? null, markedComplete: done.has(date) });
+  }
+  return out;
 }

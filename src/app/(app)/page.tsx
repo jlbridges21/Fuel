@@ -11,8 +11,9 @@ import { WaterCard } from "@/components/home/water-card";
 import { WeekStrip } from "@/components/home/week-strip";
 import { LogSheet } from "@/components/log/log-sheet";
 import { Card, Skeleton } from "@/components/ui/primitives";
-import { api, errorMessage } from "@/lib/client/api";
-import { useDay, useMe, useRefreshNutrition, useSelectedDate } from "@/lib/client/hooks";
+import { useQueryClient } from "@tanstack/react-query";
+import { api, errorMessage, haptic } from "@/lib/client/api";
+import { useDay, useMe, useRefreshNutrition, useSelectedDate, type MeResponse } from "@/lib/client/hooks";
 import { prettyDate } from "@/lib/dates";
 import { dailyTotals } from "@/lib/nutrition/calc";
 import { targetsForDate } from "@/lib/nutrition/goals";
@@ -37,7 +38,17 @@ export default function HomePage() {
   const targets = date ? targetsForDate(goals, date) : null;
   const adjustment = useAdjustment(me.data, day.data, date);
   const mode = me.data?.profile.preferences?.calorieDisplay ?? "remaining";
-  const loggedDates = useMemo(() => new Set(day.data?.loggedDates ?? []), [day.data?.loggedDates]);
+  const qc = useQueryClient();
+  // Optimistic toggle; saved to the user's profile so it persists across sessions and devices.
+  const toggleMode = () => {
+    const next = mode === "remaining" ? "consumed" : "remaining";
+    haptic();
+    qc.setQueryData<MeResponse>(["me"], (old) => (old ? { ...old, profile: { ...old.profile, preferences: { ...old.profile.preferences, calorieDisplay: next } } } : old));
+    api("/api/me", { method: "PATCH", json: { preferences: { calorieDisplay: next } } }).catch(() => {
+      qc.invalidateQueries({ queryKey: ["me"] });
+      toast.error("Couldn't save your display preference.");
+    });
+  };
   const today = day.data?.today ?? date ?? "";
   const name = me.data?.profile.display_name?.split(" ")[0];
 
@@ -58,7 +69,7 @@ export default function HomePage() {
             </div>
           )}
         </div>
-        <WeekStrip date={date} today={today} loggedDates={loggedDates} onSelect={setDate} />
+        <WeekStrip date={date} today={today} onSelect={setDate} />
       </header>
 
       <div className="space-y-3 px-4 pt-2">
@@ -91,7 +102,7 @@ export default function HomePage() {
                 Set your daily targets to see what&apos;s remaining →
               </Link>
             )}
-            <CalorieCard totals={totals} target={targets?.calories ?? null} adjustment={adjustment} mode={mode} />
+            <CalorieCard totals={totals} target={targets?.calories ?? null} adjustment={adjustment} mode={mode} onToggle={toggleMode} />
             <MacroCards totals={totals} targets={adjustment ? adjustment.adjusted : targets} mode={mode} />
 
             <InstallCard />

@@ -144,6 +144,8 @@ export function useRefreshNutrition() {
     qc.invalidateQueries({ queryKey: ["day"] });
     qc.invalidateQueries({ queryKey: ["progress"] });
     qc.invalidateQueries({ queryKey: ["recent"] });
+    qc.invalidateQueries({ queryKey: ["achievements"] });
+    qc.invalidateQueries({ queryKey: ["health-score"] });
   }, [qc]);
 }
 

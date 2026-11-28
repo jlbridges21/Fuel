@@ -1,5 +1,5 @@
 "use client";
-import { ChevronDown, Info } from "lucide-react";
+import { ArrowLeftRight, ChevronDown, Info } from "lucide-react";
 import { useState } from "react";
 import { Card, cn } from "@/components/ui/primitives";
 import { ProgressBar, ProgressRing } from "@/components/ui/rings";
@@ -9,7 +9,7 @@ import { fmt, type Totals } from "@/lib/nutrition/calc";
 import type { DayTargets } from "@/lib/nutrition/goals";
 import type { NutrientKey } from "@/lib/nutrition/types";
 
-export function CalorieCard({ totals, target, adjustment, mode }: { totals: Totals; target: number | null; adjustment: Adjustment | null; mode: "remaining" | "consumed" }) {
+export function CalorieCard({ totals, target, adjustment, mode, onToggle }: { totals: Totals; target: number | null; adjustment: Adjustment | null; mode: "remaining" | "consumed"; onToggle?: () => void }) {
   const consumed = totals.calories ?? 0;
   const bonus = adjustment?.total ?? 0;
   const goal = target !== null ? target + bonus : null;
@@ -19,17 +19,38 @@ export function CalorieCard({ totals, target, adjustment, mode }: { totals: Tota
   const label = mode === "remaining" && remaining !== null ? (over ? "Calories over target" : "Calories remaining") : "Calories eaten";
 
   return (
-    <Card className="flex items-center gap-4 p-5">
-      <div className="min-w-0 flex-1">
+    <Card
+      role="button"
+      tabIndex={0}
+      aria-label={`${label}: ${Math.round(big)}. Tap to show ${mode === "remaining" ? "calories and macros eaten" : "what's remaining"}.`}
+      data-testid="calorie-card"
+      onClick={onToggle}
+      onKeyDown={(e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          onToggle?.();
+        }
+      }}
+      className="relative flex cursor-pointer select-none items-center gap-4 p-5 transition active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+    >
+      <span className="absolute right-3 top-3 flex h-6 w-6 items-center justify-center rounded-full bg-muted text-fg-subtle" aria-hidden title="Tap to switch">
+        <ArrowLeftRight className="h-3.5 w-3.5" />
+      </span>
+      <div key={mode} className="toggle-fade min-w-0 flex-1">
         <div className="text-[44px] font-extrabold leading-none tracking-tight tabular" data-testid="calories-big">
           {Math.round(big).toLocaleString()}
         </div>
-        <div className={cn("mt-1 text-[15px] font-medium", over ? "text-warning" : "text-fg-muted")}>{label}</div>
+        <div className={cn("mt-1 text-[15px] font-medium", over && mode === "remaining" ? "text-warning" : "text-fg-muted")}>{label}</div>
         <div className="mt-2 text-[13px] text-fg-subtle tabular">
           {Math.round(consumed).toLocaleString()} {goal !== null ? `of ${Math.round(goal).toLocaleString()}` : ""} cal eaten
         </div>
         {bonus > 0 && (
-          <button onClick={() => openSheet({ kind: "adjustment" })} className="mt-1.5 inline-flex items-center gap-1 rounded-full bg-success/10 px-2.5 py-1 text-[12px] font-semibold text-success">
+          <button
+            onClick={(e) => {
+              e.stopPropagation();
+              openSheet({ kind: "adjustment" });
+            }}
+            className="mt-1.5 inline-flex items-center gap-1 rounded-full bg-success/10 px-2.5 py-1 text-[12px] font-semibold text-success">
             Includes +{bonus} activity kcal{adjustment?.provisional ? " (planned)" : ""}
           </button>
         )}
@@ -71,11 +92,13 @@ export function MacroCards({ totals, targets, mode }: { totals: Totals; targets:
         return (
           <Card key={m.key} className="flex flex-col items-center p-3 pb-3.5">
             <ProgressRing value={goal ? eaten / goal : 0} size={64} stroke={7} color={m.color} label={`${m.label} ${Math.round(eaten)} grams`}>
-              <span className="text-[13px] font-bold tabular">{Math.round(mode === "remaining" && left !== null ? Math.abs(left) : eaten)}g</span>
+              <span key={mode} className="toggle-fade text-[13px] font-bold tabular">
+                {Math.round(mode === "remaining" && left !== null ? Math.abs(left) : eaten)}g
+              </span>
             </ProgressRing>
             <div className="mt-2 text-[13px] font-semibold">{m.label}</div>
-            <div className="text-[11px] text-fg-muted tabular">
-              {mode === "remaining" && left !== null ? (over ? "over" : "left") : goal !== null ? `of ${Math.round(goal)}g` : "eaten"}
+            <div key={mode} className="toggle-fade text-[11px] text-fg-muted tabular">
+              {mode === "remaining" && left !== null ? (over ? "over" : "left") : "eaten"}
             </div>
             <div className="text-[11px] text-fg-subtle tabular">
               {Math.round(eaten)}

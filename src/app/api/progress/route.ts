@@ -4,6 +4,7 @@ import { addDaysIso, todayIn, weekStartOf } from "@/lib/dates";
 import { targetsForDate, weeklyBudget } from "@/lib/nutrition/goals";
 import { adaptiveRecommendation, loggingStreak, projectGoal, smoothWeights, summarizeDays } from "@/lib/nutrition/trends";
 import { dayStats, normalizeGoals } from "@/lib/progress";
+import { achievementRange } from "@/lib/health/context";
 
 const RANGES = { "7": 7, "30": 30, "90": 90, all: 365 * 3 } as const;
 
@@ -40,6 +41,8 @@ export const GET = handler(async (req: Request) => {
 
   const days = await dayStats(supabase, start, end, goals);
   const summary = summarizeDays(days);
+  const ach = Object.values(await achievementRange(supabase, profile, start, end));
+  const goalDays = { met: ach.filter((a) => a === "met").length, assessed: ach.filter((a) => a === "met" || a === "missed").length };
 
   // Weights
   const weights = ((check(weightsRes) ?? []) as Array<{ weight_kg: number; local_date: string }>).map((w) => ({ date: w.local_date, weight_kg: Number(w.weight_kg) }));
@@ -96,6 +99,7 @@ export const GET = handler(async (req: Request) => {
     today,
     days,
     summary,
+    goalDays,
     weights: smoothed,
     rawWeightCount: weights.length,
     startWeight: weights[0]?.weight_kg ?? (health?.starting_weight_kg ? Number(health.starting_weight_kg) : null),

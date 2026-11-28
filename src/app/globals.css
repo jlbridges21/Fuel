@@ -186,6 +186,20 @@ textarea {
   animation: fade-up 0.35s ease-out both;
 }
 
+@keyframes toggle-fade {
+  from {
+    opacity: 0;
+    transform: translateY(3px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.toggle-fade {
+  animation: toggle-fade 0.25s ease-out both;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

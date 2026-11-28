@@ -139,4 +139,37 @@ test.describe.serial("Health, activity, weight & score", () => {
     expect(w.weights.some((x: { weight_kg: number }) => Math.abs(x.weight_kg - 80.01) < 0.05)).toBe(false);
     expect((await page.request.get("/api/admin/integrations")).status()).toBe(403);
   });
+
+  test("calorie card toggles eaten/remaining (persisted) and calendar shows goal indicators", async ({ page }) => {
+    await signIn(page, "alice@fuel.test");
+    await page.request.patch("/api/me", { data: { preferences: { calorieDisplay: "remaining" } } });
+    await page.goto("/");
+    await expect(page.getByText("Calories remaining")).toBeVisible();
+    await expect(page.getByText("left").first()).toBeVisible();
+    await page.getByTestId("calorie-card").click();
+    await expect(page.getByText("Calories eaten")).toBeVisible();
+    await expect(page.getByText("eaten", { exact: true }).first()).toBeVisible(); // macro cards switch too
+    await page.screenshot({ path: `${SHOTS}/home-consumed.png` });
+    await page.waitForTimeout(600);
+    await page.reload();
+    await expect(page.getByText("Calories eaten")).toBeVisible(); // persisted
+    await page.getByTestId("calorie-card").click();
+    await expect(page.getByText("Calories remaining")).toBeVisible();
+
+    // Today is in progress (blue); a past logged day is assessed; future days have no dot.
+    const todayBtn = page.locator(`[data-date="${today()}"]`);
+    await expect(todayBtn.locator("[data-achievement]")).toHaveAttribute("data-achievement", "in_progress");
+    const week = await (await page.request.get(`/api/achievements?from=2026-01-01&to=2026-02-28`)).json();
+    expect(Object.values(week.days).every((v) => v === "insufficient")).toBe(true);
+    // Marking today done turns it into an assessed day.
+    await page.request.put("/api/day/status", { data: { date: today(), completed: true } });
+    await page.reload();
+    await expect(todayBtn.locator("[data-achievement]")).toHaveAttribute("data-achievement", /met|missed/);
+    await page.request.put("/api/day/status", { data: { date: today(), completed: false } });
+
+    await page.getByRole("button", { name: "Open calendar" }).click();
+    await expect(page.getByText("Calorie goal met")).toBeVisible();
+    await page.screenshot({ path: `${SHOTS}/month-picker.png` });
+    expect((await page.request.get(`/api/achievements?from=2026-01-01&to=2026-12-31`)).status()).toBe(400);
+  });
 });
