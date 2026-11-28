@@ -1,0 +1,212 @@
+@import "tailwindcss";
+
+/* ---------------------------------------------------------------------------
+   Fuel design tokens (semantic). Light is default; dark via .dark on <html>.
+   --------------------------------------------------------------------------- */
+:root {
+  --bg: #f5f7fb;
+  --bg-elevated: #ffffff;
+  --card: #ffffff;
+  --card-muted: #f1f4f9;
+  --border: #e3e8f0;
+  --text: #0f172a;
+  --text-muted: #64748b;
+  --text-subtle: #94a3b8;
+
+  --primary: #2563eb;
+  --primary-bright: #3b82f6;
+  --primary-soft: #dbeafe;
+  --primary-deep: #1d4ed8;
+  --on-primary: #ffffff;
+
+  --cal: #2563eb;
+  --protein: #f05252;
+  --carbs: #f59e0b;
+  --fat: #14b8a6;
+  --water: #0ea5e9;
+  --fiber: #22c55e;
+
+  --success: #16a34a;
+  --warning: #d97706;
+  --danger: #dc2626;
+
+  --ring-track: #e8edf5;
+  --shadow: 0 1px 2px rgb(15 23 42 / 0.04), 0 4px 16px rgb(15 23 42 / 0.04);
+  --nav-bg: rgb(255 255 255 / 0.86);
+  color-scheme: light;
+}
+
+.dark {
+  --bg: #0b1120;
+  --bg-elevated: #121a2b;
+  --card: #151e2d;
+  --card-muted: #1b2638;
+  --border: #243044;
+  --text: #f8fafc;
+  --text-muted: #94a3b8;
+  --text-subtle: #64748b;
+
+  --primary: #3b82f6;
+  --primary-bright: #60a5fa;
+  --primary-soft: #1e3a6b;
+  --primary-deep: #2563eb;
+  --on-primary: #ffffff;
+
+  --cal: #4f8ff7;
+  --protein: #f87171;
+  --carbs: #fbbf24;
+  --fat: #2dd4bf;
+  --water: #38bdf8;
+  --fiber: #4ade80;
+
+  --ring-track: #233047;
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.3);
+  --nav-bg: rgb(18 26 43 / 0.86);
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-elevated: var(--bg-elevated);
+  --color-card: var(--card);
+  --color-muted: var(--card-muted);
+  --color-line: var(--border);
+  --color-fg: var(--text);
+  --color-fg-muted: var(--text-muted);
+  --color-fg-subtle: var(--text-subtle);
+  --color-primary: var(--primary);
+  --color-primary-bright: var(--primary-bright);
+  --color-primary-soft: var(--primary-soft);
+  --color-primary-deep: var(--primary-deep);
+  --color-on-primary: var(--on-primary);
+  --color-cal: var(--cal);
+  --color-protein: var(--protein);
+  --color-carbs: var(--carbs);
+  --color-fat: var(--fat);
+  --color-water: var(--water);
+  --color-fiber: var(--fiber);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-danger: var(--danger);
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --radius-card: 1.25rem;
+}
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+html,
+body {
+  background: var(--bg);
+  color: var(--text);
+  overscroll-behavior-y: none;
+}
+
+body {
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  overflow-x: hidden;
+  min-height: 100dvh;
+}
+
+/* Prevent iOS zoom on input focus: inputs must be ≥16px. */
+input,
+select,
+textarea {
+  font-size: 16px;
+}
+
+.pt-safe {
+  padding-top: env(safe-area-inset-top);
+}
+.pb-safe {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.pb-nav {
+  padding-bottom: calc(env(safe-area-inset-bottom) + 6.5rem);
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  scrollbar-width: none;
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: -400px 0;
+  }
+  100% {
+    background-position: 400px 0;
+  }
+}
+.skeleton {
+  background: linear-gradient(90deg, var(--card-muted) 0%, var(--border) 50%, var(--card-muted) 100%);
+  background-size: 800px 100%;
+  animation: shimmer 1.4s infinite linear;
+}
+
+@keyframes scanline {
+  0% {
+    transform: translateY(-10%);
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+  90% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(110%);
+    opacity: 0;
+  }
+}
+.scan-line {
+  animation: scanline 2.2s ease-in-out infinite;
+}
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.fade-up {
+  animation: fade-up 0.35s ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+.markdown p {
+  margin: 0.35rem 0;
+}
+.markdown ul {
+  list-style: disc;
+  padding-left: 1.2rem;
+  margin: 0.35rem 0;
+}
+.markdown ol {
+  list-style: decimal;
+  padding-left: 1.2rem;
+}
+.markdown strong {
+  font-weight: 600;
+}

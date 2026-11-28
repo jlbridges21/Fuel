@@ -1,0 +1,43 @@
+import Image from "next/image";
+import { InstallSteps } from "@/components/home/install-card";
+import { Card, PageHeader, Section } from "@/components/ui/primitives";
+import pkg from "../../../../../package.json";
+
+export default function HelpPage() {
+  return (
+    <div className="mx-auto max-w-xl">
+      <PageHeader title="Help & about" back="/profile" />
+      <div className="space-y-5 px-4 pb-6">
+        <Section title="Install Fuel on iPhone">
+          <Card className="p-4">
+            <InstallSteps />
+          </Card>
+        </Section>
+        <Section title="How food scanning works">
+          <Card className="space-y-2 p-4 text-sm text-fg-muted">
+            <p>Your photo is resized and stripped of location data on your phone, then an AI model identifies foods and estimates portions. Where a confident match exists, Fuel replaces AI numbers with USDA reference data scaled to the estimated weight.</p>
+            <p>Totals are always calculated by Fuel from the ingredient list — so editing one ingredient or changing the portion instantly updates everything without another AI request.</p>
+          </Card>
+        </Section>
+        <Section title="Understanding estimates">
+          <Card className="space-y-2 p-4 text-sm text-fg-muted">
+            <p>A photo can&apos;t tell exactly how much a food weighs or how much oil was used. Treat AI values as good estimates. Use <b className="text-fg">Fix Results</b> to correct anything, or scan the nutrition label for packaged foods.</p>
+            <p>Sources are labeled: AI estimate, USDA reference, Nutrition label, Product database, or Entered by you. Blank values mean “unknown” and are never counted as zero.</p>
+            <p>Fuel provides general wellness information, not medical advice.</p>
+          </Card>
+        </Section>
+        <Section title="Data sources">
+          <Card className="space-y-1 p-4 text-sm text-fg-muted">
+            <p>USDA FoodData Central — U.S. Department of Agriculture, Agricultural Research Service (public domain).</p>
+            <p>Open Food Facts — product data © Open Food Facts contributors, available under the Open Database License (ODbL).</p>
+          </Card>
+        </Section>
+        <div className="flex flex-col items-center gap-2 pt-4 text-center text-xs text-fg-subtle">
+          <Image src="/icons/flame-mark.png" alt="" width={36} height={36} />
+          <span>Fuel v{pkg.version}</span>
+          <span>Snap it. Track it. Fuel your goals.</span>
+        </div>
+      </div>
+    </div>
+  );
+}

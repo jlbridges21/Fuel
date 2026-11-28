@@ -1,0 +1,125 @@
+"use client";
+import { ChevronDown, Info } from "lucide-react";
+import { useState } from "react";
+import { Card, cn } from "@/components/ui/primitives";
+import { ProgressBar, ProgressRing } from "@/components/ui/rings";
+import { fmt, type Totals } from "@/lib/nutrition/calc";
+import type { DayTargets } from "@/lib/nutrition/goals";
+import type { NutrientKey } from "@/lib/nutrition/types";
+
+export function CalorieCard({ totals, target, exerciseBonus, mode }: { totals: Totals; target: number | null; exerciseBonus: number; mode: "remaining" | "consumed" }) {
+  const consumed = totals.calories ?? 0;
+  const goal = target !== null ? target + exerciseBonus : null;
+  const remaining = goal !== null ? goal - consumed : null;
+  const over = remaining !== null && remaining < 0;
+  const big = mode === "remaining" && remaining !== null ? Math.abs(remaining) : consumed;
+  const label = mode === "remaining" && remaining !== null ? (over ? "Calories over target" : "Calories remaining") : "Calories eaten";
+
+  return (
+    <Card className="flex items-center gap-4 p-5">
+      <div className="min-w-0 flex-1">
+        <div className="text-[44px] font-extrabold leading-none tracking-tight tabular" data-testid="calories-big">
+          {Math.round(big).toLocaleString()}
+        </div>
+        <div className={cn("mt-1 text-[15px] font-medium", over ? "text-warning" : "text-fg-muted")}>{label}</div>
+        <div className="mt-2 text-[13px] text-fg-subtle tabular">
+          {Math.round(consumed).toLocaleString()} {goal !== null ? `of ${Math.round(goal).toLocaleString()}` : ""} cal eaten
+          {exerciseBonus > 0 && <span className="text-success"> · +{exerciseBonus} exercise</span>}
+        </div>
+        {totals.incomplete.includes("calories") && (
+          <div className="mt-1 flex items-center gap-1 text-[11px] text-fg-subtle">
+            <Info className="h-3 w-3" /> Some items have unknown calories
+          </div>
+        )}
+      </div>
+      <ProgressRing value={goal ? consumed / goal : 0} size={112} stroke={11} color={over ? "var(--warning)" : "var(--cal)"} label={`${Math.round(consumed)} calories eaten`}>
+        <FlameGlyph />
+      </ProgressRing>
+    </Card>
+  );
+}
+
+function FlameGlyph() {
+  return (
+    <svg viewBox="0 0 24 24" className="h-8 w-8 text-cal" fill="currentColor" aria-hidden>
+      <path d="M12.6 2.2c.3 2.2-.4 3.9-2 5.6C8.9 9.6 7 11.4 7 14.4 7 17.5 9.2 20 12 20c.2 0 .3 0 .5 0-1.2-.6-2-1.9-2-3.4 0-2 1.5-3.2 2.7-4.3 1.4-1.2 2.3-2.4 2.2-4.4 1.6 1.4 2.6 3.4 2.6 5.8 0 3.7-2.8 6.9-6.4 7.3h.4c4.1 0 7.5-3.4 7.5-7.6 0-5.2-3.4-8.9-6.9-11.2z" />
+    </svg>
+  );
+}
+
+const MACROS: Array<{ key: "protein_g" | "carbs_g" | "fat_g"; label: string; color: string }> = [
+  { key: "protein_g", label: "Protein", color: "var(--protein)" },
+  { key: "carbs_g", label: "Carbs", color: "var(--carbs)" },
+  { key: "fat_g", label: "Fat", color: "var(--fat)" },
+];
+
+export function MacroCards({ totals, targets, mode }: { totals: Totals; targets: DayTargets | null; mode: "remaining" | "consumed" }) {
+  return (
+    <div className="grid grid-cols-3 gap-3">
+      {MACROS.map((m) => {
+        const eaten = totals[m.key] ?? 0;
+        const goal = targets ? targets[m.key] : null;
+        const left = goal !== null ? goal - eaten : null;
+        const over = left !== null && left < 0;
+        return (
+          <Card key={m.key} className="flex flex-col items-center p-3 pb-3.5">
+            <ProgressRing value={goal ? eaten / goal : 0} size={64} stroke={7} color={m.color} label={`${m.label} ${Math.round(eaten)} grams`}>
+              <span className="text-[13px] font-bold tabular">{Math.round(mode === "remaining" && left !== null ? Math.abs(left) : eaten)}g</span>
+            </ProgressRing>
+            <div className="mt-2 text-[13px] font-semibold">{m.label}</div>
+            <div className="text-[11px] text-fg-muted tabular">
+              {mode === "remaining" && left !== null ? (over ? "over" : "left") : goal !== null ? `of ${Math.round(goal)}g` : "eaten"}
+            </div>
+            <div className="text-[11px] text-fg-subtle tabular">
+              {Math.round(eaten)}
+              {goal !== null ? ` / ${Math.round(goal)}g` : "g"}
+            </div>
+          </Card>
+        );
+      })}
+    </div>
+  );
+}
+
+const DETAILS: Array<{ key: NutrientKey; label: string; limitKey?: keyof DayTargets; isGoal?: boolean }> = [
+  { key: "fiber_g", label: "Fiber", limitKey: "fiber_g", isGoal: true },
+  { key: "sugar_g", label: "Sugar", limitKey: "sugar_max_g" },
+  { key: "sat_fat_g", label: "Saturated fat", limitKey: "sat_fat_max_g" },
+  { key: "sodium_mg", label: "Sodium", limitKey: "sodium_max_mg" },
+  { key: "cholesterol_mg", label: "Cholesterol", limitKey: "cholesterol_max_mg" },
+];
+
+export function NutritionDetails({ totals, targets }: { totals: Totals; targets: DayTargets | null }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <Card>
+      <button onClick={() => setOpen((o) => !o)} className="flex w-full items-center justify-between px-4 py-3.5" aria-expanded={open}>
+        <span className="text-[15px] font-semibold">Nutrition details</span>
+        <ChevronDown className={cn("h-5 w-5 text-fg-subtle transition", open && "rotate-180")} />
+      </button>
+      {open && (
+        <div className="space-y-3 border-t border-line px-4 py-3">
+          {DETAILS.map((d) => {
+            const v = totals[d.key];
+            const limit = d.limitKey && targets ? (targets[d.limitKey] as number | null) : null;
+            const incomplete = totals.incomplete.includes(d.key);
+            return (
+              <div key={d.key}>
+                <div className="flex items-baseline justify-between text-sm">
+                  <span className="text-fg-muted">{d.label}</span>
+                  <span className="font-semibold tabular">
+                    {fmt(d.key, v, true)}
+                    {limit ? <span className="font-normal text-fg-subtle"> / {fmt(d.key, limit, true)}{d.isGoal ? "" : " max"}</span> : null}
+                    {incomplete && v !== null && <span className="ml-1 text-[11px] font-normal text-fg-subtle">(partial)</span>}
+                  </span>
+                </div>
+                {limit ? <ProgressBar className="mt-1.5" height={5} value={(v ?? 0) / Number(limit)} color={d.key === "fiber_g" ? "var(--fiber)" : (v ?? 0) > Number(limit) ? "var(--warning)" : "var(--text-subtle)"} /> : null}
+              </div>
+            );
+          })}
+          <p className="pt-1 text-[11px] text-fg-subtle">“Partial” means some logged items didn&apos;t include this nutrient. Totals count known values only.</p>
+        </div>
+      )}
+    </Card>
+  );
+}

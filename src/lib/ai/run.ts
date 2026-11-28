@@ -1,0 +1,253 @@
+import "server-only";
+import { randomUUID } from "crypto";
+import type { z } from "zod";
+import { logAppError } from "../api";
+import { integrations, serverEnv } from "../env";
+import { createAdminClient } from "../supabase/server";
+import { mockGenerate } from "./mock";
+import { computeCost, estimateCost, priceFor, type PriceRow } from "./pricing";
+import { AiProviderError, generate, transcribe, type ChatTurn, type ImageInput, type ProviderUsage } from "./providers";
+import { mergeSettings, type AiFeature, type AppSettings } from "./settings";
+import { toProviderJsonSchema } from "./schemas";
+
+export class AiUnavailableError extends Error {
+  constructor(
+    public reason: "disabled" | "not_configured" | "budget" | "essential_only" | "rate_limited" | "provider" | "invalid_output" | "refusal",
+    message: string,
+  ) {
+    super(message);
+  }
+}
+
+const ESSENTIAL: AiFeature[] = ["photo", "label", "text", "correction", "transcription"];
+
+let settingsCache: { at: number; value: AppSettings } | null = null;
+let pricingCache: { at: number; rows: PriceRow[] } | null = null;
+
+export async function loadSettings(force = false): Promise<AppSettings> {
+  if (!force && settingsCache && Date.now() - settingsCache.at < 30_000) return settingsCache.value;
+  const { data } = await createAdminClient().from("app_settings").select("settings").eq("id", 1).maybeSingle();
+  const value = mergeSettings(data?.settings);
+  settingsCache = { at: Date.now(), value };
+  return value;
+}
+
+export function invalidateSettingsCache() {
+  settingsCache = null;
+  pricingCache = null;
+}
+
+export async function loadPricing(): Promise<PriceRow[]> {
+  if (pricingCache && Date.now() - pricingCache.at < 60_000) return pricingCache.rows;
+  const { data } = await createAdminClient().from("ai_model_pricing").select("*");
+  const rows = (data ?? []).map((r) => ({
+    ...r,
+    input_per_mtok: Number(r.input_per_mtok),
+    output_per_mtok: Number(r.output_per_mtok),
+    cached_input_per_mtok: Number(r.cached_input_per_mtok),
+    audio_per_minute: Number(r.audio_per_minute),
+  })) as PriceRow[];
+  pricingCache = { at: Date.now(), rows };
+  return rows;
+}
+
+export async function monthSpend(): Promise<number> {
+  const now = new Date();
+  const start = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1)).toISOString();
+  const { data } = await createAdminClient()
+    .from("ai_usage_logs")
+    .select("estimated_cost_usd")
+    .gte("created_at", start)
+    .in("status", ["success", "error"]);
+  return (data ?? []).reduce((s, r) => s + Number(r.estimated_cost_usd), 0);
+}
+
+/** What AI features are currently usable (for the UI to hide/disable gracefully). */
+export async function aiAvailability() {
+  const settings = await loadSettings();
+  const spent = await monthSpend();
+  const pct = settings.budget.monthlyUsd > 0 ? (spent / settings.budget.monthlyUsd) * 100 : 0;
+  const blockedByBudget = settings.budget.hardLimit && pct >= 100;
+  const out: Record<AiFeature, boolean> = {} as Record<AiFeature, boolean>;
+  for (const f of Object.keys(settings.features) as AiFeature[]) {
+    const ref = settings.models[f];
+    const configured = serverEnv.mockAi || (ref.provider === "anthropic" ? integrations.anthropic : integrations.openai);
+    const essentialOk = ESSENTIAL.includes(f) || pct < settings.budget.essentialOnlyPct;
+    out[f] = settings.features[f] && configured && !blockedByBudget && essentialOk;
+  }
+  return { features: out, budgetBlocked: blockedByBudget, maxPhotos: settings.limits.maxPhotos, maxRecordingSeconds: settings.limits.maxRecordingSeconds };
+}
+
+interface RunArgs {
+  feature: AiFeature;
+  userId: string;
+  system: string;
+  turns: ChatTurn[];
+  images?: ImageInput[];
+  highDetail?: boolean;
+}
+
+interface Reservation {
+  logId: string;
+  requestId: string;
+  price: PriceRow | null;
+  started: number;
+}
+
+async function reserve(feature: AiFeature, userId: string, settings: AppSettings, est: { promptChars: number; images: number; audioSeconds?: number }): Promise<Reservation> {
+  const ref = settings.models[feature];
+  if (!settings.features[feature]) throw new AiUnavailableError("disabled", "This AI feature is turned off by the administrator.");
+  if (!serverEnv.mockAi) {
+    const configured = ref.provider === "anthropic" ? integrations.anthropic : integrations.openai;
+    if (!configured) throw new AiUnavailableError("not_configured", "AI isn't configured yet. You can still log food manually.");
+  }
+
+  const pricing = await loadPricing();
+  const price = priceFor(pricing, ref.provider, ref.model);
+  const estimated = estimateCost(price, { ...est, maxOutputTokens: ref.maxOutputTokens });
+
+  if (!ESSENTIAL.includes(feature)) {
+    const spent = await monthSpend();
+    if (settings.budget.monthlyUsd > 0 && (spent / settings.budget.monthlyUsd) * 100 >= settings.budget.essentialOnlyPct) {
+      throw new AiUnavailableError("essential_only", "To stay within the monthly AI budget, this feature is paused until next month. Food logging still works.");
+    }
+  }
+
+  const requestId = randomUUID();
+  const { data, error } = await createAdminClient().rpc("reserve_ai_budget", {
+    p_user_id: userId,
+    p_request_id: requestId,
+    p_feature: feature,
+    p_provider: serverEnv.mockAi ? "mock" : ref.provider,
+    p_model: serverEnv.mockAi ? "mock" : ref.model,
+    p_estimated_cost: serverEnv.mockAi ? 0 : estimated,
+    p_monthly_budget: settings.budget.monthlyUsd,
+    p_hard_limit: settings.budget.hardLimit,
+    p_per_minute_limit: settings.limits.perMinute,
+    p_per_hour_limit: settings.limits.perHour,
+  });
+  if (error) {
+    await logAppError("ai", "Budget reservation failed", { userId, detail: { code: error.code } });
+    throw new AiUnavailableError("provider", "AI is temporarily unavailable. Please try again.");
+  }
+  const r = data as { ok: boolean; reason?: string; id?: string };
+  if (!r.ok) {
+    if (r.reason === "rate_limited") throw new AiUnavailableError("rate_limited", "You're going a bit fast. Please wait a minute and try again.");
+    throw new AiUnavailableError("budget", "The monthly AI budget has been reached. AI features resume next month — manual logging, favorites and search still work.");
+  }
+  return { logId: r.id!, requestId, price, started: Date.now() };
+}
+
+async function finalize(res: Reservation, status: "success" | "error", usage: ProviderUsage | null, extra: { images?: number; errorCategory?: string } = {}) {
+  const cost = usage && res.price ? computeCost(res.price, usage) : 0;
+  await createAdminClient()
+    .from("ai_usage_logs")
+    .update({
+      status,
+      input_tokens: usage?.inputTokens ?? null,
+      output_tokens: usage?.outputTokens ?? null,
+      cached_input_tokens: usage?.cachedInputTokens ?? null,
+      audio_seconds: usage?.audioSeconds ?? null,
+      image_count: extra.images ?? null,
+      estimated_cost_usd: cost,
+      pricing_id: res.price?.id ?? null,
+      pricing_snapshot: res.price
+        ? {
+            input_per_mtok: res.price.input_per_mtok,
+            output_per_mtok: res.price.output_per_mtok,
+            cached_input_per_mtok: res.price.cached_input_per_mtok,
+            audio_per_minute: res.price.audio_per_minute,
+            effective_from: res.price.effective_from,
+          }
+        : null,
+      duration_ms: Date.now() - res.started,
+      error_category: extra.errorCategory ?? null,
+      completed_at: new Date().toISOString(),
+    })
+    .eq("id", res.logId);
+}
+
+/**
+ * Run a structured AI request with budget reservation, usage logging,
+ * server-side Zod validation and one bounded retry on invalid output.
+ */
+export async function runStructured<T extends z.ZodType>(args: RunArgs & { schema: T; schemaName: string }): Promise<{ data: z.infer<T>; requestId: string }> {
+  const settings = await loadSettings();
+  const ref = settings.models[args.feature];
+  const jsonSchema = toProviderJsonSchema(args.schema);
+  const promptChars = args.system.length + args.turns.reduce((s, t) => s + t.content.length, 0) + JSON.stringify(jsonSchema).length;
+
+  let lastError: AiUnavailableError | null = null;
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const res = await reserve(args.feature, args.userId, settings, { promptChars, images: args.images?.length ?? 0 });
+    let usage: ProviderUsage | null = null;
+    try {
+      const out = serverEnv.mockAi
+        ? mockGenerate(args.feature, args.turns)
+        : await generate({ ref, system: args.system, turns: args.turns, images: args.images, jsonSchema, schemaName: args.schemaName, highDetail: args.highDetail });
+      usage = out.usage;
+      let json: unknown;
+      try {
+        json = JSON.parse(out.text);
+      } catch {
+        json = undefined;
+      }
+      const parsed = args.schema.safeParse(json);
+      if (!parsed.success) {
+        await finalize(res, "error", usage, { images: args.images?.length, errorCategory: "invalid_output" });
+        await logAppError("ai", "Invalid structured output", { userId: args.userId, requestId: res.requestId, detail: { feature: args.feature, model: ref.model } });
+        lastError = new AiUnavailableError("invalid_output", "The AI returned an unexpected result. Please try again.");
+        continue; // one bounded retry
+      }
+      await finalize(res, "success", usage, { images: args.images?.length });
+      return { data: parsed.data, requestId: res.requestId };
+    } catch (e) {
+      const pe = e instanceof AiProviderError ? e : new AiProviderError("unknown", "Unexpected AI error");
+      const billedUsage = (e as { usage?: ProviderUsage }).usage ?? usage;
+      await finalize(res, "error", billedUsage, { images: args.images?.length, errorCategory: pe.category });
+      await logAppError("ai", pe.message, { userId: args.userId, requestId: res.requestId, detail: { feature: args.feature, model: ref.model, category: pe.category } });
+      if (pe.category === "refusal") throw new AiUnavailableError("refusal", "The AI couldn't analyze this. Try a different photo or describe the food.");
+      if (pe.category === "not_configured") throw new AiUnavailableError("not_configured", "AI isn't configured correctly. Ask the administrator to check the API key.");
+      if (pe.category === "rate_limited") throw new AiUnavailableError("rate_limited", "The AI service is busy. Please try again in a moment.");
+      throw new AiUnavailableError("provider", "The AI service is unavailable right now. Please try again, or log manually.");
+    }
+  }
+  throw lastError ?? new AiUnavailableError("invalid_output", "The AI returned an unexpected result.");
+}
+
+/** Free-form text generation (coach, summaries). */
+export async function runText(args: RunArgs): Promise<{ text: string; requestId: string }> {
+  const settings = await loadSettings();
+  const ref = settings.models[args.feature];
+  const promptChars = args.system.length + args.turns.reduce((s, t) => s + t.content.length, 0);
+  const res = await reserve(args.feature, args.userId, settings, { promptChars, images: 0 });
+  try {
+    const out = serverEnv.mockAi ? mockGenerate(args.feature, args.turns) : await generate({ ref, system: args.system, turns: args.turns });
+    await finalize(res, "success", out.usage);
+    return { text: out.text.trim(), requestId: res.requestId };
+  } catch (e) {
+    const pe = e instanceof AiProviderError ? e : new AiProviderError("unknown", "Unexpected AI error");
+    await finalize(res, "error", (e as { usage?: ProviderUsage }).usage ?? null, { errorCategory: pe.category });
+    await logAppError("ai", pe.message, { userId: args.userId, requestId: res.requestId, detail: { feature: args.feature, model: ref.model } });
+    throw new AiUnavailableError("provider", "The AI service is unavailable right now. Please try again shortly.");
+  }
+}
+
+export async function runTranscription(userId: string, audio: Buffer, mimeType: string, durationSeconds: number): Promise<string> {
+  const settings = await loadSettings();
+  const ref = settings.models.transcription;
+  const res = await reserve("transcription", userId, settings, { promptChars: 0, images: 0, audioSeconds: durationSeconds });
+  try {
+    const out = serverEnv.mockAi
+      ? { text: "Two scrambled eggs, two slices of toast with butter, and a coffee with milk.", usage: { inputTokens: 0, outputTokens: 0, cachedInputTokens: 0, audioSeconds: durationSeconds } }
+      : await transcribe(ref, audio, mimeType, durationSeconds);
+    // Price audio by duration; ignore token counts to avoid double counting.
+    await finalize(res, "success", { inputTokens: 0, outputTokens: 0, cachedInputTokens: 0, audioSeconds: out.usage.audioSeconds ?? durationSeconds });
+    return out.text.trim();
+  } catch (e) {
+    const pe = e instanceof AiProviderError ? e : new AiProviderError("unknown", "Unexpected AI error");
+    await finalize(res, "error", null, { errorCategory: pe.category });
+    await logAppError("ai", pe.message, { userId, requestId: res.requestId, detail: { feature: "transcription" } });
+    throw new AiUnavailableError("provider", "Transcription failed. You can type instead, or use your keyboard's dictation.");
+  }
+}

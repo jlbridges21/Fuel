@@ -1,0 +1,150 @@
+"use client";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
+import type { AppSettings } from "@/lib/ai/settings";
+import { todayIn } from "@/lib/dates";
+import type { GoalRow } from "@/lib/nutrition/goals";
+import type { FoodEntry } from "@/lib/nutrition/types";
+import { api } from "./api";
+
+export interface MeResponse {
+  profile: {
+    id: string;
+    email: string;
+    display_name: string | null;
+    role: "user" | "super_admin";
+    units: "imperial" | "metric";
+    theme: "system" | "light" | "dark";
+    timezone: string;
+    onboarding_completed: boolean;
+    preferences: {
+      calorieDisplay?: "remaining" | "consumed";
+      logButtonAction?: "sheet" | "camera";
+      personalization?: boolean;
+      adaptiveRecommendations?: boolean;
+      installDismissed?: boolean;
+      lastLogMethod?: string;
+      notificationsIntroSeen?: boolean;
+    };
+  };
+  health: {
+    birth_date: string | null;
+    sex: "male" | "female" | null;
+    height_cm: number | null;
+    starting_weight_kg: number | null;
+    target_weight_kg: number | null;
+    activity_level: string | null;
+    goal: string | null;
+    rate_kg_per_week: number | null;
+    exercise_days_per_week: number | null;
+    dietary_preferences: string[];
+    protein_priority: "standard" | "high";
+  } | null;
+  goals: GoalRow[];
+  ai: { features: Partial<Record<keyof AppSettings["features"], boolean>>; budgetBlocked: boolean; maxPhotos: number; maxRecordingSeconds: number };
+  integrations: { push: boolean; vapidPublicKey: string | null; transcription: boolean };
+}
+
+export function useMe() {
+  return useQuery({
+    queryKey: ["me"],
+    queryFn: () => api<MeResponse>("/api/me"),
+    staleTime: 60_000,
+  });
+}
+
+export interface DayResponse {
+  date: string;
+  today: string;
+  entries: FoodEntry[];
+  water: Array<{ id: string; amount_ml: number; logged_at: string }>;
+  exercise: Array<{ id: string; activity: string; duration_min: number | null; calories: number | null; calories_source: string; logged_at: string }>;
+  completed: boolean;
+  loggedDates: string[];
+  streak: number;
+}
+
+export function useDay(date: string | null) {
+  return useQuery({
+    queryKey: ["day", date],
+    queryFn: () => api<DayResponse>(`/api/day?date=${date}`),
+    enabled: Boolean(date),
+    staleTime: 15_000,
+  });
+}
+
+// ---- Selected date (shared across screens, persisted for the session) ----------
+
+const DATE_KEY = "fuel-selected-date";
+const listeners = new Set<() => void>();
+let selectedDate: string | null = null;
+
+function readStored(): string | null {
+  try {
+    return sessionStorage.getItem(DATE_KEY);
+  } catch {
+    return null;
+  }
+}
+
+export function setSelectedDate(d: string) {
+  selectedDate = d;
+  try {
+    sessionStorage.setItem(DATE_KEY, d);
+  } catch {
+    /* ignore */
+  }
+  listeners.forEach((l) => l());
+}
+
+export function useSelectedDate(timeZone: string | undefined): [string | null, (d: string) => void] {
+  const value = useSyncExternalStore(
+    (cb) => {
+      listeners.add(cb);
+      return () => listeners.delete(cb);
+    },
+    () => selectedDate ?? readStored(),
+    () => null,
+  );
+  const tz = timeZone ?? Intl.DateTimeFormat().resolvedOptions().timeZone;
+  return [value ?? todayIn(tz), setSelectedDate];
+}
+
+/** Invalidate all queries affected by a food/water change. */
+export function useRefreshNutrition() {
+  const qc = useQueryClient();
+  return useCallback(() => {
+    qc.invalidateQueries({ queryKey: ["day"] });
+    qc.invalidateQueries({ queryKey: ["progress"] });
+    qc.invalidateQueries({ queryKey: ["recent"] });
+  }, [qc]);
+}
+
+export function useOnline() {
+  return useSyncExternalStore(
+    (cb) => {
+      window.addEventListener("online", cb);
+      window.addEventListener("offline", cb);
+      return () => {
+        window.removeEventListener("online", cb);
+        window.removeEventListener("offline", cb);
+      };
+    },
+    () => navigator.onLine,
+    () => true,
+  );
+}
+
+export function useDebounced<T>(value: T, ms = 300): T {
+  const [v, setV] = useState(value);
+  useEffect(() => {
+    const t = setTimeout(() => setV(value), ms);
+    return () => clearTimeout(t);
+  }, [value, ms]);
+  return v;
+}
+
+export function isStandalone(): boolean {
+  if (typeof window === "undefined") return false;
+  return window.matchMedia("(display-mode: standalone)").matches || (navigator as unknown as { standalone?: boolean }).standalone === true;
+}

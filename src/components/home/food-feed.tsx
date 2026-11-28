@@ -1,0 +1,131 @@
+"use client";
+import { Copy, MoreHorizontal, Pencil, Star, Trash2, Utensils } from "lucide-react";
+import Link from "next/link";
+import { useState } from "react";
+import { useEntryActions } from "@/components/meal/entry-actions";
+import { MealThumb } from "@/components/meal/meal-thumb";
+import { Card, cn, Segmented, Tag } from "@/components/ui/primitives";
+import { Sheet } from "@/components/ui/sheet";
+import { entryTotals, fmt } from "@/lib/nutrition/calc";
+import { formatTime } from "@/lib/dates";
+import { MEAL_TYPES, type FoodEntry, type MealType } from "@/lib/nutrition/types";
+
+const MEAL_LABEL: Record<MealType, string> = { breakfast: "Breakfast", lunch: "Lunch", dinner: "Dinner", snack: "Snack" };
+export { MEAL_LABEL };
+
+export function FoodFeed({ entries, timeZone, date, today }: { entries: FoodEntry[]; timeZone: string; date: string; today: string }) {
+  const [menu, setMenu] = useState<FoodEntry | null>(null);
+  const actions = useEntryActions();
+  const sorted = [...entries].sort((a, b) => b.logged_at.localeCompare(a.logged_at));
+
+  return (
+    <div className="space-y-2.5">
+      {sorted.map((e) => {
+        const t = entryTotals(e);
+        return (
+          <Card key={e.id} className="fade-up flex items-center gap-3 p-2.5 pr-1">
+            <Link href={`/meal/${e.id}`} className="flex min-w-0 flex-1 items-center gap-3" data-testid="feed-entry">
+              <MealThumb url={e.photo_url} size={64} />
+              <div className="min-w-0 flex-1">
+                <div className="flex items-center gap-1.5">
+                  <span className="truncate text-[15px] font-semibold">{e.name}</span>
+                </div>
+                <div className="text-xs text-fg-muted">
+                  {formatTime(e.logged_at, timeZone)} · {MEAL_LABEL[e.meal_type]}
+                  {e.serving_multiplier !== 1 && ` · ×${Math.round(e.serving_multiplier * 100) / 100}`}
+                </div>
+                <div className="mt-1 flex flex-wrap items-center gap-x-2 text-[13px] tabular">
+                  <span className="font-semibold">{fmt("calories", t.calories)} cal</span>
+                  <span className="text-protein">{fmt("protein_g", t.protein_g)}g P</span>
+                  <span className="text-carbs">{fmt("carbs_g", t.carbs_g)}g C</span>
+                  <span className="text-fat">{fmt("fat_g", t.fat_g)}g F</span>
+                  {e.source === "ai" && <Tag className="px-1.5 py-0">est.</Tag>}
+                </div>
+              </div>
+            </Link>
+            <button onClick={() => setMenu(e)} className="flex h-10 w-10 items-center justify-center rounded-full text-fg-subtle hover:bg-muted" aria-label={`Actions for ${e.name}`}>
+              <MoreHorizontal className="h-5 w-5" />
+            </button>
+          </Card>
+        );
+      })}
+
+      <Sheet open={Boolean(menu)} onOpenChange={(o) => !o && setMenu(null)} title={menu?.name ?? ""}>
+        {menu && (
+          <div className="space-y-3">
+            <Segmented
+              size="sm"
+              value={menu.meal_type}
+              onChange={async (v) => {
+                const updated = await actions.update(menu, { meal_type: v });
+                if (updated) setMenu(updated);
+              }}
+              options={MEAL_TYPES.map((m) => ({ value: m, label: MEAL_LABEL[m] }))}
+            />
+            <div className="divide-y divide-line overflow-hidden rounded-2xl border border-line">
+              <MenuItem href={`/meal/${menu.id}`} icon={<Pencil className="h-5 w-5" />} label="View & edit" />
+              <MenuItem
+                icon={<Copy className="h-5 w-5" />}
+                label={date === today ? "Log again today" : "Log again on this day"}
+                onClick={async () => {
+                  await actions.duplicate(menu, date);
+                  setMenu(null);
+                }}
+              />
+              <MenuItem
+                icon={<Star className="h-5 w-5" />}
+                label="Save to favorites"
+                onClick={async () => {
+                  await actions.favorite(menu);
+                  setMenu(null);
+                }}
+              />
+              <MenuItem
+                icon={<Trash2 className="h-5 w-5" />}
+                label="Delete"
+                danger
+                onClick={async () => {
+                  const m = menu;
+                  setMenu(null);
+                  await actions.remove(m);
+                }}
+              />
+            </div>
+          </div>
+        )}
+      </Sheet>
+    </div>
+  );
+}
+
+function MenuItem({ icon, label, onClick, href, danger }: { icon: React.ReactNode; label: string; onClick?: () => void; href?: string; danger?: boolean }) {
+  const cls = cn("flex w-full items-center gap-3 px-4 py-3.5 text-left text-[15px] font-medium transition hover:bg-muted", danger && "text-danger");
+  if (href)
+    return (
+      <Link href={href} className={cls}>
+        {icon}
+        {label}
+      </Link>
+    );
+  return (
+    <button onClick={onClick} className={cls}>
+      {icon}
+      {label}
+    </button>
+  );
+}
+
+export function EmptyFeed({ onLog }: { onLog: () => void }) {
+  return (
+    <Card className="flex flex-col items-center px-6 py-8 text-center">
+      <div className="mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-primary-soft text-primary dark:text-primary-bright">
+        <Utensils className="h-7 w-7" />
+      </div>
+      <h3 className="font-semibold">Nothing logged yet</h3>
+      <p className="mt-1 max-w-xs text-sm text-fg-muted">Snap a photo of your meal, describe it, or pick a favorite. It takes seconds.</p>
+      <button onClick={onLog} className="mt-4 rounded-2xl bg-primary px-5 py-2.5 text-sm font-semibold text-white active:scale-95">
+        Log your first meal
+      </button>
+    </Card>
+  );
+}

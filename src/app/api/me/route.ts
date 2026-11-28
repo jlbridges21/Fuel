@@ -1,0 +1,55 @@
+import { z } from "zod";
+import { aiAvailability } from "@/lib/ai/run";
+import { check, handler, ok, parseJson, requireUser } from "@/lib/api";
+import { isValidTimeZone } from "@/lib/dates";
+import { integrations, serverEnv } from "@/lib/env";
+
+export const GET = handler(async () => {
+  const { profile, supabase } = await requireUser();
+  const [health, goals, ai] = await Promise.all([
+    supabase.from("user_health_profiles").select("*").maybeSingle(),
+    supabase.from("nutrition_goals").select("*").order("effective_from", { ascending: true }),
+    aiAvailability().catch(() => null),
+  ]);
+  return ok({
+    profile,
+    health: health.data ?? null,
+    goals: check(goals),
+    ai: ai ?? { features: {}, budgetBlocked: false, maxPhotos: 3, maxRecordingSeconds: 60 },
+    integrations: {
+      push: integrations.push,
+      vapidPublicKey: serverEnv.vapidPublic ?? null,
+      transcription: integrations.openai || serverEnv.mockAi,
+    },
+  });
+});
+
+const preferencesSchema = z
+  .object({
+    calorieDisplay: z.enum(["remaining", "consumed"]),
+    logButtonAction: z.enum(["sheet", "camera"]),
+    personalization: z.boolean(),
+    adaptiveRecommendations: z.boolean(),
+    installDismissed: z.boolean(),
+    lastLogMethod: z.string().max(20),
+    notificationsIntroSeen: z.boolean(),
+  })
+  .partial();
+
+const patchSchema = z.object({
+  display_name: z.string().trim().min(1).max(60).optional(),
+  units: z.enum(["imperial", "metric"]).optional(),
+  theme: z.enum(["system", "light", "dark"]).optional(),
+  timezone: z.string().max(64).refine(isValidTimeZone, "Unknown time zone").optional(),
+  onboarding_completed: z.boolean().optional(),
+  preferences: preferencesSchema.optional(),
+});
+
+export const PATCH = handler(async (req: Request) => {
+  const { profile, supabase } = await requireUser();
+  const body = await parseJson(req, patchSchema);
+  const update: Record<string, unknown> = { ...body };
+  if (body.preferences) update.preferences = { ...profile.preferences, ...body.preferences };
+  const data = check(await supabase.from("profiles").update(update).eq("id", profile.id).select("*").single());
+  return ok({ profile: data });
+});
