@@ -48,17 +48,17 @@ test.describe.serial("Health, activity, weight & score", () => {
     await expect(page.getByText("Planned calorie target")).toBeVisible();
     await page.screenshot({ path: `${SHOTS}/workout-sheet.png` });
     await page.getByRole("button", { name: "Plan workout" }).click();
-    await expect(page.getByText(/Includes \+\d+ activity calories \(\d+ planned\)/)).toBeVisible();
-    const planned = Number((await page.getByText(/Includes \+\d+ activity calories/).textContent())!.match(/\+(\d+)/)![1]);
+    await expect(page.getByTestId("activity-bonus")).toHaveAttribute("aria-label", /from planned workouts/);
+    const planned = Number((await page.getByTestId("activity-bonus").textContent())!.replace(/,/g, "").match(/\+(\d+)/)![1]);
     expect(planned).toBeGreaterThan(250);
     await page.screenshot({ path: `${SHOTS}/home-activity.png`, fullPage: true });
 
-    await page.getByRole("button", { name: "Done?" }).click();
+    await page.getByTestId("activity-row").filter({ hasText: "Planned" }).getByRole("button").first().click();
     await page.getByPlaceholder(/Calories from watch/).fill("500");
     await page.getByRole("button", { name: "Mark complete" }).click();
-    await expect(page.getByText("Includes +250 activity calories")).toBeVisible(); // 500 × 50%, planned estimate replaced, not added
-    await page.getByText("Includes +250 activity calories").click();
-    await expect(page.getByText("Adjusted calorie goal")).toBeVisible();
+    await expect(page.getByTestId("activity-bonus")).toHaveText(/\+250 kcal/); // 500 × 50%, planned estimate replaced, not added
+    await page.getByTestId("activity-bonus").click();
+    await expect(page.getByText("Today's goal")).toBeVisible();
     await page.screenshot({ path: `${SHOTS}/adjustment-sheet.png` });
   });
 
@@ -93,7 +93,7 @@ test.describe.serial("Health, activity, weight & score", () => {
     await expect(page.getByText("650").first()).toBeVisible();
     await expect(page.getByText("8,426")).toBeVisible();
     // max(all-day 650 − 200 baseline, completed workout 500) × 75% — never the sum
-    await expect(page.getByText("Includes +375 activity calories")).toBeVisible();
+    await expect(page.getByTestId("activity-bonus")).toHaveText(/\+375 kcal/);
     await page.goto("/profile/integrations");
     await expect(page.getByText("Connected").first()).toBeVisible();
     await page.screenshot({ path: `${SHOTS}/integrations.png`, fullPage: true });

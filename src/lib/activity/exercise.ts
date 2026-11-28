@@ -151,3 +151,21 @@ export function estimateWorkout(i: EstimateInput): Estimate | null {
 export function paceToMinPerKm(minPerUnit: number, unit: "mi" | "km"): number {
   return unit === "mi" ? minPerUnit / 1.609344 : minPerUnit;
 }
+
+const TYPE_MAP: Array<[RegExp, Activity]> = [
+  [/run/i, "running"],
+  [/walk/i, "walking"],
+  [/hik/i, "hiking"],
+  [/cycl|bik|ride/i, "cycling"],
+  [/swim/i, "swimming"],
+  [/strength|weight|lift/i, "strength"],
+  [/hiit|interval/i, "hiit"],
+  [/ellipt/i, "elliptical"],
+  [/row/i, "rowing"],
+  [/tennis|soccer|basket|golf|pickle|sport/i, "sports"],
+];
+
+/** Map a provider's activity name ("running", "HKWorkoutActivityTypeRunning", "Outdoor Run") to Fuel's types. */
+export function activityFromName(name: string | null | undefined): Activity {
+  return TYPE_MAP.find(([re]) => re.test(name ?? ""))?.[1] ?? "other";
+}

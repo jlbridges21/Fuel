@@ -146,3 +146,18 @@ If you use that option, have the user put **Connect** at the top of Health → A
   - **Sync** in Fuel opens the Shortcuts app; the user then switches back to Fuel, which refreshes automatically.
   - Personal Automations (Time of Day, **Run Immediately**) run without anyone tapping, but iOS may skip reading Health data while the phone is locked.
 - Personal Automations can't be shared in a link. Each user adds a Time-of-Day automation once, and the setup wizard walks them through it.
+
+## Optional: send individual workouts
+
+Fuel also accepts individual workouts in the same sync request. Each one is matched against workouts you logged by hand, so the same session is only counted once. Add a `workouts` list to the JSON the Shortcut sends:
+
+```json
+"workouts": [
+  { "id": "<workout UUID>", "type": "Running", "start": "2026-11-28T10:04:55-06:00", "duration_min": 92, "distance": 7.0, "active_kcal": 830 }
+]
+```
+
+- `type` can be any Apple workout name. Fuel maps "Running", "Outdoor Walk", "HKWorkoutActivityTypeCycling" and similar to its own types.
+- `distance` uses the same unit as the rest of the sync (your Fuel units unless `distance_unit` is set).
+- `id` is optional but recommended. With it, re-syncing the same workout updates it instead of adding another copy. Without one, Fuel uses the start time and type.
+- Workouts you remove in Fuel stay removed on later syncs.

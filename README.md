@@ -115,7 +115,7 @@ Fuel blocks sign-ups from any email you haven't approved — enforced inside the
 
 Everything here is free and uses no AI.
 
-1. **Apply the health migrations, in order.** Supabase → SQL Editor → paste and run [`supabase/migrations/20261128000001_health_activity.sql`](supabase/migrations/20261128000001_health_activity.sql), then [`supabase/migrations/20261129000001_activity_fixes.sql`](supabase/migrations/20261129000001_activity_fixes.sql). The second one adds workout overrides and exclusions, the per-day override and the "Manual override" mode. It is additive and safe to re-run.
+1. **Apply the health migrations, in order.** Supabase → SQL Editor → paste and run [`supabase/migrations/20261128000001_health_activity.sql`](supabase/migrations/20261128000001_health_activity.sql), then [`supabase/migrations/20261129000001_activity_fixes.sql`](supabase/migrations/20261129000001_activity_fixes.sql), then [`supabase/migrations/20261129000002_workout_duplicates.sql`](supabase/migrations/20261129000002_workout_duplicates.sql) (duplicate-workout reconciliation). The second one adds workout overrides and exclusions, the per-day override and the "Manual override" mode. It is additive and safe to re-run.
 2. **Garmin (direct).** Each person connects in Fuel: **Profile → Integrations & activity → Garmin → Connect**.
    - The wizard walks them through creating their own free Garmin **Personal API** key and pasting it in.
    - Fuel stores the key encrypted on the server and refreshes Garmin data every 3 hours using the existing 5-minute reminder job. Re-running `supabase/scheduled-jobs.sql` isn't needed.

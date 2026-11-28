@@ -2,7 +2,8 @@ import { z } from "zod";
 import { handler, HttpError, ok } from "@/lib/api";
 import { addDaysIso, isValidTimeZone, todayIn } from "@/lib/dates";
 import { extractSyncToken, sha256 } from "@/lib/health/crypto";
-import { dayRowSchema, ingest, type DayRow } from "@/lib/health/ingest";
+import { activityFromName } from "@/lib/activity/exercise";
+import { dayRowSchema, ingest, type DayRow, type WorkoutRow } from "@/lib/health/ingest";
 import { createAdminClient } from "@/lib/supabase/server";
 
 const MAX_BYTES = 64_000;
@@ -31,6 +32,21 @@ const payloadSchema = z.object({
   yesterday_resting_kcal: num.optional(),
   yesterday_steps: num.optional(),
   device: z.string().max(60).optional(),
+  // Optional individual workouts (Find Health Samples → Workouts). Each counted once with manual entries.
+  workouts: z
+    .array(
+      z.object({
+        id: z.string().max(100).optional(),
+        type: z.string().max(80),
+        start: z.string().max(40),
+        end: z.string().max(40).optional(),
+        duration_min: num.optional(),
+        distance: num.optional(),
+        active_kcal: num.optional(),
+      }),
+    )
+    .max(50)
+    .optional(),
 });
 
 /**
@@ -84,7 +100,15 @@ export const POST = handler(async (req: Request) => {
   if (p.yesterday_active_kcal !== undefined && p.yesterday_active_kcal !== null) {
     days.push({ date: addDaysIso(p.date ?? today, -1), active_kcal: energy(p.yesterday_active_kcal), resting_kcal: energy(p.yesterday_resting_kcal), steps: p.yesterday_steps ?? null });
   }
-  if (!days.length) throw new HttpError(400, "empty", "No activity data was sent. Check Health permissions for Shortcuts.");
+  const workouts: WorkoutRow[] = [];
+  for (const w of p.workouts ?? []) {
+    const start = new Date(w.start);
+    if (Number.isNaN(start.getTime())) continue;
+    const end = w.end ? new Date(w.end) : null;
+    const dur = w.duration_min ?? (end && !Number.isNaN(end.getTime()) ? (end.getTime() - start.getTime()) / 60_000 : null);
+    workouts.push({ external_id: w.id || `ah-${start.toISOString()}-${w.type}`.slice(0, 100), activity: activityFromName(w.type), started_at: start.toISOString(), duration_min: dur !== null && dur > 0 ? dur : null, distance_km: dist(w.distance), calories: energy(w.active_kcal) });
+  }
+  if (!days.length && !workouts.length) throw new HttpError(400, "empty", "No activity data was sent. Check Health permissions for Shortcuts.");
   for (const d of days) d.total_kcal = d.total_kcal ?? (d.active_kcal !== null && d.active_kcal !== undefined && d.resting_kcal !== null && d.resting_kcal !== undefined ? d.active_kcal + d.resting_kcal : null);
 
   let sent = p.sent_at ? new Date(p.sent_at) : new Date();
@@ -94,7 +118,7 @@ export const POST = handler(async (req: Request) => {
       ? [{ external_id: `ah-${today}-${Math.round(p.weight * 10)}`, measured_at: sent.toISOString(), weight_kg: weightUnit === "lb" ? p.weight / 2.2046226218 : p.weight }]
       : [];
 
-  const res = await ingest({ userId: cred.user_id, provider: "apple_health", integrationId: cred.integration_id, timezone: tz, snapshotAt: sent, days, weights });
+  const res = await ingest({ userId: cred.user_id, provider: "apple_health", integrationId: cred.integration_id, timezone: tz, snapshotAt: sent, days, weights, workouts });
   await admin.from("health_sync_credentials").update({ last_used_at: new Date().toISOString() }).eq("id", cred.id);
   const todayRow = days.find((d) => d.date === today);
   const kcal = todayRow?.active_kcal;

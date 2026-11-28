@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { check, handler, ok, parseJson, parseQuery, requireUser } from "@/lib/api";
 import { ACTIVITIES, estimateWorkout } from "@/lib/activity/exercise";
+import { reconcileDates } from "@/lib/activity/reconcile-server";
 import { bodyWeightForEstimates } from "@/lib/activity/server";
 import { resolveLogTime } from "@/lib/meals";
 import { isoDateStr, timeStr } from "@/lib/validation";
@@ -53,5 +54,7 @@ export const POST = handler(async (req: Request) => {
     completed_at: b.status === "completed" ? t.logged_at : null,
   };
   const exercise = check(await supabase.from("exercise_entries").insert(row).select("*").single());
-  return ok({ exercise, estimate: est, bodyWeight: bw });
+  // Logged after the watch already synced the same session? Count it once.
+  const duplicates = await reconcileDates(supabase, profile.id, [exercise.local_date]);
+  return ok({ exercise, estimate: est, bodyWeight: bw, duplicates });
 });

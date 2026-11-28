@@ -1,5 +1,5 @@
 "use client";
-import { ArrowLeftRight, ChevronDown, Info } from "lucide-react";
+import { Activity as ActivityIcon, ArrowLeftRight, ChevronDown, ChevronRight, Clock, Info } from "lucide-react";
 import { useState } from "react";
 import { Card, cn } from "@/components/ui/primitives";
 import { ProgressBar, ProgressRing } from "@/components/ui/rings";
@@ -44,15 +44,27 @@ export function CalorieCard({ totals, target, adjustment, mode, onToggle }: { to
         <div className="mt-2 text-[13px] text-fg-subtle tabular">
           {Math.round(consumed).toLocaleString()} {goal !== null ? `of ${Math.round(goal).toLocaleString()}` : ""} cal eaten
         </div>
-        {bonus > 0 && (
+        {bonus > 0 && adjustment && (
           <button
             onClick={(e) => {
               e.stopPropagation();
               openSheet({ kind: "adjustment" });
             }}
             data-testid="activity-bonus"
-            className="mt-1.5 inline-flex items-center gap-1 rounded-full bg-success/10 px-2.5 py-1 text-[12px] font-semibold text-success">
-            Includes +{bonus.toLocaleString()} activity calories{adjustment?.planned ? ` (${adjustment.planned.toLocaleString()} planned)` : ""}
+            aria-label={`Activity bonus: ${bonus} calories added to your goal${adjustment.planned ? `, ${adjustment.planned} of them from planned workouts` : ""}`}
+            className={cn(
+              "mt-2 inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[15px] font-bold text-primary tabular dark:text-primary-bright",
+              adjustment.actual > 0 ? "bg-primary-soft" : "border border-dashed border-primary/50 bg-primary-soft/40",
+            )}
+          >
+            <ActivityIcon className="h-4 w-4" />+{(adjustment.actual > 0 ? adjustment.actual : bonus).toLocaleString()} kcal
+            {adjustment.actual > 0 && adjustment.planned > 0 && (
+              <span className="inline-flex items-center gap-0.5 text-[12px] font-semibold opacity-75">
+                <Clock className="h-3 w-3" />+{adjustment.planned.toLocaleString()}
+              </span>
+            )}
+            {adjustment.actual === 0 && <Clock className="h-3.5 w-3.5 opacity-75" />}
+            <ChevronRight className="h-4 w-4 opacity-70" />
           </button>
         )}
         {totals.incomplete.includes("calories") && (

@@ -107,9 +107,9 @@ test.describe.serial("Garmin activity → goals & analytics", () => {
     await page.goto("/");
     await expect(page.getByTestId("activity-status")).toContainText("Workouts synced · Daily activity unavailable");
     const wTotal = Math.round(netRun * 0.75);
-    await expect(page.getByTestId("activity-bonus")).toContainText(`+${wTotal.toLocaleString()} activity calories`);
+    await expect(page.getByTestId("activity-bonus")).toContainText(`+${wTotal.toLocaleString()} kcal`);
     await expect(page.getByTestId("calories-big")).toHaveText((base.calories + wTotal).toLocaleString());
-    await expect(page.getByText("1,001 kcal Garmin-reported")).toBeVisible();
+    await expect(page.getByTestId("activity-row").filter({ hasText: "Garmin" })).toContainText("1,001 kcal");
     await page.screenshot({ path: `${SHOTS}/activity-home-workouts-only.png`, fullPage: true });
 
     // 2) All-day data arrives: 1,050 active kcal × 75% = 788 — the run is inside it, not added again.
@@ -117,7 +117,7 @@ test.describe.serial("Garmin activity → goals & analytics", () => {
     expect((await page.request.post("/api/health/garmin/connect", { data: { apiKey: "fake-garmin-key-123456" } })).ok()).toBeTruthy();
     await page.reload();
     await expect(page.getByTestId("activity-status")).toContainText("Garmin Connect · synced");
-    await expect(page.getByTestId("activity-bonus")).toContainText("+788 activity calories");
+    await expect(page.getByTestId("activity-bonus")).toContainText("+788 kcal");
     await expect(page.getByTestId("calories-big")).toHaveText((base.calories + 788).toLocaleString());
     await expect(page.getByText("16,095")).toBeVisible();
 
@@ -127,28 +127,28 @@ test.describe.serial("Garmin activity → goals & analytics", () => {
 
     // Breakdown sheet.
     await page.getByTestId("activity-bonus").click();
-    await expect(page.getByText("Based on all-day active calories")).toBeVisible();
+    await expect(page.getByTestId("activity-bonus-sheet")).toContainText("All-day active calories from your watch");
     await page.screenshot({ path: `${SHOTS}/activity-breakdown.png` });
     await page.keyboard.press("Escape");
 
     // 3) Planning a workout adds a provisional amount; cancelling removes it.
     const plan = await (await page.request.post("/api/exercise", { data: { activity: "cycling", status: "planned", duration_min: 60, intensity: "moderate", local_date: today() } })).json();
     await page.reload();
-    await expect(page.getByTestId("activity-bonus")).toContainText("planned");
+    await expect(page.getByTestId("activity-bonus")).toHaveAttribute("aria-label", /planned workouts/);
     await page.request.patch(`/api/exercise/${plan.exercise.id}`, { data: { status: "cancelled" } });
     await page.reload();
-    await expect(page.getByTestId("activity-bonus")).toHaveText("Includes +788 activity calories");
+    await expect(page.getByTestId("activity-bonus")).toHaveAttribute("aria-label", "Activity bonus: 788 calories added to your goal");
 
     // 4) Changing settings recalculates immediately (50% → +525).
     await page.request.put("/api/activity/settings", { data: { ...settings, eat_back_pct: 50 } });
     await page.reload();
-    await expect(page.getByTestId("activity-bonus")).toContainText("+525 activity calories");
+    await expect(page.getByTestId("activity-bonus")).toContainText("+525 kcal");
 
     // 5) Workout-based mode with a manual workout updates immediately.
     await page.request.put("/api/activity/settings", { data: { ...settings, mode: "manual", eat_back_pct: 100 } });
     await page.request.post("/api/exercise", { data: { activity: "strength", status: "completed", duration_min: 30, calories: 200, local_date: today() } });
     await page.reload();
-    await expect(page.getByTestId("activity-bonus")).toContainText(`+${(netRun + 200).toLocaleString()} activity calories`);
+    await expect(page.getByTestId("activity-bonus")).toContainText(`+${(netRun + 200).toLocaleString()} kcal`);
     await page.request.put("/api/activity/settings", { data: settings });
   });
 
@@ -156,9 +156,13 @@ test.describe.serial("Garmin activity → goals & analytics", () => {
     await signIn(page, "dave@fuel.test");
     await resetActivity(page);
     await page.request.post("/api/weight", { data: { weight_kg: KG, local_date: today() } });
+    // A planned run is replaced by the imported one (never added to it).
+    const plan = await (await page.request.post("/api/exercise", { data: { activity: "running", status: "planned", duration_min: 60, distance_km: 8, local_date: today() } })).json();
     garmin.dailies = true;
     await page.request.post("/api/health/garmin/connect", { data: { apiKey: "fake-garmin-key-123456" } });
     await page.request.put("/api/activity/settings", { data: settings });
+    const after = await (await page.request.get(`/api/exercise?from=${today()}&to=${today()}`)).json();
+    expect(after.exercise.find((w: { id: string }) => w.id === plan.exercise.id)).toMatchObject({ status: "completed", matched_entry_id: expect.any(String) });
     for (const days of [7, 30, 90]) {
       const h = await (await page.request.get(`/api/activity/history?days=${days}`)).json();
       expect(h.summary.workouts).toBe(1);
@@ -180,10 +184,11 @@ test.describe.serial("Garmin activity → goals & analytics", () => {
     await expect(page.getByText("Counts toward goal")).toBeVisible();
     await page.screenshot({ path: `${SHOTS}/workout-detail.png` });
     await page.getByRole("button", { name: "Exclude from goals" }).click();
-    await expect.poll(async () => (await (await page.request.get("/api/activity/history?days=7")).json()).summary.workouts).toBe(0);
-    // Re-sync must not bring it back as counted.
+    const garminCounted = async () => (await (await page.request.get("/api/activity/history?days=7")).json()).workouts.some((w: { source: string; counted: boolean }) => w.source === "garmin" && w.counted);
+    await expect.poll(garminCounted).toBe(false);
+    // Re-sync must not bring it back as counted. (The plan it replaced is visible again and counts on its own.)
     await page.request.post("/api/health/garmin/connect", { data: { apiKey: "fake-garmin-key-123456" } });
-    expect((await (await page.request.get("/api/activity/history?days=7")).json()).summary.workouts).toBe(0);
+    expect(await garminCounted()).toBe(false);
 
     // Dark mode render of Home.
     await page.emulateMedia({ colorScheme: "dark" });

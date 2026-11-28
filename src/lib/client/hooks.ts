@@ -78,6 +78,16 @@ export interface WorkoutRow {
   note: string | null;
 }
 
+export interface DuplicatePair {
+  id: string;
+  manual_id: string;
+  imported_id: string;
+  confidence: "high" | "uncertain";
+  status: "auto" | "pending" | "resolved";
+  resolution: "keep_imported" | "keep_manual" | "keep_both" | null;
+  notified: boolean;
+}
+
 export interface DayResponse {
   date: string;
   today: string;
@@ -88,6 +98,7 @@ export interface DayResponse {
   plan: { plan: "rest" | "workout" | "unsure" | null; dismissed: boolean; override_kcal: number | null } | null;
   weights: Array<{ weight_kg: number; local_date: string; source: string }>;
   integrations: Array<{ provider: "apple_health" | "garmin"; status: string; last_success_at: string | null; error: boolean }>;
+  duplicates: DuplicatePair[];
   completed: boolean;
   loggedDates: string[];
   streak: number;

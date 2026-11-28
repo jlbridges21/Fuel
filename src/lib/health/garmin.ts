@@ -1,6 +1,7 @@
 import "server-only";
 import { addDaysIso, todayIn } from "../dates";
 import { createAdminClient } from "../supabase/server";
+import { activityFromName } from "../activity/exercise";
 import { decrypt } from "./crypto";
 import { ingest, logSyncError, type DayRow, type WeightRow, type WorkoutRow } from "./ingest";
 
@@ -159,18 +160,6 @@ export function parseWeights(j: unknown): WeightRow[] {
   return out;
 }
 
-const TYPE_MAP: Array<[RegExp, string]> = [
-  [/run/i, "running"],
-  [/walk/i, "walking"],
-  [/hik/i, "hiking"],
-  [/cycl|bik|ride/i, "cycling"],
-  [/swim/i, "swimming"],
-  [/strength|weight|lift/i, "strength"],
-  [/hiit|interval/i, "hiit"],
-  [/ellipt/i, "elliptical"],
-  [/row/i, "rowing"],
-  [/tennis|soccer|basket|golf|pickle|sport/i, "sports"],
-];
 
 export function parseActivities(j: unknown): WorkoutRow[] {
   return arrayFrom(j, ["activities", "data", "activityList"])
@@ -188,7 +177,7 @@ export function parseActivities(j: unknown): WorkoutRow[] {
       return {
         external_id: String(id),
         local_date: localStart && /^\d{4}-\d{2}-\d{2}/.test(localStart) ? localStart.slice(0, 10) : undefined,
-        activity: TYPE_MAP.find(([re]) => re.test(typeKey ?? ""))?.[1] ?? "other",
+        activity: activityFromName(typeKey),
         started_at: started.toISOString(),
         duration_min: dur !== null ? dur / 60 : null,
         distance_km: dist !== null ? dist / 1000 : null,
@@ -205,7 +194,7 @@ export async function validateKey(apiKey: string) {
 }
 
 /** Bump to re-import history once after a parser fix (no reconnect needed). */
-export const GARMIN_PARSER_VERSION = 2;
+export const GARMIN_PARSER_VERSION = 3; // 3: re-run duplicate reconciliation over history
 const BACKFILL_DAYS = 90;
 
 async function fetchActivities(token: string, start: string, end: string): Promise<unknown[]> {

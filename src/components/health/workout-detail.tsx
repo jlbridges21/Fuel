@@ -1,5 +1,6 @@
 "use client";
 import { format, parseISO } from "date-fns";
+import Link from "next/link";
 import { useState } from "react";
 import { toast } from "sonner";
 import { ACTIVITY_EMOJI } from "@/components/health/global-sheets";
@@ -93,6 +94,9 @@ function WorkoutDetail({ w, units, bodyKg, onClose }: { w: WorkoutDetailData; un
   const refresh = useRefreshNutrition();
   const [override, setOverride] = useState(w.override_kcal !== null ? String(Math.round(w.override_kcal)) : "");
   const [busy, setBusy] = useState(false);
+  const toUnit = (km: number | null) => (km === null ? "" : String(Math.round((units === "imperial" ? km / 1.609344 : km) * 100) / 100));
+  const [dur, setDur] = useState(w.duration_min !== null ? String(Math.round(w.duration_min)) : "");
+  const [dist, setDist] = useState(toUnit(w.distance_km));
   const net = workoutNetKcal({ ...w, calories_source: w.calories_source ?? undefined }, bodyKg);
   const pace = w.distance_km && w.duration_min && (w.activity === "running" || w.activity === "walking" || w.activity === "hiking") ? w.duration_min / (units === "imperial" ? w.distance_km / 1.609344 : w.distance_km) : null;
 
@@ -146,6 +150,24 @@ function WorkoutDetail({ w, units, bodyKg, onClose }: { w: WorkoutDetailData; un
       </div>
       {!w.excluded && net.basis !== "unknown" && <p className="text-xs text-fg-subtle">{basisText[net.basis]}</p>}
 
+      {w.source === "manual" && (
+        <div className="space-y-2">
+          <div className="text-sm font-semibold">Edit workout</div>
+          <div className="grid grid-cols-2 gap-2">
+            <Input inputMode="numeric" placeholder="Minutes" value={dur} onChange={(e) => setDur(e.target.value.replace(/[^\d]/g, ""))} aria-label="Duration in minutes" />
+            <Input inputMode="decimal" placeholder={units === "imperial" ? "Miles" : "Kilometers"} value={dist} onChange={(e) => setDist(e.target.value.replace(/[^\d.]/g, ""))} aria-label={units === "imperial" ? "Distance in miles" : "Distance in kilometers"} />
+          </div>
+          <Button
+            variant="secondary"
+            className="w-full"
+            disabled={busy || (dur === (w.duration_min !== null ? String(Math.round(w.duration_min)) : "") && dist === toUnit(w.distance_km))}
+            onClick={() => patch({ duration_min: dur ? Number(dur) : null, distance_km: dist ? Number(dist) * (units === "imperial" ? 1.609344 : 1) : null }, "Workout updated")}
+          >
+            Save changes
+          </Button>
+        </div>
+      )}
+
       <div className="space-y-2">
         <div className="text-sm font-semibold">Override calories</div>
         <div className="flex gap-2">
@@ -178,6 +200,9 @@ function WorkoutDetail({ w, units, bodyKg, onClose }: { w: WorkoutDetailData; un
         )}
       </div>
       {w.source !== "manual" && !w.excluded && <p className="text-xs text-fg-subtle">Excluding keeps it out of your goals and charts, and future syncs won&apos;t bring it back.</p>}
+      <Link href="/progress?tab=activity" onClick={onClose} className="block text-center text-sm font-semibold text-primary">
+        View activity history
+      </Link>
     </div>
   );
 }

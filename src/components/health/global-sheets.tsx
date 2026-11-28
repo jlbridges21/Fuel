@@ -10,6 +10,7 @@ import { ACTIVITIES, ACTIVITY_FIELDS, ACTIVITY_LABEL, estimateWorkout, type Acti
 import { api, errorMessage, haptic } from "@/lib/client/api";
 import { useDay, useMe, useRefreshNutrition, useSelectedDate, type WorkoutRow } from "@/lib/client/hooks";
 import { dayAdjustment, useAdjustment } from "@/lib/client/use-adjustment";
+import { ActivityBonus } from "./activity-ui";
 import { prettyDate, todayIn } from "@/lib/dates";
 import { displayWeightValue, lbToKg, weightUnitLabel } from "@/lib/nutrition/units";
 import { isUnusualWeight } from "@/lib/weight";
@@ -42,8 +43,8 @@ export function GlobalSheets() {
       <Sheet open={req?.kind === "workout"} onOpenChange={(o) => !o && close()} title={req?.kind === "workout" && req.status === "planned" ? "Plan a workout" : "Log a workout"}>
         {req?.kind === "workout" && <WorkoutForm initialStatus={req.status} initialActivity={req.activity as Activity | undefined} onDone={close} />}
       </Sheet>
-      <Sheet open={req?.kind === "adjustment"} onOpenChange={(o) => !o && close()} title="Today's activity adjustment">
-        {req?.kind === "adjustment" && <AdjustmentBreakdown />}
+      <Sheet open={req?.kind === "adjustment"} onOpenChange={(o) => !o && close()} title="Activity bonus">
+        {req?.kind === "adjustment" && <AdjustmentBreakdown onClose={close} />}
       </Sheet>
     </>
   );
@@ -374,80 +375,11 @@ export function CompleteWorkout({ w, onDone }: { w: WorkoutRow; onDone: () => vo
   );
 }
 
-function AdjustmentBreakdown() {
+function AdjustmentBreakdown({ onClose }: { onClose: () => void }) {
   const me = useMe();
   const [date] = useSelectedDate(me.data?.profile.timezone);
   const day = useDay(me.data ? date : null);
-  const refresh = useRefreshNutrition();
   const a = useAdjustment(me.data, day.data, date);
-  const [override, setOverride] = useState<string | null>(null);
   if (!a) return <p className="text-sm text-fg-muted">No targets set yet.</p>;
-  const row = (l: string, v: string, strong = false, key?: string) => (
-    <div key={key ?? l} className="flex justify-between gap-3 py-1.5 text-sm">
-      <span className="text-fg-muted">{l}</span>
-      <span className={cn("shrink-0 tabular", strong && "font-bold")}>{v}</span>
-    </div>
-  );
-  const d = a.detail;
-  const done = d.workouts.filter((w) => w.status === "completed");
-  const planned = d.workouts.filter((w) => w.status === "planned");
-  const label = (w: (typeof d.workouts)[number]) => `${ACTIVITY_LABEL[w.activity as Activity] ?? "Workout"} (${CALORIE_BASIS_LABEL[w.basis].toLowerCase()})`;
-  const saveOverride = async (v: number | null) => {
-    try {
-      await api("/api/activity/plan", { method: "PUT", json: { date, override_kcal: v } });
-      setOverride(null);
-      refresh();
-      toast.success(v === null ? "Back to automatic" : "Activity calories set for this day");
-    } catch (e) {
-      toast.error(errorMessage(e));
-    }
-  };
-  const basisLine: Record<typeof a.basis, string> = {
-    all_day: "Based on all-day active calories from your watch (your workouts are already included in it).",
-    workouts: a.mode === "wearable" ? "Based on your workout calories (all-day activity is unavailable or lower)." : "Based on the workouts you completed.",
-    override: "Based on the activity calories you entered for this day.",
-    none: "",
-  };
-  return (
-    <div className="space-y-3">
-      <div className="divide-y divide-line rounded-2xl border border-line px-4">
-        {row("Base calorie goal", `${a.base.calories.toLocaleString()} kcal`)}
-        {a.mode === "wearable" && row("All-day active calories", d.activeKcal === null ? "Unavailable" : `${Math.round(d.activeKcal).toLocaleString()} kcal`)}
-        {a.mode === "wearable" && d.activeKcal !== null && d.baseline > 0 && row("Already in your base goal", `− ${Math.round(d.baseline)} kcal`)}
-        {done.map((w) => row(label(w), w.kcal === null ? "unknown" : `${Math.round(w.kcal).toLocaleString()} kcal`, false, w.id))}
-        {d.allowance > 0 && done.length > 0 && row("Usual exercise in base goal", `− ${Math.round(d.allowance)} kcal`)}
-        {planned.map((w) => row(`Planned: ${label(w)}`, w.kcal === null ? "unknown" : `${Math.round(w.kcal).toLocaleString()} kcal`, false, w.id))}
-        {d.dayOverride !== null && row("Your activity calories for today", `${Math.round(d.dayOverride).toLocaleString()} kcal`)}
-        {row("Eligible exercise calories", `${Math.round(d.eligibleActual).toLocaleString()} kcal`)}
-        {row("Eat-back share", `${Math.round(d.pct)}%`)}
-        {row("Activity adjustment", `+${a.actual.toLocaleString()} kcal`, true)}
-        {a.planned > 0 && row("Planned (provisional)", `+${a.planned.toLocaleString()} kcal`, true)}
-        {row("Adjusted calorie goal", `${a.adjusted.calories.toLocaleString()} kcal`, true)}
-        {(a.extraProtein > 0 || a.extraCarbs > 0 || a.extraFat > 0) && row("Extra protein / carbs / fat", `+${a.extraProtein}g / +${a.extraCarbs}g / +${a.extraFat}g`)}
-      </div>
-      {basisLine[a.basis] && <p className="text-sm text-fg-muted">{basisLine[a.basis]}</p>}
-      {a.capped && <Tag tone="warning">Limited by your daily maximum</Tag>}
-      {a.note && <p className="text-sm text-fg-muted">{a.note}</p>}
-      {a.mode !== "fixed" && (
-        <div className="space-y-2 rounded-2xl bg-muted p-3">
-          <div className="text-sm font-semibold">Set activity calories for this day</div>
-          <div className="flex gap-2">
-            <Input inputMode="numeric" placeholder={String(Math.round(d.eligibleActual))} value={override ?? (d.dayOverride !== null ? String(Math.round(d.dayOverride)) : "")} onChange={(e) => setOverride(e.target.value.replace(/[^\d]/g, ""))} aria-label="Activity calories for this day" />
-            <Button disabled={!override} onClick={() => saveOverride(Number(override))}>
-              Save
-            </Button>
-          </div>
-          {d.dayOverride !== null && (
-            <button className="text-sm font-semibold text-primary" onClick={() => saveOverride(null)}>
-              Go back to automatic
-            </button>
-          )}
-          <p className="text-xs text-fg-subtle">Replaces the calculation for this day only. Your eat-back share still applies.</p>
-        </div>
-      )}
-      <p className="flex gap-1.5 text-xs text-fg-subtle">
-        <Info className="h-3.5 w-3.5 shrink-0" /> Calories burned are estimates from your watch or our formulas. Your base goal is never changed — this adjustment is calculated fresh each day.
-      </p>
-    </div>
-  );
+  return <ActivityBonus a={a} onClose={onClose} />;
 }

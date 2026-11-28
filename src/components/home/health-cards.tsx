@@ -1,12 +1,13 @@
 "use client";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { formatDistanceToNowStrict } from "date-fns";
-import { Activity as ActivityIcon, ChevronRight, Footprints, RefreshCw, Scale, Watch, X } from "lucide-react";
+import { Activity as ActivityIcon, ChevronRight, RefreshCw, Scale, Watch, X } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { CompleteWorkout } from "@/components/health/global-sheets";
-import { WorkoutDetailSheet, WorkoutLine } from "@/components/health/workout-detail";
+import { ActivityRow, DuplicateSheet, duplicateNeedingAttention, ManageActivitySheet, WorkoutActionsSheet } from "@/components/health/activity-ui";
+import { WorkoutDetailSheet } from "@/components/health/workout-detail";
 import { openSheet } from "@/components/health/sheet-bus";
 import { Button, Card, cn } from "@/components/ui/primitives";
 import { ProgressRing } from "@/components/ui/rings";
@@ -14,7 +15,7 @@ import { Sheet } from "@/components/ui/sheet";
 import { freshness, settingsForDate, type Adjustment } from "@/lib/activity/adjust";
 import { ACTIVITY_LABEL, type Activity } from "@/lib/activity/exercise";
 import { api, errorMessage } from "@/lib/client/api";
-import { useRefreshNutrition, type DayResponse, type MeResponse, type WorkoutRow } from "@/lib/client/hooks";
+import { useRefreshNutrition, type DayResponse, type DuplicatePair, type MeResponse, type WorkoutRow } from "@/lib/client/hooks";
 import { scoreLabel, type DayScore } from "@/lib/health-score";
 import { displayWeightValue, weightUnitLabel } from "@/lib/nutrition/units";
 
@@ -34,10 +35,19 @@ export function ActivityCard({ me, day, date, today, adjustment }: { me: MeRespo
   const integ = day.integrations.find((i) => i.provider === src);
   const workouts = day.exercise.filter((w) => w.status !== "cancelled");
   // Wearable imports from a non-primary source would duplicate the primary's copy; hide them here.
-  const manualWorkouts = workouts.filter((w) => w.source === "manual" && !w.matched_entry_id);
+  const manualWorkouts = workouts.filter((w) => w.source === "manual");
   const importedWorkouts = workouts.filter((w) => w.source !== "manual" && (src === "manual" || w.source === src));
   const [complete, setComplete] = useState<WorkoutRow | null>(null);
   const [detail, setDetail] = useState<WorkoutRow | null>(null);
+  const [menu, setMenu] = useState<WorkoutRow | null>(null);
+  const [manage, setManage] = useState(false);
+  const [dup, setDup] = useState<DuplicatePair | null>(null);
+  const [seenDup, setSeenDup] = useState<Set<string>>(() => new Set());
+  // A duplicate that needs attention (pending, or merged and not yet shown) opens once per visit.
+  const attention = duplicateNeedingAttention(day, seenDup);
+  useEffect(() => {
+    if (attention && !dup) setDup(attention); // eslint-disable-line react-hooks/set-state-in-effect -- opening a sheet in response to new server data
+  }, [attention, dup]);
   const [syncing, setSyncing] = useState(false);
   const autoSynced = useRef(false);
   const hasWearable = day.integrations.some((i) => i.status === "connected" || i.status === "pending");
@@ -116,112 +126,93 @@ export function ActivityCard({ me, day, date, today, adjustment }: { me: MeRespo
     src === "manual"
       ? day.plan?.plan === "rest"
         ? "Rest day"
-        : "Manual tracking"
+        : null
       : integ?.error
-        ? null
+        ? "sync problem"
         : dayHasData
           ? `${SOURCE_NAME[src]} · ${lastSync ?? "synced"}`
           : srcWorkouts.length
-            ? `Workouts synced · Daily activity unavailable${lastSync ? ` · ${lastSync}` : ""}`
-            : `${SOURCE_NAME[src]} · ${isToday ? "nothing synced for today yet" : "no data for this day"}${lastSync && isToday ? ` · ${lastSync}` : ""}`;
-  const counted = adjustment?.detail.workouts.filter((w) => w.status === "completed") ?? [];
-  const workoutKcal = counted.some((w) => w.kcal !== null) ? Math.round(counted.reduce((a, w) => a + (w.kcal ?? 0), 0)) : null;
-  const stats = [
-    imported?.active_kcal !== null && imported?.active_kcal !== undefined ? { value: Math.round(imported.active_kcal).toLocaleString(), label: "active kcal", faded: fresh === "older" && isToday } : null,
-    workoutKcal !== null ? { value: workoutKcal.toLocaleString(), label: "workout kcal" } : null,
-    imported?.steps !== null && imported?.steps !== undefined ? { value: imported.steps.toLocaleString(), label: "steps", icon: <Footprints className="h-3 w-3" /> } : null,
-  ].filter((x): x is NonNullable<typeof x> => Boolean(x));
-  const shown = [...manualWorkouts, ...importedWorkouts];
+            ? `Workouts synced · Daily activity unavailable`
+            : `${SOURCE_NAME[src]} · ${isToday ? "nothing synced for today yet" : "no data for this day"}`;
+  // Visible rows: everything that counts (and planned), never a manual entry already represented by an import.
+  const linked = (w: WorkoutRow) => Boolean(w.matched_entry_id && workouts.some((x) => x.id === w.matched_entry_id && !x.excluded));
+  const shown = [...manualWorkouts.filter((w) => !w.excluded), ...importedWorkouts.filter((w) => !w.excluded)].filter((w) => !linked(w));
+  const hiddenCount = workouts.filter((w) => w.excluded || linked(w)).length;
+  const bonus = adjustment && adjustment.mode !== "fixed" ? adjustment : null;
   return (
-    <Card className="p-4">
-      <div className="flex items-center gap-3">
-        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-success/10 text-success">
-          <ActivityIcon className="h-5 w-5" />
-        </span>
-        <Link href="/progress?tab=activity" className="min-w-0 flex-1">
-          <div className="text-[15px] font-semibold">Daily activity</div>
-          <div className="text-xs leading-snug text-fg-muted" data-testid="activity-status">
-            {statusText ?? (
-              <>
-                {SOURCE_NAME[src as "garmin"]} · <span className="text-warning">sync problem</span>
-              </>
-            )}
-          </div>
-        </Link>
+    <Card className="p-4" data-testid="daily-activity">
+      <div className="flex items-start gap-2">
+        <div className="min-w-0 flex-1">
+          <div className="text-[19px] font-bold tracking-tight">Daily activity</div>
+          {statusText && (
+            <div className={cn("text-xs leading-snug", integ?.error ? "text-warning" : "text-fg-muted")} data-testid="activity-status">
+              {statusText}
+            </div>
+          )}
+        </div>
         {src !== "manual" && isToday && (
-          <Button size="sm" variant="secondary" onClick={syncNow} loading={syncing} aria-label="Sync now">
-            <RefreshCw className="h-4 w-4" /> Sync
-          </Button>
+          <button onClick={syncNow} disabled={syncing} className="flex h-9 w-9 items-center justify-center rounded-full text-fg-subtle hover:bg-muted" aria-label="Sync now">
+            <RefreshCw className={cn("h-4 w-4", syncing && "animate-spin")} />
+          </button>
         )}
+        <button onClick={() => setManage(true)} className="flex h-9 items-center gap-0.5 rounded-full px-2 text-[15px] font-semibold text-primary dark:text-primary-bright" data-testid="manage-activity-open">
+          Manage <ChevronRight className="h-4 w-4" />
+        </button>
       </div>
 
-      {stats.length > 0 && (
-        <div className={cn("mt-3 grid gap-2 text-center", stats.length === 3 ? "grid-cols-3" : stats.length === 2 ? "grid-cols-2" : "grid-cols-1")}>
-          {stats.map((x) => (
-            <Stat key={x.label} {...x} />
-          ))}
+      {imported && (imported.active_kcal !== null || imported.steps !== null) && (
+        <div className="mt-2 flex items-center gap-3 py-1.5">
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-success/10 text-success">
+            <ActivityIcon className="h-5 w-5" />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block text-[15px] font-semibold">All-day activity</span>
+            <span className="block text-[13px] text-fg-muted tabular">
+              {imported.steps !== null ? `${imported.steps.toLocaleString()} steps · ` : ""}
+              {SOURCE_NAME[imported.source]}
+            </span>
+          </span>
+          {imported.active_kcal !== null && (
+            <span className={cn("shrink-0 text-right", fresh === "older" && isToday && "opacity-70")}>
+              <span className="block text-[15px] font-semibold tabular">{Math.round(imported.active_kcal).toLocaleString()} kcal</span>
+              <span className="block text-[11px] text-fg-subtle">Active</span>
+            </span>
+          )}
         </div>
       )}
 
       {shown.length > 0 && (
-        <div className="mt-3 space-y-1.5">
+        <div className="mt-1 divide-y divide-line">
           {shown.map((w) => (
-            <WorkoutLine
-              key={w.id}
-              w={{ ...w, calories_source: w.calories_source ?? null }}
-              units={units}
-              bodyKg={bodyKg}
-              onClick={() => setDetail(w)}
-              right={
-                w.status === "planned" ? (
-                  <button onClick={() => setComplete(w)} className="shrink-0 rounded-full bg-primary px-2.5 py-1 text-xs font-semibold text-white">
-                    Done?
-                  </button>
-                ) : undefined
-              }
-            />
+            <ActivityRow key={w.id} w={w} units={units} onOpen={() => (w.status === "planned" ? setComplete(w) : setDetail(w))} onMenu={() => setMenu(w)} />
           ))}
         </div>
       )}
-
-      {adjustment && adjustment.mode !== "fixed" && (adjustment.total > 0 || adjustment.note) && (
-        <button onClick={() => openSheet({ kind: "adjustment" })} className={cn("mt-3 flex w-full items-center gap-2 rounded-xl border px-3 py-2 text-left text-sm", adjustment.total > 0 ? "border-success/30 bg-success/5" : "border-line")} data-testid="activity-adjustment">
-          {adjustment.total > 0 ? (
-            <span className="flex-1 space-y-0.5 tabular">
-              <span className="flex justify-between">
-                <span className="text-fg-muted">Base goal</span>
-                <span>{adjustment.base.calories.toLocaleString()} kcal</span>
-              </span>
-              <span className="flex justify-between">
-                <span className="text-fg-muted">Activity adjustment</span>
-                <b className="text-success">+{adjustment.actual.toLocaleString()} kcal</b>
-              </span>
-              {adjustment.planned > 0 && (
-                <span className="flex justify-between">
-                  <span className="text-fg-muted">Planned (provisional)</span>
-                  <b className="text-primary dark:text-primary-bright">+{adjustment.planned.toLocaleString()} kcal</b>
-                </span>
-              )}
-              <span className="flex justify-between font-bold">
-                <span>Adjusted goal</span>
-                <span>{adjustment.adjusted.calories.toLocaleString()} kcal</span>
-              </span>
-            </span>
-          ) : (
-            <span className="flex-1 text-xs text-fg-muted">{adjustment.note}</span>
-          )}
-          <ChevronRight className="h-4 w-4 shrink-0 text-fg-subtle" />
+      {hiddenCount > 0 && (
+        <button onClick={() => setManage(true)} className="mt-1 text-xs text-fg-subtle">
+          {hiddenCount} excluded or duplicate {hiddenCount === 1 ? "record" : "records"} · Manage
         </button>
       )}
 
-      <div className="mt-3 flex gap-2">
-        <Button size="sm" variant="secondary" className="flex-1" onClick={() => openSheet({ kind: "workout", status: isToday ? "planned" : "completed" })}>
-          {isToday ? "Plan workout" : "Add workout"}
-        </Button>
-        <Button size="sm" variant="secondary" className="flex-1" onClick={() => openSheet({ kind: "workout", status: "completed" })}>
-          Log workout
-        </Button>
-      </div>
+      {bonus && (bonus.total > 0 || shown.length > 0 || dayHasData) && (
+        <button onClick={() => openSheet({ kind: "adjustment" })} className="mt-2 flex w-full items-center justify-between border-t border-line pt-3 text-left text-sm" data-testid="activity-adjustment">
+          <span className="text-fg-muted">
+            Added to nutrition goal · {Math.round(bonus.detail.pct)}%{bonus.planned > 0 ? ` · ${bonus.planned.toLocaleString()} planned` : ""}
+          </span>
+          <span className="font-bold text-primary tabular dark:text-primary-bright">+{bonus.total.toLocaleString()} kcal</span>
+        </button>
+      )}
+
+      {shown.length === 0 && !dayHasData && (
+        <div className="mt-3 grid grid-cols-2 gap-2">
+          <Button size="sm" variant="secondary" onClick={() => openSheet({ kind: "workout", status: isToday ? "planned" : "completed" })}>
+            {isToday ? "Plan workout" : "Add workout"}
+          </Button>
+          <Button size="sm" variant="secondary" onClick={() => openSheet({ kind: "workout", status: "completed" })}>
+            Log workout
+          </Button>
+        </div>
+      )}
       {!hasWearable && me.profile.preferences.connectCardDismissed !== true && (
         <div className="mt-3 flex items-center gap-2 text-xs text-fg-muted">
           <Watch className="h-4 w-4" />
@@ -240,7 +231,23 @@ export function ActivityCard({ me, day, date, today, adjustment }: { me: MeRespo
         </div>
       )}
 
-      <WorkoutDetailSheet w={detail ? { ...detail, calories_source: detail.calories_source ?? null } : null} units={me.profile.units} bodyKg={day.weights[0]?.weight_kg ?? null} onClose={() => setDetail(null)} />
+      <WorkoutActionsSheet
+        w={menu}
+        onClose={() => setMenu(null)}
+        onDetails={(w) => (w.status === "planned" ? setComplete(w) : setDetail(w))}
+        onReviewDuplicate={menu && day.duplicates.some((d) => d.manual_id === menu.id || d.imported_id === menu.id) ? (w) => setDup(day.duplicates.find((d) => d.manual_id === w.id || d.imported_id === w.id) ?? null) : undefined}
+      />
+      <WorkoutDetailSheet w={detail ? { ...detail, calories_source: detail.calories_source ?? null } : null} units={units} bodyKg={bodyKg} onClose={() => setDetail(null)} />
+      <DuplicateSheet
+        pair={dup}
+        day={day}
+        units={units}
+        onClose={() => {
+          if (dup) setSeenDup((s) => new Set(s).add(dup.id));
+          setDup(null);
+        }}
+      />
+      <ManageActivitySheet open={manage} onOpenChange={setManage} day={day} date={date} units={units} bodyKg={bodyKg} adjustment={adjustment} canSync={src !== "manual" && isToday} onSync={syncNow} syncing={syncing} imported={imported} />
       <Sheet open={Boolean(complete)} onOpenChange={(o) => !o && setComplete(null)} title={complete ? `${ACTIVITY_LABEL[complete.activity as Activity] ?? "Workout"}` : ""}>
         {complete && <CompleteWorkout w={complete} onDone={() => setComplete(null)} />}
       </Sheet>
@@ -248,17 +255,6 @@ export function ActivityCard({ me, day, date, today, adjustment }: { me: MeRespo
   );
 }
 
-function Stat({ value, label, icon, faded }: { value: string; label: string; icon?: React.ReactNode; faded?: boolean }) {
-  return (
-    <div className={cn("rounded-xl bg-muted py-2", faded && "opacity-70")}>
-      <div className="text-base font-bold tabular">{value}</div>
-      <div className="flex items-center justify-center gap-1 text-[11px] text-fg-muted">
-        {icon}
-        {label}
-      </div>
-    </div>
-  );
-}
 
 export function HealthScoreCard() {
   const q = useQuery({ queryKey: ["health-score", "home"], queryFn: () => api<{ today: DayScore | null; week: { score: number | null; days: number } }>("/api/health-score?days=7"), staleTime: 60_000 });

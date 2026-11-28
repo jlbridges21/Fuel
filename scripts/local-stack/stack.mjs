@@ -76,7 +76,8 @@ const db = new pg.Pool({ host: "127.0.0.1", port: PG_PORT, user: "postgres", dat
 await db.query(`
   insert into public.approved_emails (email, grant_role) values
     ('alice@fuel.test','user'), ('bob@fuel.test','user'),
-    ('carol@fuel.test','user'), ('dave@fuel.test','user'), ('erin@fuel.test','user')
+    ('carol@fuel.test','user'), ('dave@fuel.test','user'), ('erin@fuel.test','user'),
+    ('frank@fuel.test','user'), ('gina@fuel.test','user')
   on conflict do nothing;
   notify pgrst, 'reload schema';
 `);

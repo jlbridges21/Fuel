@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { check, handler, HttpError, ok, parseJson, requireUser, uuid } from "@/lib/api";
 import { estimateWorkout, type Activity } from "@/lib/activity/exercise";
+import { reconcileDates } from "@/lib/activity/reconcile-server";
 import { bodyWeightForEstimates } from "@/lib/activity/server";
 
 type Ctx = { params: Promise<{ id: string }> };
@@ -44,7 +45,9 @@ export const PATCH = handler(async (req: Request, ctx: Ctx) => {
     update.calories_source = "estimate";
     update.estimate = est ? { ...est, bodyWeightSource: bw.source, bodyWeightDate: bw.date } : null;
   }
-  return ok({ exercise: check(await supabase.from("exercise_entries").update(update).eq("id", id).select("*").single()) });
+  const exercise = check(await supabase.from("exercise_entries").update(update).eq("id", id).select("*").single());
+  if (b.status === "completed" || b.excluded === false || inputsChanged) await reconcileDates(supabase, exercise.user_id, [exercise.local_date]);
+  return ok({ exercise });
 });
 
 /** Manual workouts are deleted. Imported ones are excluded instead, so the next sync doesn't bring them back. */

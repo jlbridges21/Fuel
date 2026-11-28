@@ -2,6 +2,7 @@ import "server-only";
 import { z } from "zod";
 import { addDaysIso, localDateOf, todayIn } from "../dates";
 import { ACTIVITIES, estimateWorkout, type Activity } from "../activity/exercise";
+import { reconcileDates } from "../activity/reconcile-server";
 import { bodyWeightForEstimates } from "../activity/server";
 import { createAdminClient } from "../supabase/server";
 
@@ -105,6 +106,7 @@ export async function ingest(args: {
   }
 
   let bodyWeight: Awaited<ReturnType<typeof bodyWeightForEstimates>> | null = null;
+  const workoutDates = new Set<string>();
   for (const wo of args.workouts ?? []) {
     const local = wo.local_date && /^\d{4}-\d{2}-\d{2}$/.test(wo.local_date) ? wo.local_date : localDateOf(wo.started_at, args.timezone);
     if (local < minDate || local > maxDate) continue;
@@ -150,41 +152,19 @@ export async function ingest(args: {
       }
       await admin.from("exercise_entries").update(payload).eq("id", existing.id);
     } else {
-      const { data: ins } = await admin.from("exercise_entries").insert(payload).select("id").single();
-      if (ins) await autoMatchPlanned(args.userId, ins.id, { ...wo, local_date: local });
+      await admin.from("exercise_entries").insert(payload);
     }
+    workoutDates.add(local);
     records++;
   }
+  // Manual/planned entries that are the same session as an import are counted once.
+  await reconcileDates(admin, args.userId, [...workoutDates]);
 
   const now = new Date().toISOString();
   await admin.from("health_integrations").update({ status: "connected", last_success_at: now, last_attempt_at: now, last_error: null, updated_at: now }).eq("id", args.integrationId);
   await admin.from("health_sync_logs").insert({ user_id: args.userId, integration_id: args.integrationId, provider: args.provider, status: "success", records });
   await ensurePrimarySource(args.userId, args.provider, today);
   return { records, results };
-}
-
-/** Link a manual planned/completed workout to an imported one so it isn't counted twice. */
-async function autoMatchPlanned(userId: string, importedId: string, wo: WorkoutRow & { local_date: string }) {
-  const { matchWorkout } = await import("../activity/adjust");
-  const admin = createAdminClient();
-  const { data: manual } = await admin
-    .from("exercise_entries")
-    .select("id, activity, local_date, logged_at, duration_min, distance_km")
-    .eq("user_id", userId)
-    .eq("source", "manual")
-    .eq("local_date", wo.local_date)
-    .is("matched_entry_id", null)
-    .neq("status", "cancelled");
-  for (const m of manual ?? []) {
-    const r = matchWorkout(
-      { activity: m.activity, local_date: m.local_date, logged_at: m.logged_at, duration_min: m.duration_min === null ? null : Number(m.duration_min), distance_km: m.distance_km === null ? null : Number(m.distance_km) },
-      { activity: wo.activity, local_date: wo.local_date, logged_at: wo.started_at, duration_min: wo.duration_min, distance_km: wo.distance_km },
-    );
-    if (r === "match") {
-      await admin.from("exercise_entries").update({ matched_entry_id: importedId, status: "completed", completed_at: wo.started_at }).eq("id", m.id);
-      return;
-    }
-  }
 }
 
 /** The first connected integration becomes the primary source (unless the user already chose one). */

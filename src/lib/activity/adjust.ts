@@ -137,15 +137,17 @@ const startMs = (w: WorkoutForAdjust) => (w.logged_at ? new Date(w.logged_at).ge
  *  - otherwise an Apple Health import that overlaps a Garmin import is dropped.
  */
 export function countedWorkouts(all: WorkoutForAdjust[], primary: PrimarySource): WorkoutForAdjust[] {
-  const alive = (w: WorkoutForAdjust) => w.status !== "cancelled" && !w.excluded;
-  // A manual entry linked to an import is represented by that import — unless the import was excluded.
-  const live = all.filter((w) => alive(w) && !(w.matched_entry_id && all.some((x) => x.id === w.matched_entry_id && alive(x))));
-  if (primary !== "manual") return live.filter((w) => w.source === "manual" || w.source === primary);
-  const garmin = live.filter((w) => w.source === "garmin");
-  return live.filter((w) => {
-    if (w.source !== "apple_health") return true;
-    return !garmin.some((g) => g.activity === w.activity && Math.abs(startMs(g) - startMs(w)) <= 20 * 60_000);
-  });
+  const alive = all.filter((w) => w.status !== "cancelled" && !w.excluded);
+  let imports = alive.filter((w) => w.source !== "manual");
+  if (primary !== "manual") imports = imports.filter((w) => w.source === primary);
+  else {
+    const garmin = imports.filter((w) => w.source === "garmin");
+    imports = imports.filter((w) => w.source !== "apple_health" || !garmin.some((g) => g.activity === w.activity && Math.abs(startMs(g) - startMs(w)) <= 20 * 60_000));
+  }
+  const importIds = new Set(imports.map((w) => w.id));
+  // A manual entry linked to an import is represented by it — but only while that import still counts.
+  const manual = alive.filter((w) => w.source === "manual" && !(w.matched_entry_id && importIds.has(w.matched_entry_id)));
+  return all.filter((w) => importIds.has(w.id) || manual.includes(w));
 }
 
 export interface CountedWorkout {
