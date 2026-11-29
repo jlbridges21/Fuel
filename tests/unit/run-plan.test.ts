@@ -232,3 +232,32 @@ describe("assessment & fitness", () => {
     expect(s.exercises.some((e) => ["back_squat", "goblet_squat", "rdl", "hip_thrust"].includes(e.key))).toBe(false);
   });
 });
+
+describe("schedule safety across many inputs (regression: plans failing validation)", () => {
+  const levels = { developing: [6, 4], recreational: [13, 8], intermediate: [23, 10], advanced: [40, 18], competitive: [60, 24] } as const;
+  it("a Monday race after a Sunday long-run week has no hard sessions in the last 3 days", () => {
+    for (const ability of ["recreational", "intermediate", "advanced"] as const) {
+      const p = generatePlan({ ...base, ability, startDate: "2026-11-29", availableDays: [1, 2, 3, 4, 5, 6, 7], runsPerWeek: 3, longRunDay: 7, race: { name: "R", date: "2027-02-01", distanceKm: 10, targetTimeS: null } });
+      const hard = p.workouts.filter((w) => w.kind === "run" && (isHardType(w.type) || w.difficulty >= 4));
+      expect(hard.every((w) => days(w.scheduled_date, "2027-02-01") > 3)).toBe(true);
+    }
+  });
+  it("every generated plan passes validation", () => {
+    let count = 0;
+    for (const start of ["2026-11-29", "2026-12-02"]) for (const r of [10, 33, 61, 95]) {
+      const date = new Date(Date.UTC(2027, 0, r)).toISOString().slice(0, 10);
+      for (const distanceKm of [5, 10, 21.0975, 42.195]) for (const [ability, [weeklyKm, longestKm]] of Object.entries(levels)) for (const availableDays of [[1, 2, 3, 4, 5, 6, 7], [2, 4, 6, 7], [3, 6, 7], [1, 3, 5]]) for (const runsPerWeek of [2, 3, 5]) for (const longRunDay of [6, 7]) for (const returning of [false, true]) {
+        if (runsPerWeek > availableDays.length) continue;
+        const input: PlanInput = { ...base, startDate: start, ability: ability as PlanInput["ability"], weeklyKm, longestKm, availableDays, runsPerWeek, longRunDay, returning, weeksOff: returning ? 6 : 0, race: { name: "R", date, distanceKm, targetTimeS: null } };
+        try {
+          generatePlan(input);
+          count++;
+        } catch (e) {
+          if (e instanceof PlanError && e.code === "infeasible") continue;
+          throw new Error(`${(e as Error).message}\n${JSON.stringify(input)}`);
+        }
+      }
+    }
+    expect(count).toBeGreaterThan(500);
+  }, 120000);
+});

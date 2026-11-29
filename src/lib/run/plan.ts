@@ -777,6 +777,7 @@ export function generatePlan(input: PlanInput): PlanDraft {
   // ---- secondary races
   for (const sr of i.secondaryRaces ?? []) applySecondaryRace(ctx, workouts, weeks, sr, raceDate, notes);
   enforceRecovery(ctx, workouts, weeks, raceDate);
+  fitProgression(ctx, workouts, weeks, i.weeklyKm);
 
   const phasesSummary: PlanDraft["summary"]["phases"] = [];
   weeks.forEach((w) => {
@@ -810,7 +811,6 @@ export function generatePlan(input: PlanInput): PlanDraft {
   };
   plan.issues = validatePlan(plan, { ability: i.ability, availableDays: i.availableDays, raceDate, startKm: i.weeklyKm, limitations: i.limitations ?? null });
   const errors = plan.issues.filter((x) => x.severity === "error");
-  if (process.env.FR_DUMP && errors.length) for (const w of weeks) require("fs").appendFileSync(process.env.FR_DUMP, `W${w.week_number} ${w.phase}${w.is_cutback ? "*" : ""} ${w.planned_km} (t${w.target_km}) | ` + workouts.filter((x) => x.week_number === w.week_number).map((x) => `${x.scheduled_date.slice(5)} ${x.type} ${x.planned_distance_km ?? ""}`).join(" · ") + "\n");
   if (errors.length) throw new PlanError(`The generated plan failed validation: ${errors.map((e) => e.message).join("; ")}`, "invalid", errors);
   return plan;
 }
@@ -945,6 +945,64 @@ function enforceRecovery(ctx: Ctx, workouts: WorkoutDraft[], weeks: WeekDraft[],
     if (!fixed) break;
   }
   if (changed) for (const w of weeks) w.planned_km = Math.round(workouts.filter((x) => x.week_number === w.week_number && (x.kind === "run" || x.kind === "race")).reduce((s, x) => s + (x.planned_distance_km ?? 0), 0) * 100) / 100;
+}
+
+/**
+ * Final volume guard, using the same rule as validatePlan: a normal week may not exceed
+ * the biggest earlier week (or the runner's current volume) by more than max(5 km, 25%).
+ * Session minimums (warm-up, reps, cool-down) can overshoot small weeks, so trim the
+ * easy and long runs first, then turn quality sessions into easy runs if still needed.
+ */
+function fitProgression(ctx: Ctx, workouts: WorkoutDraft[], weeks: WeekDraft[], currentKm: number) {
+  const FLEX = new Set<string>(["easy", "recovery", "strides", "steady", "long"]);
+  const total = (list: WorkoutDraft[]) => Math.round(list.reduce((s, x) => s + (x.planned_distance_km ?? 0), 0) * 100) / 100;
+  let ref = currentKm;
+  for (const wk of weeks) {
+    if (wk.phase === "taper" || wk.phase === "race") continue;
+    const runs = workouts.filter((x) => x.week_number === wk.week_number && (x.kind === "run" || x.kind === "race"));
+    if (runs.length && runs.every((x) => x.type === "run_walk")) {
+      ref = Math.max(ref, wk.planned_km);
+      continue;
+    }
+    const allowed = ref + Math.max(5, ref * 0.25);
+    if (ref > 0 && !wk.is_cutback && wk.planned_km > allowed) {
+      const goal = allowed - 0.3;
+      const flex = runs.filter((x) => x.kind === "run" && FLEX.has(x.type));
+      const flexKm = total(flex);
+      if (flexKm > 0) {
+        const f = Math.max(0.6, Math.min(1, (goal - (wk.planned_km - flexKm)) / flexKm));
+        for (const x of flex) {
+          const structure = scaleStructure(x.structure, f);
+          const t = computeTotals(structure, ctx.targets.zones);
+          Object.assign(x, { structure, planned_distance_km: t.distanceKm, distance_estimated_km: t.estimatedKm, planned_duration_min: t.durationMin });
+        }
+        wk.planned_km = total(runs);
+      }
+      for (const x of [...runs].reverse()) {
+        if (wk.planned_km <= allowed) break;
+        if (x.kind !== "run" || !x.is_key || x.type.startsWith("long")) continue;
+        const km = Math.max(3, Math.min(8, (x.planned_distance_km ?? 6) - (wk.planned_km - goal)));
+        Object.assign(x, rebuild(ctx, W.easy(km), x));
+        wk.planned_km = total(runs);
+      }
+    }
+    if (!wk.is_cutback) ref = Math.max(ref, wk.planned_km);
+  }
+  // Long-run share of the week (same limits as validatePlan), e.g. after a tune-up race eased the week.
+  for (const wk of weeks) {
+    const runs = workouts.filter((x) => x.week_number === wk.week_number && (x.kind === "run" || x.kind === "race"));
+    const limit = runs.length <= 2 ? 0.72 : runs.length === 3 ? 0.6 : 0.55;
+    for (const x of runs.filter((r) => r.type.startsWith("long"))) {
+      const km = x.planned_distance_km ?? 0;
+      const others = wk.planned_km - km;
+      const max = Math.max(6, (limit * others) / (1 - limit)) - 0.2;
+      if (km <= Math.max(6, wk.planned_km * limit) || km <= max) continue;
+      const structure = scaleStructure(x.structure, Math.max(0.5, max / km));
+      const t = computeTotals(structure, ctx.targets.zones);
+      Object.assign(x, { structure, planned_distance_km: t.distanceKm, distance_estimated_km: t.estimatedKm, planned_duration_min: t.durationMin });
+      wk.planned_km = total(runs);
+    }
+  }
 }
 
 function rebuild(ctx: Ctx, b: Built, w: WorkoutDraft): Partial<WorkoutDraft> {
