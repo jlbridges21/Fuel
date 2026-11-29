@@ -69,7 +69,8 @@ export async function buildCoachContext(supabase: SupabaseClient, profile: Profi
   });
 
   // Activity, adjusted targets, weight and Health Score (all deterministic).
-  const actx = await loadActivityContext(supabase, addDaysIso(today, -13), today);
+  // Strava-derived data is never given to the AI (Strava API agreement §5.3).
+  const actx = await loadActivityContext(supabase, addDaysIso(today, -13), today, { excludeStrava: true });
   const adj = adjustmentFor(actx, today);
   const actSettings = settingsForDate(actx.settings, today);
   const importedToday = actx.imported.filter((r) => r.local_date === today);
@@ -77,7 +78,7 @@ export async function buildCoachContext(supabase: SupabaseClient, profile: Profi
   const last7Active = actx.imported.filter((r) => r.source === actSettings.primary_source && r.local_date > addDaysIso(today, -7) && r.active_kcal !== null);
   const allW = (weightsRes.data ?? []).map((w) => ({ local_date: w.local_date, weight_kg: Number(w.weight_kg) }));
   const w30 = weightStats(allW, addDaysIso(today, -29), today);
-  const { days: scoreDays } = await scoreRange(supabase, profile, addDaysIso(today, -6), today, { goal: healthRes.data?.goal ?? null });
+  const { days: scoreDays } = await scoreRange(supabase, profile, addDaysIso(today, -6), today, { goal: healthRes.data?.goal ?? null }, { excludeStrava: true });
   const todayScore = scoreDays.find((d) => d.date === today);
   const weekScore = periodScore(scoreDays);
 
@@ -95,7 +96,7 @@ export async function buildCoachContext(supabase: SupabaseClient, profile: Profi
       imported_today: importedToday.map((r) => ({ source: r.source, active_kcal: r.active_kcal, steps: r.steps, synced_at: r.synced_at })),
       workouts_today: workoutsToday.map((w) => `${w.status}: ${w.activity}${w.distance_km ? ` ${w.distance_km.toFixed(1)} km` : ""}${w.duration_min ? ` ${Math.round(w.duration_min)} min` : ""} ≈ ${w.calories ?? "?"} kcal (${w.source})`),
       avg_active_kcal_last_7_days: last7Active.length ? r(last7Active.reduce((s, x) => s + (x.active_kcal ?? 0), 0) / last7Active.length) : null,
-      note: "Exercise calories are estimates. Adjustments never double count wearable and manual workouts.",
+      note: "Exercise calories are estimates. Adjustments never double count wearable and manual workouts. Workouts from some connected services aren't shared with the coach, so goals here can differ slightly from the app.",
     },
     weight_last_30_days: w30.days ? { change: w30.change === null ? null : `${r(toW(w30.change), 1)} ${unitsW}`, weekly_trend: w30.weeklyRate === null ? "insufficient data" : `${r(toW(w30.weeklyRate), 2)} ${unitsW}/week`, weigh_ins: w30.count } : "no weigh-ins",
     health_score: { today: todayScore?.overall ?? null, today_status: todayScore?.status ?? null, week_average: weekScore.score, week_days_scored: weekScore.days, today_components: todayScore?.components.map((c) => `${c.key}: ${c.score ?? c.status} — ${c.text}`) ?? [], note: "A behavioral consistency score vs. the user's own goals, not a medical assessment." },

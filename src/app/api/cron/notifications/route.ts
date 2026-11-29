@@ -6,6 +6,7 @@ import { integrations } from "@/lib/env";
 import { dueOccurrence, NOTIFICATION_TEXT, type PrefRow } from "@/lib/notifications";
 import { sendPush, type PushSubRow } from "@/lib/push";
 import { createAdminClient } from "@/lib/supabase/server";
+import { runReminderRelevant } from "@/lib/run/notify";
 
 export const maxDuration = 60;
 
@@ -48,6 +49,7 @@ async function sendDue(admin: ReturnType<typeof createAdminClient>) {
     if (!zone) continue;
     const occurrence = dueOccurrence(p, zone, now);
     if (!occurrence) continue;
+    if (p.kind.startsWith("run_") && !(await runReminderRelevant(admin, p.user_id, p.kind, occurrence).catch(() => false))) continue;
     // Claim this occurrence first; unique constraint prevents duplicates across overlapping runs.
     const claim = await admin.from("notification_delivery_log").insert({ user_id: p.user_id, kind: p.kind, occurrence_key: occurrence, status: "sent" });
     if (claim.error) continue; // already sent

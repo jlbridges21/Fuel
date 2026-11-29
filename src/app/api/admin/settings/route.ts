@@ -31,7 +31,7 @@ export const PUT = handler(async (req: Request) => {
     const m = SUPPORTED_MODELS.find((s) => s.model === ref.model && s.provider === ref.provider);
     if (!m) throw new HttpError(400, "unsupported_model", `Unsupported model for ${feature}.`);
     if (feature === "transcription" && !m.transcription) throw new HttpError(400, "unsupported_model", "Transcription needs a transcription model.");
-    if ((feature === "photo" || feature === "label") && !m.vision) throw new HttpError(400, "unsupported_model", `${feature} needs a vision model.`);
+    if ((feature === "photo" || feature === "label" || feature === "run_screenshot") && !m.vision) throw new HttpError(400, "unsupported_model", `${feature} needs a vision model.`);
     if (feature !== "transcription" && !m.text) throw new HttpError(400, "unsupported_model", `${feature} needs a text model.`);
   }
   const { error } = await createAdminClient().from("app_settings").upsert({ id: 1, settings, updated_at: new Date().toISOString(), updated_by: profile.id });

@@ -71,6 +71,49 @@ export const serverEnv = {
   },
 };
 
+/**
+ * Strava API application (created by the Fuel owner at strava.com/settings/api).
+ * The integration stays dormant — shown as "not available yet" — until the
+ * client id, client secret and webhook verify token are all set.
+ */
+export const stravaEnv = {
+  get clientId() {
+    return read("STRAVA_CLIENT_ID");
+  },
+  get clientSecret() {
+    return read("STRAVA_CLIENT_SECRET");
+  },
+  get webhookVerifyToken() {
+    return read("STRAVA_WEBHOOK_VERIFY_TOKEN");
+  },
+  /** Optional: id returned when the webhook subscription was created; events for other ids are ignored. */
+  get webhookSubscriptionId() {
+    return read("STRAVA_WEBHOOK_SUBSCRIPTION_ID");
+  },
+  get configured() {
+    return Boolean(this.clientId && this.clientSecret && this.webhookVerifyToken);
+  },
+  /**
+   * Days Strava-derived workouts are kept. Strava's API policy (§6.2, June 2026)
+   * caps cached Strava data at 7 days; only raise this after Strava confirms in
+   * writing that a longer period is allowed for your app.
+   */
+  get retentionDays() {
+    const n = Number(read("STRAVA_RETENTION_DAYS") ?? "7");
+    return Number.isFinite(n) && n >= 1 && n <= 365 ? Math.floor(n) : 7;
+  },
+  /** Base URLs (overridable only for automated tests against a local mock). */
+  get oauthBase() {
+    return (process.env.NODE_ENV !== "production" && read("STRAVA_OAUTH_BASE_URL")) || "https://www.strava.com";
+  },
+  get apiBase() {
+    return (process.env.NODE_ENV !== "production" && read("STRAVA_API_BASE_URL")) || "https://www.strava.com/api/v3";
+  },
+};
+
+/** Apple Health Shortcut is retired for new connections once the owner sets this (after Strava is verified). */
+export const appleHealthRetired = () => read("FUEL_RETIRE_APPLE_HEALTH_SHORTCUT") === "1";
+
 export const integrations = {
   get anthropic() {
     return Boolean(serverEnv.anthropicKey);

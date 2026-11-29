@@ -93,7 +93,8 @@ async function build(req: Request, refresh: boolean, weekParam?: string) {
 
 async function activityWeek(supabase: Awaited<ReturnType<typeof requireUser>>["supabase"], profile: Awaited<ReturnType<typeof requireUser>>["profile"], start: string, end: string) {
   const { data: h } = await supabase.from("user_health_profiles").select("goal").maybeSingle();
-  const { days, ctx } = await scoreRange(supabase, profile, start, end, { goal: h?.goal ?? null });
+  // These stats feed the AI summary, so Strava-derived data is excluded (Strava API agreement §5.3).
+  const { days, ctx } = await scoreRange(supabase, profile, start, end, { goal: h?.goal ?? null }, { excludeStrava: true });
   const ps = periodScore(days);
   const imported = ctx.imported.filter((r) => r.active_kcal !== null);
   const completed = ctx.workouts.filter((w) => w.status === "completed" && !w.matched_entry_id);

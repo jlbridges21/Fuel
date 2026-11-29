@@ -3,7 +3,7 @@ import { check, handler, ok, parseJson, requireUser } from "@/lib/api";
 import { todayIn } from "@/lib/dates";
 
 const schema = z.object({
-  primary_source: z.enum(["manual", "apple_health", "garmin"]),
+  primary_source: z.enum(["manual", "apple_health", "garmin", "strava"]),
   mode: z.enum(["fixed", "wearable", "manual", "override"]),
   eat_back_pct: z.number().min(0).max(100),
   baseline_kcal: z.number().min(0).max(3000),

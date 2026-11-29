@@ -16,7 +16,7 @@ const ms = (n: number | null) => (n === null ? "—" : n < 1000 ? `${Math.round(
 
 export default function AdminPage() {
   const me = useMe();
-  const [tab, setTab] = useState<"overview" | "usage" | "users" | "settings" | "health">("overview");
+  const [tab, setTab] = useState<"overview" | "usage" | "users" | "settings" | "health" | "run">("overview");
   if (me.data && me.data.profile.role !== "super_admin") return <EmptyState title="Administrator access required" />;
   return (
     <div className="mx-auto max-w-5xl">
@@ -24,7 +24,7 @@ export default function AdminPage() {
       <div className="space-y-4 px-4 pb-8">
         <div className="no-scrollbar -mx-4 overflow-x-auto px-4">
           <Segmented
-            className="min-w-[520px]"
+            className="min-w-[600px]"
             size="sm"
             value={tab}
             onChange={setTab}
@@ -34,6 +34,7 @@ export default function AdminPage() {
               { value: "users", label: "Users" },
               { value: "settings", label: "AI settings" },
               { value: "health", label: "Errors & storage" },
+              { value: "run", label: "Fuel Run" },
             ]}
           />
         </div>
@@ -42,6 +43,7 @@ export default function AdminPage() {
         {tab === "users" && <Users />}
         {tab === "settings" && <SettingsPanel />}
         {tab === "health" && <Health />}
+        {tab === "run" && <RunAdmin />}
       </div>
     </div>
   );
@@ -497,6 +499,12 @@ function SettingsPanel() {
           <Field label="Max photos / meal" htmlFor="l-p">
             <Input id="l-p" inputMode="numeric" value={s.limits.maxPhotos} onChange={(e) => setS({ ...s, limits: { ...s.limits, maxPhotos: Math.min(4, Number(e.target.value) || 1) } })} />
           </Field>
+          <Field label="Fuel Run screenshots / workout" htmlFor="l-ss">
+            <Input id="l-ss" inputMode="numeric" value={s.limits.maxScreenshots} onChange={(e) => setS({ ...s, limits: { ...s.limits, maxScreenshots: Math.min(4, Math.max(1, Number(e.target.value) || 1)) } })} />
+          </Field>
+          <Field label="Fuel Run AI requests / user / day" htmlFor="l-rd">
+            <Input id="l-rd" inputMode="numeric" value={s.limits.runAiPerDay} onChange={(e) => setS({ ...s, limits: { ...s.limits, runAiPerDay: Math.min(200, Math.max(1, Number(e.target.value) || 1)) } })} />
+          </Field>
           <Field label="Max recording (s)" htmlFor="l-r">
             <Input id="l-r" inputMode="numeric" value={s.limits.maxRecordingSeconds} onChange={(e) => setS({ ...s, limits: { ...s.limits, maxRecordingSeconds: Number(e.target.value) || 10 } })} />
           </Field>
@@ -506,7 +514,7 @@ function SettingsPanel() {
       <Card className="space-y-3 p-4">
         <div className="font-bold">Models & features</div>
         {features.map((f) => {
-          const options = d.supportedModels.filter((m) => (f === "transcription" ? m.transcription : f === "photo" || f === "label" ? m.vision : m.text));
+          const options = d.supportedModels.filter((m) => (f === "transcription" ? m.transcription : f === "photo" || f === "label" || f === "run_screenshot" ? m.vision : m.text));
           const ref = s.models[f];
           return (
             <div key={f} className="grid grid-cols-[1fr_auto] items-end gap-2 border-b border-line pb-3 last:border-none md:grid-cols-[12rem_1fr_7rem_auto]">
@@ -620,7 +628,7 @@ function IntegrationsPanel() {
     queryFn: () =>
       api<{
         integrations: Array<{ user: string; provider: string; method: string; status: string; last_success_at: string | null; last_error: string | null; expiringSoon: boolean; credential_expires_at: string | null }>;
-        counts: { garmin: number; apple_health: number; success7d: number; failed7d: number };
+        counts: { garmin: number; apple_health: number; strava: number; success7d: number; failed7d: number };
         recentErrors: Array<{ provider: string; error: string | null; created_at: string }>;
         note: string;
       }>("/api/admin/integrations"),
@@ -633,6 +641,7 @@ function IntegrationsPanel() {
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
         <Metric label="Garmin connected" value={`${d.counts.garmin}`} />
         <Metric label="Apple Health connected" value={`${d.counts.apple_health}`} />
+        <Metric label="Strava connected" value={`${d.counts.strava ?? 0}`} />
         <Metric label="Syncs (7d)" value={`${d.counts.success7d}`} />
         <Metric label="Failed (7d)" value={`${d.counts.failed7d}`} />
       </div>
@@ -640,7 +649,7 @@ function IntegrationsPanel() {
         {d.integrations.map((i, idx) => (
           <div key={idx} className="flex flex-wrap items-center gap-2 px-3 py-2 text-sm">
             <span className="flex-1">
-              {i.user} · {i.provider === "garmin" ? "Garmin" : "Apple Health"} ({i.method === "personal_api" ? "Personal API" : "Shortcut"})
+              {i.user} · {i.provider === "garmin" ? "Garmin" : i.provider === "strava" ? "Strava" : "Apple Health"} ({i.method === "personal_api" ? "Personal API" : i.method === "oauth" ? "OAuth" : "Shortcut"})
               <span className="block text-xs text-fg-muted">last sync {i.last_success_at ? new Date(i.last_success_at).toLocaleString() : "never"}{i.last_error ? ` · ${i.last_error}` : ""}</span>
             </span>
             {i.expiringSoon && <Tag tone="warning">key expires {i.credential_expires_at ? new Date(i.credential_expires_at).toLocaleDateString() : ""}</Tag>}
@@ -654,6 +663,61 @@ function IntegrationsPanel() {
   );
 }
 
+/** Owner checklist for Fuel's Strava API application. Shows setup state only — never athlete data. */
+function StravaSetupPanel() {
+  const qc = useQueryClient();
+  const q = useQuery({
+    queryKey: ["admin-strava"],
+    queryFn: () => api<{ configured: boolean; missing: string[]; callbackDomain: string; redirectUri: string; webhookUrl: string; retentionDays: number; subscription: { id: string; callback_url: string } | null }>("/api/admin/strava"),
+  });
+  const [busy, setBusy] = useState(false);
+  if (!q.data) return <Skeleton className="h-32" />;
+  const d = q.data;
+  const act = async (action: "create" | "delete") => {
+    setBusy(true);
+    try {
+      await api("/api/admin/strava", { method: "POST", json: { action, id: d.subscription?.id } });
+      toast.success(action === "create" ? "Webhook subscription created" : "Webhook subscription removed");
+      qc.invalidateQueries({ queryKey: ["admin-strava"] });
+    } catch (e) {
+      toast.error(errorMessage(e));
+    }
+    setBusy(false);
+  };
+  const step = (done: boolean, text: React.ReactNode) => (
+    <li className="flex gap-2 text-sm">
+      {done ? <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-success" /> : <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-warning" />}
+      <span>{text}</span>
+    </li>
+  );
+  return (
+    <Card className="space-y-3 p-4" data-testid="strava-setup">
+      <div className="flex items-center gap-2 font-bold">
+        Strava setup {d.configured && d.subscription ? <Tag tone="success">Ready</Tag> : <Tag tone="warning">Not ready</Tag>}
+      </div>
+      <ul className="space-y-2">
+        {step(d.configured, d.configured ? "Strava API keys are set." : <>Create an API application at strava.com/settings/api (Strava requires an active subscription for this), with Authorization Callback Domain <b>{d.callbackDomain}</b>, then add {d.missing.join(", ")} in Vercel and redeploy.</>)}
+        {step(Boolean(d.subscription), d.subscription ? <>Webhook active (id {d.subscription.id}). Optionally set STRAVA_WEBHOOK_SUBSCRIPTION_ID={d.subscription.id}.</> : <>Create the webhook so new workouts arrive automatically ({d.webhookUrl}).</>)}
+        {step(true, <>Strava workouts are kept {d.retentionDays} days (STRAVA_RETENTION_DAYS) and excluded from AI.</>)}
+      </ul>
+      {d.configured && (
+        <div className="flex gap-2">
+          {!d.subscription ? (
+            <Button size="sm" onClick={() => act("create")} loading={busy}>
+              Create webhook
+            </Button>
+          ) : (
+            <Button size="sm" variant="secondary" onClick={() => act("delete")} loading={busy}>
+              Remove webhook
+            </Button>
+          )}
+        </div>
+      )}
+      <p className="text-xs text-fg-subtle">New Strava apps allow 1 connected athlete. To connect a second person, raise the limit to 10 in your Strava API settings first.</p>
+    </Card>
+  );
+}
+
 function Health() {
   const [cat, setCat] = useState("");
   const errors = useQuery({ queryKey: ["admin-errors", cat], queryFn: () => api<{ errors: Array<{ id: number; category: string; message: string; request_id: string | null; created_at: string; detail: Record<string, unknown> | null }>; last7Days: Record<string, number> }>(`/api/admin/errors${cat ? `?category=${cat}` : ""}`) });
@@ -663,6 +727,7 @@ function Health() {
   return (
     <div className="space-y-4">
       <IntegrationsPanel />
+      <StravaSetupPanel />
       <Card className="space-y-2 p-4">
         <div className="font-bold">Storage</div>
         {storage.data && (
@@ -743,6 +808,54 @@ function Health() {
           {errors.data?.errors.length === 0 && <p className="p-4 text-sm text-fg-muted">No errors recorded. 🎉</p>}
         </div>
       </Card>
+    </div>
+  );
+}
+
+
+interface RunAdminData {
+  counts: { onboarded: number; activePlans: number; plans: number; completedWorkouts: number; evaluations: number; applied: number; proposedMajor: number };
+  month: { fuelCost: number; runCost: number; runRequests: number; avgRunCost: number | null };
+  runByFeature: Agg[];
+  runByModel: Agg[];
+  runByUser: Agg[];
+  errors: Array<{ message: string; created_at: string }>;
+}
+
+/** Fuel Run operations: counts and AI cost only — never injury notes, feedback or conversations. */
+function RunAdmin() {
+  const q = useQuery({ queryKey: ["admin", "run"], queryFn: () => api<RunAdminData>("/api/admin/run") });
+  if (!q.data) return <Skeleton className="h-64" />;
+  const d = q.data;
+  const usd = (v: number | null) => (v === null ? "—" : `$${v.toFixed(v < 0.1 ? 4 : 2)}`);
+  return (
+    <div className="space-y-4">
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+        <Metric label="Completed onboarding" value={String(d.counts.onboarded)} />
+        <Metric label="Active plans" value={String(d.counts.activePlans)} sub={`${d.counts.plans} generated`} />
+        <Metric label="Logged workouts" value={String(d.counts.completedWorkouts)} />
+        <Metric label="Adjustments" value={String(d.counts.evaluations)} sub={`${d.counts.applied} applied · ${d.counts.proposedMajor} awaiting approval`} />
+        <Metric label="Fuel AI this month" value={usd(d.month.fuelCost)} />
+        <Metric label="Fuel Run AI this month" value={usd(d.month.runCost)} sub={`${d.month.runRequests} requests · avg ${usd(d.month.avgRunCost)}`} />
+      </div>
+      <AggTable title="Fuel Run cost by feature" rows={d.runByFeature.map((r) => ({ ...r, label: FEATURE_LABEL[r.key as UsageFeature] ?? r.key }))} />
+      <AggTable title="Fuel Run cost by model" rows={d.runByModel.map((r) => ({ ...r, label: r.key.replace("|", " · ") }))} />
+      <AggTable title="Fuel Run cost by user" rows={d.runByUser.map((r) => ({ ...r, label: r.key === "deleted" ? "Deleted user" : r.key.slice(0, 8) }))} />
+      <Card className="p-4">
+        <div className="font-bold">Recent Fuel Run errors</div>
+        {d.errors.length ? (
+          <ul className="mt-2 space-y-1 text-sm">
+            {d.errors.map((e, i) => (
+              <li key={i} className="flex gap-2">
+                <span className="shrink-0 text-fg-muted">{new Date(e.created_at).toLocaleString()}</span> {e.message}
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="mt-1 text-sm text-fg-muted">No errors.</p>
+        )}
+      </Card>
+      <p className="text-xs text-fg-muted">Training safety rules are versioned in code and can&apos;t be changed here. Fuel Run AI models and on/off switches are under AI settings.</p>
     </div>
   );
 }

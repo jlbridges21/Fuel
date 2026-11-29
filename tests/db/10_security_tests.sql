@@ -334,4 +334,126 @@ do $$ begin
 end $$;
 reset role;
 
+-- ---------------------------------------------------------------- Strava
+do $$ begin
+  insert into public.health_integrations (user_id, provider, method, status, encrypted_credentials, external_account_id) values ('11111111-1111-1111-1111-111111111111', 'strava', 'oauth', 'connected', 'v1.tokens', '134815');
+  begin
+    insert into public.health_integrations (user_id, provider, method, status, external_account_id) values ('33333333-3333-3333-3333-333333333333', 'strava', 'oauth', 'connected', '134815');
+    raise exception 'FAIL: one Strava athlete linked to two Fuel accounts';
+  exception when unique_violation then null;
+  end;
+  insert into public.oauth_states (user_id, provider, state_hash, expires_at) values ('11111111-1111-1111-1111-111111111111', 'strava', 'hash', now() + interval '15 minutes');
+  insert into public.strava_webhook_events (owner_id, object_type, object_id, aspect_type, event_time) values ('134815', 'activity', '1360128428', 'create', now());
+  insert into public.exercise_entries (user_id, activity, status, logged_at, local_date, source, external_id, calories, calories_source, source_meta, retain_until)
+    values ('11111111-1111-1111-1111-111111111111', 'running', 'completed', now(), current_date, 'strava', '1360128428', 500, 'imported', '{"provider":"strava"}', now() + interval '7 days');
+  insert into public.activity_settings (user_id, effective_from, primary_source, mode) values ('11111111-1111-1111-1111-111111111111', '2026-11-30', 'strava', 'wearable');
+  raise notice 'PASS: Strava source, integration and queues accepted; one athlete per Fuel account';
+end $$;
+
+set role authenticated;
+do $$ begin perform set_config('request.jwt.claims', '{"sub":"33333333-3333-3333-3333-333333333333","role":"authenticated"}', false); end $$;
+do $$ begin
+  if (select count(*) from public.oauth_states) <> 0 or (select count(*) from public.strava_webhook_events) <> 0 then raise exception 'FAIL: Strava server tables readable'; end if;
+  if (select count(*) from public.exercise_entries where source = 'strava') <> 0 then raise exception 'FAIL: Dave sees Alice''s Strava workouts'; end if;
+  begin
+    insert into public.oauth_states (user_id, provider, state_hash, expires_at) values ('33333333-3333-3333-3333-333333333333', 'strava', 'forged', now() + interval '1 hour');
+    raise exception 'FAIL: user created an OAuth state';
+  exception when insufficient_privilege then null;
+  end;
+  raise notice 'PASS: OAuth states, webhook queue and Strava workouts are private';
+end $$;
+reset role;
+
+-- ---------------------------------------------------------------- Fuel Run
+set role authenticated;
+do $$ begin perform set_config('request.jwt.claims', '{"sub":"11111111-1111-1111-1111-111111111111","role":"authenticated"}', false); end $$;
+insert into public.runner_profiles (user_id, onboarding_status, ability, health_notes) values ('11111111-1111-1111-1111-111111111111', 'completed', 'recreational', '{"pain":"mild","notes":"left knee"}');
+insert into public.races (user_id, name, race_date, distance_km) values ('11111111-1111-1111-1111-111111111111', 'City Half', '2027-03-14', 21.0975);
+select public.fr_create_plan(
+  '{"goal_type":"race","title":"Half","start_date":"2026-12-01","end_date":"2027-03-14","methodology_version":"test"}',
+  '[{"week_number":1,"start_date":"2026-11-30","phase":"base","planned_km":15}]',
+  '[{"week_number":1,"scheduled_date":"2026-12-01","kind":"run","type":"easy","title":"Easy Run","planned_distance_km":5,"structure":[{"kind":"run","zone":"easy","distance_m":5000}]},
+    {"week_number":1,"scheduled_date":"2026-12-03","kind":"run","type":"tempo","title":"Tempo","planned_distance_km":10,"structure":[{"kind":"work","zone":"tempo","distance_m":10000}]}]'
+) as plan_id \gset
+
+do $$
+declare v_plan uuid := (select id from public.training_plans where status = 'active');
+declare v_w uuid := (select id from public.scheduled_workouts where type = 'easy');
+declare r jsonb;
+begin
+  if (select count(*) from public.scheduled_workouts) <> 2 then raise exception 'FAIL: plan workouts not created'; end if;
+  if (select count(*) from public.training_plan_versions) <> 1 then raise exception 'FAIL: version 1 not recorded'; end if;
+  -- versioned change with optimistic revision check
+  r := public.fr_apply_changes(v_plan, jsonb_build_array(jsonb_build_object('op','update','id',v_w,'expected_revision',1,'fields',jsonb_build_object('scheduled_date','2026-12-02'))), '{"title":"Moved","classification":"minor"}');
+  if (r->>'version')::int <> 2 then raise exception 'FAIL: plan version not bumped'; end if;
+  if (select count(*) from public.training_adjustments) <> 1 then raise exception 'FAIL: adjustment not recorded'; end if;
+  begin
+    perform public.fr_apply_changes(v_plan, jsonb_build_array(jsonb_build_object('op','update','id',v_w,'expected_revision',1,'fields',jsonb_build_object('scheduled_date','2026-12-04'))), '{"title":"Stale"}');
+    raise exception 'FAIL: stale revision accepted';
+  exception when serialization_failure then null;
+  end;
+  -- completed history is immutable through adjustments
+  update public.scheduled_workouts set status = 'completed' where id = v_w;
+  begin
+    perform public.fr_apply_changes(v_plan, jsonb_build_array(jsonb_build_object('op','update','id',v_w,'fields',jsonb_build_object('planned_distance_km',2))), '{"title":"Rewrite history"}');
+    raise exception 'FAIL: completed workout rewritten';
+  exception when serialization_failure then null;
+  end;
+  if (select planned_km from public.training_weeks) <> 15 then raise exception 'FAIL: weekly total not kept consistent (%)', (select planned_km from public.training_weeks); end if;
+  -- one active plan: creating a new plan archives the previous one atomically
+  perform public.fr_create_plan('{"goal_type":"maintain","title":"Maintain","start_date":"2026-12-05","end_date":"2027-01-31","methodology_version":"test"}', '[]', '[]');
+  if (select count(*) from public.training_plans where status = 'active') <> 1 or (select count(*) from public.training_plans where status = 'archived') <> 1 then raise exception 'FAIL: previous plan not archived'; end if;
+  if (select status from public.scheduled_workouts where id = v_w) <> 'completed' then raise exception 'FAIL: completed history touched on archive'; end if;
+  raise notice 'PASS: Fuel Run plans are atomic, versioned, revision-checked and history-preserving';
+end $$;
+
+insert into public.workout_results (user_id, local_date, distance_km, moving_s, client_request_id) values ('11111111-1111-1111-1111-111111111111', '2026-12-01', 5, 1800, 'bbbbbbbb-0000-0000-0000-000000000001');
+do $$ begin
+  begin
+    insert into public.workout_results (user_id, local_date, distance_km, client_request_id) values ('11111111-1111-1111-1111-111111111111', '2026-12-01', 5, 'bbbbbbbb-0000-0000-0000-000000000001');
+    raise exception 'FAIL: duplicate result request accepted';
+  exception when unique_violation then null;
+  end;
+  insert into public.coach_conversations (user_id, title, context) values ('11111111-1111-1111-1111-111111111111', 'Run chat', 'run');
+  raise notice 'PASS: result logging is idempotent; run coach conversations supported';
+end $$;
+
+-- Dave can see or change nothing of Alice's training data.
+do $$ begin perform set_config('request.jwt.claims', '{"sub":"33333333-3333-3333-3333-333333333333","role":"authenticated"}', false); end $$;
+do $$
+declare v_plan uuid;
+begin
+  if (select count(*) from public.runner_profiles) + (select count(*) from public.training_plans) + (select count(*) from public.scheduled_workouts) + (select count(*) from public.workout_results) + (select count(*) from public.races) + (select count(*) from public.training_adjustments) + (select count(*) from public.coach_conversations where context = 'run') <> 0 then
+    raise exception 'FAIL: Dave can read Alice''s Fuel Run data';
+  end if;
+  update public.scheduled_workouts set title = 'hacked';
+  if exists (select 1 from public.scheduled_workouts) then raise exception 'FAIL: visible after update'; end if;
+  reset role;
+  select id into v_plan from public.training_plans where status = 'active' and user_id = '11111111-1111-1111-1111-111111111111';
+  set role authenticated;
+  begin
+    perform public.fr_apply_changes(v_plan, '[]', '{"title":"x"}');
+    raise exception 'FAIL: Dave changed Alice''s plan';
+  exception when no_data_found then null;
+  end;
+  begin
+    insert into public.workout_feedback (user_id, result_id, rpe) select '33333333-3333-3333-3333-333333333333', id, 5 from public.workout_results limit 1;
+  exception when others then null;
+  end;
+  begin
+    insert into public.training_plans (user_id, goal_type, title, start_date, end_date, methodology_version) values ('11111111-1111-1111-1111-111111111111', 'x', 'x', '2026-12-01', '2026-12-02', 'x');
+    raise exception 'FAIL: Dave created a plan for Alice';
+  exception when insufficient_privilege then null;
+  end;
+  raise notice 'PASS: Fuel Run data (plans, workouts, results, injury notes, races, coach) is private per user';
+end $$;
+reset role;
+
+do $$ begin
+  if (select count(*) from public.workout_feedback where user_id = '33333333-3333-3333-3333-333333333333') <> 0 then raise exception 'FAIL: feedback attached to another user''s result'; end if;
+  insert into public.ai_usage_logs (request_id, feature, provider, model) values (gen_random_uuid(), 'run_screenshot', 'mock', 'mock');
+  insert into public.notification_preferences (user_id, kind, time_local) values ('11111111-1111-1111-1111-111111111111', 'run_workout', '07:00');
+  raise notice 'PASS: Fuel Run AI cost categories and reminder kinds accepted';
+end $$;
+
 \echo 'ALL DATABASE TESTS PASSED'

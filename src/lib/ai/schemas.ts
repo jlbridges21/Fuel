@@ -129,3 +129,57 @@ export function toProviderJsonSchema(schema: z.ZodType): Record<string, unknown>
   };
   return walk(raw) as Record<string, unknown>;
 }
+
+// ------------------------------------------------------------------------------------------ Fuel Run
+
+const nStr = z.string().max(40).nullable();
+export const workoutScreenshotSchema = z.object({
+  is_workout: z.boolean(),
+  activity_type: z.enum(["running", "walking", "hiking", "cycling", "treadmill_running", "other"]).nullable(),
+  date: z.string().max(40).nullable().describe("Date as shown, or ISO yyyy-mm-dd if unambiguous"),
+  distance_value: z.number().nullable(),
+  distance_unit: z.enum(["mi", "km", "m"]).nullable(),
+  time: nStr.describe("Single unlabeled duration as shown"),
+  moving_time: nStr,
+  elapsed_time: nStr,
+  avg_pace: nStr.describe("e.g. 9:32"),
+  pace_unit: z.enum(["mi", "km"]).nullable(),
+  avg_hr: z.number().nullable(),
+  max_hr: z.number().nullable(),
+  calories: z.number().nullable(),
+  elevation_value: z.number().nullable(),
+  elevation_unit: z.enum(["ft", "m"]).nullable(),
+  splits: z.array(z.object({ distance_value: z.number().nullable(), distance_unit: z.enum(["mi", "km", "m"]).nullable(), time: nStr, avg_hr: z.number().nullable() })).max(60),
+  source_app: z.string().max(40).nullable(),
+  notes: z.array(z.string().max(160)).max(4),
+});
+export type WorkoutScreenshot = z.infer<typeof workoutScreenshotSchema>;
+
+export const runCoachReplySchema = z.object({
+  reply: z.string().max(4000),
+  action: z
+    .object({
+      type: z.enum(["move_workout", "ease_workout", "skip_workout", "set_long_run_day", "pause_plan", "add_race"]),
+      workout_id: z.string().max(40).nullable(),
+      to_date: z.string().max(10).nullable(),
+      weekday: z.number().nullable(),
+      days: z.number().nullable(),
+      name: z.string().max(100).nullable(),
+      date: z.string().max(10).nullable(),
+      distance_km: z.number().nullable(),
+      priority: z.enum(["B", "C"]).nullable(),
+      summary: z.string().max(200),
+    })
+    .nullable(),
+});
+export type RunCoachReply = z.infer<typeof runCoachReplySchema>;
+
+export const runAdjustSchema = z.object({
+  workflow: z.enum(["injury", "pain", "illness", "fatigue", "vacation", "break", "schedule", "missed", "race_date", "goal", "none"]),
+  urgent: z.boolean(),
+  start_date: z.string().max(10).nullable(),
+  end_date: z.string().max(10).nullable(),
+  summary: z.string().max(240),
+});
+
+export const runTextSchema = z.object({ text: z.string().max(2000) });

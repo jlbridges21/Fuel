@@ -12,14 +12,14 @@ import { openSheet } from "@/components/health/sheet-bus";
 import { Button, Card, cn } from "@/components/ui/primitives";
 import { ProgressRing } from "@/components/ui/rings";
 import { Sheet } from "@/components/ui/sheet";
-import { freshness, settingsForDate, type Adjustment } from "@/lib/activity/adjust";
+import { dedupeImports, freshness, settingsForDate, type Adjustment } from "@/lib/activity/adjust";
 import { ACTIVITY_LABEL, type Activity } from "@/lib/activity/exercise";
 import { api, errorMessage } from "@/lib/client/api";
 import { useRefreshNutrition, type DayResponse, type DuplicatePair, type MeResponse, type WorkoutRow } from "@/lib/client/hooks";
 import { scoreLabel, type DayScore } from "@/lib/health-score";
 import { displayWeightValue, weightUnitLabel } from "@/lib/nutrition/units";
 
-const SOURCE_NAME = { apple_health: "Apple Health", garmin: "Garmin Connect", manual: "Manual" } as const;
+const SOURCE_NAME = { apple_health: "Apple Health", garmin: "Garmin Connect", strava: "Strava", manual: "Manual" } as const;
 
 /** Opens the installed Shortcut (iOS shows Shortcuts, then the user returns to Fuel). */
 export function runShortcutUrl() {
@@ -36,7 +36,7 @@ export function ActivityCard({ me, day, date, today, adjustment }: { me: MeRespo
   const workouts = day.exercise.filter((w) => w.status !== "cancelled");
   // Wearable imports from a non-primary source would duplicate the primary's copy; hide them here.
   const manualWorkouts = workouts.filter((w) => w.source === "manual");
-  const importedWorkouts = workouts.filter((w) => w.source !== "manual" && (src === "manual" || w.source === src));
+  const importedWorkouts = src === "manual" ? dedupeImports(workouts.filter((w) => w.source !== "manual" && !w.excluded)) : workouts.filter((w) => w.source === src);
   const [complete, setComplete] = useState<WorkoutRow | null>(null);
   const [detail, setDetail] = useState<WorkoutRow | null>(null);
   const [menu, setMenu] = useState<WorkoutRow | null>(null);
@@ -50,6 +50,8 @@ export function ActivityCard({ me, day, date, today, adjustment }: { me: MeRespo
   }, [attention, dup]);
   const [syncing, setSyncing] = useState(false);
   const autoSynced = useRef(false);
+  const stravaAutoSynced = useRef(false);
+  const strava = day.integrations.find((i) => i.provider === "strava");
   const hasWearable = day.integrations.some((i) => i.status === "connected" || i.status === "pending");
   const isToday = date === today;
   const checkinOn = me.profile.preferences.workoutCheckin !== false;
@@ -64,6 +66,15 @@ export function ActivityCard({ me, day, date, today, adjustment }: { me: MeRespo
       .catch(() => undefined);
   }, [isToday, src, integ?.status, refresh]);
 
+  // Strava: webhooks deliver new workouts; opening the app also catches up (server limits frequency).
+  useEffect(() => {
+    if (stravaAutoSynced.current || !isToday || strava?.status !== "connected") return;
+    stravaAutoSynced.current = true;
+    api<{ synced?: boolean; records?: number }>("/api/strava/sync", { method: "POST", json: { auto: true } })
+      .then((r) => r.synced && refresh())
+      .catch(() => undefined);
+  }, [isToday, strava?.status, refresh]);
+
   const syncNow = async () => {
     if (src === "apple_health") {
       window.location.href = runShortcutUrl();
@@ -71,9 +82,9 @@ export function ActivityCard({ me, day, date, today, adjustment }: { me: MeRespo
     }
     setSyncing(true);
     try {
-      await api("/api/health/garmin/sync", { method: "POST", json: { days: 3 } });
+      await api(src === "strava" ? "/api/strava/sync" : "/api/health/garmin/sync", { method: "POST", json: { days: 3 } });
       refresh();
-      toast.success("Garmin synced");
+      toast.success(src === "strava" ? "Strava synced" : "Garmin synced");
     } catch (e) {
       toast.error(errorMessage(e));
     }
@@ -129,7 +140,7 @@ export function ActivityCard({ me, day, date, today, adjustment }: { me: MeRespo
         : null
       : integ?.error
         ? "sync problem"
-        : dayHasData
+        : dayHasData || src === "strava"
           ? `${SOURCE_NAME[src]} · ${lastSync ?? "synced"}`
           : srcWorkouts.length
             ? `Workouts synced · Daily activity unavailable`

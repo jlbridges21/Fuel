@@ -39,6 +39,8 @@ const preferencesSchema = z
     workoutCheckin: z.boolean(),
     weightCard: z.boolean(),
     connectCardDismissed: z.boolean(),
+    lastExperience: z.enum(["fuel", "run"]),
+    runCardDismissed: z.boolean(),
   })
   .partial();
 

@@ -2,11 +2,13 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useHealthStatus, type HealthStatus } from "@/components/health/use-health-status";
 import { formatDistanceToNowStrict } from "date-fns";
-import { ChevronDown, Dumbbell, Heart, RefreshCw, Watch } from "lucide-react";
+import { Activity, ChevronDown, Dumbbell, Heart, RefreshCw, Watch } from "lucide-react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { runShortcutUrl } from "@/components/home/health-cards";
+import { STRAVA_ORANGE } from "@/components/health/strava-brand";
 import { Button, Card, cn, Field, Input, PageHeader, Section, Segmented, Skeleton, Switch, Tag } from "@/components/ui/primitives";
 import { Sheet } from "@/components/ui/sheet";
 import { DEFAULT_ACTIVITY_SETTINGS, EAT_BACK_PRESETS, normalizeSettings, settingsForDate, suggestBaseline, suggestEatBack, type ActivitySettings } from "@/lib/activity/adjust";
@@ -21,12 +23,32 @@ export default function IntegrationsPage() {
   const me = useMe();
   const st = useHealthStatus();
   const qc = useQueryClient();
+  const router = useRouter();
   const [manage, setManage] = useState<"garmin" | "apple_health" | null>(null);
   const [syncing, setSyncing] = useState(false);
+  const [stravaSyncing, setStravaSyncing] = useState(false);
   if (!st.data || !me.data) return <Skeleton className="m-4 h-96" />;
   const apple = st.data.integrations.find((i) => i.provider === "apple_health");
   const garmin = st.data.integrations.find((i) => i.provider === "garmin");
+  const strava = st.data.integrations.find((i) => i.provider === "strava");
   const connected = (i?: { status: string }) => i && (i.status === "connected" || i.status === "error");
+  // Strava replaces the Apple Health Shortcut once it's verified working (for this user, or app-wide by the owner).
+  const stravaWorking = strava?.status === "connected" && Boolean(strava.last_success_at);
+  const appleLegacy = st.data.appleHealthRetired || stravaWorking;
+  const showApple = connected(apple) || apple?.status === "pending" || !st.data.appleHealthRetired;
+
+  const syncStrava = async () => {
+    setStravaSyncing(true);
+    try {
+      await api("/api/strava/sync", { method: "POST", json: { days: 7 } });
+      toast.success("Strava synced");
+      qc.invalidateQueries({ queryKey: ["health-status"] });
+      qc.invalidateQueries({ queryKey: ["day"] });
+    } catch (e) {
+      toast.error(errorMessage(e));
+    }
+    setStravaSyncing(false);
+  };
 
   const syncGarmin = async () => {
     setSyncing(true);
@@ -62,15 +84,38 @@ export default function IntegrationsPage() {
             extra={garmin?.credential_expires_at ? `Key expires ${new Date(garmin.credential_expires_at).toLocaleDateString()}` : undefined}
           />
           <IntegrationCard
-            icon={<Heart className="h-6 w-6 fill-current" />}
-            tint="bg-[#ff2d55]/10 text-[#ff2d55]"
-            title="Apple Health"
-            desc="Automatically sync activity and calories burned from your Apple Watch and iPhone."
-            status={apple}
-            primaryHref={connected(apple) ? runShortcutUrl() : "/profile/integrations/apple-health"}
-            primaryLabel={connected(apple) ? "Sync now" : "Set up"}
-            onManage={() => setManage("apple_health")}
+            icon={<Activity className="h-6 w-6" />}
+            tint="text-white"
+            tintStyle={{ background: STRAVA_ORANGE }}
+            title="Strava"
+            desc={st.data.strava.available ? "Recommended for Apple Watch. Workouts sync automatically through Strava — no shortcuts to run." : "Recommended for Apple Watch. Coming soon — the Fuel owner is finishing setup."}
+            status={strava?.status === "disconnected" ? undefined : strava}
+            onPrimary={connected(strava) && st.data.strava.available ? syncStrava : undefined}
+            primaryHref={connected(strava) ? undefined : "/profile/integrations/strava"}
+            primaryLabel={connected(strava) ? "Sync now" : st.data.strava.available ? "Connect" : "Learn more"}
+            busy={stravaSyncing}
+            onManage={() => router.push("/profile/integrations/strava")}
+            testId="strava-card"
           />
+          {showApple && (
+            <IntegrationCard
+              icon={<Heart className="h-6 w-6 fill-current" />}
+              tint="bg-[#ff2d55]/10 text-[#ff2d55]"
+              title={appleLegacy ? "Apple Health (Shortcut)" : "Apple Health"}
+              desc={appleLegacy ? "The older Shortcut-based sync. Strava now handles Apple Watch workouts automatically; your past Apple Health records stay in Fuel." : "Automatically sync activity and calories burned from your Apple Watch and iPhone."}
+              status={apple}
+              primaryHref={connected(apple) ? runShortcutUrl() : "/profile/integrations/apple-health"}
+              primaryLabel={connected(apple) ? "Sync now" : "Set up"}
+              onManage={() => setManage("apple_health")}
+              legacy={appleLegacy}
+            />
+          )}
+          {stravaWorking && connected(apple) && (
+            <div className="rounded-2xl border border-primary/25 bg-primary-soft/40 p-3 text-sm" data-testid="apple-retire-hint">
+              <div className="font-semibold">Strava is working — you can retire the Shortcut</div>
+              <p className="text-xs text-fg-muted">Disconnect Apple Health (keep its history) and delete the “Fuel Health Sync” shortcut and its automation on your iPhone. Then set Strava as your activity source below.</p>
+            </div>
+          )}
           <Card className="flex items-start gap-3 p-4">
             <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-success/10 text-success">
               <Dumbbell className="h-6 w-6" />
@@ -95,6 +140,7 @@ export default function IntegrationsPage() {
 function IntegrationCard({
   icon,
   tint,
+  tintStyle,
   title,
   desc,
   status,
@@ -104,9 +150,14 @@ function IntegrationCard({
   busy,
   onManage,
   extra,
+  legacy,
+  testId,
 }: {
   icon: React.ReactNode;
   tint: string;
+  tintStyle?: React.CSSProperties;
+  legacy?: boolean;
+  testId?: string;
   title: string;
   desc: string;
   status?: HealthStatus["integrations"][number];
@@ -120,15 +171,18 @@ function IntegrationCard({
   const s = status?.status;
   const live = s === "connected" || s === "error";
   return (
-    <Card className="space-y-3 p-4">
+    <Card className="space-y-3 p-4" data-testid={testId}>
       <div className="flex items-start gap-3">
-        <span className={cn("flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl", tint)}>{icon}</span>
+        <span className={cn("flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl", tint)} style={tintStyle}>
+          {icon}
+        </span>
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2">
             <span className="font-semibold">{title}</span>
             {s === "connected" && <Tag tone="success">Connected</Tag>}
             {s === "error" && <Tag tone="warning">Needs attention</Tag>}
             {s === "pending" && <Tag>Setting up</Tag>}
+            {legacy && <Tag>Legacy</Tag>}
           </div>
           <p className="text-sm text-fg-muted">{desc}</p>
           {live && <p className="mt-1 text-xs text-fg-subtle">Last sync {ago(status!.last_success_at)}{extra ? ` · ${extra}` : ""}</p>}
@@ -243,12 +297,23 @@ function ActivitySettingsForm({ status }: { status: HealthStatus }) {
   };
 
   const set = (patch: Partial<ActivitySettings>) => setS({ ...s, ...patch });
+  const has = (p: string) => status.integrations.some((i) => i.provider === p && i.status !== "disconnected");
+  const sourceOptions: Array<{ value: ActivitySettings["primary_source"]; label: string }> = [
+    ...(
+      [
+        { value: "garmin", label: "Garmin" },
+        { value: "strava", label: "Strava" },
+        { value: "apple_health", label: "Apple Health" },
+      ] as const
+    ).filter((o) => has(o.value) || s.primary_source === o.value),
+    { value: "manual", label: "Manual" },
+  ];
   const num = (v: string) => Number(v.replace(/\D/g, "")) || 0;
   const macrosOn = s.macro_mode !== "calories";
   const adjusting = s.mode !== "fixed";
   const usesPct = adjusting;
   const MODES = [
-    ["wearable", "Automatic", "Recommended for connected watches", "Uses all-day active calories from Garmin or Apple Health. If those aren't available, uses your workout calories instead."],
+    ["wearable", "Automatic", "Recommended for connected watches", "Uses all-day active calories from Garmin or Apple Health. If those aren't available (Strava only sends workouts), uses your workout calories instead."],
     ["manual", "Workout-based", null, "Uses completed workouts — imported from your watch or logged in Fuel — plus planned ones if you choose."],
     ["override", "Manual override", null, "Your goal only changes on days you enter extra activity calories yourself (from Home → activity breakdown)."],
     ["fixed", "Show activity only", null, "Activity is shown, but your calorie and macro goals stay the same every day."],
@@ -257,17 +322,8 @@ function ActivitySettingsForm({ status }: { status: HealthStatus }) {
   return (
     <Section title="Activity & nutrition">
       <Card className="space-y-5 p-4">
-        <Field label="Primary activity source" hint="Only one source counts for calories burned, so nothing is counted twice (Garmin data can also appear in Apple Health).">
-          <Segmented
-            size="sm"
-            value={s.primary_source}
-            onChange={(v) => set({ primary_source: v, mode: v === "manual" && s.mode === "wearable" ? "manual" : s.mode })}
-            options={[
-              { value: "garmin", label: "Garmin" },
-              { value: "apple_health", label: "Apple Health" },
-              { value: "manual", label: "Manual" },
-            ]}
-          />
+        <Field label="Primary activity source" hint={`Only one source counts for calories burned, so nothing is counted twice (Garmin workouts can also appear in Strava and Apple Health).${s.primary_source === "strava" ? " Strava provides workouts, not all-day activity, so Fuel adjusts from your workout calories." : ""}`}>
+          <Segmented size="sm" value={s.primary_source} onChange={(v) => set({ primary_source: v, mode: v === "manual" && s.mode === "wearable" ? "manual" : s.mode })} options={sourceOptions} />
         </Field>
 
         <Field label="How should activity change your goals?">

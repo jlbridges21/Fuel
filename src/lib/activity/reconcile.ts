@@ -17,7 +17,7 @@ export interface ReconcileWorkout {
   id: string;
   activity: string;
   status: "planned" | "completed" | "cancelled";
-  source: "manual" | "apple_health" | "garmin";
+  source: "manual" | "apple_health" | "garmin" | "strava";
   local_date: string;
   logged_at: string;
   duration_min: number | null;
@@ -61,7 +61,7 @@ export function duplicateConfidence(manual: ReconcileWorkout, imported: Reconcil
 export function findDuplicatePairs(
   workouts: ReconcileWorkout[],
   decided: Array<{ manual_id: string; imported_id: string }>,
-  primary: "manual" | "apple_health" | "garmin",
+  primary: "manual" | "apple_health" | "garmin" | "strava",
 ): Array<{ manual: ReconcileWorkout; imported: ReconcileWorkout; confidence: Exclude<Confidence, "none"> }> {
   const settled = new Set(decided.flatMap((d) => [d.manual_id, d.imported_id]));
   const manual = workouts.filter((w) => w.source === "manual" && w.status !== "cancelled" && !w.excluded && !w.matched_entry_id && !settled.has(w.id));

@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { buildCoachContext } from "@/lib/coach";
+import { runContextForNutritionCoach } from "@/lib/run/coach";
 import { aiErrorResponse } from "@/lib/ai/errors";
 import { COACH_SYSTEM } from "@/lib/ai/prompts";
 import { loadSettings, runText } from "@/lib/ai/run";
@@ -9,7 +10,7 @@ export const maxDuration = 60;
 
 export const GET = handler(async () => {
   const { supabase } = await requireUser();
-  return ok({ conversations: check(await supabase.from("coach_conversations").select("*").order("updated_at", { ascending: false }).limit(50)) });
+  return ok({ conversations: check(await supabase.from("coach_conversations").select("*").eq("context", "fuel").order("updated_at", { ascending: false }).limit(50)) });
 });
 
 /** Send a message to the coach. Context = deterministic summaries of the user's own data only. */
@@ -33,7 +34,12 @@ export const POST = handler(async (req: Request) => {
 
   check(await supabase.from("coach_messages").insert({ conversation_id: conversationId, user_id: profile.id, role: "user", content: body.message }));
 
-  const data = await buildCoachContext(supabase, profile);
+  let data = await buildCoachContext(supabase, profile);
+  // Planned training from Fuel Run, only when the question is about training/fueling for it.
+  if (/\b(run|runs|running|race|training|workout|long run|marathon|5k|10k)\b/i.test(body.message)) {
+    const runCtx = await runContextForNutritionCoach(supabase, profile).catch(() => null);
+    if (runCtx) data = JSON.stringify({ ...JSON.parse(data), upcoming_training: runCtx });
+  }
   const turns = [
     ...history.map((h) => ({ role: h.role, content: h.content.slice(0, 2000) })),
     { role: "user" as const, content: `<DATA>\n${data}\n</DATA>\n\nQuestion: ${body.message}` },
@@ -57,6 +63,6 @@ export const POST = handler(async (req: Request) => {
 /** Clear all coach history. */
 export const DELETE = handler(async () => {
   const { profile, supabase } = await requireUser();
-  check(await supabase.from("coach_conversations").delete().eq("user_id", profile.id));
+  check(await supabase.from("coach_conversations").delete().eq("user_id", profile.id).eq("context", "fuel"));
   return ok({ deleted: true });
 });

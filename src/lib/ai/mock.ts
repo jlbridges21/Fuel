@@ -99,6 +99,41 @@ export function mockGenerate(feature: AiFeature, turns: ChatTurn[]): ProviderRes
     };
   }
 
+  if (feature === "run_screenshot") {
+    const empty = /blank|not a workout/i.test(last);
+    return {
+      usage,
+      text: JSON.stringify({
+        is_workout: !empty,
+        activity_type: empty ? null : "running",
+        date: null,
+        distance_value: empty ? null : 5.02,
+        distance_unit: empty ? null : "mi",
+        time: null,
+        moving_time: empty ? null : "48:12",
+        elapsed_time: empty ? null : "49:03",
+        avg_pace: empty ? null : "9:36",
+        pace_unit: empty ? null : "mi",
+        avg_hr: empty ? null : 148,
+        max_hr: empty ? null : 166,
+        calories: empty ? null : 512,
+        elevation_value: empty ? null : 120,
+        elevation_unit: empty ? null : "ft",
+        splits: empty ? [] : [["9:41"], ["9:38"], ["9:35"], ["9:33"], ["9:29"]].map(([t]) => ({ distance_value: 1, distance_unit: "mi", time: t, avg_hr: null })),
+        source_app: empty ? null : "Garmin Connect",
+        notes: [],
+      }),
+    };
+  }
+  if (feature === "run_coach") {
+    const wantsMove = /move.*long run/i.test(last);
+    return { usage, text: JSON.stringify({ reply: wantsMove ? "Sure — moving your long run to Sunday keeps a recovery day after Friday's session. Confirm below to apply it." : "Today's run is easy on purpose: it builds aerobic fitness while you recover from your last quality session. Keep it conversational.", action: wantsMove ? { type: "set_long_run_day", workout_id: null, to_date: null, weekday: 7, days: null, name: null, date: null, distance_km: null, priority: null, summary: "Make Sunday your long-run day" } : null }) };
+  }
+  if (feature === "run_adjust") return { usage, text: JSON.stringify({ workflow: /vacation|trip|holiday/i.test(last) ? "vacation" : /sick|cold|flu/i.test(last) ? "illness" : "none", urgent: false, start_date: null, end_date: null, summary: "Mapped from your description." }) };
+  if (feature === "run_plan" || feature === "run_weekly" || feature === "run_race") {
+    const text = feature === "run_plan" ? "This plan builds your aerobic base first, then adds focused quality sessions and a progressing long run before a taper into race day." : feature === "run_weekly" ? "You completed the runs logged this week. Next week keeps the same structure with a slightly longer long run." : "- Start controlled for the first mile.\n- Take fuel as practised.\n- Drink to thirst.";
+    return { usage, text: JSON.stringify({ text }) };
+  }
   if (feature === "coach") {
     return { usage, text: "Based on your logged data today, try a lean protein like grilled chicken (about 40g protein) with vegetables to stay within your remaining calories." };
   }

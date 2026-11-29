@@ -1,5 +1,6 @@
 import "server-only";
 import { logAppError } from "./api";
+import { purgeExpiredStrava, processStravaEvents } from "./health/strava";
 import { createAdminClient } from "./supabase/server";
 
 /**
@@ -13,7 +14,7 @@ import { createAdminClient } from "./supabase/server";
  */
 export async function runCleanup() {
   const admin = createAdminClient();
-  const result = { expiredPhotos: 0, deletedMealPhotos: 0, orphans: 0, staleReservations: 0, cacheRows: 0, errors: 0 };
+  const result = { expiredPhotos: 0, deletedMealPhotos: 0, orphans: 0, staleReservations: 0, cacheRows: 0, stravaExpired: 0, stravaEvents: 0, errors: 0 };
   const nowIso = new Date().toISOString();
   await admin.from("maintenance_runs").upsert({ job: "cleanup", last_run_at: nowIso });
 
@@ -68,6 +69,18 @@ export async function runCleanup() {
   result.staleReservations = Number(stale ?? 0);
   const { count } = await admin.from("nutrition_cache").delete({ count: "exact" }).lt("expires_at", nowIso);
   result.cacheRows = count ?? 0;
+  await admin.from("oauth_states").delete().lt("expires_at", nowIso);
+
+  // 5. Strava: retention limit (API policy) and any webhook events that weren't processed yet
+  try {
+    result.stravaExpired = await purgeExpiredStrava();
+    // Fuel Run results copied from Strava activities follow the same retention limit.
+    await admin.from("workout_results").delete().lt("retain_until", nowIso);
+    result.stravaEvents = (await processStravaEvents({ limit: 50 })).processed;
+  } catch {
+    result.errors++;
+    await logAppError("cleanup", "Strava maintenance failed");
+  }
 
   await admin.from("maintenance_runs").upsert({
     job: "cleanup",

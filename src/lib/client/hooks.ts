@@ -30,6 +30,8 @@ export interface MeResponse {
       workoutCheckin?: boolean;
       weightCard?: boolean;
       connectCardDismissed?: boolean;
+      lastExperience?: "fuel" | "run";
+      runCardDismissed?: boolean;
     };
   };
   health: {
@@ -69,7 +71,9 @@ export interface WorkoutRow {
   calories: number | null;
   calories_source: "manual" | "estimate" | "imported";
   estimate: { label?: string; low?: number; high?: number; weightKg?: number; bodyWeightSource?: string } | null;
-  source: "manual" | "apple_health" | "garmin";
+  source: "manual" | "apple_health" | "garmin" | "strava";
+  external_id: string | null;
+  source_meta: { sportLabel?: string | null; device?: string | null; garminActivityId?: string | null; private?: boolean } | null;
   matched_entry_id: string | null;
   override_kcal: number | null;
   excluded: boolean;
@@ -94,10 +98,10 @@ export interface DayResponse {
   entries: FoodEntry[];
   water: Array<{ id: string; amount_ml: number; logged_at: string }>;
   exercise: WorkoutRow[];
-  imported: Array<{ source: "apple_health" | "garmin"; local_date: string; active_kcal: number | null; resting_kcal: number | null; steps: number | null; exercise_min: number | null; distance_km: number | null; synced_at: string }>;
+  imported: Array<{ source: "apple_health" | "garmin" | "strava"; local_date: string; active_kcal: number | null; resting_kcal: number | null; steps: number | null; exercise_min: number | null; distance_km: number | null; synced_at: string }>;
   plan: { plan: "rest" | "workout" | "unsure" | null; dismissed: boolean; override_kcal: number | null } | null;
   weights: Array<{ weight_kg: number; local_date: string; source: string }>;
-  integrations: Array<{ provider: "apple_health" | "garmin"; status: string; last_success_at: string | null; error: boolean }>;
+  integrations: Array<{ provider: "apple_health" | "garmin" | "strava"; status: string; last_success_at: string | null; error: boolean }>;
   duplicates: DuplicatePair[];
   completed: boolean;
   loggedDates: string[];
