@@ -6,6 +6,7 @@ import { FoodQuantityLogger, type ReferenceFood } from "@/components/log/food-qu
 import { HistoricalBanner } from "@/components/log/log-context";
 import { Button, Card, Input, PageHeader, Spinner } from "@/components/ui/primitives";
 import { api, errorMessage } from "@/lib/client/api";
+import { acquireCamera, cameraSupported, releaseCamera } from "@/lib/client/camera-stream";
 
 type Detector = { detect: (src: HTMLVideoElement) => Promise<Array<{ rawValue: string }>> };
 const FORMATS = ["ean_13", "ean_8", "upc_a", "upc_e"];
@@ -54,19 +55,25 @@ export default function BarcodePage() {
   };
 
   useEffect(() => {
-    let stream: MediaStream | null = null;
+    let held = false;
     let stopped = false;
     let timer: ReturnType<typeof setTimeout> | null = null;
     stopRef.current = () => {
       stopped = true;
       if (timer) clearTimeout(timer);
-      stream?.getTracks().forEach((t) => t.stop());
+      if (videoRef.current) videoRef.current.srcObject = null;
+      if (held) releaseCamera();
+      held = false;
     };
     (async () => {
       try {
-        if (!navigator.mediaDevices?.getUserMedia) throw new Error("no camera");
-        stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" }, width: { ideal: 1280 } }, audio: false });
-        if (stopped) return stream.getTracks().forEach((t) => t.stop());
+        if (!cameraSupported()) throw new Error("no camera");
+        held = true;
+        const stream = await acquireCamera().catch((e) => {
+          held = false;
+          throw e;
+        });
+        if (stopped) return;
         const v = videoRef.current!;
         v.srcObject = stream;
         await v.play().catch(() => undefined);

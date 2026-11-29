@@ -1,11 +1,13 @@
 "use client";
 import { Camera, ImagePlus, RefreshCw, X } from "lucide-react";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Button, cn } from "@/components/ui/primitives";
+import { acquireCamera, cameraSupported, releaseCamera } from "@/lib/client/camera-stream";
 
 /**
- * Camera capture with a rear-camera getUserMedia preview, falling back to the
- * native file input (with `capture`) when direct camera access isn't available.
+ * Camera capture with a rear-camera live preview (one shared stream, so iOS
+ * only asks for permission once), falling back to the native file input
+ * (with `capture`) when direct camera access isn't available.
  */
 export function CameraCapture({
   onCapture,
@@ -21,54 +23,43 @@ export function CameraCapture({
   startWithLibrary?: boolean;
 }) {
   const videoRef = useRef<HTMLVideoElement>(null);
-  const streamRef = useRef<MediaStream | null>(null);
   const libraryRef = useRef<HTMLInputElement>(null);
   const nativeRef = useRef<HTMLInputElement>(null);
   const [status, setStatus] = useState<"starting" | "live" | "fallback">(startWithLibrary ? "fallback" : "starting");
   const [error, setError] = useState<string | null>(null);
-
-  const stop = useCallback(() => {
-    streamRef.current?.getTracks().forEach((t) => t.stop());
-    streamRef.current = null;
-  }, []);
 
   useEffect(() => {
     if (startWithLibrary) {
       libraryRef.current?.click();
       return;
     }
+    if (!cameraSupported()) {
+      setStatus("fallback");
+      return;
+    }
     let cancelled = false;
-    (async () => {
-      if (!navigator.mediaDevices?.getUserMedia) {
-        setStatus("fallback");
-        return;
-      }
-      try {
-        const stream = await navigator.mediaDevices.getUserMedia({
-          video: { facingMode: { ideal: "environment" }, width: { ideal: 1920 }, height: { ideal: 1440 } },
-          audio: false,
-        });
-        if (cancelled) {
-          stream.getTracks().forEach((t) => t.stop());
-          return;
-        }
-        streamRef.current = stream;
-        if (videoRef.current) {
-          videoRef.current.srcObject = stream;
-          await videoRef.current.play().catch(() => undefined);
-        }
-        setStatus("live");
-      } catch (e) {
+    let held = true;
+    acquireCamera()
+      .then(async (stream) => {
+        if (cancelled || !videoRef.current) return;
+        videoRef.current.srcObject = stream;
+        await videoRef.current.play().catch(() => undefined);
+        if (!cancelled) setStatus("live");
+      })
+      .catch((e) => {
+        held = false;
+        if (cancelled) return;
         const name = (e as DOMException)?.name;
         setError(name === "NotAllowedError" ? "Camera access is blocked. You can still take or choose a photo below, or allow camera access in Settings → Safari → Camera." : null);
         setStatus("fallback");
-      }
-    })();
+      });
+    const video = videoRef.current;
     return () => {
       cancelled = true;
-      stop();
+      if (video) video.srcObject = null;
+      if (held) releaseCamera();
     };
-  }, [startWithLibrary, stop]);
+  }, [startWithLibrary]);
 
   const shoot = async () => {
     const v = videoRef.current;
