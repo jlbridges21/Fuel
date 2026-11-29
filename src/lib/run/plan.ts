@@ -16,7 +16,7 @@ import { buildStrengthSession, type StrengthPrefs } from "./strength";
 import { computeTotals, isHardType, scaleStructure, type Segment, type Targets, type WorkoutType } from "./workout-model";
 import * as W from "./workouts";
 import { rank, type Ability, type Built } from "./workouts";
-import { validatePlan, type ValidationIssue } from "./validate";
+import { isDemanding, validatePlan, type ValidationIssue } from "./validate";
 
 export const METHODOLOGY_VERSION = "fuelrun-plan-1";
 
@@ -550,7 +550,8 @@ export function generatePlan(input: PlanInput): PlanDraft {
   const returnStage = i.goal === "start" || i.ability === "new" ? 0 : i.returning ? returnStartStage(i.weeksOff ?? 0, Boolean(i.limitations?.painNow)) : RUN_WALK_STAGES.length;
   const runWalk = returnStage < RUN_WALK_STAGES.length;
 
-  let startKm = Math.max(runs * 3, i.weeklyKm * (i.returning ? 0.7 : 0.95));
+  // At least ~3 km per run, but never more than a modest step above what the runner does now.
+  let startKm = Math.max(Math.min(runs * 3, i.weeklyKm + 4), i.weeklyKm * (i.returning ? 0.7 : 0.95));
   let peak: number;
   const preset = PRESET_VOL[i.volume];
   if (raceKm && i.goal !== "speed") peak = (peakFor(raceKm, i.ability) ?? Math.max(startKm, 30)) * preset;
@@ -667,7 +668,9 @@ export function generatePlan(input: PlanInput): PlanDraft {
 
       // Long run
       // A short partial first week gets easy running only (no token "long run").
-      if (longKm >= 3 && usable(longDay) && !used.has(longDay) && !(w === 0 && firstWeekFraction < 0.6)) {
+      // Never in race week or within 3 days of the race (the day then gets an easy run instead).
+      const nearRace = raceDate !== null && (isRaceWeek || longDate >= addD(raceDate, -3));
+      if (longKm >= 3 && !nearRace && usable(longDay) && !used.has(longDay) && !(w === 0 && firstWeekFraction < 0.6)) {
         let variant: W.LongVariant = "long";
         if (rank(i.ability) >= 2 && !cutback) {
           if ((phase === "specific" || phase === "peak") && raceKm && raceKm >= 15 && raceKm <= 45) variant = longRot++ % 2 === 0 ? (rank(i.ability) >= 3 ? "long_race_pace" : "long_fast_finish") : "long";
@@ -697,7 +700,11 @@ export function generatePlan(input: PlanInput): PlanDraft {
         const budget = Math.max(5, targetKm * (q >= 2 ? 0.17 : 0.2));
         const b = pickQuality(i, phase, raceKm, raceZone, qualityRot++, budget, cutback);
         if (!b) continue;
-        weekWorkouts.push(draft(ctx, b, date, w + 1, phase));
+        const qd = draft(ctx, b, date, w + 1, phase);
+        // Sessions have a minimum size (warm-up, reps, cool-down); at low volume a second one would overshoot the week.
+        const soFar = weekWorkouts.filter((x) => x.kind === "run").reduce((s, x) => s + (x.planned_distance_km ?? 0), 0);
+        if (weekWorkouts.some((x) => x.kind === "run" && x.is_key) && soFar + (qd.planned_distance_km ?? 0) > targetKm * 1.1) continue;
+        weekWorkouts.push(qd);
         used.add(d);
       }
 
@@ -763,12 +770,13 @@ export function generatePlan(input: PlanInput): PlanDraft {
     weekWorkouts.sort((a, b) => a.scheduled_date.localeCompare(b.scheduled_date));
     workouts.push(...weekWorkouts);
     const plannedKm = Math.round(weekWorkouts.filter((x) => x.kind === "run" || x.kind === "race").reduce((s, x) => s + (x.planned_distance_km ?? 0), 0) * 100) / 100;
-    if (!cutback && phase !== "taper") lastActual = Math.max(lastActual ?? 0, w === 0 ? plannedKm / firstWeekFraction : plannedKm);
+    if (!cutback && phase !== "taper" && plannedKm > 0) lastActual = Math.max(lastActual ?? 0, w === 0 ? plannedKm / firstWeekFraction : plannedKm);
     weeks.push({ week_number: w + 1, start_date: wkStart, phase: isRaceWeek ? "race" : phase, planned_km: plannedKm, target_km: targetKm, is_cutback: cutback, focus: weekFocus(isRaceWeek ? "race" : phase, cutback, runWalk && (beginnerRw || stage <= rwLast)) });
   }
 
   // ---- secondary races
   for (const sr of i.secondaryRaces ?? []) applySecondaryRace(ctx, workouts, weeks, sr, raceDate, notes);
+  enforceRecovery(ctx, workouts, weeks, raceDate);
 
   const phasesSummary: PlanDraft["summary"]["phases"] = [];
   weeks.forEach((w) => {
@@ -802,6 +810,7 @@ export function generatePlan(input: PlanInput): PlanDraft {
   };
   plan.issues = validatePlan(plan, { ability: i.ability, availableDays: i.availableDays, raceDate, startKm: i.weeklyKm, limitations: i.limitations ?? null });
   const errors = plan.issues.filter((x) => x.severity === "error");
+  if (process.env.FR_DUMP && errors.length) for (const w of weeks) require("fs").appendFileSync(process.env.FR_DUMP, `W${w.week_number} ${w.phase}${w.is_cutback ? "*" : ""} ${w.planned_km} (t${w.target_km}) | ` + workouts.filter((x) => x.week_number === w.week_number).map((x) => `${x.scheduled_date.slice(5)} ${x.type} ${x.planned_distance_km ?? ""}`).join(" · ") + "\n");
   if (errors.length) throw new PlanError(`The generated plan failed validation: ${errors.map((e) => e.message).join("; ")}`, "invalid", errors);
   return plan;
 }
@@ -897,6 +906,45 @@ export function applySecondaryRace(ctx: Ctx, workouts: WorkoutDraft[], weeks: We
   workouts.sort((a, b) => a.scheduled_date.localeCompare(b.scheduled_date));
   for (const w of weeks) w.planned_km = Math.round(workouts.filter((x) => x.week_number === w.week_number && (x.kind === "run" || x.kind === "race")).reduce((s, x) => s + (x.planned_distance_km ?? 0), 0) * 100) / 100;
   wk.focus = `Includes ${sr.name}`;
+}
+
+/**
+ * Final safety pass over the whole schedule: nothing demanding in the 3 days before
+ * the main race, and never two demanding days in a row (deliberate back-to-back long
+ * runs excepted). Races and long runs are kept; the other session is eased.
+ */
+function enforceRecovery(ctx: Ctx, workouts: WorkoutDraft[], weeks: WeekDraft[], raceDate: string | null) {
+  const ease = (w: WorkoutDraft) => {
+    const km = w.planned_distance_km ?? 6;
+    Object.assign(w, rebuild(ctx, w.type.startsWith("long") ? W.recovery(Math.min(6, Math.max(3, km * 0.4))) : W.easy(Math.min(8, Math.max(3, km * 0.7))), w));
+  };
+  const isLong = (w: WorkoutDraft) => w.type.startsWith("long");
+  let changed = false;
+  if (raceDate) {
+    for (const w of workouts) {
+      if (w.kind === "run" && isDemanding(w) && w.scheduled_date < raceDate && w.scheduled_date >= addD(raceDate, -3)) {
+        ease(w);
+        changed = true;
+      }
+    }
+  }
+  for (let guard = 0; guard < 100; guard++) {
+    const hard = workouts.filter((w) => (w.kind === "run" || w.kind === "race") && isDemanding(w)).sort((a, b) => a.scheduled_date.localeCompare(b.scheduled_date));
+    let fixed = false;
+    for (let k = 1; k < hard.length; k++) {
+      const [a, b] = [hard[k - 1], hard[k]];
+      if (differenceInCalendarDays(parseISO(b.scheduled_date), parseISO(a.scheduled_date)) >= 2 || (isLong(a) && isLong(b))) continue;
+      // Keep races, then long runs; ease the other (the later one if both are the same kind).
+      const score = (w: WorkoutDraft) => (w.kind === "race" ? 2 : isLong(w) ? 1 : 0);
+      const victim = score(a) < score(b) ? a : b;
+      if (victim.kind === "race") continue; // two races back to back: left to validation
+      ease(victim);
+      fixed = changed = true;
+      break;
+    }
+    if (!fixed) break;
+  }
+  if (changed) for (const w of weeks) w.planned_km = Math.round(workouts.filter((x) => x.week_number === w.week_number && (x.kind === "run" || x.kind === "race")).reduce((s, x) => s + (x.planned_distance_km ?? 0), 0) * 100) / 100;
 }
 
 function rebuild(ctx: Ctx, b: Built, w: WorkoutDraft): Partial<WorkoutDraft> {

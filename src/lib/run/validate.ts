@@ -124,6 +124,9 @@ export function validatePlan(plan: { workouts: ValidatableWorkout[]; weeks: Arra
   let ref = ctx.startKm ?? 0;
   for (const wk of plan.weeks) {
     if (wk.phase === "taper" || wk.phase === "race") continue;
+    // Run/walk weeks are time-based (mostly walking early on), so their distance isn't a load measure.
+    const wkRuns = plan.workouts.filter((x) => x.week_number === wk.week_number && isRunKind(x.kind));
+    if (wkRuns.length && wkRuns.every((x) => x.type === "run_walk")) continue;
     if (ref > 0) {
       const allowed = ref + Math.max(5, ref * 0.25);
       if (wk.planned_km > allowed && !wk.is_cutback) out.push({ code: "progression", severity: "error", message: `Week ${wk.week_number} increases volume too quickly.` });
