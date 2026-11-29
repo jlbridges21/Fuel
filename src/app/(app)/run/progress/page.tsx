@@ -15,7 +15,7 @@ import { useMe } from "@/lib/client/hooks";
 import { useUnits } from "@/lib/client/run";
 import { addDaysIso, todayIn } from "@/lib/dates";
 import { RECORD_DISTANCES, type Adherence, type LoadSummary, type WeekStat } from "@/lib/run/analytics";
-import { distUnit, formatDistance, formatDuration, formatPace, fromUnitDistance, KM_PER_MI, paceUnit, paceValue, parseDuration, toUnitDistance, type Units } from "@/lib/run/units";
+import { distUnit, formatDistance, formatDuration, formatPace, fromUnitDistance, KM_PER_MI, paceUnit, paceValue, parseDuration, toUnitDistance, type Units, formatTimeDigits } from "@/lib/run/units";
 import { typeLabel, type Category } from "@/lib/run/workout-model";
 
 const WeeklyMileageChart = dynamic(() => import("@/components/run/progress-charts").then((m) => m.WeeklyMileageChart), { ssr: false, loading: () => <Skeleton className="h-[220px]" /> });
@@ -1128,7 +1128,7 @@ function AddRecordSheet({ open, onOpenChange, units }: { open: boolean; onOpenCh
           </Field>
         )}
         <Field label="Time" htmlFor="rec-time" hint={secs ? `${formatDuration(secs)}${km ? ` · ${formatPace(secs / km, units)}` : ""}` : "h:mm:ss or mm:ss"}>
-          <Input id="rec-time" inputMode="numeric" value={time} onChange={(e) => setTime(e.target.value)} placeholder="22:45" autoComplete="off" />
+          <Input id="rec-time" inputMode="numeric" value={time} onChange={(e) => setTime(formatTimeDigits(e.target.value))} placeholder="22:45" autoComplete="off" />
         </Field>
         <Field label="Date" htmlFor="rec-date">
           <Input id="rec-date" type="date" value={when} max={today} onChange={(e) => setDate(e.target.value)} />

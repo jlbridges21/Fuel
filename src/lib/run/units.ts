@@ -89,6 +89,19 @@ export function parseDuration(input: string | null | undefined): number | null {
   return v > 0 ? v : null;
 }
 
+/**
+ * Live-format a time field as the user types digits, filling from the right:
+ * "2" → "2", "250" → "2:50", "2501" → "25:01", "25015" → "2:50:15".
+ * Phone number pads have no ":" key, so the colons are inserted for them.
+ * Any non-digits (including pasted colons) are dropped and re-placed.
+ */
+export function formatTimeDigits(input: string): string {
+  const d = input.replace(/\D/g, "").replace(/^0+/, "").slice(0, 6);
+  if (d.length <= 2) return d;
+  if (d.length <= 4) return `${d.slice(0, -2)}:${d.slice(-2)}`;
+  return `${d.slice(0, -4)}:${d.slice(-4, -2)}:${d.slice(-2)}`;
+}
+
 /** Pace s/km → "9:30" in the user's unit (no suffix). */
 export function paceValue(sPerKm: number, units: Units): string {
   const s = units === "imperial" ? sPerKm * KM_PER_MI : sPerKm;

@@ -14,7 +14,7 @@ import { api, errorMessage } from "@/lib/client/api";
 import { useRefreshRun, useRunToday, useUnits, type RunWorkout } from "@/lib/client/run";
 import type { PredictionResult } from "@/lib/run/performance";
 import type { FuelingGuidance, PacingStrategy, Split } from "@/lib/run/race";
-import { formatDuration, formatMinutes, formatPace, parseDuration } from "@/lib/run/units";
+import { formatDuration, formatMinutes, formatPace, parseDuration, formatTimeDigits } from "@/lib/run/units";
 
 interface ChecklistItem {
   id: string;
@@ -370,7 +370,7 @@ export default function RacePage() {
                 <div className="border-t border-line pt-3">
                   <Field label="Your target time" htmlFor="target" hint="Leave empty to pace from the estimate.">
                     <div className="flex gap-2">
-                      <Input id="target" value={targetText ?? (userTarget ? formatDuration(userTarget, { forceHours: true }) : "")} onChange={(e) => setTargetText(e.target.value)} placeholder="h:mm:ss" inputMode="numeric" autoComplete="off" />
+                      <Input id="target" value={targetText ?? (userTarget ? formatDuration(userTarget, { forceHours: true }) : "")} onChange={(e) => setTargetText(formatTimeDigits(e.target.value))} placeholder="h:mm:ss" inputMode="numeric" autoComplete="off" />
                       <Button onClick={saveTarget} disabled={targetText === null} loading={busy === "target"}>
                         Save
                       </Button>
@@ -673,7 +673,7 @@ function ResultForm({ onSave, busy }: { onSave: (result: { status: "completed" |
           />
           {status === "completed" && (
             <Field label="Finish time" htmlFor="finish" hint="Chip time if you have it (h:mm:ss).">
-              <Input id="finish" value={time} onChange={(e) => setTime(e.target.value)} placeholder="h:mm:ss" inputMode="numeric" autoComplete="off" />
+              <Input id="finish" value={time} onChange={(e) => setTime(formatTimeDigits(e.target.value))} placeholder="h:mm:ss" inputMode="numeric" autoComplete="off" />
             </Field>
           )}
           {status !== "dns" && (

@@ -3,7 +3,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { Button, cn, Field, Input, Segmented, Select, Textarea } from "@/components/ui/primitives";
 import { DISTANCES } from "@/lib/run/catalog";
-import { distUnit, formatDuration, fromUnitDistance, parseDuration, round, toUnitDistance, type Units } from "@/lib/run/units";
+import { distUnit, formatDuration, fromUnitDistance, parseDuration, round, toUnitDistance, type Units, formatTimeDigits } from "@/lib/run/units";
 
 export type Priority = "A" | "B" | "C";
 export type RaceEffort = "race" | "controlled" | "training";
@@ -192,7 +192,7 @@ export function RaceForm({ units, initial, submitLabel, onSubmit, busy }: { unit
       )}
 
       <Field label="Target time (optional)" htmlFor="race-target" hint="h:mm:ss, e.g. 1:59:00. Leave empty to use Fuel Run's estimate.">
-        <Input id="race-target" value={target} onChange={(e) => setTarget(e.target.value)} placeholder="h:mm:ss" inputMode="numeric" autoComplete="off" />
+        <Input id="race-target" value={target} onChange={(e) => setTarget(formatTimeDigits(e.target.value))} placeholder="h:mm:ss" inputMode="numeric" autoComplete="off" />
       </Field>
 
       <div className="grid grid-cols-2 gap-3">

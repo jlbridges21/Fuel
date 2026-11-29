@@ -15,7 +15,7 @@ import { useMe } from "@/lib/client/hooks";
 import { useRefreshRun, type RunWorkout } from "@/lib/client/run";
 import { intervalAnalysis } from "@/lib/run/analytics";
 import type { ExtractedWorkout } from "@/lib/run/screenshot";
-import { distUnit, formatDistance, formatDuration, formatPace, formatPaceRange, formatRepDistance, fromUnitDistance, parseDuration, parsePace, toUnitDistance, type Units } from "@/lib/run/units";
+import { distUnit, formatDistance, formatDuration, formatPace, formatPaceRange, formatRepDistance, fromUnitDistance, parseDuration, parsePace, toUnitDistance, type Units, formatTimeDigits } from "@/lib/run/units";
 import type { Step } from "@/lib/run/workout-model";
 
 export default function LogPage() {
@@ -212,7 +212,7 @@ function LogRun() {
                   <Input id="ds" inputMode="decimal" value={dist} onChange={(e) => setDist(e.target.value.replace(/[^0-9.]/g, ""))} placeholder={w?.planned_distance_km ? String(Math.round(toUnitDistance(w.planned_distance_km, units) * 10) / 10) : "0.0"} />
                 </Field>
                 <Field label="Moving time" htmlFor="tm" hint={time && !movingS ? "h:mm:ss or mm:ss" : undefined}>
-                  <Input id="tm" inputMode="numeric" value={time} onChange={(e) => setTime(e.target.value)} placeholder="h:mm:ss" />
+                  <Input id="tm" inputMode="numeric" value={time} onChange={(e) => setTime(formatTimeDigits(e.target.value))} placeholder="h:mm:ss" />
                 </Field>
               </div>
             )}
@@ -236,7 +236,7 @@ function LogRun() {
               <summary className="cursor-pointer text-sm font-semibold">More details (optional)</summary>
               <div className="mt-3 grid grid-cols-2 gap-3">
                 <Field label="Elapsed time" htmlFor="el">
-                  <Input id="el" inputMode="numeric" value={elapsed} onChange={(e) => setElapsed(e.target.value)} placeholder="h:mm:ss" />
+                  <Input id="el" inputMode="numeric" value={elapsed} onChange={(e) => setElapsed(formatTimeDigits(e.target.value))} placeholder="h:mm:ss" />
                 </Field>
                 <Field label="Calories" htmlFor="cl" hint="If your watch reports them">
                   <Input id="cl" inputMode="numeric" value={cal} onChange={(e) => setCal(e.target.value.replace(/[^0-9]/g, ""))} />

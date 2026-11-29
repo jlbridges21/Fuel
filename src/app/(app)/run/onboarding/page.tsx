@@ -13,7 +13,7 @@ import { useRunProfile } from "@/lib/client/run";
 import { ABILITY_INFO, DISTANCES, GOAL_INFO, type GoalType } from "@/lib/run/catalog";
 import type { OnboardingInput } from "@/lib/run/profile";
 import { WEEKDAYS, WEEKDAYS_LONG } from "@/lib/run/profile";
-import { distUnit, formatDistance, formatDuration, formatPace, fromUnitDistance, parseDuration, parsePace, toUnitDistance, type Units } from "@/lib/run/units";
+import { distUnit, formatDistance, formatDuration, formatPace, fromUnitDistance, parseDuration, parsePace, toUnitDistance, type Units, formatTimeDigits } from "@/lib/run/units";
 
 type Draft = OnboardingInput;
 const TODAY = () => format(new Date(), "yyyy-MM-dd");
@@ -291,7 +291,7 @@ function TimeInput({ label, seconds, onChange, id, placeholder = "h:mm:ss" }: { 
   const parsed = parseDuration(text);
   return (
     <Field label={label} htmlFor={id} hint={text && !parsed ? "Use h:mm:ss or mm:ss" : undefined}>
-      <Input id={id} inputMode="numeric" placeholder={placeholder} value={text} onChange={(e) => { setText(e.target.value); onChange(parseDuration(e.target.value)); }} />
+      <Input id={id} inputMode="numeric" placeholder={placeholder} value={text} onChange={(e) => { const v = formatTimeDigits(e.target.value); setText(v); onChange(parseDuration(v)); }} />
     </Field>
   );
 }

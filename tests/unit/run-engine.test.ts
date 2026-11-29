@@ -5,11 +5,22 @@ import { plansIcs, workoutsCsv } from "@/lib/run/export";
 import { estimateMaxHr, hrRangeFor, hrZones } from "@/lib/run/intensity";
 import { equivalentTime, estimateFitness, pacesFromIndex, performanceIndex, predictRace, targetOptions } from "@/lib/run/performance";
 import { fuelingGuidance, pacingPlan, recoveryDays } from "@/lib/run/race";
-import { formatDuration, formatPace, paceFrom, parseDuration, parsePace, treadmillSpeed } from "@/lib/run/units";
+import { formatDuration, formatPace, formatTimeDigits, paceFrom, parseDuration, parsePace, treadmillSpeed } from "@/lib/run/units";
 import { computeTotals } from "@/lib/run/workout-model";
 import * as W from "@/lib/run/workouts";
 
 describe("units", () => {
+  it("auto-formats typed time digits as h:mm:ss", () => {
+    expect(formatTimeDigits("2")).toBe("2");
+    expect(formatTimeDigits("250")).toBe("2:50");
+    expect(formatTimeDigits("2501")).toBe("25:01");
+    expect(formatTimeDigits("25015")).toBe("2:50:15");
+    expect(formatTimeDigits("1:59:00")).toBe("1:59:00");
+    expect(formatTimeDigits("0:45:00")).toBe("45:00");
+    expect(formatTimeDigits("2:50:1")).toBe("25:01"); // backspace re-flows
+    expect(formatTimeDigits("")).toBe("");
+    expect(parseDuration(formatTimeDigits("25015"))).toBe(2 * 3600 + 50 * 60 + 15);
+  });
   it("parses and formats durations", () => {
     expect(parseDuration("1:23:45")).toBe(5025);
     expect(parseDuration("23:45")).toBe(1425);
