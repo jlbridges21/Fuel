@@ -18,6 +18,7 @@ export const GET = handler(async () => {
     counts: {
       garmin: (integ.data ?? []).filter((i) => i.provider === "garmin" && i.status === "connected").length,
       apple_health: (integ.data ?? []).filter((i) => i.provider === "apple_health" && i.status === "connected").length,
+      strava: (integ.data ?? []).filter((i) => i.provider === "strava" && i.status === "connected").length,
       success7d: l.filter((x) => x.status === "success").length,
       failed7d: l.filter((x) => x.status !== "success").length,
     },

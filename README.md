@@ -133,6 +133,16 @@ Everything here is free and uses no AI.
 - **Weight trend.** A daily average of weigh-ins is smoothed with a gap-aware exponentially weighted average.
 - **Health Score.** Seven weighted components (see the in-app "How is my score calculated?"). Missing data is excluded and the rest re-weighted, never counted as zero.
 
+## Fuel Run — running plans & coaching (optional)
+
+Fuel Run is a second experience in the same app: tap the logo in the top-left to switch. It gives you personalised, adaptive running plans, workouts, logging, progress and a running coach. Everything runs on your existing Supabase, Vercel and AI keys, with no new paid services.
+
+1. **Run the migration.** Supabase → SQL Editor → paste and run [`supabase/migrations/20261201000001_fuel_run.sql`](supabase/migrations/20261201000001_fuel_run.sql). It's additive and safe to re-run.
+2. **Optional: set models and limits.** Under **Administration → AI settings** you can pick models and turn features on or off. The "Fuel Run —" rows are the new cost categories. Default AI cost for two people is about **$0.08/month**.
+3. **Optional: turn on reminders.** In Fuel Run, go to **Profile → Reminders** (needs push notifications enabled).
+
+How it works, the training methodology, references and limitations are in [docs/FUEL_RUN.md](docs/FUEL_RUN.md).
+
 ## Push notifications (optional)
 1. Run `npm run vapid` and add the three printed values to Vercel → redeploy.
 2. Make sure the scheduled jobs from step 5 are set up (reminders are checked every 5 minutes).

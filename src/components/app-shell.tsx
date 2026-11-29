@@ -1,16 +1,25 @@
 "use client";
 import { useQueryClient } from "@tanstack/react-query";
-import { BarChart3, Home, Plus, Sparkles, User, WifiOff } from "lucide-react";
+import { BarChart3, CalendarDays, CalendarRange, Home, LineChart, Plus, Sparkles, User, WifiOff } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState, type ReactNode } from "react";
 import { GlobalSheets } from "@/components/health/global-sheets";
+import { lastPath, rememberPath, storedExperience } from "@/components/run/app-switcher";
 import { LogSheet } from "@/components/log/log-sheet";
 import { applyTheme } from "@/components/providers";
 import { Button, cn } from "@/components/ui/primitives";
 import { useMe, useOnline } from "@/lib/client/hooks";
-import { haptic } from "@/lib/client/api";
+import { api, haptic } from "@/lib/client/api";
+
+const RUN_TABS = [
+  { href: "/run", label: "Today", icon: CalendarDays },
+  { href: "/run/plan", label: "Plan", icon: CalendarRange },
+  { href: "/run/progress", label: "Progress", icon: LineChart },
+  { href: "/run/coach", label: "Coach", icon: Sparkles },
+  { href: "/run/profile", label: "Profile", icon: User },
+];
 
 const TABS = [
   { href: "/", label: "Home", icon: Home },
@@ -34,6 +43,36 @@ export function AppShell({ children }: { children: ReactNode }) {
   const qc = useQueryClient();
   const online = useOnline();
   const [logOpen, setLogOpen] = useState(false);
+  const isRun = pathname === "/run" || pathname.startsWith("/run/");
+
+  // Accent theme follows the experience; remember where the user was in each.
+  useEffect(() => {
+    document.documentElement.setAttribute("data-exp", isRun ? "run" : "fuel");
+    if (pathname !== "/onboarding" && pathname !== "/run/onboarding") rememberPath(isRun ? "run" : "fuel", pathname + (typeof window !== "undefined" ? window.location.search : ""));
+  }, [isRun, pathname]);
+
+  // Persist the most recent experience on the account (so it follows the user across devices).
+  const savedExp = me.data?.profile.preferences?.lastExperience;
+  useEffect(() => {
+    if (!me.data) return;
+    const exp = isRun ? "run" : "fuel";
+    if (savedExp !== exp) api("/api/me", { method: "PATCH", json: { preferences: { lastExperience: exp } } }).catch(() => undefined);
+  }, [isRun, savedExp, me.data]);
+
+  // On launch at "/", reopen the experience the user was last using.
+  useEffect(() => {
+    if (!me.data) return;
+    let launched = false;
+    try {
+      launched = sessionStorage.getItem("fuel-launched") === "1";
+      sessionStorage.setItem("fuel-launched", "1");
+    } catch {
+      /* ignore */
+    }
+    if (launched || pathname !== "/") return;
+    const exp = storedExperience() ?? me.data.profile.preferences?.lastExperience;
+    if (exp === "run") router.replace(lastPath("run"));
+  }, [me.data, pathname, router]);
 
   useEffect(() => {
     const onVisible = () => {
@@ -64,7 +103,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     );
   }
 
-  const hideNav = pathname === "/onboarding" || pathname.startsWith("/log/") || pathname.startsWith("/meal/");
+  const hideNav = pathname === "/onboarding" || pathname.startsWith("/log/") || pathname.startsWith("/meal/") || pathname === "/run/onboarding" || pathname.startsWith("/run/log") || pathname === "/run/plan/print";
   const onLogPress = () => {
     haptic();
     if (me.data?.profile.preferences?.logButtonAction === "camera" && me.data.ai.features.photo) router.push("/log/scan");
@@ -84,7 +123,16 @@ export function AppShell({ children }: { children: ReactNode }) {
       <Suspense fallback={null}>
         <OpenLogFromQuery onOpen={() => setLogOpen(true)} />
       </Suspense>
-      {!hideNav && (
+      {!hideNav && isRun && (
+        <nav className="no-print pb-safe fixed inset-x-0 bottom-0 z-30 border-t border-line bg-[var(--nav-bg)] backdrop-blur-xl" aria-label="Fuel Run">
+          <div className="mx-auto grid h-16 max-w-xl grid-cols-5 items-center px-2">
+            {RUN_TABS.map((t) => (
+              <NavTab key={t.href} {...t} active={t.href === "/run" ? pathname === "/run" || pathname.startsWith("/run/workout") || pathname.startsWith("/run/races") || pathname === "/run/adjust" : pathname.startsWith(t.href)} />
+            ))}
+          </div>
+        </nav>
+      )}
+      {!hideNav && !isRun && (
         <nav className="pb-safe fixed inset-x-0 bottom-0 z-30 border-t border-line bg-[var(--nav-bg)] backdrop-blur-xl" aria-label="Main">
           <div className="relative mx-auto grid h-16 max-w-xl grid-cols-5 items-center px-2">
             {TABS.slice(0, 2).map((t) => (
@@ -105,8 +153,8 @@ export function AppShell({ children }: { children: ReactNode }) {
           </div>
         </nav>
       )}
-      <LogSheet open={logOpen} onOpenChange={setLogOpen} />
-      <GlobalSheets />
+      {!isRun && <LogSheet open={logOpen} onOpenChange={setLogOpen} />}
+      {!isRun && <GlobalSheets />}
     </div>
   );
 }

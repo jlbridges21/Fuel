@@ -30,11 +30,28 @@ export function bodyKgOn(ctx: Pick<ActivityContext, "weights" | "startWeightKg">
   return kg ?? ctx.weights[0]?.kg ?? ctx.startWeightKg;
 }
 
-export const WORKOUT_SELECT = "id, status, calories, calories_source, source, matched_entry_id, override_kcal, excluded, local_date, logged_at, activity, duration_min, distance_km";
+export const WORKOUT_SELECT = "id, status, calories, calories_source, source, external_id, source_meta, matched_entry_id, override_kcal, excluded, local_date, logged_at, activity, duration_min, distance_km";
 
 const n = (v: unknown) => (v === null || v === undefined ? null : Number(v));
 
-export async function loadActivityContext(supabase: SupabaseClient, start: string, end: string): Promise<ActivityContext> {
+/**
+ * The same context with every Strava-derived input removed. Strava's API
+ * agreement (§5.3, §5.10) forbids using Strava data — or anything derived from
+ * it — with AI, so every AI feature must build its inputs from this view:
+ * Strava workouts, manual entries reconciled against them, and a Strava primary
+ * source (treated as workout-based tracking) are all left out.
+ */
+export function withoutStrava(ctx: ActivityContext): ActivityContext {
+  const stravaIds = new Set(ctx.workouts.filter((w) => w.source === "strava").map((w) => w.id));
+  return {
+    ...ctx,
+    workouts: ctx.workouts.filter((w) => w.source !== "strava" && !(w.matched_entry_id && stravaIds.has(w.matched_entry_id))),
+    imported: ctx.imported.filter((r) => r.source !== "strava"),
+    settings: ctx.settings.map((s) => (s.primary_source === "strava" ? { ...s, primary_source: "manual" as const, mode: s.mode === "wearable" ? ("manual" as const) : s.mode } : s)),
+  };
+}
+
+export async function loadActivityContext(supabase: SupabaseClient, start: string, end: string, opts: { excludeStrava?: boolean } = {}): Promise<ActivityContext> {
   const [goals, settings, imported, workouts, plans, weights, hp] = await Promise.all([
     supabase.from("nutrition_goals").select("*").order("effective_from"),
     supabase.from("activity_settings").select("*").order("effective_from"),
@@ -44,7 +61,7 @@ export async function loadActivityContext(supabase: SupabaseClient, start: strin
     supabase.from("weight_entries").select("local_date, weight_kg").eq("excluded", false).lte("local_date", end).order("local_date").limit(2000),
     supabase.from("user_health_profiles").select("starting_weight_kg").maybeSingle(),
   ]);
-  return {
+  const ctx: ActivityContext = {
     goals: normalizeGoals(goals.data ?? []),
     settings: (settings.data ?? []).map((s) => normalizeSettings(s as ActivitySettings)),
     imported: (imported.data ?? []).map((r) => ({ ...r, active_kcal: n(r.active_kcal), resting_kcal: n(r.resting_kcal), steps: n(r.steps), exercise_min: n(r.exercise_min), distance_km: n(r.distance_km) })),
@@ -53,6 +70,7 @@ export async function loadActivityContext(supabase: SupabaseClient, start: strin
     weights: (weights.data ?? []).map((w) => ({ date: w.local_date, kg: Number(w.weight_kg) })),
     startWeightKg: n(hp.data?.starting_weight_kg),
   };
+  return opts.excludeStrava ? withoutStrava(ctx) : ctx;
 }
 
 /** Adjustment for a date using that date's goal + settings versions (never today's settings retroactively). */
@@ -78,9 +96,9 @@ interface Totals {
 }
 
 /** Deterministic per-day Health Scores for a date range. */
-export async function scoreRange(supabase: SupabaseClient, profile: Profile, start: string, end: string, health?: { goal: string | null }) {
+export async function scoreRange(supabase: SupabaseClient, profile: Profile, start: string, end: string, health?: { goal: string | null }, opts: { excludeStrava?: boolean } = {}) {
   const today = todayIn(profile.timezone);
-  const ctx = await loadActivityContext(supabase, start, end);
+  const ctx = await loadActivityContext(supabase, start, end, opts);
   const [totals, water, status, weights, waterHist] = await Promise.all([
     supabase.from("food_entry_totals").select("local_date, calories, protein_g, carbs_g, fat_g, fiber_g, sat_fat_g, sodium_mg, unknown_secondary").gte("local_date", start).lte("local_date", end).limit(20000),
     supabase.from("water_entries").select("local_date, amount_ml").gte("local_date", start).lte("local_date", end),

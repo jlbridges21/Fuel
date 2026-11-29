@@ -8,7 +8,8 @@
 import type { DayTargets } from "../nutrition/goals";
 
 export type ActivityMode = "fixed" | "wearable" | "manual" | "override";
-export type PrimarySource = "manual" | "apple_health" | "garmin";
+export type PrimarySource = "manual" | "apple_health" | "garmin" | "strava";
+export type ImportSource = Exclude<PrimarySource, "manual">;
 
 export interface ActivitySettings {
   effective_from: string;
@@ -72,7 +73,7 @@ export function normalizeSettings(s: ActivitySettings): ActivitySettings {
 }
 
 export interface ImportedDay {
-  source: "apple_health" | "garmin";
+  source: "apple_health" | "garmin" | "strava";
   local_date: string;
   active_kcal: number | null;
   steps?: number | null;
@@ -85,8 +86,11 @@ export interface WorkoutForAdjust {
   status: "planned" | "completed" | "cancelled";
   /** As stored: wearable-reported, Fuel estimate (net), or user-entered. */
   calories: number | null;
-  source: "manual" | "apple_health" | "garmin";
+  source: PrimarySource;
   calories_source?: "manual" | "estimate" | "imported";
+  external_id?: string | null;
+  /** Provenance from the source (e.g. Strava's copy of a Garmin activity carries the Garmin id). */
+  source_meta?: { garminActivityId?: string | null } | null;
   matched_entry_id?: string | null;
   override_kcal?: number | null;
   excluded?: boolean;
@@ -123,30 +127,58 @@ export function workoutNetKcal(w: WorkoutForAdjust, bodyKg: number | null): { kc
     const rest = w.duration_min ? restingKcal(bodyKg, w.duration_min) : 0;
     return { kcal: Math.max(0, Math.round(w.calories - rest)), basis: "wearable_gross", reported: w.calories };
   }
-  if (w.source === "apple_health" && (w.calories_source ?? "imported") === "imported") return { kcal: w.calories, basis: "wearable", reported: w.calories };
+  // Apple Health active energy and Strava-reported calories are used as reported.
+  if ((w.source === "apple_health" || w.source === "strava") && (w.calories_source ?? "imported") === "imported") return { kcal: w.calories, basis: "wearable", reported: w.calories };
   return { kcal: w.calories, basis: w.calories_source === "manual" ? "manual" : "estimate", reported: w.calories };
 }
 
-const startMs = (w: WorkoutForAdjust) => (w.logged_at ? new Date(w.logged_at).getTime() : NaN);
+/** When the same session arrives from several services, the most direct source wins. */
+const IMPORT_RANK: Record<ImportSource, number> = { garmin: 0, strava: 1, apple_health: 2 };
+
+/**
+ * Two imported workouts from different services that are the same session:
+ * Strava's copy names the Garmin activity it came from, or the activity matches,
+ * starts within 20 minutes and lasts about as long.
+ */
+export function sameImportedSession(a: Pick<WorkoutForAdjust, "source" | "external_id" | "source_meta" | "activity" | "logged_at" | "duration_min">, b: typeof a): boolean {
+  if (a.source === b.source || a.source === "manual" || b.source === "manual") return false;
+  const ga = a.source_meta?.garminActivityId;
+  const gb = b.source_meta?.garminActivityId;
+  if ((ga && b.source === "garmin" && b.external_id === ga) || (gb && a.source === "garmin" && a.external_id === gb)) return true;
+  if (a.activity !== b.activity) return false;
+  const t = (w: typeof a) => (w.logged_at ? new Date(w.logged_at).getTime() : NaN);
+  if (!(Math.abs(t(a) - t(b)) <= 20 * 60_000)) return false;
+  const da = a.duration_min ?? null;
+  const db = b.duration_min ?? null;
+  return !(da && db) || Math.abs(da - db) / Math.max(da, db) <= 0.25;
+}
+
+/** Keep one copy of each imported session, preferring Garmin, then Strava, then Apple Health. */
+export function dedupeImports<T extends WorkoutForAdjust>(imports: T[]): T[] {
+  const kept: T[] = [];
+  for (const w of [...imports].sort((x, y) => IMPORT_RANK[x.source as ImportSource] - IMPORT_RANK[y.source as ImportSource])) {
+    if (!kept.some((k) => sameImportedSession(k, w))) kept.push(w);
+  }
+  return kept;
+}
 
 /**
  * The workouts that count for a day — each real session exactly once:
  *  - cancelled and excluded workouts are dropped, as are manual entries linked to an imported workout;
  *  - with a wearable primary source, only that source's imports are used (Garmin
- *    often also writes to Apple Health);
- *  - otherwise an Apple Health import that overlaps a Garmin import is dropped.
+ *    often also writes to Apple Health and Strava);
+ *  - otherwise a session imported from several services counts once (Garmin > Strava > Apple Health).
  */
 export function countedWorkouts(all: WorkoutForAdjust[], primary: PrimarySource): WorkoutForAdjust[] {
   const alive = all.filter((w) => w.status !== "cancelled" && !w.excluded);
   let imports = alive.filter((w) => w.source !== "manual");
   if (primary !== "manual") imports = imports.filter((w) => w.source === primary);
-  else {
-    const garmin = imports.filter((w) => w.source === "garmin");
-    imports = imports.filter((w) => w.source !== "apple_health" || !garmin.some((g) => g.activity === w.activity && Math.abs(startMs(g) - startMs(w)) <= 20 * 60_000));
-  }
+  else imports = dedupeImports(imports);
   const importIds = new Set(imports.map((w) => w.id));
-  // A manual entry linked to an import is represented by it — but only while that import still counts.
-  const manual = alive.filter((w) => w.source === "manual" && !(w.matched_entry_id && importIds.has(w.matched_entry_id)));
+  // Imports represented by a counted one: itself, or another service's copy of the same session.
+  const covered = new Set(alive.filter((w) => w.source !== "manual" && (importIds.has(w.id) || imports.some((k) => sameImportedSession(k, w)))).map((w) => w.id));
+  // A manual entry linked to an import is represented by it — but only while that session still counts.
+  const manual = alive.filter((w) => w.source === "manual" && !(w.matched_entry_id && covered.has(w.matched_entry_id)));
   return all.filter((w) => importIds.has(w.id) || manual.includes(w));
 }
 
@@ -245,7 +277,7 @@ export function computeAdjustment(args: {
   } else if (s.mode === "override") {
     note = "Enter extra activity calories for this day to adjust your goal.";
   } else if (s.mode === "wearable") {
-    if (s.primary_source === "manual") note = "Choose Garmin or Apple Health as your activity source, or use workout-based adjustment.";
+    if (s.primary_source === "manual") note = "Choose a connected activity source, or use workout-based adjustment.";
     if (activeKcal !== null) {
       const fromDay = Math.max(0, activeKcal - s.baseline_kcal);
       eligibleActual = Math.max(fromDay, fromWorkouts);

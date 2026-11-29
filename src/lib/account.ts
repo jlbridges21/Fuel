@@ -1,4 +1,5 @@
 import "server-only";
+import { disconnectStrava } from "./health/strava";
 import { createAdminClient } from "./supabase/server";
 
 /** Remove every storage object under a user's folder in a bucket. */
@@ -26,6 +27,8 @@ export async function removeUserFolder(bucket: string, userId: string): Promise<
 export async function deleteUserCompletely(userId: string) {
   await removeUserFolder("meal-photos", userId);
   await removeUserFolder("progress-photos", userId);
+  // Revoke Fuel's Strava access so the athlete's authorization doesn't outlive the account.
+  await disconnectStrava(userId).catch(() => undefined);
   const admin = createAdminClient();
   const { error } = await admin.auth.admin.deleteUser(userId);
   if (error) throw error;

@@ -1,7 +1,32 @@
 {
   "version": "0.0.1",
   "configurations": [
-    { "name": "fuel-e2e", "runtimeExecutable": "npm", "runtimeArgs": ["run", "dev:e2e"], "port": 3100 },
-    { "name": "fuel-dev", "runtimeExecutable": "npm", "runtimeArgs": ["run", "dev"], "port": 3000 }
+    {
+      "name": "fuel-stack",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "scripts/local-stack/stack.mjs"
+      ],
+      "port": 54321,
+      "url": "http://127.0.0.1:54321"
+    },
+    {
+      "name": "fuel-e2e",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "dev:e2e"
+      ],
+      "port": 3100
+    },
+    {
+      "name": "fuel-dev",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "dev"
+      ],
+      "port": 3000
+    }
   ]
 }

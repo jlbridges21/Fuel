@@ -4,20 +4,24 @@ import Link from "next/link";
 import { useState } from "react";
 import { toast } from "sonner";
 import { ACTIVITY_EMOJI } from "@/components/health/global-sheets";
+import { PoweredByStrava, ViewOnStrava } from "@/components/health/strava-brand";
 import { Button, cn, Input, Tag } from "@/components/ui/primitives";
 import { Sheet } from "@/components/ui/sheet";
 import { CALORIE_BASIS_LABEL, workoutNetKcal, type CalorieBasis } from "@/lib/activity/adjust";
 import { ACTIVITY_LABEL, type Activity } from "@/lib/activity/exercise";
 import { api, errorMessage } from "@/lib/client/api";
 import { useRefreshNutrition } from "@/lib/client/hooks";
+import { stravaActivityUrl } from "@/lib/health/strava-map";
 
-export const SOURCE_NAME = { apple_health: "Apple Health", garmin: "Garmin", manual: "Manual" } as const;
+export const SOURCE_NAME = { apple_health: "Apple Health", garmin: "Garmin", strava: "Strava", manual: "Manual" } as const;
 
 export interface WorkoutDetailData {
   id: string;
   activity: string;
   status: "planned" | "completed" | "cancelled";
-  source: "manual" | "apple_health" | "garmin";
+  source: "manual" | "apple_health" | "garmin" | "strava";
+  external_id?: string | null;
+  source_meta?: { sportLabel?: string | null; device?: string | null; garminActivityId?: string | null; private?: boolean } | null;
   logged_at: string;
   local_date: string;
   duration_min: number | null;
@@ -142,6 +146,9 @@ function WorkoutDetail({ w, units, bodyKg, onClose }: { w: WorkoutDetailData; un
         {row("When", format(parseISO(w.logged_at), "EEE, MMM d · h:mm a"))}
         {row("Status", w.status === "planned" ? "Planned" : "Completed")}
         {row("Source", SOURCE_NAME[w.source])}
+        {w.source === "strava" && w.source_meta?.sportLabel && row("Strava activity type", w.source_meta.sportLabel)}
+        {/* Strava API Agreement §4.4: data recorded on a Garmin device is attributed to Garmin. */}
+        {w.source === "strava" && w.source_meta?.device && row("Recorded with", /garmin/i.test(w.source_meta.device) ? `${w.source_meta.device} (Garmin)` : w.source_meta.device)}
         {fmtDistance(w.distance_km, units) && row("Distance", fmtDistance(w.distance_km, units))}
         {fmtDuration(w.duration_min) && row("Duration", fmtDuration(w.duration_min))}
         {pace && row("Pace", `${Math.floor(pace)}:${String(Math.round((pace % 1) * 60)).padStart(2, "0")} /${units === "imperial" ? "mi" : "km"}`)}
@@ -149,6 +156,12 @@ function WorkoutDetail({ w, units, bodyKg, onClose }: { w: WorkoutDetailData; un
         {row("Counts toward goal", w.excluded ? "Excluded" : net.kcal !== null ? `${Math.round(net.kcal).toLocaleString()} kcal` : "—")}
       </div>
       {!w.excluded && net.basis !== "unknown" && <p className="text-xs text-fg-subtle">{basisText[net.basis]}</p>}
+      {w.source === "strava" && w.external_id && (
+        <div className="flex items-center justify-between rounded-2xl bg-muted px-4 py-3">
+          <ViewOnStrava href={stravaActivityUrl(w.external_id)} />
+          <PoweredByStrava />
+        </div>
+      )}
 
       {w.source === "manual" && (
         <div className="space-y-2">

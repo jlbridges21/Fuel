@@ -22,7 +22,7 @@ export async function reconcileDates(db: SupabaseClient, userId: string, dates: 
     db.from("workout_duplicates").select("manual_id, imported_id, local_date").eq("user_id", userId).in("local_date", unique),
     db.from("activity_settings").select("primary_source, effective_from").eq("user_id", userId).order("effective_from", { ascending: false }).limit(1),
   ]);
-  const primary = (settings?.[0]?.primary_source ?? "manual") as "manual" | "apple_health" | "garmin";
+  const primary = (settings?.[0]?.primary_source ?? "manual") as "manual" | "apple_health" | "garmin" | "strava";
   let changed = 0;
   for (const date of unique) {
     const ws: ReconcileWorkout[] = (rows ?? []).filter((r) => r.local_date === date).map((r) => ({ ...r, duration_min: n(r.duration_min), distance_km: n(r.distance_km), calories: n(r.calories) }));

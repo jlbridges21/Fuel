@@ -11,7 +11,7 @@ import { createAdminClient } from "../supabase/server";
  * normalize into this). Writes use the service role but ONLY for the user
  * resolved server-side from a credential/session — never from the payload.
  */
-export type Provider = "apple_health" | "garmin";
+export type Provider = "apple_health" | "garmin" | "strava";
 
 const num = z.preprocess((v) => {
   if (v === "" || v === null || v === undefined) return null;
@@ -49,6 +49,10 @@ export interface WorkoutRow {
   duration_min: number | null;
   distance_km: number | null;
   calories: number | null;
+  /** Display-only provenance (e.g. Strava sport type and device). */
+  meta?: Record<string, unknown> | null;
+  /** When the row must be purged (Strava retention policy). */
+  retain_until?: string | null;
 }
 
 const bounded = (v: number | null | undefined, max: number) => (v === null || v === undefined || Number.isNaN(v) || v < 0 || v > max ? null : v);
@@ -141,6 +145,8 @@ export async function ingest(args: {
       completed_at: wo.started_at,
       updated_at: new Date().toISOString(),
     };
+    if (wo.meta !== undefined) payload.source_meta = wo.meta;
+    if (wo.retain_until !== undefined) payload.retain_until = wo.retain_until;
     if (existing) {
       // Corrections from the source are applied, but a metric missing this time never wipes a known value.
       // User overrides/exclusions live in separate columns and are never touched here.
