@@ -5,9 +5,9 @@ import { Button, cn } from "@/components/ui/primitives";
 import { acquireCamera, cameraSupported, releaseCamera } from "@/lib/client/camera-stream";
 
 /**
- * Camera capture with a rear-camera live preview (one shared stream, so iOS
- * only asks for permission once), falling back to the native file input
- * (with `capture`) when direct camera access isn't available.
+ * Camera capture with a rear-camera live preview (the camera is turned off as
+ * soon as this screen closes), falling back to the native file input (with
+ * `capture`) when direct camera access isn't available.
  */
 export function CameraCapture({
   onCapture,

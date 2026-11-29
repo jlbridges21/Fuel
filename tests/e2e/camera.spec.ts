@@ -28,14 +28,16 @@ const liveVideo = (page: Page) =>
     .poll(() => page.evaluate(() => [...document.querySelectorAll("video")].some((v) => v.videoWidth > 0 && !v.paused)), { timeout: 10_000 })
     .toBe(true);
 
-test("the camera is requested once and reused across camera screens (no repeated iOS prompts)", async ({ page }) => {
+test("the camera turns fully off as soon as a camera screen closes", async ({ page }) => {
   await page.addInitScript(() => {
     const md = navigator.mediaDevices;
     const orig = md.getUserMedia.bind(md);
-    (window as unknown as { __gum: number }).__gum = 0;
-    md.getUserMedia = (c) => {
-      (window as unknown as { __gum: number }).__gum++;
-      return orig(c);
+    const w = window as unknown as { __tracks: MediaStreamTrack[] };
+    w.__tracks = [];
+    md.getUserMedia = async (c) => {
+      const s = await orig(c);
+      w.__tracks.push(...s.getTracks());
+      return s;
     };
   });
   await signIn(page, "carol@fuel.test");
@@ -43,20 +45,20 @@ test("the camera is requested once and reused across camera screens (no repeated
     await page.evaluate((p) => (window as unknown as { next: { router: { push: (p: string) => void } } }).next.router.push(p), path);
     await page.waitForURL((u) => u.pathname === path);
   };
-  const calls = () => page.evaluate(() => (window as unknown as { __gum: number }).__gum);
+  const liveTracks = () => page.evaluate(() => (window as unknown as { __tracks: MediaStreamTrack[] }).__tracks.filter((t) => t.readyState === "live").length);
 
+  for (const path of ["/log/scan", "/log/label", "/log/barcode"]) {
+    await go(path);
+    await liveVideo(page);
+    expect(await liveTracks()).toBe(1);
+    await go("/");
+    await expect.poll(liveTracks).toBe(0);
+  }
+
+  // Taking a photo closes the camera too.
   await go("/log/scan");
   await liveVideo(page);
-  await go("/");
-  // Leaving the screen pauses the camera (capture off) instead of stopping it.
-  await expect.poll(() => page.evaluate(() => (window as unknown as { __gum: number }).__gum)).toBe(1);
-  await go("/log/label");
-  await liveVideo(page);
-  await go("/");
-  await go("/log/barcode");
-  await liveVideo(page);
-  await go("/");
-  await go("/log/scan");
-  await liveVideo(page);
-  expect(await calls()).toBe(1);
+  await page.getByRole("button", { name: "Take photo" }).click();
+  await expect(page.getByAltText("Meal photo 1")).toBeVisible();
+  await expect.poll(liveTracks).toBe(0);
 });

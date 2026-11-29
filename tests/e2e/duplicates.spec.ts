@@ -161,6 +161,8 @@ test.describe.serial("Duplicate workouts", () => {
     // Previous dates can be managed too.
     const y = new Date(Date.now() - 86_400_000).toLocaleDateString("en-CA", { timeZone: "America/Chicago" });
     await page.request.post("/api/exercise", { data: { activity: "walking", status: "completed", duration_min: 40, calories: 120, local_date: y } });
+    // On Sundays yesterday is in the previous week of the strip.
+    if (!(await page.locator(`[data-date="${y}"]`).isVisible())) await page.getByRole("button", { name: "Previous week" }).click();
     await page.locator(`[data-date="${y}"]`).click();
     await page.getByTestId("manage-activity-open").click();
     await expect(page.getByTestId("manage-activity")).toContainText("Walking");
