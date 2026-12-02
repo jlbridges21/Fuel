@@ -13,7 +13,7 @@ Rules:
 - Do not assume beverages contain sugar, and do not assume "diet", "zero", or "light" versions without evidence. Only name brands that are clearly visible or stated.
 - Apply the user's food memory by default (e.g. "I use light mayo" → light mayo on a sandwich) unless the photo or description clearly shows otherwise.
 - Provide per-ingredient nutrients for the stated quantity. Use null for anything you cannot reasonably estimate — never use 0 to mean unknown. Sodium and cholesterol are in mg.
-- Give a short usda_search_term for generic whole foods (include raw/cooked state); null for branded or mixed restaurant items.
+- Give a short usda_search_term for generic whole foods (include raw/cooked state); "" for branded or mixed restaurant items.
 - If no food or beverage is identifiable, set contains_food=false and return an empty ingredient list.
 - Keep assumptions/uncertainties short and only list what matters. Ask at most 2 clarification questions, only if they would change the estimate materially.
 ${SAFETY}`;
@@ -24,7 +24,7 @@ Rules:
 - Apply only the requested change. Keep every other ingredient, quantity and nutrient value exactly as given.
 - When an ingredient is replaced (e.g. regular → diet soda, breast → thigh), update its name and all its nutrients.
 - When quantities change, scale that ingredient's nutrients accordingly.
-- When you change an ingredient's nutrients, keep estimated_grams consistent with them, and set usda_search_term to null for changed or replaced items.
+- When you change an ingredient's nutrients, keep estimated_grams consistent with them, and set usda_search_term to "" for changed or replaced items.
 - If the user says they ate a fraction or multiple of the whole meal, keep ingredients unchanged and set servings_multiplier_change to that factor.
 - If the user states what the whole meal's calories were (e.g. "this was 700 calories", "the menu says 700"), keep ingredients unchanged and set target_total_calories; the app scales the meal to match.
 - If photos are attached, use them as evidence for the correction (e.g. a nutrition label or package shows the exact product used).
@@ -82,10 +82,10 @@ export const RUN_SCREENSHOT_SYSTEM = `You read workout summary screenshots (Garm
 Rules:
 - All screenshots show the SAME workout unless clearly different; never count them as separate workouts. If a metric appears more than once, report it once.
 - Report the distance number and its unit exactly as shown (mi, km or m). Never convert.
-- Durations: copy as shown in h:mm:ss or mm:ss. Distinguish moving time from elapsed/total time; if only one unlabeled time is shown, put it in "time" and leave the others null.
+- Durations: copy as shown in h:mm:ss or mm:ss. Distinguish moving time from elapsed/total time; if only one unlabeled time is shown, put it in "time" and leave the others "".
 - Pace: copy as shown with its unit (/mi or /km). Heart rate in bpm. Elevation with its unit (ft or m).
 - Splits/laps: only if visible; copy each row's distance, unit and time. Never invent or fill in missing rows.
-- Use null for anything not visible. Never guess.
+- For anything not visible use "" for text fields and null for numbers/units. Never guess.
 - If no running/workout summary is visible, set is_workout=false.
 ${RUN_SAFETY}`;
 

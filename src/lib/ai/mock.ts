@@ -15,10 +15,10 @@ export function mockGenerate(feature: AiFeature, turns: ChatTurn[]): ProviderRes
     quantity,
     unit,
     estimated_grams: grams,
-    preparation: null,
+    preparation: "",
     visible: true,
     confidence: "medium",
-    usda_search_term: null,
+    usda_search_term: "",
     calories: cal,
     protein_g: p,
     carbs_g: c,
@@ -36,7 +36,7 @@ export function mockGenerate(feature: AiFeature, turns: ChatTurn[]): ProviderRes
       text: JSON.stringify({
         is_nutrition_label: true,
         product_name: "Test Granola",
-        brand: null,
+        brand: "",
         serving_size_text: "2/3 cup (55g)",
         serving_quantity: 0.667,
         serving_unit: "cup",
@@ -62,14 +62,14 @@ export function mockGenerate(feature: AiFeature, turns: ChatTurn[]): ProviderRes
   if (feature === "correction") {
     const meal = JSON.parse(last.match(/MEAL:\n([\s\S]*?)\n\nCORRECTION:/)?.[1] ?? "{}");
     const correction = last.split("CORRECTION:\n")[1] ?? "";
-    const ingredients = (meal.ingredients ?? []).map((i: Record<string, unknown>) => ({ visible: true, confidence: "medium", usda_search_term: null, ...i }));
+    const ingredients = (meal.ingredients ?? []).map((i: Record<string, unknown>) => ({ visible: true, confidence: "medium", ...i, preparation: i.preparation ?? "", usda_search_term: i.usda_search_term ?? "" }));
     let summary = "No changes made.";
     let mult: number | null = null;
     let target: number | null = null;
     let productIndex: number | null = null;
     const hasProduct = /\n\nPRODUCT \(verified/.test(last);
     if (hasProduct) {
-      ingredients.push({ name: "Scanned product", quantity: 1, unit: "serving", estimated_grams: 50, preparation: null, visible: true, confidence: "high", usda_search_term: null, calories: 999, protein_g: null, carbs_g: null, fat_g: null, fiber_g: null, sugar_g: null, sat_fat_g: null, sodium_mg: null, cholesterol_mg: null });
+      ingredients.push({ name: "Scanned product", quantity: 1, unit: "serving", estimated_grams: 50, preparation: "", visible: true, confidence: "high", usda_search_term: "", calories: 999, protein_g: null, carbs_g: null, fat_g: null, fiber_g: null, sugar_g: null, sat_fat_g: null, sodium_mg: null, cholesterol_mg: null });
       productIndex = ingredients.length - 1;
       summary = "Added the scanned product.";
     } else if (/(\d+)\s*cal/i.test(correction)) {
@@ -94,8 +94,8 @@ export function mockGenerate(feature: AiFeature, turns: ChatTurn[]): ProviderRes
       text: JSON.stringify({
         contains_food: true,
         confidence: "medium",
-        portion_note: null,
-        brand: null,
+        portion_note: "",
+        brand: "",
         assumptions: [],
         uncertainties: [],
         clarification_questions: [],
@@ -118,13 +118,13 @@ export function mockGenerate(feature: AiFeature, turns: ChatTurn[]): ProviderRes
       text: JSON.stringify({
         is_workout: !empty,
         activity_type: empty ? null : "running",
-        date: null,
+        date: "",
         distance_value: empty ? null : 5.02,
         distance_unit: empty ? null : "mi",
-        time: null,
-        moving_time: empty ? null : "48:12",
-        elapsed_time: empty ? null : "49:03",
-        avg_pace: empty ? null : "9:36",
+        time: "",
+        moving_time: empty ? "" : "48:12",
+        elapsed_time: empty ? "" : "49:03",
+        avg_pace: empty ? "" : "9:36",
         pace_unit: empty ? null : "mi",
         avg_hr: empty ? null : 148,
         max_hr: empty ? null : 166,
@@ -132,7 +132,7 @@ export function mockGenerate(feature: AiFeature, turns: ChatTurn[]): ProviderRes
         elevation_value: empty ? null : 120,
         elevation_unit: empty ? null : "ft",
         splits: empty ? [] : [["9:41"], ["9:38"], ["9:35"], ["9:33"], ["9:29"]].map(([t]) => ({ distance_value: 1, distance_unit: "mi", time: t, avg_hr: null })),
-        source_app: empty ? null : "Garmin Connect",
+        source_app: empty ? "" : "Garmin Connect",
         notes: [],
       }),
     };
@@ -162,7 +162,7 @@ export function mockGenerate(feature: AiFeature, turns: ChatTurn[]): ProviderRes
       description: isEmpty ? "" : "Grilled chicken breast with white rice, broccoli and a Dr Pepper",
       confidence: "medium",
       portion_note: "Typical dinner plate",
-      brand: null,
+      brand: "",
       ingredients: isEmpty
         ? []
         : [

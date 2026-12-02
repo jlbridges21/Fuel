@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { z } from "zod";
 import { aggregate, resolveRange, type UsageRow } from "@/lib/admin";
 import { computeCost, estimateCost, priceFor, projectMonthEnd, type PriceRow } from "@/lib/ai/pricing";
+import * as aiSchemas from "@/lib/ai/schemas";
 import { correctionSchema, labelSchema, mealAnalysisSchema, toProviderJsonSchema } from "@/lib/ai/schemas";
 import { defaultSettings, mergeSettings } from "@/lib/ai/settings";
 import { csvCell, toCsv } from "@/lib/csv";
@@ -49,8 +50,8 @@ describe("AI response validation", () => {
     meal_name: "Eggs",
     description: "Two eggs",
     confidence: "high",
-    portion_note: null,
-    brand: null,
+    portion_note: "",
+    brand: " ",
     ingredients: [
       { name: "Egg", quantity: 2, unit: "piece", estimated_grams: 100, preparation: "scrambled", visible: true, confidence: "high", usda_search_term: "egg scrambled", calories: 148, protein_g: 10, carbs_g: 1, fat_g: 11, fiber_g: 0, sugar_g: 1, sat_fat_g: 3, sodium_mg: 140, cholesterol_mg: 370 },
     ],
@@ -61,7 +62,12 @@ describe("AI response validation", () => {
     suggested_preferences: [],
   };
   it("accepts well-formed output and nullable nutrients", () => {
-    expect(mealAnalysisSchema.safeParse(valid).success).toBe(true);
+    const parsed = mealAnalysisSchema.safeParse(valid);
+    expect(parsed.success).toBe(true);
+    // Blank optional text from the model becomes null for the app.
+    expect(parsed.data?.portion_note).toBeNull();
+    expect(parsed.data?.brand).toBeNull();
+    expect(parsed.data?.ingredients[0].preparation).toBe("scrambled");
     expect(mealAnalysisSchema.safeParse({ ...valid, ingredients: [{ ...valid.ingredients[0], fiber_g: null }] }).success).toBe(true);
   });
   it("rejects malformed or hostile output", () => {
@@ -87,6 +93,23 @@ describe("AI response validation", () => {
         }
       };
       check(js);
+    }
+  });
+  it("keeps every structured-output schema within Anthropic's 16 union-parameter limit", () => {
+    const schemas = Object.entries(aiSchemas).filter(([, v]) => v instanceof z.ZodType) as Array<[string, z.ZodType]>;
+    expect(schemas.length).toBeGreaterThan(5);
+    for (const [name, s] of schemas) {
+      let unions = 0;
+      const walk = (n: unknown): void => {
+        if (Array.isArray(n)) return n.forEach(walk);
+        if (n && typeof n === "object") {
+          const o = n as Record<string, unknown>;
+          if (Array.isArray(o.type) || Array.isArray(o.anyOf)) unions++;
+          Object.values(o).forEach(walk);
+        }
+      };
+      walk(toProviderJsonSchema(s));
+      expect(unions, `${name} has ${unions} union-typed parameters`).toBeLessThanOrEqual(16);
     }
   });
 });

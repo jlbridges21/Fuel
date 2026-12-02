@@ -7,18 +7,28 @@ import { z } from "zod";
 
 const nullableNum = z.number().nullable();
 
+/**
+ * Optional text the model fills with "" when absent; parses to `string | null`.
+ * Anthropic structured outputs reject schemas with more than 16 nullable/union
+ * parameters, so optional text uses this instead of `.nullable()`.
+ * tests/unit/platform.test.ts enforces the limit for every schema here.
+ */
+const blankable = (max: number, describe = 'Use "" if not applicable') =>
+  z
+    .string()
+    .max(max)
+    .describe(describe)
+    .transform((v) => v.trim() || null);
+
 export const aiIngredientSchema = z.object({
   name: z.string().min(1).max(200),
   quantity: z.number().positive(),
   unit: z.string().min(1).max(40),
   estimated_grams: nullableNum,
-  preparation: z.string().nullable(),
+  preparation: blankable(200),
   visible: z.boolean().describe("true if clearly visible/stated; false if assumed (oils, sauces, hidden ingredients)"),
   confidence: z.enum(["high", "medium", "low"]),
-  usda_search_term: z
-    .string()
-    .nullable()
-    .describe("Short generic USDA search phrase incl. cooked/raw state, e.g. 'chicken breast roasted'. null for branded/complex items."),
+  usda_search_term: blankable(200, "Short generic USDA search phrase incl. cooked/raw state, e.g. 'chicken breast roasted'. \"\" for branded/complex items."),
   calories: nullableNum,
   protein_g: nullableNum,
   carbs_g: nullableNum,
@@ -36,8 +46,8 @@ export const mealAnalysisSchema = z.object({
   meal_name: z.string().max(120),
   description: z.string().max(400),
   confidence: z.enum(["high", "medium", "low"]),
-  portion_note: z.string().max(300).nullable(),
-  brand: z.string().max(120).nullable(),
+  portion_note: blankable(300),
+  brand: blankable(120),
   ingredients: z.array(aiIngredientSchema).max(30),
   assumptions: z.array(z.string().max(200)).max(8),
   uncertainties: z.array(z.string().max(200)).max(8),
@@ -66,11 +76,11 @@ export type MealCorrection = z.infer<typeof correctionSchema>;
 
 export const labelSchema = z.object({
   is_nutrition_label: z.boolean(),
-  product_name: z.string().max(160).nullable(),
-  brand: z.string().max(120).nullable(),
-  serving_size_text: z.string().max(80).nullable().describe("As printed, e.g. '2/3 cup (55g)'"),
+  product_name: blankable(160),
+  brand: blankable(120),
+  serving_size_text: blankable(80, "As printed, e.g. '2/3 cup (55g)'; \"\" if not shown"),
   serving_quantity: nullableNum.describe("Numeric amount of the household serving, e.g. 0.667"),
-  serving_unit: z.string().max(40).nullable().describe("Household unit, e.g. 'cup', 'piece', 'bottle'"),
+  serving_unit: blankable(40, "Household unit, e.g. 'cup', 'piece', 'bottle'; \"\" if not shown"),
   serving_grams: nullableNum,
   serving_ml: nullableNum,
   servings_per_container: nullableNum,
@@ -101,7 +111,8 @@ export const weeklyNarrativeSchema = z.object({
  * numeric/string constraints are stripped (Zod re-validates them).
  */
 export function toProviderJsonSchema(schema: z.ZodType): Record<string, unknown> {
-  const raw = z.toJSONSchema(schema, { target: "draft-2020-12", unrepresentable: "any" }) as Record<string, unknown>;
+  // io: "input" describes what the model must send (before blankable transforms).
+  const raw = z.toJSONSchema(schema, { target: "draft-2020-12", unrepresentable: "any", io: "input" }) as Record<string, unknown>;
   const strip = new Set([
     "$schema",
     "minimum",
@@ -138,28 +149,28 @@ export function toProviderJsonSchema(schema: z.ZodType): Record<string, unknown>
 
 // ------------------------------------------------------------------------------------------ Fuel Run
 
-const nStr = z.string().max(40).nullable();
+const vStr = blankable(40, 'Exactly as shown, or "" if not visible');
 export const workoutScreenshotSchema = z.object({
   is_workout: z.boolean(),
   activity_type: z.enum(["running", "walking", "hiking", "cycling", "treadmill_running", "other"]).nullable(),
-  date: z.string().max(40).nullable().describe("Date as shown, or ISO yyyy-mm-dd if unambiguous"),
+  date: blankable(40, 'Date as shown, or ISO yyyy-mm-dd if unambiguous; "" if not visible'),
   distance_value: z.number().nullable(),
   distance_unit: z.enum(["mi", "km", "m"]).nullable(),
-  time: nStr.describe("Single unlabeled duration as shown"),
-  moving_time: nStr,
-  elapsed_time: nStr,
-  avg_pace: nStr.describe("e.g. 9:32"),
+  time: blankable(40, 'Single unlabeled duration as shown, or ""'),
+  moving_time: vStr,
+  elapsed_time: vStr,
+  avg_pace: blankable(40, 'e.g. 9:32, or "" if not visible'),
   pace_unit: z.enum(["mi", "km"]).nullable(),
   avg_hr: z.number().nullable(),
   max_hr: z.number().nullable(),
   calories: z.number().nullable(),
   elevation_value: z.number().nullable(),
   elevation_unit: z.enum(["ft", "m"]).nullable(),
-  splits: z.array(z.object({ distance_value: z.number().nullable(), distance_unit: z.enum(["mi", "km", "m"]).nullable(), time: nStr, avg_hr: z.number().nullable() })).max(60),
-  source_app: z.string().max(40).nullable(),
+  splits: z.array(z.object({ distance_value: z.number().nullable(), distance_unit: z.enum(["mi", "km", "m"]).nullable(), time: vStr, avg_hr: z.number().nullable() })).max(60),
+  source_app: vStr,
   notes: z.array(z.string().max(160)).max(4),
 });
-export type WorkoutScreenshot = z.infer<typeof workoutScreenshotSchema>;
+export type WorkoutScreenshot = z.output<typeof workoutScreenshotSchema>;
 
 export const runCoachReplySchema = z.object({
   reply: z.string().max(4000),
