@@ -1,5 +1,5 @@
 "use client";
-import { Barcode, Camera, Clock, Droplets, Dumbbell, Image as ImageIcon, Keyboard, Mic, PenLine, Scale, ScanText, Search, Star } from "lucide-react";
+import { Barcode, Camera, Droplets, Dumbbell, Image as ImageIcon, Keyboard, Mic, PenLine, Scale, ScanText, Search, Star, Utensils } from "lucide-react";
 import { openSheet } from "@/components/health/sheet-bus";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -19,7 +19,7 @@ const SECONDARY: Method[] = [
   { key: "label", label: "Scan Label", icon: ScanText, href: "/log/label", ai: "label" },
   { key: "barcode", label: "Barcode", icon: Barcode, href: "/log/barcode" },
   { key: "favorites", label: "Favorites", icon: Star, href: "/log/favorites" },
-  { key: "recent", label: "Recent", icon: Clock, href: "/log/favorites?tab=recent" },
+  { key: "meals", label: "My Meals", icon: Utensils, href: "/log/favorites?tab=meals" },
   { key: "manual", label: "Manual", icon: Keyboard, href: "/log/manual" },
 ];
 

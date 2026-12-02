@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { caloriesFromMacros, dailyTotals, deriveEntrySource, entryTotals, fmt, fromPer100g, rescaleIngredient, scaleNutrients, sumNutrients } from "@/lib/nutrition/calc";
-import { parsePortionCorrection } from "@/lib/nutrition/corrections";
+import { parseCalorieTarget, parsePortionCorrection, scaleIngredients } from "@/lib/nutrition/corrections";
 import { estimateExerciseCalories } from "@/lib/nutrition/exercise";
 import { labelToIngredient, type LabelValues } from "@/lib/nutrition/label";
 import { emptyNutrients, type Ingredient } from "@/lib/nutrition/types";
@@ -184,5 +184,29 @@ describe("exercise estimate", () => {
   it("uses MET × kg × hours", () => {
     expect(estimateExerciseCalories("running", 30, 80)).toBe(392);
     expect(estimateExerciseCalories("walking", 30, null)).toBeNull();
+  });
+});
+
+describe("calorie target corrections", () => {
+  it.each([
+    ["this meal was 700 calories total", 700],
+    ["This meal was 700 calories", 700],
+    ["700 calories", 700],
+    ["700 cal", 700],
+    ["The menu says it's 700 calories", 700],
+    ["it should be 1,200 kcal", 1200],
+    ["The whole salad was 700 calories", 700],
+  ])("target: %s", (text, n) => {
+    expect(parseCalorieTarget(text)).toBe(n);
+  });
+  it.each(["add 200 calories of dressing", "the dressing is 150 calories", "remove 100 calories", "I only ate half", "It was 700 calories, not 900 calories", "each taco is 200 calories"])("not a target: %s", (text) => {
+    expect(parseCalorieTarget(text)).toBeNull();
+  });
+  it("scales weights and nutrients but keeps quantities", () => {
+    const [a] = scaleIngredients([{ name: "Salad", quantity: 1, unit: "bowl", grams: 400, calories: 893, protein_g: 40, carbs_g: 30, fat_g: 60, fiber_g: null, sugar_g: null, sat_fat_g: null, sodium_mg: null, cholesterol_mg: null }], 700 / 893);
+    expect(a.calories).toBeCloseTo(700, 1);
+    expect(a.quantity).toBe(1);
+    expect(a.grams).toBeCloseTo(313.55, 1);
+    expect(a.fiber_g).toBeNull();
   });
 });

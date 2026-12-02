@@ -21,7 +21,20 @@ export interface ReferenceFood {
 }
 
 /** Choose an amount of a reference food (servings, grams or ounces) and log it. No AI. */
-export function FoodQuantityLogger({ food, method, onCancel }: { food: ReferenceFood; method: LogMethod; onCancel?: () => void }) {
+export function FoodQuantityLogger({
+  food,
+  method,
+  onCancel,
+  onAdd,
+  addLabel = "Add",
+}: {
+  food: ReferenceFood;
+  method: LogMethod;
+  onCancel?: () => void;
+  /** When set, the chosen amount is handed back as an ingredient instead of being logged. */
+  onAdd?: (ing: Ingredient) => void;
+  addLabel?: string;
+}) {
   const router = useRouter();
   const { localDate, units } = useLogContext();
   const refresh = useRefreshNutrition();
@@ -37,7 +50,6 @@ export function FoodQuantityLogger({ food, method, onCancel }: { food: Reference
 
   const log = async () => {
     if (!(grams > 0)) return toast.error("Enter an amount.");
-    setSaving(true);
     const ing: Ingredient = {
       name: food.brand ? `${food.name} (${food.brand})` : food.name,
       quantity: n,
@@ -50,6 +62,8 @@ export function FoodQuantityLogger({ food, method, onCancel }: { food: Reference
       ref_per_100g: food.per100g,
       note: food.serving?.text && mode === "serving" ? `Serving: ${food.serving.text}` : null,
     };
+    if (onAdd) return onAdd(ing);
+    setSaving(true);
     try {
       const res = await api<{ entry: FoodEntry }>("/api/entries", {
         method: "POST",
@@ -100,7 +114,7 @@ export function FoodQuantityLogger({ food, method, onCancel }: { food: Reference
           </Button>
         )}
         <Button className="flex-1" onClick={log} loading={saving}>
-          Log food
+          {onAdd ? addLabel : "Log food"}
         </Button>
       </div>
     </Card>

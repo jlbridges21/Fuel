@@ -23,6 +23,13 @@ const CATS = [
   ["other", "Other"],
 ] as const;
 
+const EXAMPLES: Array<[string, string]> = [
+  ["brand", "I always use light mayo and light salad dressing"],
+  ["brand", "We use low-carb, high-fiber tortillas"],
+  ["preparation", "I cook with olive oil spray, not butter"],
+  ["dietary", "My coffee is black unless I say otherwise"],
+];
+
 export default function FoodMemoryPage() {
   const me = useMe();
   const qc = useQueryClient();
@@ -73,7 +80,14 @@ export default function FoodMemoryPage() {
 
         <Section title="Add a note">
           <Card className="space-y-2 p-4">
-            <Input placeholder="e.g. “I usually drink Diet Dr Pepper”" value={value} onChange={(e) => setValue(e.target.value)} maxLength={300} />
+            <Input placeholder="e.g. “I always use light mayo and light salad dressing”" value={value} onChange={(e) => setValue(e.target.value)} maxLength={300} aria-label="Food memory note" />
+            <div className="flex flex-wrap gap-1.5">
+              {EXAMPLES.filter(([, v]) => !items.some((i) => i.value.toLowerCase() === v.toLowerCase())).map(([c, v]) => (
+                <button key={v} type="button" onClick={() => (setValue(v), setCat(c))} className="rounded-full bg-muted px-3 py-1.5 text-[13px]">
+                  {v}
+                </button>
+              ))}
+            </div>
             <div className="flex gap-2">
               <Select value={cat} onChange={(e) => setCat(e.target.value)} className="flex-1" aria-label="Category">
                 {CATS.map(([k, l]) => (

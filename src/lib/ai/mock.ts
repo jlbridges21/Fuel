@@ -65,7 +65,17 @@ export function mockGenerate(feature: AiFeature, turns: ChatTurn[]): ProviderRes
     const ingredients = (meal.ingredients ?? []).map((i: Record<string, unknown>) => ({ visible: true, confidence: "medium", usda_search_term: null, ...i }));
     let summary = "No changes made.";
     let mult: number | null = null;
-    if (/diet/i.test(correction)) {
+    let target: number | null = null;
+    let productIndex: number | null = null;
+    const hasProduct = /\n\nPRODUCT \(verified/.test(last);
+    if (hasProduct) {
+      ingredients.push({ name: "Scanned product", quantity: 1, unit: "serving", estimated_grams: 50, preparation: null, visible: true, confidence: "high", usda_search_term: null, calories: 999, protein_g: null, carbs_g: null, fat_g: null, fiber_g: null, sugar_g: null, sat_fat_g: null, sodium_mg: null, cholesterol_mg: null });
+      productIndex = ingredients.length - 1;
+      summary = "Added the scanned product.";
+    } else if (/(\d+)\s*cal/i.test(correction)) {
+      target = Number(correction.match(/(\d+)\s*cal/i)![1]);
+      summary = "Scaled the meal to the stated calories.";
+    } else if (/diet/i.test(correction)) {
       for (const i of ingredients) {
         if (/dr pepper|soda|cola/i.test(String(i.name))) {
           i.name = "Diet Dr Pepper";
@@ -95,6 +105,8 @@ export function mockGenerate(feature: AiFeature, turns: ChatTurn[]): ProviderRes
         ingredients,
         change_summary: summary,
         servings_multiplier_change: mult,
+        target_total_calories: target,
+        attached_product_index: productIndex,
       }),
     };
   }

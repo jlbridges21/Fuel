@@ -106,6 +106,35 @@ test.describe.serial("Fuel core workflows", () => {
     await page.getByLabel("Correction").fill("I only ate half");
     await page.getByRole("button", { name: "Update meal" }).click();
     await expect(page.getByTestId("meal-calories")).toHaveText("363");
+    await page.getByRole("button", { name: "Undo fix" }).click();
+    await expect(page.getByTestId("meal-calories")).toHaveText("725");
+
+    // Stated whole-meal calories are hit exactly, macros scale with them (no AI request)
+    await page.getByRole("button", { name: "Fix Results" }).click();
+    await page.getByLabel("Correction").fill("This meal was 700 calories total");
+    await page.getByRole("button", { name: "Update meal" }).click();
+    await expect(page.getByTestId("meal-calories")).toHaveText("700");
+    await expect(page.getByText(/725 → 700 cal/).first()).toBeVisible();
+    await page.getByRole("button", { name: "Undo fix" }).click();
+    await expect(page.getByTestId("meal-calories")).toHaveText("725");
+
+    // A scanned product's nutrition replaces the AI's numbers for that item
+    const cur = await (await page.request.get(`/api/entries/${mealId}`)).json();
+    const res = await page.request.post(`/api/entries/${mealId}/fix`, {
+      data: {
+        text: "Add this tortilla",
+        version: cur.entry.version,
+        product: { id: "0000000000001", name: "Low Carb Tortilla", brand: "Test Co", per100g: { calories: 160, protein_g: 10, carbs_g: 40, fat_g: 6 }, serving: { quantity: 1, unit: "serving", grams: 45, text: "1 tortilla (45g)" } },
+      },
+    });
+    expect(res.ok()).toBeTruthy();
+    const fixed = (await res.json()).entry;
+    const tortilla = fixed.ingredients.find((i: { name: string }) => i.name.startsWith("Low Carb Tortilla"));
+    expect(tortilla.source).toBe("product_db");
+    expect(tortilla.calories).toBeCloseTo(80, 0); // 50 g × 160 kcal/100 g, not the AI's 999
+    await page.reload();
+    await page.getByRole("button", { name: "Undo fix" }).click();
+    await expect(page.getByTestId("meal-calories")).toHaveText("725");
   });
 
   test("duplicate submission does not create a second meal", async ({ page }) => {
@@ -126,9 +155,34 @@ test.describe.serial("Fuel core workflows", () => {
     await page.getByRole("button", { name: "Save to favorites" }).click();
     await expect(page.getByText("Saved to favorites")).toBeVisible();
     await page.goto("/log/favorites");
+    // Logging stays on the page so several items can be added in a row
     await page.getByRole("button", { name: /Quick log Grilled Chicken/ }).click();
+    await expect(page.getByText("Logged Grilled Chicken & Rice")).toBeVisible();
+    await page.getByRole("link", { name: /Done · 1 logged/ }).click();
     await page.waitForURL((u) => u.pathname === "/");
     await expect(page.getByTestId("feed-entry").filter({ hasText: "Grilled Chicken & Rice" })).toHaveCount(2);
+  });
+
+  test("my meals: build a meal from saved foods and log it in one tap", async ({ page }) => {
+    await signUpOrIn(page, "alice@fuel.test", "Alice");
+    for (const [name, cal] of [["Whey protein", 120], ["2% milk", 120], ["Frozen cherries", 70]] as const) {
+      const r = await page.request.post("/api/favorites", { data: { name, kind: "food", ingredients: [{ name, quantity: 1, unit: "serving", grams: null, calories: cal, protein_g: 10, carbs_g: 5, fat_g: 2, fiber_g: null, sugar_g: null, sat_fat_g: null, sodium_mg: null, cholesterol_mg: null, source: "user" }] } });
+      expect(r.ok()).toBeTruthy();
+    }
+    await page.goto("/log/favorites?tab=meals");
+    await page.getByRole("button", { name: "Create meal" }).click();
+    await page.getByLabel("Meal name").fill("Cherry medley protein shake");
+    await page.getByRole("button", { name: "Add Whey protein to meal" }).click();
+    await page.getByRole("button", { name: "Add 2% milk to meal" }).click();
+    await page.getByRole("button", { name: "Add Frozen cherries to meal" }).click();
+    await expect(page.getByTestId("builder-total")).toContainText("310 cal");
+    await page.getByRole("button", { name: "Save meal" }).click();
+    await expect(page.getByText(/3 items · 310 cal/)).toBeVisible();
+    await page.screenshot({ path: `${SHOTS}/my-meals.png`, fullPage: true });
+    await page.getByRole("button", { name: "Quick log Cherry medley protein shake" }).click();
+    await expect(page.getByText("Logged Cherry medley protein shake")).toBeVisible();
+    await page.goto("/");
+    await expect(page.getByTestId("feed-entry").filter({ hasText: "Cherry medley protein shake" })).toHaveCount(1);
   });
 
   test("water, previous day, weight, progress", async ({ page }) => {

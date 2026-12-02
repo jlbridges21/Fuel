@@ -55,6 +55,12 @@ export const correctionSchema = mealAnalysisSchema.extend({
   servings_multiplier_change: nullableNum.describe(
     "If the user says they ate a fraction/multiple of the whole meal (e.g. 'I only ate half'), the factor (0.5). Otherwise null.",
   ),
+  target_total_calories: nullableNum.describe(
+    "If the user states what the WHOLE meal's calories should be (e.g. 'this was 700 calories', 'menu says 700'), that number. Otherwise null.",
+  ),
+  attached_product_index: nullableNum.describe(
+    "Only when a PRODUCT block is provided: the 0-based index in your ingredients array of the ingredient that is that product. Otherwise null.",
+  ),
 });
 export type MealCorrection = z.infer<typeof correctionSchema>;
 

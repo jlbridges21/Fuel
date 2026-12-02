@@ -1,11 +1,13 @@
 "use client";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { CalendarClock, Check, ChevronDown, ChevronLeft, Copy, ImageOff, Info, MoreHorizontal, Plus, Sparkles, Star, Trash2, Undo2, Wand2 } from "lucide-react";
+import { CalendarClock, Camera, Check, ChevronDown, ChevronLeft, Copy, ImageOff, Info, MoreHorizontal, Plus, ScanLine, Sparkles, Star, Trash2, Undo2, Wand2, X } from "lucide-react";
 import Link from "next/link";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { MEAL_LABEL } from "@/components/home/food-feed";
+import { BarcodeScanner } from "@/components/log/barcode-scanner";
+import type { ReferenceFood } from "@/components/log/food-quantity";
 import { VoiceInput } from "@/components/log/voice-input";
 import { useEntryActions } from "@/components/meal/entry-actions";
 import { IngredientEditor } from "@/components/meal/ingredient-editor";
@@ -13,6 +15,7 @@ import { MealThumb } from "@/components/meal/meal-thumb";
 import { Button, Card, cn, Field, Input, Segmented, Skeleton, Tag, Textarea } from "@/components/ui/primitives";
 import { Sheet } from "@/components/ui/sheet";
 import { api, errorMessage, haptic } from "@/lib/client/api";
+import { compressImage, removeUploads, uploadImage } from "@/lib/client/image";
 import { useMe, useRefreshNutrition } from "@/lib/client/hooks";
 import { formatTime, prettyDate } from "@/lib/dates";
 import { entryTotals, fmt, PORTION_PRESETS } from "@/lib/nutrition/calc";
@@ -315,13 +318,14 @@ function MealInner() {
       </div>
 
       {/* Fix Results */}
-      <Sheet open={fixOpen} onOpenChange={setFixOpen} title="Fix Results" description="Tell us what's wrong — we'll update the meal.">
+      <Sheet open={fixOpen} onOpenChange={setFixOpen} title="Fix Results" description="Tell us what's wrong, or add a photo or barcode of what you actually ate.">
         <FixResults
           entry={entry}
-          onFixed={(e, summary) => {
+          onFixed={({ entry: e, summary, changed }) => {
             setEntry(e);
             setFixOpen(false);
-            toast.success(summary || "Meal updated", { action: { label: "Undo", onClick: () => void undoFixFor(e) } });
+            if (changed === false) toast.info(summary);
+            else toast.success(summary || "Meal updated", { action: { label: "Undo", onClick: () => void undoFixFor(e) } });
           }}
           voiceAvailable={Boolean(me.data?.integrations.transcription && me.data?.ai.features.transcription)}
         />
@@ -409,35 +413,139 @@ function MealInner() {
   }
 }
 
-function FixResults({ entry, onFixed, voiceAvailable }: { entry: FoodEntry; onFixed: (e: FoodEntry, summary: string) => void; voiceAvailable: boolean }) {
+type FixResponse = { entry: FoodEntry; summary: string; changed?: boolean };
+
+function FixResults({ entry, onFixed, voiceAvailable }: { entry: FoodEntry; onFixed: (r: FixResponse) => void; voiceAvailable: boolean }) {
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
-  const suggestions = ["I only ate half", "That's diet soda, not regular", "Cooked in 1 tbsp olive oil", "Remove the sauce"];
+  const [photos, setPhotos] = useState<Array<{ file: Blob; url: string }>>([]);
+  const [product, setProduct] = useState<ReferenceFood | null>(null);
+  const [scanning, setScanning] = useState(false);
+  const fileRef = useRef<HTMLInputElement>(null);
+  const suggestions = ["I only ate half", "This meal was 700 calories total", "That's diet soda, not regular", "Cooked in 1 tbsp olive oil", "Remove the sauce"];
+  const canSubmit = text.trim().length >= 2 || photos.length > 0 || Boolean(product);
+
+  const urls = useRef<string[]>([]);
+  useEffect(() => () => urls.current.forEach((u) => URL.revokeObjectURL(u)), []);
+  const dropPhoto = (url: string) => {
+    URL.revokeObjectURL(url);
+    setPhotos((ps) => ps.filter((x) => x.url !== url));
+  };
+
   const submit = async () => {
-    if (text.trim().length < 2) return;
+    if (!canSubmit) return;
     setBusy(true);
+    let paths: string[] = [];
     try {
-      const res = await api<{ entry: FoodEntry; summary: string }>(`/api/entries/${entry.id}/fix`, { method: "POST", json: { text: text.trim(), version: entry.version } });
-      haptic("success");
-      onFixed(res.entry, res.summary);
+      paths = await Promise.all(photos.map(async (p) => uploadImage(await compressImage(p.file, "label"), "meal-photos")));
+      const res = await api<FixResponse>(`/api/entries/${entry.id}/fix`, {
+        method: "POST",
+        json: {
+          text: text.trim(),
+          version: entry.version,
+          photo_paths: paths,
+          product: product ? { id: product.id, name: product.name, brand: product.brand, per100g: product.per100g, serving: product.serving } : null,
+        },
+      });
+      haptic(res.changed === false ? "light" : "success");
+      onFixed(res);
       setText("");
+      setPhotos([]);
+      setProduct(null);
     } catch (e) {
+      // The server removes attached photos itself; this covers uploads that never reached it.
+      await removeUploads(paths);
       toast.error(errorMessage(e));
     }
     setBusy(false);
   };
+
+  if (scanning)
+    return (
+      <div className="space-y-3">
+        <p className="text-sm text-fg-muted">Scan the package of the item that&apos;s wrong — we&apos;ll use its exact nutrition.</p>
+        <BarcodeScanner compact onFound={(p) => (setProduct(p), setScanning(false))} />
+        <Button variant="secondary" className="w-full" onClick={() => setScanning(false)}>
+          Cancel
+        </Button>
+      </div>
+    );
+
   return (
     <div className="space-y-3">
-      <Textarea rows={3} autoFocus placeholder="e.g. “That's chicken thigh, not breast”" value={text} onChange={(e) => setText(e.target.value)} maxLength={800} aria-label="Correction" />
+      <Textarea
+        rows={3}
+        autoFocus
+        placeholder={product ? "e.g. “Use this instead of the flour tortilla”" : "e.g. “That's chicken thigh, not breast”"}
+        value={text}
+        onChange={(e) => setText(e.target.value)}
+        maxLength={800}
+        aria-label="Correction"
+      />
       <VoiceInput serverAvailable={voiceAvailable} onText={(t, mode) => setText((c) => (mode === "replace" ? t : [c.trim(), t].filter(Boolean).join(" ")))} />
-      <div className="flex flex-wrap gap-2">
-        {suggestions.map((s) => (
-          <button key={s} onClick={() => setText(s)} className="rounded-full bg-muted px-3 py-1.5 text-[13px]">
-            {s}
-          </button>
-        ))}
+
+      <div className="grid grid-cols-2 gap-2">
+        <Button variant="secondary" onClick={() => fileRef.current?.click()} disabled={photos.length >= 2}>
+          <Camera className="h-4 w-4" /> Add photo
+        </Button>
+        <Button variant="secondary" onClick={() => setScanning(true)}>
+          <ScanLine className="h-4 w-4" /> Scan barcode
+        </Button>
+        <input
+          ref={fileRef}
+          type="file"
+          accept="image/*"
+          className="hidden"
+          aria-label="Attach a photo"
+          onChange={(e) => {
+            const f = e.target.files?.[0];
+            if (f && photos.length < 2) {
+              const url = URL.createObjectURL(f);
+              urls.current.push(url);
+              setPhotos((p) => [...p, { file: f, url }]);
+            }
+            e.target.value = "";
+          }}
+        />
       </div>
-      <Button size="lg" className="w-full" onClick={submit} loading={busy} disabled={text.trim().length < 2}>
+
+      {(photos.length > 0 || product) && (
+        <div className="flex flex-wrap gap-2">
+          {photos.map((p, i) => (
+            <div key={p.url} className="relative">
+              {/* eslint-disable-next-line @next/next/no-img-element -- local preview */}
+              <img src={p.url} alt={`Attached photo ${i + 1}`} className="h-16 w-16 rounded-xl object-cover" />
+              <button onClick={() => dropPhoto(p.url)} className="absolute -right-1.5 -top-1.5 rounded-full bg-fg p-0.5 text-bg" aria-label={`Remove photo ${i + 1}`}>
+                <X className="h-3.5 w-3.5" />
+              </button>
+            </div>
+          ))}
+          {product && (
+            <div className="flex max-w-full items-center gap-2 rounded-xl bg-primary-soft px-3 py-2 text-sm" data-testid="fix-product">
+              <ScanLine className="h-4 w-4 shrink-0 text-primary" />
+              <span className="min-w-0 truncate font-medium">
+                {product.name}
+                {product.brand ? ` · ${product.brand}` : ""}
+              </span>
+              <button onClick={() => setProduct(null)} className="shrink-0 text-fg-subtle" aria-label="Remove scanned product">
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+          )}
+        </div>
+      )}
+      {(photos.length > 0 || product) && <p className="text-xs text-fg-muted">Say what it replaces, e.g. “this is the tortilla she used”. A label photo works too.</p>}
+
+      {!photos.length && !product && (
+        <div className="flex flex-wrap gap-2">
+          {suggestions.map((s) => (
+            <button key={s} onClick={() => setText(s)} className="rounded-full bg-muted px-3 py-1.5 text-[13px]">
+              {s}
+            </button>
+          ))}
+        </div>
+      )}
+      <Button size="lg" className="w-full" onClick={submit} loading={busy} disabled={!canSubmit}>
         <Wand2 className="h-5 w-5" /> Update meal
       </Button>
     </div>

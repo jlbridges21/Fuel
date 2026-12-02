@@ -1,115 +1,110 @@
 "use client";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Pencil, Search, Star, Trash2, Zap } from "lucide-react";
+import { Check, ListPlus, Pencil, Plus, Search, Star, Trash2, Utensils, Zap } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
 import { toast } from "sonner";
 import { HistoricalBanner, useLogContext } from "@/components/log/log-context";
+import { type FavoriteFood, isMeal, MealBuilder } from "@/components/log/meal-builder";
 import { MealThumb } from "@/components/meal/meal-thumb";
-import { Button, Card, EmptyState, Field, Input, PageHeader, Segmented, Skeleton, Switch } from "@/components/ui/primitives";
+import { Button, Card, cn, EmptyState, Field, Input, PageHeader, Segmented, Skeleton, Spinner, Switch } from "@/components/ui/primitives";
 import { Sheet } from "@/components/ui/sheet";
 import { api, errorMessage, haptic, newRequestId } from "@/lib/client/api";
 import { useRefreshNutrition } from "@/lib/client/hooks";
 import { entryTotals, fmt, PORTION_PRESETS, sumNutrients } from "@/lib/nutrition/calc";
-import type { FoodEntry, Ingredient } from "@/lib/nutrition/types";
+import type { FoodEntry } from "@/lib/nutrition/types";
 
-interface Favorite {
-  id: string;
-  name: string;
-  description: string | null;
-  kind: string;
-  ingredients: Ingredient[];
-  is_quick_log: boolean;
-  use_count: number;
-}
+type Favorite = FavoriteFood;
+type Tab = "all" | "foods" | "meals" | "recent";
+const TABS: Tab[] = ["all", "foods", "meals", "recent"];
 
 function FavoritesInner() {
   const params = useSearchParams();
-  const [tab, setTab] = useState<"favorites" | "recent">(params.get("tab") === "recent" ? "recent" : "favorites");
+  const initial = params.get("tab") as Tab | null;
+  const [tab, setTab] = useState<Tab>(initial && TABS.includes(initial) ? initial : "all");
   return (
-    <div className="mx-auto max-w-xl">
-      <PageHeader title={tab === "favorites" ? "Favorites" : "Recent meals"} back />
+    <div className="mx-auto max-w-xl pb-28">
+      <PageHeader title={tab === "recent" ? "Recent meals" : tab === "meals" ? "My meals" : "Favorites"} back />
       <HistoricalBanner />
       <div className="space-y-3 px-4">
-        <Segmented value={tab} onChange={setTab} options={[{ value: "favorites", label: "Favorites" }, { value: "recent", label: "Recent" }]} />
-        {tab === "favorites" ? <FavoritesList /> : <RecentList />}
+        <Segmented
+          size="sm"
+          value={tab}
+          onChange={setTab}
+          options={[
+            { value: "all", label: "All" },
+            { value: "foods", label: "Foods" },
+            { value: "meals", label: "My meals" },
+            { value: "recent", label: "Recent" },
+          ]}
+        />
+        {tab === "recent" ? <RecentList /> : <FavoritesList filter={tab} />}
       </div>
     </div>
   );
 }
 
-function FavoritesList() {
-  const router = useRouter();
-  const qc = useQueryClient();
+function FavoritesList({ filter }: { filter: "all" | "foods" | "meals" }) {
   const { localDate } = useLogContext();
   const refresh = useRefreshNutrition();
   const [q, setQ] = useState("");
   const [portionFor, setPortionFor] = useState<Favorite | null>(null);
   const [editing, setEditing] = useState<Favorite | null>(null);
+  const [building, setBuilding] = useState<Favorite | "new" | null>(null);
   const [custom, setCustom] = useState("");
+  const [logged, setLogged] = useState<Record<string, number>>({});
+  const [pending, setPending] = useState<Record<string, boolean>>({});
   const favs = useQuery({ queryKey: ["favorites"], queryFn: () => api<{ favorites: Favorite[] }>("/api/favorites") });
 
+  // Logging stays on this page so several saved foods can be added in a row.
   const log = async (f: Favorite, multiplier = 1) => {
+    setPortionFor(null);
+    setPending((p) => ({ ...p, [f.id]: true }));
     try {
       const res = await api<{ entry: FoodEntry }>(`/api/favorites/${f.id}/log`, { method: "POST", json: { client_request_id: newRequestId(), local_date: localDate, serving_multiplier: multiplier } });
       haptic("success");
       refresh();
-      qc.invalidateQueries({ queryKey: ["favorites"] });
+      // Don't refetch favorites here: they're sorted by last use, and re-sorting
+      // mid-session would move rows under the user's finger. Order refreshes next visit.
+      setLogged((l) => ({ ...l, [f.id]: (l[f.id] ?? 0) + 1 }));
       toast.success(`Logged ${f.name}`, {
         action: {
           label: "Undo",
           onClick: async () => {
             await api(`/api/entries/${res.entry.id}`, { method: "DELETE" }).catch(() => undefined);
+            setLogged((l) => ({ ...l, [f.id]: Math.max(0, (l[f.id] ?? 1) - 1) }));
             refresh();
           },
         },
       });
-      router.push("/");
     } catch (e) {
       toast.error(errorMessage(e));
     }
+    setPending((p) => ({ ...p, [f.id]: false }));
   };
 
-  const list = (favs.data?.favorites ?? []).filter((f) => f.name.toLowerCase().includes(q.toLowerCase()));
+  const all = favs.data?.favorites ?? [];
+  const scoped = all.filter((f) => (filter === "all" ? true : filter === "meals" ? isMeal(f) : !isMeal(f)));
+  const list = scoped.filter((f) => f.name.toLowerCase().includes(q.toLowerCase()));
+  const loggedCount = Object.values(logged).reduce((a, b) => a + b, 0);
 
-  if (favs.isLoading) return <Skeleton className="h-40" />;
-  if (!favs.data?.favorites.length)
-    return <EmptyState icon={<Star className="h-7 w-7" />} title="No favorites yet" body="Open any logged meal and tap the star to save it here for one-tap logging. No AI cost to repeat." />;
-
-  return (
-    <>
-      {favs.data.favorites.length > 5 && (
-        <div className="relative">
-          <Search className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-fg-subtle" />
-          <Input className="pl-11" placeholder="Search favorites" value={q} onChange={(e) => setQ(e.target.value)} />
-        </div>
+  const createButton = (
+    <div className="pb-safe fixed inset-x-0 bottom-0 z-20 mx-auto max-w-xl bg-gradient-to-t from-bg via-bg to-transparent px-4 pt-6">
+      {loggedCount > 0 && filter !== "meals" ? (
+        <Link href="/" className="mb-3 flex h-12 w-full items-center justify-center gap-2 rounded-full bg-primary font-semibold text-white">
+          <Check className="h-5 w-5" /> Done · {loggedCount} logged
+        </Link>
+      ) : (
+        <Button size="lg" variant={filter === "meals" ? "primary" : "outline"} className="mb-3 w-full" onClick={() => setBuilding("new")}>
+          <Plus className="h-5 w-5" /> Create meal
+        </Button>
       )}
-      <div className="space-y-2">
-        {list.map((f) => {
-          const t = sumNutrients(f.ingredients);
-          return (
-            <Card key={f.id} className="flex items-center gap-2 p-3">
-              <button className="min-w-0 flex-1 text-left" onClick={() => setPortionFor(f)}>
-                <div className="flex items-center gap-1.5 truncate font-semibold">
-                  {f.is_quick_log && <Zap className="h-3.5 w-3.5 shrink-0 fill-carbs text-carbs" />}
-                  {f.name}
-                </div>
-                <div className="text-xs text-fg-muted tabular">
-                  {fmt("calories", t.calories)} cal · {fmt("protein_g", t.protein_g)}g P · {fmt("carbs_g", t.carbs_g)}g C · {fmt("fat_g", t.fat_g)}g F
-                </div>
-              </button>
-              <button onClick={() => setEditing(f)} className="rounded-full p-2 text-fg-subtle hover:bg-muted" aria-label={`Edit ${f.name}`}>
-                <Pencil className="h-4 w-4" />
-              </button>
-              <Button size="sm" onClick={() => log(f)} aria-label={`Quick log ${f.name}`}>
-                Log
-              </Button>
-            </Card>
-          );
-        })}
-      </div>
+    </div>
+  );
 
+  const sheets = (
+    <>
       <Sheet open={Boolean(portionFor)} onOpenChange={(o) => !o && setPortionFor(null)} title={portionFor?.name ?? ""} description="How much did you have?">
         <div className="space-y-3">
           <div className="grid grid-cols-3 gap-2">
@@ -128,14 +123,81 @@ function FavoritesList() {
         </div>
       </Sheet>
 
-      <Sheet open={Boolean(editing)} onOpenChange={(o) => !o && setEditing(null)} title="Edit favorite">
-        {editing && <EditFavorite fav={editing} onDone={() => setEditing(null)} />}
+      <Sheet open={Boolean(editing)} onOpenChange={(o) => !o && setEditing(null)} title={editing && isMeal(editing) ? "Edit meal" : "Edit favorite"}>
+        {editing && <EditFavorite fav={editing} onDone={() => setEditing(null)} onEditItems={() => (setBuilding(editing), setEditing(null))} />}
       </Sheet>
+
+      <Sheet open={building !== null} onOpenChange={(o) => !o && setBuilding(null)} title={building === "new" ? "Create meal" : "Edit meal items"} description="Combine foods you eat together, like a protein shake, and log them with one tap.">
+        {building !== null && <MealBuilder key={building === "new" ? "new" : building.id} initial={building === "new" ? null : building} onDone={() => setBuilding(null)} />}
+      </Sheet>
+    </>
+  );
+
+  if (favs.isLoading) return <Skeleton className="h-40" />;
+  if (!scoped.length)
+    return (
+      <>
+        {filter === "meals" ? (
+          <EmptyState icon={<Utensils className="h-7 w-7" />} title="No saved meals yet" body="Create a meal from foods you eat together — like your morning protein shake — and log it with one tap." />
+        ) : (
+          <EmptyState icon={<Star className="h-7 w-7" />} title="No favorites yet" body="Open any logged meal and tap the star to save it here for one-tap logging. No AI cost to repeat." />
+        )}
+        {createButton}
+        {sheets}
+      </>
+    );
+
+  return (
+    <>
+      {scoped.length > 5 && (
+        <div className="relative">
+          <Search className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-fg-subtle" />
+          <Input className="pl-11" placeholder="Search favorites" value={q} onChange={(e) => setQ(e.target.value)} />
+        </div>
+      )}
+      {filter !== "meals" && <p className="px-1 text-xs text-fg-muted">Tap + on as many items as you like — they&apos;re logged right away.</p>}
+      <div className="space-y-2">
+        {list.map((f) => {
+          const t = sumNutrients(f.ingredients);
+          const count = logged[f.id] ?? 0;
+          const meal = isMeal(f);
+          return (
+            <Card key={f.id} className="flex items-center gap-2 p-3" data-testid="favorite-row">
+              <button className="min-w-0 flex-1 text-left" onClick={() => setPortionFor(f)}>
+                <div className="flex items-center gap-1.5 truncate font-semibold">
+                  {f.is_quick_log && <Zap className="h-3.5 w-3.5 shrink-0 fill-carbs text-carbs" />}
+                  <span className="truncate">{f.name}</span>
+                </div>
+                <div className="text-xs text-fg-muted tabular">
+                  {meal && f.ingredients.length > 1 ? `${f.ingredients.length} items · ` : ""}
+                  {fmt("calories", t.calories)} cal · {fmt("protein_g", t.protein_g)}g P · {fmt("carbs_g", t.carbs_g)}g C · {fmt("fat_g", t.fat_g)}g F
+                </div>
+              </button>
+              <button onClick={() => setEditing(f)} className="rounded-full p-2 text-fg-subtle hover:bg-muted" aria-label={`Edit ${f.name}`}>
+                <Pencil className="h-4 w-4" />
+              </button>
+              <button
+                onClick={() => log(f)}
+                disabled={pending[f.id]}
+                aria-label={`Quick log ${f.name}`}
+                className={cn(
+                  "flex h-10 min-w-10 items-center justify-center gap-0.5 rounded-full px-2 font-bold transition active:scale-95 disabled:opacity-60",
+                  count ? "bg-success/15 text-success" : "bg-primary text-white",
+                )}
+              >
+                {pending[f.id] ? <Spinner className="h-4 w-4" /> : count ? <><Check className="h-5 w-5" />{count > 1 ? <span className="text-xs">{count}</span> : null}</> : <Plus className="h-5 w-5" />}
+              </button>
+            </Card>
+          );
+        })}
+      </div>
+      {createButton}
+      {sheets}
     </>
   );
 }
 
-function EditFavorite({ fav, onDone }: { fav: Favorite; onDone: () => void }) {
+function EditFavorite({ fav, onDone, onEditItems }: { fav: Favorite; onDone: () => void; onEditItems: () => void }) {
   const qc = useQueryClient();
   const [name, setName] = useState(fav.name);
   const [quick, setQuick] = useState(fav.is_quick_log);
@@ -171,6 +233,9 @@ function EditFavorite({ fav, onDone }: { fav: Favorite; onDone: () => void }) {
           </div>
         ))}
       </div>
+      <Button variant="secondary" className="w-full" onClick={onEditItems}>
+        <ListPlus className="h-4 w-4" /> {isMeal(fav) ? "Edit items" : "Turn into a meal (add items)"}
+      </Button>
       <Button className="w-full" onClick={save} loading={busy} disabled={!name.trim()}>
         Save
       </Button>

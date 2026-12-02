@@ -41,3 +41,41 @@ export function parsePortionCorrection(text: string): { factor: number; summary:
   }
   return null;
 }
+
+/**
+ * "This meal was 700 calories", "menu says 700 cal total" → 700.
+ * Returns null when the number refers to a single item ("the dressing is 150
+ * calories"), is relative ("add 200 calories") or is ambiguous.
+ */
+export function parseCalorieTarget(text: string): number | null {
+  const t = text.toLowerCase().trim().replace(/[.!]+$/, "");
+  if (t.length > 160) return null;
+  const nums = [...t.matchAll(/(\d{1,2},\d{3}|\d+(?:\.\d+)?)\s*(?:k?cals?|kcals?|calories|calorie)\b/g)].map((m) => Number(m[1].replace(",", "")));
+  if (!nums.length || new Set(nums).size !== 1) return null;
+  const n = nums[0];
+  if (!(n >= 1 && n <= 10_000)) return null;
+  if (/\b(add|added|adding|extra|plus|more|less|fewer|minus|remove|without|instead|per|each|another|subtract|over|under)\b/.test(t)) return null;
+  if (/\b(total|totals|whole|entire|overall|in all|altogether|all together|menu|listed|lists|says|said|according|label|package)\b/.test(t)) return n;
+  for (const m of t.matchAll(/\b(?:the|of the|my)\s+([a-z]+)/g)) {
+    if (!MEAL_WORDS.has(m[1])) return null;
+  }
+  return t.split(/\s+/).length <= 8 ? n : null;
+}
+
+const SCALE_KEYS = ["grams", "calories", "protein_g", "carbs_g", "fat_g", "fiber_g", "sugar_g", "sat_fat_g", "sodium_mg", "cholesterol_mg"] as const;
+
+/**
+ * Scale every ingredient's weight and nutrients by the same factor, so the
+ * meal total moves to a target while keeping its macro proportions. Item
+ * names and household quantities stay as they were.
+ */
+export function scaleIngredients<T extends Partial<Record<(typeof SCALE_KEYS)[number], number | null>>>(ings: T[], factor: number): T[] {
+  return ings.map((i) => {
+    const out = { ...i };
+    for (const k of SCALE_KEYS) {
+      const v = out[k];
+      if (typeof v === "number") (out as Record<string, unknown>)[k] = Math.round(v * factor * 100) / 100;
+    }
+    return out;
+  });
+}
