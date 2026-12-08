@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { check, handler, HttpError, isoDate, ok, parseJson, requireUser, uuid } from "@/lib/api";
+import { check, handler, HttpError, isoDate, ok, parseJson, requireRunUser, uuid } from "@/lib/api";
 import { addDaysIso, todayIn } from "@/lib/dates";
 import { ADAPT_VERSION, easyFields, scaledFields, type Change, type Fields } from "@/lib/run/adapt";
 import { validateSchedule } from "@/lib/run/validate";
@@ -15,7 +15,7 @@ async function idOf(ctx: Ctx) {
 
 export const GET = handler(async (_req: Request, ctx: Ctx) => {
   const id = await idOf(ctx);
-  const { supabase } = await requireUser();
+  const { supabase } = await requireRunUser();
   const raw = check(await supabase.from("scheduled_workouts").select(WORKOUT_COLS).eq("id", id).maybeSingle());
   if (!raw) throw new HttpError(404, "not_found", "Workout not found.");
   const w = normWorkout(raw);
@@ -51,7 +51,7 @@ function ch(w: WorkoutRow, fields: Fields): Change {
  */
 export const PATCH = handler(async (req: Request, ctx: Ctx) => {
   const id = await idOf(ctx);
-  const { profile, supabase } = await requireUser();
+  const { profile, supabase } = await requireRunUser();
   const b = await parseJson(req, patchSchema);
   const plan = await currentPlan(supabase);
   const raw = check(await supabase.from("scheduled_workouts").select(WORKOUT_COLS).eq("id", id).maybeSingle());

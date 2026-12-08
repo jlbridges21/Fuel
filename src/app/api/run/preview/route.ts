@@ -1,4 +1,4 @@
-import { handler, ok, parseJson, requireUser } from "@/lib/api";
+import { handler, ok, parseJson, requireRunUser } from "@/lib/api";
 import { todayIn } from "@/lib/dates";
 import { ABILITY_INFO, distanceLabel } from "@/lib/run/catalog";
 import { estimateFitness, predictRace, targetOptions, type Benchmark } from "@/lib/run/performance";
@@ -13,7 +13,7 @@ import type { Ability } from "@/lib/run/workouts";
  * Nothing is saved and no AI is used.
  */
 export const POST = handler(async (req: Request) => {
-  const { profile, supabase } = await requireUser();
+  const { profile, supabase } = await requireRunUser();
   const o = await parseJson(req, onboardingSchema, 100_000);
   const today = todayIn(profile.timezone);
   const { data: health } = await supabase.from("user_health_profiles").select("birth_date").maybeSingle();

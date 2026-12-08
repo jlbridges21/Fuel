@@ -2,7 +2,7 @@ import { z } from "zod";
 import { RUN_WEEKLY_SYSTEM } from "@/lib/ai/prompts";
 import { AiUnavailableError, loadSettings, runStructured } from "@/lib/ai/run";
 import { runTextSchema } from "@/lib/ai/schemas";
-import { check, handler, HttpError, isoDate, ok, parseJson, parseQuery, requireUser } from "@/lib/api";
+import { check, handler, HttpError, isoDate, ok, parseJson, parseQuery, requireRunUser } from "@/lib/api";
 import { addDaysIso, todayIn, weekStartOf } from "@/lib/dates";
 import { sessionLoad } from "@/lib/run/analytics";
 import { checkRunAiQuota, currentPlan, getRunner } from "@/lib/run/server";
@@ -11,7 +11,7 @@ import { formatDistance } from "@/lib/run/units";
 const n = (v: unknown) => (v === null || v === undefined ? null : Number(v));
 
 /** Deterministic weekly statistics (never AI-computed). */
-async function weekStats(supabase: Awaited<ReturnType<typeof requireUser>>["supabase"], week: string, planId: string | null) {
+async function weekStats(supabase: Awaited<ReturnType<typeof requireRunUser>>["supabase"], week: string, planId: string | null) {
   const end = addDaysIso(week, 6);
   const [ws, rs, adj, next] = await Promise.all([
     planId ? supabase.from("scheduled_workouts").select("id, kind, type, title, status, planned_distance_km").eq("plan_id", planId).gte("scheduled_date", week).lte("scheduled_date", end).neq("status", "cancelled") : Promise.resolve({ data: [] as Array<Record<string, unknown>> }),
@@ -61,7 +61,7 @@ function fallbackNarrative(s: Awaited<ReturnType<typeof weekStats>>, units: "imp
 
 /** Weekly review: cached per week; deterministic by default. */
 export const GET = handler(async (req: Request) => {
-  const { profile, supabase } = await requireUser();
+  const { profile, supabase } = await requireRunUser();
   const q = parseQuery(req.url, z.object({ week: isoDate.optional() }));
   const today = todayIn(profile.timezone);
   const week = weekStartOf(q.week ?? addDaysIso(today, -7));
@@ -78,7 +78,7 @@ export const GET = handler(async (req: Request) => {
 
 /** One optional AI narrative per completed week (cached; never regenerated on load). */
 export const POST = handler(async (req: Request) => {
-  const { profile, supabase } = await requireUser();
+  const { profile, supabase } = await requireRunUser();
   const b = await parseJson(req, z.object({ week: isoDate }));
   const today = todayIn(profile.timezone);
   const week = weekStartOf(b.week);

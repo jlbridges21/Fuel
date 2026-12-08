@@ -1,6 +1,6 @@
 "use client";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { CalendarClock, Camera, Check, ChevronDown, ChevronLeft, Copy, ImageOff, Info, MoreHorizontal, Plus, ScanLine, Sparkles, Star, Trash2, Undo2, Wand2, X } from "lucide-react";
+import { AlertTriangle, CalendarClock, Camera, Check, ChevronDown, ChevronLeft, Copy, ImageOff, Info, MoreHorizontal, Plus, ScanLine, Sparkles, Star, Trash2, Undo2, Wand2, X } from "lucide-react";
 import Link from "next/link";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
@@ -19,6 +19,7 @@ import { compressImage, removeUploads, uploadImage } from "@/lib/client/image";
 import { useMe, useRefreshNutrition } from "@/lib/client/hooks";
 import { formatTime, prettyDate } from "@/lib/dates";
 import { entryTotals, fmt, PORTION_PRESETS } from "@/lib/nutrition/calc";
+import { calorieRange, LOW_CONFIDENCE, scoreFromLabel } from "@/lib/nutrition/learning";
 import { MEAL_TYPES, NUTRIENT_META, SECONDARY_KEYS, SOURCE_LABEL, type FoodEntry, type Ingredient } from "@/lib/nutrition/types";
 
 function MealInner() {
@@ -36,6 +37,7 @@ function MealInner() {
   const [mult, setMult] = useState<number | null>(null);
   const [customPct, setCustomPct] = useState("");
   const [fixOpen, setFixOpen] = useState(false);
+  const [fixPrefill, setFixPrefill] = useState("");
   const [menuOpen, setMenuOpen] = useState(false);
   const [editIdx, setEditIdx] = useState<number | "new" | null>(null);
   const [showMore, setShowMore] = useState(false);
@@ -50,6 +52,9 @@ function MealInner() {
 
   const current = useMemo(() => (entry ? { ...entry, serving_multiplier: mult ?? entry.serving_multiplier } : null), [entry, mult]);
   const totals = current ? entryTotals(current) : null;
+  const score = entry && entry.source !== "user" ? (entry.ai_meta.confidence_score ?? scoreFromLabel(entry.confidence)) : null;
+  const lowConfidence = Boolean(entry && score !== null && score < LOW_CONFIDENCE && !entry.ai_meta.confirmed);
+  const range = lowConfidence && totals?.calories ? calorieRange(totals.calories, score!) : null;
 
   if (q.isError)
     return (
@@ -164,7 +169,7 @@ function MealInner() {
               {prettyDate(entry.local_date)} · {formatTime(entry.logged_at, tz)}
             </span>
             <Tag tone={entry.source === "ai" ? "neutral" : "primary"}>{SOURCE_LABEL[entry.source]}</Tag>
-            {entry.confidence && entry.source !== "user" && <Tag>{entry.confidence} confidence</Tag>}
+            {score !== null && <Tag tone={lowConfidence ? "warning" : "neutral"}>confidence {score}/10</Tag>}
           </div>
         </div>
 
@@ -185,7 +190,15 @@ function MealInner() {
               <div className="text-[40px] font-extrabold leading-none tracking-tight tabular" data-testid="meal-calories">
                 {fmt("calories", totals.calories)}
               </div>
-              <div className="text-sm text-fg-muted">calories{totals.incomplete.includes("calories") ? " (some unknown)" : ""}</div>
+              <div className="text-sm text-fg-muted">
+                calories{totals.incomplete.includes("calories") ? " (some unknown)" : ""}
+                {score !== null && <span data-testid="meal-confidence"> · confidence {score}/10</span>}
+              </div>
+              {range && (
+                <div className="text-sm text-fg-muted" data-testid="meal-range">
+                  Likely {fmt("calories", range.low)}–{fmt("calories", range.high)}
+                </div>
+              )}
             </div>
             {changeSummary && entry.previous_snapshot ? (
               <button onClick={undoFix} className="flex items-center gap-1 rounded-full bg-muted px-3 py-1.5 text-xs font-semibold">
@@ -202,9 +215,43 @@ function MealInner() {
             ))}
           </div>
           {changeSummary && <p className="mt-3 flex items-center gap-1.5 text-[13px] text-fg-muted"><Sparkles className="h-3.5 w-3.5 text-primary" /> {changeSummary}</p>}
+          {entry.ai_meta.personal_adjustment && (
+            <p className="mt-3 flex items-center gap-1.5 text-[13px] text-fg-muted" data-testid="personal-adjustment">
+              <Sparkles className="h-3.5 w-3.5 text-primary" />
+              <span className="flex-1">
+                Adjusted {entry.ai_meta.personal_adjustment.factor > 1 ? "up" : "down"} {Math.round(Math.abs(entry.ai_meta.personal_adjustment.factor - 1) * 100)}% for your past corrections
+              </span>
+              <button onClick={undoAdjustment} className="font-semibold text-primary">
+                Undo
+              </button>
+            </p>
+          )}
         </Card>
 
-        <Button size="lg" variant="outline" className="w-full border-primary/40 text-primary dark:text-primary-bright" onClick={() => setFixOpen(true)} disabled={me.data?.ai.features.correction === false}>
+        {lowConfidence && (
+          <Card className="space-y-3 p-4" data-testid="low-confidence">
+            <div className="flex items-center gap-2 font-semibold">
+              <AlertTriangle className="h-4 w-4 text-warning" /> Low confidence ({score}/10)
+            </div>
+            <p className="text-sm text-fg-muted">
+              {entry.ai_meta.confidence_reason ? `${entry.ai_meta.confidence_reason}. ` : ""}
+              We logged {fmt("calories", totals.calories)} cal. Another angle with a fork or your hand in it, or a few words about the meal, usually fixes this.
+            </p>
+            <div className="grid grid-cols-2 gap-2">
+              <Button variant="secondary" onClick={() => openFix("Here's another angle of the same meal, with a fork for scale.")}>
+                <Camera className="h-4 w-4" /> Add a photo
+              </Button>
+              <Button variant="secondary" onClick={() => openFix("")}>
+                <Wand2 className="h-4 w-4" /> Tell me more
+              </Button>
+            </div>
+            <button onClick={confirmEstimate} className="w-full text-center text-sm font-semibold text-primary">
+              Looks right — keep it
+            </button>
+          </Card>
+        )}
+
+        <Button size="lg" variant="outline" className="w-full border-primary/40 text-primary dark:text-primary-bright" onClick={() => openFix("")} disabled={me.data?.ai.features.correction === false}>
           <Wand2 className="h-5 w-5" /> Fix Results
         </Button>
 
@@ -320,6 +367,8 @@ function MealInner() {
       {/* Fix Results */}
       <Sheet open={fixOpen} onOpenChange={setFixOpen} title="Fix Results" description="Tell us what's wrong, or add a photo or barcode of what you actually ate.">
         <FixResults
+          key={fixPrefill}
+          initialText={fixPrefill}
           entry={entry}
           onFixed={({ entry: e, summary, changed }) => {
             setEntry(e);
@@ -403,6 +452,32 @@ function MealInner() {
     </div>
   );
 
+  function openFix(prefill: string) {
+    setFixPrefill(prefill);
+    setFixOpen(true);
+  }
+
+  async function confirmEstimate() {
+    if (!entry) return;
+    try {
+      const res = await api<{ entry: FoodEntry }>(`/api/entries/${entry.id}`, { method: "PATCH", json: { version: entry.version, confirm_estimate: true } });
+      setEntry(res.entry);
+    } catch (err) {
+      toast.error(errorMessage(err));
+    }
+  }
+
+  async function undoAdjustment() {
+    if (!entry) return;
+    try {
+      const res = await api<FixResponse>(`/api/entries/${entry.id}/fix`, { method: "POST", json: { version: entry.version, undo_adjustment: true } });
+      setEntry(res.entry);
+      toast.success(res.summary);
+    } catch (err) {
+      toast.error(errorMessage(err));
+    }
+  }
+
   async function undoFixFor(e: FoodEntry) {
     try {
       const res = await api<{ entry: FoodEntry }>(`/api/entries/${e.id}`, { method: "PATCH", json: { version: e.version, undo: true } });
@@ -415,8 +490,8 @@ function MealInner() {
 
 type FixResponse = { entry: FoodEntry; summary: string; changed?: boolean };
 
-function FixResults({ entry, onFixed, voiceAvailable }: { entry: FoodEntry; onFixed: (r: FixResponse) => void; voiceAvailable: boolean }) {
-  const [text, setText] = useState("");
+function FixResults({ entry, onFixed, voiceAvailable, initialText = "" }: { entry: FoodEntry; onFixed: (r: FixResponse) => void; voiceAvailable: boolean; initialText?: string }) {
+  const [text, setText] = useState(initialText);
   const [busy, setBusy] = useState(false);
   const [photos, setPhotos] = useState<Array<{ file: Blob; url: string }>>([]);
   const [product, setProduct] = useState<ReferenceFood | null>(null);

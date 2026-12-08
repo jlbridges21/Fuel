@@ -28,12 +28,12 @@ export const PATCH = handler(async (req: Request, ctx: Ctx) => {
   let ingredients: ReturnType<typeof toIngredientRows> | null = null;
 
   if (body.undo) {
-    const snap = current.previous_snapshot as { name: string; serving_multiplier: number; ingredients: Parameters<typeof toIngredientRows>[0] } | null;
+    const snap = current.previous_snapshot as { name: string; serving_multiplier: number; ingredients: Parameters<typeof toIngredientRows>[0]; ai_meta?: Record<string, unknown> } | null;
     if (!snap) throw new HttpError(400, "nothing_to_undo", "There's nothing to undo.");
     entryPatch.name = snap.name;
     entryPatch.serving_multiplier = snap.serving_multiplier;
     entryPatch.previous_snapshot = null;
-    entryPatch.ai_meta = { ...current.ai_meta, change_summary: null };
+    entryPatch.ai_meta = { ...current.ai_meta, ...(snap.ai_meta ?? {}), change_summary: null };
     entryPatch.source = deriveEntrySource(snap.ingredients);
     ingredients = toIngredientRows(snap.ingredients);
   } else {
@@ -41,6 +41,7 @@ export const PATCH = handler(async (req: Request, ctx: Ctx) => {
     if (body.meal_type !== undefined) entryPatch.meal_type = body.meal_type;
     if (body.serving_multiplier !== undefined) entryPatch.serving_multiplier = body.serving_multiplier;
     if (body.notes !== undefined) entryPatch.notes = body.notes;
+    if (body.confirm_estimate) entryPatch.ai_meta = { ...current.ai_meta, confirmed: true };
     if (body.local_date !== undefined || body.time !== undefined) {
       const curLocal = new Intl.DateTimeFormat("en-GB", { timeZone: current.timezone, hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date(current.logged_at));
       const t = resolveLogTime(profile, body.local_date ?? current.local_date, body.time ?? curLocal, current.meal_type);

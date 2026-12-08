@@ -1,4 +1,4 @@
-import { check, handler, ok, parseJson, requireUser } from "@/lib/api";
+import { check, handler, ok, parseJson, requireRunUser } from "@/lib/api";
 import { todayIn } from "@/lib/dates";
 import { distanceLabel } from "@/lib/run/catalog";
 import { predictFor, predictionContext } from "@/lib/run/predict-server";
@@ -8,7 +8,7 @@ import { currentPlan, getRunner } from "@/lib/run/server";
 
 /** Races with deterministic finish-time estimates (ranges, with confidence). */
 export const GET = handler(async () => {
-  const { profile, supabase } = await requireUser();
+  const { profile, supabase } = await requireRunUser();
   const today = todayIn(profile.timezone);
   const [races, runner, plan] = await Promise.all([check(await supabase.from("races").select("*").order("race_date", { ascending: true })), getRunner(supabase), currentPlan(supabase)]);
   const ctx = await predictionContext(supabase, runner, today);
@@ -22,7 +22,7 @@ export const GET = handler(async () => {
 
 /** Add a race. Secondary (B/C) races inside the active plan are integrated with eased sessions around them. */
 export const POST = handler(async (req: Request) => {
-  const { profile, supabase } = await requireUser();
+  const { profile, supabase } = await requireRunUser();
   const b = await parseJson(req, raceInput);
   const today = todayIn(profile.timezone);
   if (b.race_date < today) {

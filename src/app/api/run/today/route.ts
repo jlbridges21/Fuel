@@ -1,5 +1,5 @@
 import { differenceInCalendarDays, parseISO } from "date-fns";
-import { handler, logAppError, ok, requireUser } from "@/lib/api";
+import { handler, logAppError, ok, requireRunUser } from "@/lib/api";
 import { addDaysIso, todayIn, weekStartOf } from "@/lib/dates";
 import { targetsForDate } from "@/lib/nutrition/goals";
 import { normalizeGoals } from "@/lib/progress";
@@ -14,7 +14,7 @@ export const maxDuration = 30;
  * No AI is called here.
  */
 export const GET = handler(async () => {
-  const { profile, supabase } = await requireUser();
+  const { profile, supabase } = await requireRunUser();
   const runner = await getRunner(supabase);
   if (!runner || runner.onboarding_status !== "completed") return ok({ onboarding: runner?.onboarding_status ?? "not_started", plan: null });
   const today = todayIn(profile.timezone);

@@ -50,6 +50,8 @@ describe("AI response validation", () => {
     meal_name: "Eggs",
     description: "Two eggs",
     confidence: "high",
+    confidence_score: 8,
+    confidence_reason: "",
     portion_note: "",
     brand: " ",
     ingredients: [

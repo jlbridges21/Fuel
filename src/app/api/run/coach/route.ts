@@ -3,7 +3,7 @@ import { aiErrorResponse } from "@/lib/ai/errors";
 import { RUN_COACH_SYSTEM } from "@/lib/ai/prompts";
 import { loadSettings, runStructured } from "@/lib/ai/run";
 import { runCoachReplySchema, type RunCoachReply } from "@/lib/ai/schemas";
-import { check, handler, HttpError, ok, parseJson, requireUser } from "@/lib/api";
+import { check, handler, HttpError, ok, parseJson, requireRunUser } from "@/lib/api";
 import { addDaysIso, todayIn } from "@/lib/dates";
 import { buildRunCoachContext } from "@/lib/run/coach";
 import { checkRunAiQuota, getRunner } from "@/lib/run/server";
@@ -11,7 +11,7 @@ import { checkRunAiQuota, getRunner } from "@/lib/run/server";
 export const maxDuration = 60;
 
 export const GET = handler(async () => {
-  const { supabase } = await requireUser();
+  const { supabase } = await requireRunUser();
   return ok({ conversations: check(await supabase.from("coach_conversations").select("*").eq("context", "run").order("updated_at", { ascending: false }).limit(50)) });
 });
 
@@ -22,7 +22,7 @@ const ISO = /^\d{4}-\d{2}-\d{2}$/;
  * becomes a confirmation card; confirming calls the normal, validated endpoint
  * (which records the change in the plan's version history).
  */
-async function validateAction(supabase: Awaited<ReturnType<typeof requireUser>>["supabase"], a: NonNullable<RunCoachReply["action"]>, today: string) {
+async function validateAction(supabase: Awaited<ReturnType<typeof requireRunUser>>["supabase"], a: NonNullable<RunCoachReply["action"]>, today: string) {
   const workout = async () => {
     if (!a.workout_id || !/^[0-9a-f-]{36}$/.test(a.workout_id)) return null;
     const { data } = await supabase.from("scheduled_workouts").select("id, title, scheduled_date, status").eq("id", a.workout_id).eq("status", "scheduled").gte("scheduled_date", today).maybeSingle();
@@ -63,7 +63,7 @@ async function validateAction(supabase: Awaited<ReturnType<typeof requireUser>>[
 }
 
 export const POST = handler(async (req: Request) => {
-  const { profile, supabase } = await requireUser();
+  const { profile, supabase } = await requireRunUser();
   const body = await parseJson(req, z.object({ conversation_id: z.string().uuid().nullable().optional(), message: z.string().trim().min(1).max(2000) }));
   const runner = await getRunner(supabase);
   if (runner && !runner.ai_coaching) throw new HttpError(403, "ai_off", "AI coaching is turned off in your Fuel Run settings.");
@@ -100,7 +100,7 @@ export const POST = handler(async (req: Request) => {
 
 /** Clear Fuel Run coach history only. */
 export const DELETE = handler(async () => {
-  const { profile, supabase } = await requireUser();
+  const { profile, supabase } = await requireRunUser();
   check(await supabase.from("coach_conversations").delete().eq("user_id", profile.id).eq("context", "run"));
   return ok({ deleted: true });
 });

@@ -4,7 +4,7 @@ import { RUN_RACE_SYSTEM } from "@/lib/ai/prompts";
 import { AiUnavailableError, loadSettings, runStructured } from "@/lib/ai/run";
 import { runTextSchema } from "@/lib/ai/schemas";
 import { bodyWeightForEstimates } from "@/lib/activity/server";
-import { check, handler, HttpError, isoDate, ok, parseJson, requireUser, uuid } from "@/lib/api";
+import { check, handler, HttpError, isoDate, ok, parseJson, requireRunUser, uuid } from "@/lib/api";
 import { addDaysIso, todayIn } from "@/lib/dates";
 import { ADAPT_VERSION } from "@/lib/run/adapt";
 import { distanceLabel } from "@/lib/run/catalog";
@@ -23,7 +23,7 @@ async function idOf(ctx: Ctx) {
 /** Race preparation: countdown, estimate, pacing table, fueling, checklist, timeline and taper. */
 export const GET = handler(async (_req: Request, ctx: Ctx) => {
   const id = await idOf(ctx);
-  const { profile, supabase } = await requireUser();
+  const { profile, supabase } = await requireRunUser();
   const race = check(await supabase.from("races").select("*").eq("id", id).maybeSingle()) as Record<string, unknown> | null;
   if (!race) throw new HttpError(404, "not_found", "Race not found.");
   const today = todayIn(profile.timezone);
@@ -78,7 +78,7 @@ const patchSchema = z.object({
 
 export const PATCH = handler(async (req: Request, ctx: Ctx) => {
   const id = await idOf(ctx);
-  const { profile, supabase } = await requireUser();
+  const { profile, supabase } = await requireRunUser();
   const b = await parseJson(req, patchSchema);
   const race = check(await supabase.from("races").select("*").eq("id", id).maybeSingle()) as Record<string, unknown> | null;
   if (!race) throw new HttpError(404, "not_found", "Race not found.");
@@ -109,7 +109,7 @@ export const PATCH = handler(async (req: Request, ctx: Ctx) => {
 /** Delete a race; its race-day session (if any) is removed from the plan as an undoable adjustment. */
 export const DELETE = handler(async (_req: Request, ctx: Ctx) => {
   const id = await idOf(ctx);
-  const { profile, supabase } = await requireUser();
+  const { profile, supabase } = await requireRunUser();
   const plan = await currentPlan(supabase);
   if (plan) {
     const { data: ws } = await supabase.from("scheduled_workouts").select("id, revision, status").eq("race_id", id).eq("plan_id", plan.id).eq("status", "scheduled");
@@ -124,7 +124,7 @@ export const DELETE = handler(async (_req: Request, ctx: Ctx) => {
 /** Optional AI race briefing (cached on the race; regenerated only on request). */
 export const POST = handler(async (req: Request, ctx: Ctx) => {
   const id = await idOf(ctx);
-  const { profile, supabase } = await requireUser();
+  const { profile, supabase } = await requireRunUser();
   const b = await parseJson(req, z.object({ action: z.literal("briefing"), refresh: z.boolean().optional() }));
   const race = check(await supabase.from("races").select("*").eq("id", id).maybeSingle()) as Record<string, unknown> | null;
   if (!race) throw new HttpError(404, "not_found", "Race not found.");

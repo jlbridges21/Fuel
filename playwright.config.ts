@@ -22,7 +22,7 @@ export default defineConfig({
     permissions: ["camera"],
   },
   webServer: [
-    { command: "node scripts/local-stack/stack.mjs", url: "http://127.0.0.1:54321/health", reuseExistingServer: true, timeout: 60_000 },
+    { command: "node scripts/local-stack/stack.mjs", url: `http://127.0.0.1:${process.env.FUEL_STACK_PORT ?? 54321}/health`, reuseExistingServer: true, timeout: 60_000 },
     { command: "npm run dev:e2e", url: "http://localhost:3100/login", reuseExistingServer: true, timeout: 120_000 },
   ],
 });

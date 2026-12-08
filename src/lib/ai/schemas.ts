@@ -46,6 +46,10 @@ export const mealAnalysisSchema = z.object({
   meal_name: z.string().max(120),
   description: z.string().max(400),
   confidence: z.enum(["high", "medium", "low"]),
+  confidence_score: z
+    .number()
+    .describe("1–10: how close the total calories are likely to be. 9–10 exact (label, known chain item, clearly measured); 7–8 clear foods and portions; 5–6 typical guesses; 1–4 portions or foods unclear"),
+  confidence_reason: blankable(160, 'The main thing limiting accuracy, in a few words (e.g. "can\'t tell how much oil was used"); "" when confident'),
   portion_note: blankable(300),
   brand: blankable(120),
   ingredients: z.array(aiIngredientSchema).max(30),

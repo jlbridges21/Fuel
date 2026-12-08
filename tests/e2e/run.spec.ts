@@ -172,13 +172,25 @@ test("one user can't read or change another user's Fuel Run data", async ({ brow
   const planA = await (await a.request.get("/api/run/plan")).json();
   const wid = planA.workouts[0].id;
   const b = await browser.newPage();
-  await signIn(b, "frank@fuel.test");
+  await signIn(b, "runner2@fuel.test");
   expect((await b.request.get(`/api/run/workouts/${wid}`)).status()).toBe(404);
   expect((await b.request.patch(`/api/run/workouts/${wid}`, { data: { action: "skip" } })).status()).toBe(404);
   const races = await (await b.request.get("/api/run/races")).json();
   expect(races.races.length).toBe(0);
   const coach = await (await b.request.get("/api/run/coach")).json();
   expect(coach.conversations.length).toBe(0);
-  // Non-admins can't read Fuel Run admin metrics.
-  expect((await b.request.get("/api/admin/run")).status()).toBe(403);
+});
+
+test("Fuel Run is hidden from regular users during the beta", async ({ page }) => {
+  await signIn(page, "frank@fuel.test");
+  expect((await page.request.get("/api/run/races")).status()).toBe(404);
+  expect((await page.request.get("/api/run/plan")).status()).toBe(404);
+  expect((await page.request.get("/api/admin/run")).status()).toBe(403);
+  const me = await (await page.request.get("/api/me")).json();
+  expect(me.runEnabled).toBe(false);
+  // No app switcher on Home, and /run sends them back to Fuel.
+  await page.goto("/");
+  await expect(page.getByRole("button", { name: /switch app/i })).toHaveCount(0);
+  await page.goto("/run");
+  await page.waitForURL((u) => u.pathname === "/");
 });

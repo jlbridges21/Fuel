@@ -9,6 +9,8 @@ import type { FoodEntry } from "@/lib/nutrition/types";
 import { api } from "./api";
 
 export interface MeResponse {
+  /** Fuel Run is admin-only until launch. */
+  runEnabled?: boolean;
   profile: {
     id: string;
     email: string;
@@ -22,6 +24,7 @@ export interface MeResponse {
       calorieDisplay?: "remaining" | "consumed";
       logButtonAction?: "sheet" | "camera";
       personalization?: boolean;
+      learnFromCorrections?: boolean;
       adaptiveRecommendations?: boolean;
       installDismissed?: boolean;
       lastLogMethod?: string;

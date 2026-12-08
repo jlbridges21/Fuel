@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { check, handler, HttpError, ok, parseJson, requireUser } from "@/lib/api";
+import { check, handler, HttpError, ok, parseJson, requireRunUser } from "@/lib/api";
 import { CHECKLIST_DEFAULTS } from "@/lib/run/race";
 
 const schema = z.discriminatedUnion("action", [
@@ -11,7 +11,7 @@ const schema = z.discriminatedUnion("action", [
 
 /** Editable race-day checklist. */
 export const POST = handler(async (req: Request) => {
-  const { profile, supabase } = await requireUser();
+  const { profile, supabase } = await requireRunUser();
   const b = await parseJson(req, schema);
   if (b.action === "add") {
     const { count } = await supabase.from("race_checklist_items").select("id", { count: "exact", head: true }).eq("race_id", b.race_id);

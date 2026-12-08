@@ -72,6 +72,15 @@ export interface Ingredient extends Nutrients {
 }
 
 export interface AiMeta {
+  /** 1–10, after the personal-history boost. */
+  confidence_score?: number | null;
+  confidence_reason?: string | null;
+  /** Raw AI calories for the whole meal (before personal adjustment and portion). */
+  ai_calories?: number | null;
+  /** Applied learned adjustment from the user's past corrections. */
+  personal_adjustment?: { factor: number; basedOn: number; corrections: number } | null;
+  /** The user said the estimate looks right. */
+  confirmed?: boolean;
   assumptions?: string[];
   uncertainties?: string[];
   questions?: string[];

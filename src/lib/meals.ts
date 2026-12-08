@@ -7,6 +7,7 @@ import { pickReferenceMatch, searchUsda } from "./food-db";
 import { deriveEntrySource, fromPer100g } from "./nutrition/calc";
 import type { AiMeta, FoodEntry, Ingredient, LogMethod, MealType, Nutrients } from "./nutrition/types";
 import type { MealAnalysis } from "./ai/schemas";
+import type { PastMeal } from "./nutrition/learning";
 import type { IngredientInput } from "./validation";
 
 export const ENTRY_SELECT = "*, food_entry_ingredients(*), food_entry_photos(id, storage_path, deleted_at)";
@@ -253,3 +254,33 @@ export async function saveSuggestedPreferences(supabase: SupabaseClient, userId:
   const rows = clean.filter((s) => !have.has(s.toLowerCase())).map((value) => ({ user_id: userId, category: "other", value, status: "suggested" }));
   if (rows.length) await supabase.from("user_food_preferences").insert(rows);
 }
+
+/**
+ * Past AI-estimated meals with their raw AI calories and final calories (both
+ * for the whole meal, before the portion-eaten multiplier) — the history the
+ * personal-accuracy learning works from. Last 180 days, newest first.
+ */
+export async function aiEstimateHistory(supabase: SupabaseClient): Promise<PastMeal[]> {
+  const since = new Date(Date.now() - 180 * 86_400_000).toISOString().slice(0, 10);
+  const { data: entries } = await supabase
+    .from("food_entries")
+    .select("id, name, serving_multiplier, ai_meta")
+    .is("deleted_at", null)
+    .gte("local_date", since)
+    .not("ai_meta->ai_calories", "is", null)
+    .order("logged_at", { ascending: false })
+    .limit(300);
+  if (!entries?.length) return [];
+  const { data: totals } = await supabase.from("food_entry_totals").select("entry_id, calories").in("entry_id", entries.map((e) => e.id));
+  const cal = new Map((totals ?? []).map((t) => [t.entry_id as string, Number(t.calories)]));
+  const out: PastMeal[] = [];
+  for (const e of entries) {
+    const ai = Number((e.ai_meta as AiMeta | null)?.ai_calories);
+    const total = cal.get(e.id);
+    const mult = Number(e.serving_multiplier) || 1;
+    if (!(ai > 0) || total === undefined || !Number.isFinite(total)) continue;
+    out.push({ name: e.name, aiCalories: ai, finalCalories: total / mult });
+  }
+  return out;
+}
+

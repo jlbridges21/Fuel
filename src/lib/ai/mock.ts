@@ -94,6 +94,8 @@ export function mockGenerate(feature: AiFeature, turns: ChatTurn[]): ProviderRes
       text: JSON.stringify({
         contains_food: true,
         confidence: "medium",
+        confidence_score: 8,
+        confidence_reason: "",
         portion_note: "",
         brand: "",
         assumptions: [],
@@ -160,7 +162,9 @@ export function mockGenerate(feature: AiFeature, turns: ChatTurn[]): ProviderRes
       contains_food: !isEmpty,
       meal_name: isEmpty ? "" : "Grilled Chicken & Rice",
       description: isEmpty ? "" : "Grilled chicken breast with white rice, broccoli and a Dr Pepper",
-      confidence: "medium",
+      confidence: /mush|unclear/i.test(last) ? "low" : "medium",
+      confidence_score: /mush|unclear/i.test(last) ? 3 : 7,
+      confidence_reason: /mush|unclear/i.test(last) ? "Can't tell if it's rice or pasta" : "",
       portion_note: "Typical dinner plate",
       brand: "",
       ingredients: isEmpty

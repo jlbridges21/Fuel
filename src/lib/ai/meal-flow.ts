@@ -1,7 +1,9 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { HttpError, type Profile } from "../api";
-import { aiToIngredients, attachPhotos, enrichWithReference, foodMemoryContext, getEntry, resolveLogTime, saveNewEntry, saveSuggestedPreferences } from "../meals";
+import { aiEstimateHistory, aiToIngredients, attachPhotos, enrichWithReference, foodMemoryContext, getEntry, resolveLogTime, saveNewEntry, saveSuggestedPreferences } from "../meals";
+import { finalConfidence, personalAdjustment, similarCount } from "../nutrition/learning";
+import { scaleIngredients } from "../nutrition/corrections";
 import type { FoodEntry, LogMethod, MealType } from "../nutrition/types";
 import { MEAL_SYSTEM } from "./prompts";
 import type { ImageInput } from "./providers";
@@ -84,16 +86,31 @@ export async function analyzeAndLog(args: {
     };
   }
 
-  const ingredients = await enrichWithReference(aiToIngredients(data));
+  let ingredients = await enrichWithReference(aiToIngredients(data));
+  const name = data.meal_name || "Meal";
+
+  // Personal accuracy: start from this user's corrected numbers for similar meals.
+  const rawCalories = ingredients.reduce((sum, i) => sum + (i.calories ?? 0), 0);
+  const history = await aiEstimateHistory(supabase).catch(() => []);
+  const adjustment = profile.preferences?.learnFromCorrections === false || rawCalories <= 0 ? null : personalAdjustment(name, history);
+  if (adjustment) ingredients = scaleIngredients(ingredients, adjustment.factor);
+  const score = finalConfidence(data.confidence_score, similarCount(name, history), Boolean(adjustment));
+
   const time = resolveLogTime(profile, ctx.local_date, ctx.time, ctx.meal_type);
   const res = await saveNewEntry(supabase, {
     client_request_id: ctx.client_request_id,
-    name: data.meal_name || "Meal",
+    name,
     description: data.description || args.description || null,
     time,
     method: args.method,
-    confidence: data.confidence,
-    ai_meta: metaFrom(data),
+    confidence: confidenceLabel(score),
+    ai_meta: {
+      ...metaFrom(data),
+      confidence_score: score,
+      confidence_reason: data.confidence_reason,
+      ai_calories: rawCalories > 0 ? Math.round(rawCalories) : null,
+      personal_adjustment: adjustment,
+    },
     ingredients,
   });
   if (args.photoPaths?.length && !res.duplicate) await attachPhotos(supabase, profile.id, res.id, args.photoPaths, args.photoSizes);
@@ -102,6 +119,8 @@ export async function analyzeAndLog(args: {
   }
   return { status: "logged", entry: await getEntry(supabase, res.id), duplicate: res.duplicate };
 }
+
+export const confidenceLabel = (score: number) => (score >= 8 ? "high" : score >= 5 ? "medium" : "low");
 
 export function metaFrom(d: MealAnalysis) {
   return {

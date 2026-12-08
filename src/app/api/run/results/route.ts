@@ -1,12 +1,12 @@
 import { z } from "zod";
-import { check, handler, isoDate, ok, parseJson, parseQuery, requireUser } from "@/lib/api";
+import { check, handler, isoDate, ok, parseJson, parseQuery, requireRunUser } from "@/lib/api";
 import { addDaysIso, todayIn } from "@/lib/dates";
 import { resultInput, saveResult } from "@/lib/run/results";
 import { evaluatePlan, syncNutrition, currentPlan } from "@/lib/run/server";
 
 /** Recent results with feedback (bounded range). */
 export const GET = handler(async (req: Request) => {
-  const { profile, supabase } = await requireUser();
+  const { profile, supabase } = await requireRunUser();
   const q = parseQuery(req.url, z.object({ from: isoDate.optional(), to: isoDate.optional() }));
   const today = todayIn(profile.timezone);
   const from = q.from ?? addDaysIso(today, -30);
@@ -16,7 +16,7 @@ export const GET = handler(async (req: Request) => {
 
 /** Log a completed (planned or unplanned) workout; then evaluate the plan. */
 export const POST = handler(async (req: Request) => {
-  const { profile, supabase } = await requireUser();
+  const { profile, supabase } = await requireRunUser();
   const b = await parseJson(req, resultInput, 300_000);
   const saved = await saveResult(supabase, profile, b);
   if (saved.duplicate) return ok({ ...saved, adjustments: { applied: 0, proposed: 0 } });

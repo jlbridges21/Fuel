@@ -2,7 +2,7 @@ import { z } from "zod";
 import { RUN_ADJUST_SYSTEM } from "@/lib/ai/prompts";
 import { AiUnavailableError, loadSettings, runStructured } from "@/lib/ai/run";
 import { runAdjustSchema } from "@/lib/ai/schemas";
-import { check, handler, HttpError, isoDate, ok, parseJson, requireUser } from "@/lib/api";
+import { check, handler, HttpError, isoDate, ok, parseJson, requireRunUser } from "@/lib/api";
 import { addDaysIso, todayIn } from "@/lib/dates";
 import { ADAPT_VERSION, notFeelingChanges, pauseChanges, vacationChanges, type Change } from "@/lib/run/adapt";
 import { applyChanges, checkRunAiQuota, currentPlan, evaluatePlan, getRunner, loadWorkouts, syncNutrition } from "@/lib/run/server";
@@ -32,7 +32,7 @@ function summarize(changes: Change[]) {
  * Every option previews its effect first; applying records an undoable adjustment.
  */
 export const POST = handler(async (req: Request) => {
-  const { profile, supabase } = await requireUser();
+  const { profile, supabase } = await requireRunUser();
   const b = await parseJson(req, schema);
   const today = todayIn(profile.timezone);
 

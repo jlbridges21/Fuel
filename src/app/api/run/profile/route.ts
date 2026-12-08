@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { check, handler, ok, parseJson, requireUser } from "@/lib/api";
+import { check, handler, ok, parseJson, requireRunUser } from "@/lib/api";
 import { bodyWeightForEstimates } from "@/lib/activity/server";
 import { todayIn } from "@/lib/dates";
 import { ABILITY_INFO } from "@/lib/run/catalog";
@@ -9,7 +9,7 @@ import { ageOf, currentPlan, getRunner } from "@/lib/run/server";
 
 /** Runner profile, derived paces/zones and an activity-based pre-fill for onboarding. */
 export const GET = handler(async () => {
-  const { profile, supabase } = await requireUser();
+  const { profile, supabase } = await requireRunUser();
   const today = todayIn(profile.timezone);
   const [runner, health, plan, bw, recent, fitnessHistory] = await Promise.all([
     getRunner(supabase),
@@ -52,7 +52,7 @@ const putSchema = z.object({
  * silently rebuild it — the response says when a rebuild is worth offering.
  */
 export const PUT = handler(async (req: Request) => {
-  const { profile, supabase } = await requireUser();
+  const { profile, supabase } = await requireRunUser();
   const b = await parseJson(req, putSchema, 100_000);
   const cur = await getRunner(supabase);
   if (b.reset) {

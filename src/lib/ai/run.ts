@@ -9,6 +9,7 @@ import { computeCost, estimateCost, priceFor, type PriceRow } from "./pricing";
 import { AiProviderError, generate, transcribe, type ChatTurn, type ImageInput, type ProviderUsage } from "./providers";
 import { mergeSettings, type AiFeature, type AppSettings } from "./settings";
 import { toProviderJsonSchema } from "./schemas";
+import { trimTruncatedReply } from "./text";
 
 export class AiUnavailableError extends Error {
   constructor(
@@ -215,16 +216,22 @@ export async function runStructured<T extends z.ZodType>(args: RunArgs & { schem
   throw lastError ?? new AiUnavailableError("invalid_output", "The AI returned an unexpected result.");
 }
 
-/** Free-form text generation (coach, summaries). */
-export async function runText(args: RunArgs): Promise<{ text: string; requestId: string }> {
+/**
+ * Free-form text generation (coach, summaries). `minOutputTokens` raises the
+ * stored output limit for replies that may legitimately be long (meal plans).
+ * A reply that still hits the limit is trimmed to a complete sentence.
+ */
+export async function runText(args: RunArgs & { minOutputTokens?: number }): Promise<{ text: string; requestId: string; truncated: boolean }> {
   const settings = await loadSettings();
-  const ref = settings.models[args.feature];
+  const stored = settings.models[args.feature];
+  const ref = { ...stored, maxOutputTokens: Math.max(stored.maxOutputTokens, args.minOutputTokens ?? 0) };
   const promptChars = args.system.length + args.turns.reduce((s, t) => s + t.content.length, 0);
   const res = await reserve(args.feature, args.userId, settings, { promptChars, images: 0 });
   try {
     const out = serverEnv.mockAi ? mockGenerate(args.feature, args.turns) : await generate({ ref, system: args.system, turns: args.turns });
     await finalize(res, "success", out.usage);
-    return { text: out.text.trim(), requestId: res.requestId };
+    const truncated = Boolean(out.truncated);
+    return { text: truncated ? trimTruncatedReply(out.text) : out.text.trim(), requestId: res.requestId, truncated };
   } catch (e) {
     const pe = e instanceof AiProviderError ? e : new AiProviderError("unknown", "Unexpected AI error");
     await finalize(res, "error", (e as { usage?: ProviderUsage }).usage ?? null, { errorCategory: pe.category });

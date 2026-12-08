@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { check, handler, HttpError, ok, parseJson, requireUser, uuid } from "@/lib/api";
+import { check, handler, HttpError, ok, parseJson, requireRunUser, uuid } from "@/lib/api";
 import { todayIn } from "@/lib/dates";
 import { feedbackInput, splitInput } from "@/lib/run/results";
 import { currentPlan, evaluatePlan, syncNutrition } from "@/lib/run/server";
@@ -25,7 +25,7 @@ const patchSchema = z.object({
 /** Add/update feedback or correct a result (manual corrections are kept). */
 export const PATCH = handler(async (req: Request, ctx: Ctx) => {
   const id = await idOf(ctx);
-  const { profile, supabase } = await requireUser();
+  const { profile, supabase } = await requireRunUser();
   const b = await parseJson(req, patchSchema, 200_000);
   const cur = check(await supabase.from("workout_results").select("*").eq("id", id).maybeSingle());
   if (!cur) throw new HttpError(404, "not_found", "Result not found.");
@@ -59,7 +59,7 @@ export const PATCH = handler(async (req: Request, ctx: Ctx) => {
  */
 export const DELETE = handler(async (_req: Request, ctx: Ctx) => {
   const id = await idOf(ctx);
-  const { profile, supabase } = await requireUser();
+  const { profile, supabase } = await requireRunUser();
   const cur = check(await supabase.from("workout_results").select("id, workout_id, activity_id, local_date").eq("id", id).maybeSingle());
   if (!cur) throw new HttpError(404, "not_found", "Result not found.");
   check(await supabase.from("workout_results").delete().eq("id", id));

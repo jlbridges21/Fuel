@@ -1,7 +1,8 @@
 "use client";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Flame, RefreshCw, Sparkles, TrendingDown, TrendingUp } from "lucide-react";
+import { ChevronRight, Flame, RefreshCw, Sparkles, Target, TrendingDown, TrendingUp } from "lucide-react";
 import dynamic from "next/dynamic";
+import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
 import { toast } from "sonner";
@@ -70,6 +71,11 @@ function ProgressInner() {
       />
       <div className="space-y-4 px-4">
         <Segmented size="sm" value={tab} onChange={setTab} options={[{ value: "nutrition", label: "Nutrition" }, { value: "weight", label: "Weight" }, { value: "activity", label: "Activity" }, { value: "score", label: "Score" }]} />
+        <Link href="/profile/goals" className="flex items-center justify-end gap-1 text-sm font-semibold text-primary">
+          <Target className="h-4 w-4" />
+          {tab === "nutrition" ? "Edit calorie & macro goals" : tab === "weight" ? "Change goal weight" : tab === "activity" ? "Edit activity goals" : "Goals & targets"}
+          <ChevronRight className="h-4 w-4" />
+        </Link>
 
         {tab === "nutrition" && (
           <>

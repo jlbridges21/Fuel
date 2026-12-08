@@ -3,7 +3,7 @@ import { z } from "zod";
 import { RUN_PLAN_SYSTEM } from "@/lib/ai/prompts";
 import { AiUnavailableError, loadSettings, runStructured } from "@/lib/ai/run";
 import { runTextSchema } from "@/lib/ai/schemas";
-import { check, handler, HttpError, isoDate, ok, parseJson, parseQuery, requireUser } from "@/lib/api";
+import { check, handler, HttpError, isoDate, ok, parseJson, parseQuery, requireRunUser } from "@/lib/api";
 import { addDaysIso, todayIn, weekStartOf } from "@/lib/dates";
 import { ADAPT_VERSION, pauseChanges, resumeChanges } from "@/lib/run/adapt";
 import { recentRunningFromFuel } from "@/lib/run/context";
@@ -16,7 +16,7 @@ export const maxDuration = 30;
 
 /** Plan overview: all weeks (light) + workouts within a bounded date window. */
 export const GET = handler(async (req: Request) => {
-  const { profile, supabase } = await requireUser();
+  const { profile, supabase } = await requireRunUser();
   const q = parseQuery(req.url, z.object({ from: isoDate.optional(), to: isoDate.optional(), plan: z.string().uuid().optional() }));
   const today = todayIn(profile.timezone);
   const plan = q.plan ? check(await supabase.from("training_plans").select("*").eq("id", q.plan).maybeSingle()) : await currentPlan(supabase);
@@ -59,7 +59,7 @@ const postSchema = z.discriminatedUnion("action", [
 ]);
 
 export const POST = handler(async (req: Request) => {
-  const { profile, supabase } = await requireUser();
+  const { profile, supabase } = await requireRunUser();
   const b = await parseJson(req, postSchema);
   const today = todayIn(profile.timezone);
   const plan = await currentPlan(supabase);

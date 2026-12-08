@@ -132,7 +132,7 @@ export function defaultSettings(): AppSettings {
       label: mk("AI_NUTRITION_LABEL_MODEL", cheapVision, 1500),
       text: mk("AI_TEXT_ANALYSIS_MODEL", cheapText, 3000),
       correction: mk("AI_CORRECTION_MODEL", cheapText, 3000),
-      coach: mk("AI_COACH_MODEL", cheapText, 900),
+      coach: mk("AI_COACH_MODEL", cheapText, 2500),
       weekly_summary: mk("AI_WEEKLY_SUMMARY_MODEL", cheapText, 600),
       run_coach: mk("AI_RUN_COACH_MODEL", cheapText, 900),
       run_plan: mk("AI_RUN_PLAN_MODEL", cheapText, 700),

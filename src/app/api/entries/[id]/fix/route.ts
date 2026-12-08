@@ -8,7 +8,7 @@ import { check, handler, HttpError, ok, parseJson, requireUser, uuid } from "@/l
 import { aiToIngredients, enrichWithReference, foodMemoryContext, getEntry, saveSuggestedPreferences, toIngredientRows } from "@/lib/meals";
 import { deriveEntrySource, entryTotals, fmt, fromPer100g } from "@/lib/nutrition/calc";
 import { parseCalorieTarget, parsePortionCorrection, scaleIngredients } from "@/lib/nutrition/corrections";
-import type { Ingredient } from "@/lib/nutrition/types";
+import type { AiMeta, Ingredient } from "@/lib/nutrition/types";
 
 export const maxDuration = 60;
 
@@ -40,6 +40,8 @@ const schema = z.object({
     })
     .nullable()
     .default(null),
+  /** Remove the learned personal adjustment that was applied when this meal was logged. */
+  undo_adjustment: z.boolean().default(false),
 });
 
 const close = (a: number | null, b: number | null) => (a === null && b === null) || (a !== null && b !== null && Math.abs(a - b) < 0.01);
@@ -62,19 +64,19 @@ export const POST = handler(async (req: Request, ctx: { params: Promise<{ id: st
   if (!uuid.safeParse(id).success) throw new HttpError(400, "invalid_id", "Invalid meal id.");
   const { profile, supabase } = await requireUser();
   const body = await parseJson(req, schema);
-  if (body.text.length < 2 && !body.photo_paths.length && !body.product) throw new HttpError(400, "empty", "Tell us what to fix, or attach a photo or barcode.");
+  if (body.text.length < 2 && !body.photo_paths.length && !body.product && !body.undo_adjustment) throw new HttpError(400, "empty", "Tell us what to fix, or attach a photo or barcode.");
   const entry = await getEntry(supabase, id);
   if (entry.version !== body.version) throw new HttpError(409, "conflict", "This meal changed elsewhere. Refresh and try again.");
 
-  const snapshot = { name: entry.name, serving_multiplier: entry.serving_multiplier, ingredients: toIngredientRows(entry.ingredients) };
+  const snapshot = { name: entry.name, serving_multiplier: entry.serving_multiplier, ingredients: toIngredientRows(entry.ingredients), ai_meta: entry.ai_meta };
   const cleanupPhotos = () => (body.photo_paths.length ? supabase.storage.from("meal-photos").remove(body.photo_paths).then(() => undefined, () => undefined) : Promise.resolve());
 
-  const save = async (patch: { serving_multiplier?: number; [k: string]: unknown }, ingredients: Ingredient[] | null, summary: string, ai: boolean) => {
+  const save = async (patch: { serving_multiplier?: number; [k: string]: unknown }, ingredients: Ingredient[] | null, summary: string, ai: boolean, meta: Partial<AiMeta> = {}) => {
     const after = entryTotals({ ingredients: ingredients ?? entry.ingredients, serving_multiplier: patch.serving_multiplier ?? entry.serving_multiplier }).calories;
     const full = withDelta(summary, entryTotals(entry).calories, after);
     check(
       await supabase.rpc("save_food_entry", {
-        p_entry: { id, previous_snapshot: snapshot, ...patch, ai_meta: { ...entry.ai_meta, change_summary: full } },
+        p_entry: { id, previous_snapshot: snapshot, ...patch, ai_meta: { ...entry.ai_meta, ...meta, change_summary: full } },
         p_ingredients: ingredients ? toIngredientRows(ingredients) : null,
         p_expected_version: body.version,
       }),
@@ -88,8 +90,18 @@ export const POST = handler(async (req: Request, ctx: { params: Promise<{ id: st
     if (current === null || current <= 0) throw new HttpError(422, "unknown_calories", "This meal has no calorie total to adjust. Edit an ingredient instead.");
     const factor = target / current;
     const summary = `Adjusted the meal to ${fmt("calories", target)} calories, keeping the same macro balance.`;
-    return save({ source: deriveEntrySource(entry.ingredients) }, scaleIngredients(entry.ingredients, factor), summary, ai);
+    // The user stated the number, so it's as certain as it gets.
+    return save({ source: deriveEntrySource(entry.ingredients) }, scaleIngredients(entry.ingredients, factor), summary, ai, { confidence_score: 10, confidence_reason: null });
   };
+
+  if (body.undo_adjustment) {
+    const adj = entry.ai_meta.personal_adjustment;
+    if (!adj?.factor) throw new HttpError(400, "nothing_to_undo", "This meal wasn't adjusted.");
+    return save({ source: deriveEntrySource(entry.ingredients) }, scaleIngredients(entry.ingredients, 1 / adj.factor), "Removed the adjustment from your past corrections.", false, {
+      personal_adjustment: null,
+      confidence_score: Math.max(1, (entry.ai_meta.confidence_score ?? 6) - 1),
+    });
+  }
 
   if (!body.photo_paths.length && !body.product) {
     const quick = parsePortionCorrection(body.text);
@@ -201,6 +213,7 @@ export const POST = handler(async (req: Request, ctx: { params: Promise<{ id: st
       enriched,
       data.change_summary,
       true,
+      { confidence_score: Math.min(10, Math.max(1, Math.round(data.confidence_score))), confidence_reason: data.confidence_reason, confirmed: false },
     );
   } catch (e) {
     await cleanupPhotos();

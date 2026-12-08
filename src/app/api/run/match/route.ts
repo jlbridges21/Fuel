@@ -1,12 +1,12 @@
 import { z } from "zod";
-import { check, handler, HttpError, ok, parseJson, requireUser } from "@/lib/api";
+import { check, handler, HttpError, ok, parseJson, requireRunUser } from "@/lib/api";
 import { createResultFromActivity, evaluatePlan, getRunner } from "@/lib/run/server";
 
 const schema = z.object({ activity_id: z.string().uuid(), workout_id: z.string().uuid().nullable().optional(), action: z.enum(["link", "unplanned", "ignore"]) });
 
 /** Confirm or reject an uncertain match between an imported activity and a scheduled workout. */
 export const POST = handler(async (req: Request) => {
-  const { profile, supabase } = await requireUser();
+  const { profile, supabase } = await requireRunUser();
   const b = await parseJson(req, schema);
   const a = check(await supabase.from("exercise_entries").select("id, local_date, logged_at, distance_km, duration_min, calories, source, retain_until").eq("id", b.activity_id).maybeSingle()) as { id: string; local_date: string; logged_at: string; distance_km: number | null; duration_min: number | null; calories: number | null; source: string; retain_until: string | null } | null;
   if (!a) throw new HttpError(404, "not_found", "Activity not found.");

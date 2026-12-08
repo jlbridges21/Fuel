@@ -1,4 +1,4 @@
-import { check, handler, HttpError, ok, parseJson, requireUser } from "@/lib/api";
+import { check, handler, HttpError, ok, parseJson, requireRunUser } from "@/lib/api";
 import { addDaysIso, todayIn } from "@/lib/dates";
 import { estimateFitness, predictRace, targetOptions, type Benchmark } from "@/lib/run/performance";
 import { checkFeasibility, generatePlan, PlanError, type RaceInput } from "@/lib/run/plan";
@@ -14,7 +14,7 @@ export const maxDuration = 30;
  * Deterministic — works when AI is unavailable.
  */
 export const POST = handler(async (req: Request) => {
-  const { profile, supabase } = await requireUser();
+  const { profile, supabase } = await requireRunUser();
   const o = await parseJson(req, onboardingSchema, 100_000);
   const today = todayIn(profile.timezone);
   const { data: health } = await supabase.from("user_health_profiles").select("birth_date").maybeSingle();

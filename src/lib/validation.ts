@@ -59,6 +59,8 @@ export const updateEntryInput = z.object({
   notes: z.string().max(2000).nullable().optional(),
   ingredients: z.array(ingredientInput).min(1).max(40).optional(),
   undo: z.boolean().optional(),
+  /** The user says the AI estimate looks right (hides the low-confidence card). */
+  confirm_estimate: z.boolean().optional(),
 });
 
 export const aiLogContext = z.object({

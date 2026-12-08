@@ -1,10 +1,10 @@
 import { z } from "zod";
-import { check, handler, ok, parseQuery, requireUser } from "@/lib/api";
+import { check, handler, ok, parseQuery, requireRunUser } from "@/lib/api";
 import { currentPlan } from "@/lib/run/server";
 
 /** Concise adjustment history for the current (or a given) plan. */
 export const GET = handler(async (req: Request) => {
-  const { supabase } = await requireUser();
+  const { supabase } = await requireRunUser();
   const q = parseQuery(req.url, z.object({ plan: z.string().uuid().optional() }));
   const planId = q.plan ?? (await currentPlan(supabase))?.id;
   if (!planId) return ok({ adjustments: [], versions: [] });

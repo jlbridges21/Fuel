@@ -1,10 +1,10 @@
 import { differenceInCalendarDays, parseISO } from "date-fns";
-import { handler, ok, requireUser } from "@/lib/api";
+import { handler, ok, requireRunUser } from "@/lib/api";
 import { todayIn } from "@/lib/dates";
 
 /** Lightweight cross-app summary for the Fuel dashboard (no evaluation, no AI). */
 export const GET = handler(async () => {
-  const { profile, supabase } = await requireUser();
+  const { profile, supabase } = await requireRunUser();
   const { data: runner } = await supabase.from("runner_profiles").select("onboarding_status").maybeSingle();
   if (runner?.onboarding_status !== "completed") return ok({ active: false });
   const today = todayIn(profile.timezone);

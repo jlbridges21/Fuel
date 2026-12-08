@@ -24,6 +24,8 @@ export interface ProviderUsage {
 export interface ProviderResult {
   text: string;
   usage: ProviderUsage;
+  /** Free text only: the reply stopped at the output limit. */
+  truncated?: boolean;
 }
 
 export class AiProviderError extends Error {
@@ -150,7 +152,7 @@ async function generateAnthropic({ ref, system, turns, images, jsonSchema }: Gen
     if (res.stop_reason === "max_tokens" && jsonSchema) {
       throw Object.assign(new AiProviderError("invalid_request", "AI response was truncated"), { usage, mayHaveBilled: true });
     }
-    return { text, usage };
+    return { text, usage, truncated: res.stop_reason === "max_tokens" };
   } catch (e) {
     if (e instanceof AiProviderError) throw e;
     throw mapAnthropicError(e);
@@ -193,10 +195,10 @@ async function generateOpenAI({ ref, system, turns, images, jsonSchema, schemaNa
       outputTokens: res.usage?.output_tokens ?? 0,
       cachedInputTokens: cached,
     };
-    if (res.status === "incomplete") {
+    if (res.status === "incomplete" && (jsonSchema || !res.output_text)) {
       throw Object.assign(new AiProviderError("invalid_request", "AI response was truncated"), { usage, mayHaveBilled: true });
     }
-    return { text: res.output_text ?? "", usage };
+    return { text: res.output_text ?? "", usage, truncated: res.status === "incomplete" };
   } catch (e) {
     if (e instanceof AiProviderError) throw e;
     throw mapOpenAiError(e);

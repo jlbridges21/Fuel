@@ -1,12 +1,12 @@
 import { z } from "zod";
-import { check, handler, HttpError, parseQuery, requireUser } from "@/lib/api";
+import { check, handler, HttpError, parseQuery, requireRunUser } from "@/lib/api";
 import { serverEnv } from "@/lib/env";
 import { plansIcs, workoutsCsv, type ExportResult, type ExportWorkout } from "@/lib/run/export";
 import { currentPlan, loadWorkouts } from "@/lib/run/server";
 
 /** Download the current plan (CSV with actual results, or a static ICS calendar). */
 export const GET = handler(async (req: Request) => {
-  const { profile, supabase } = await requireUser();
+  const { profile, supabase } = await requireRunUser();
   const q = parseQuery(req.url, z.object({ format: z.enum(["csv", "ics"]), plan: z.string().uuid().optional() }));
   const plan = q.plan ? check(await supabase.from("training_plans").select("*").eq("id", q.plan).maybeSingle()) : await currentPlan(supabase);
   if (!plan) throw new HttpError(404, "no_plan", "No plan to export.");

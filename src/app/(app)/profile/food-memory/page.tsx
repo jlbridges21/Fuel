@@ -78,6 +78,27 @@ export default function FoodMemoryPage() {
           />
         </Card>
 
+        <Card className="flex items-start justify-between gap-3 p-4">
+          <div>
+            <div className="font-semibold">Learn from my corrections</div>
+            <div className="text-xs text-fg-muted">
+              When you correct the same kind of meal in the same direction twice or more, new estimates for it start from your corrected numbers. Each adjusted meal says so and can be undone.
+            </div>
+          </div>
+          <Switch
+            checked={me.data?.profile.preferences?.learnFromCorrections !== false}
+            label="Learn from my corrections"
+            onChange={async (v) => {
+              try {
+                await api("/api/me", { method: "PATCH", json: { preferences: { learnFromCorrections: v } } });
+                qc.invalidateQueries({ queryKey: ["me"] });
+              } catch (e) {
+                toast.error(errorMessage(e));
+              }
+            }}
+          />
+        </Card>
+
         <Section title="Add a note">
           <Card className="space-y-2 p-4">
             <Input placeholder="e.g. “I always use light mayo and light salad dressing”" value={value} onChange={(e) => setValue(e.target.value)} maxLength={300} aria-label="Food memory note" />

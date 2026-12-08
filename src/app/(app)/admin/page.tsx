@@ -1,6 +1,6 @@
 "use client";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { AlertTriangle, CheckCircle2, Mail, ShieldOff, Trash2, UserCheck } from "lucide-react";
+import { AlertTriangle, CheckCircle2, Mail, ShieldCheck, ShieldOff, Trash2, UserCheck } from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Button, Card, cn, EmptyState, Field, Input, PageHeader, Segmented, Select, Skeleton, Switch, Tag } from "@/components/ui/primitives";
@@ -295,6 +295,7 @@ function Users() {
   const [busy, setBusy] = useState(false);
   const [delUser, setDelUser] = useState<{ id: string; email: string } | null>(null);
   const [confirm, setConfirm] = useState("");
+  const [roleUser, setRoleUser] = useState<{ id: string; email: string; makeAdmin: boolean } | null>(null);
   const refresh = () => qc.invalidateQueries({ queryKey: ["admin-users"] });
 
   const invite = async () => {
@@ -315,8 +316,10 @@ function Users() {
     try {
       await api("/api/admin/users", { method: "PATCH", json: { user_id, action } });
       refresh();
+      return true;
     } catch (e) {
       toast.error(errorMessage(e));
+      return false;
     }
   };
 
@@ -339,7 +342,7 @@ function Users() {
         <div className="px-4 py-3 font-bold">Users</div>
         {q.data?.users.map((u) => (
           <div key={u.id} className="flex flex-wrap items-center gap-2 px-4 py-3">
-            <div className="min-w-0 flex-1">
+            <div className="min-w-0 basis-full sm:basis-0 sm:flex-1">
               <div className="font-medium">
                 {u.display_name ?? u.email} {u.role === "super_admin" && <Tag tone="primary">admin</Tag>} {u.status === "disabled" && <Tag tone="warning">disabled</Tag>}
               </div>
@@ -349,6 +352,10 @@ function Users() {
             </div>
             {u.id !== me.data?.profile.id && (
               <div className="flex gap-1">
+                <Button size="sm" variant="secondary" onClick={() => setRoleUser({ id: u.id, email: u.email, makeAdmin: u.role !== "super_admin" })}>
+                  <ShieldCheck className="h-4 w-4" />
+                  {u.role === "super_admin" ? "Remove admin" : "Make admin"}
+                </Button>
                 <Button size="sm" variant="secondary" onClick={() => act(u.id, u.status === "disabled" ? "enable" : "disable")}>
                   {u.status === "disabled" ? <CheckCircle2 className="h-4 w-4" /> : <ShieldOff className="h-4 w-4" />}
                   {u.status === "disabled" ? "Enable" : "Disable"}
@@ -383,6 +390,30 @@ function Users() {
           </div>
         ))}
       </Card>
+
+      <Sheet
+        open={Boolean(roleUser)}
+        onOpenChange={(o) => !o && setRoleUser(null)}
+        title={roleUser?.makeAdmin ? "Make admin?" : "Remove admin?"}
+        description={
+          roleUser?.makeAdmin
+            ? `${roleUser?.email} will be able to see every user, invite and remove people, change AI settings and see admin-only features like Fuel Run.`
+            : `${roleUser?.email} will become a regular user.`
+        }
+      >
+        <Button
+          className="w-full"
+          variant={roleUser?.makeAdmin ? "primary" : "danger"}
+          onClick={async () => {
+            if (await act(roleUser!.id, roleUser!.makeAdmin ? "make_admin" : "make_user")) {
+              toast.success(roleUser!.makeAdmin ? "Admin added" : "Admin removed");
+              setRoleUser(null);
+            }
+          }}
+        >
+          {roleUser?.makeAdmin ? "Make admin" : "Remove admin"}
+        </Button>
+      </Sheet>
 
       <Sheet open={Boolean(delUser)} onOpenChange={(o) => !o && (setDelUser(null), setConfirm(""))} title="Remove user?" description={`Permanently deletes ${delUser?.email} and all of their data.`}>
         <div className="space-y-3">

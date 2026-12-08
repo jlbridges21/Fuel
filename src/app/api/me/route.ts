@@ -3,6 +3,7 @@ import { aiAvailability } from "@/lib/ai/run";
 import { check, handler, ok, parseJson, requireUser } from "@/lib/api";
 import { isValidTimeZone } from "@/lib/dates";
 import { integrations, serverEnv } from "@/lib/env";
+import { runEnabledFor } from "@/lib/run/access";
 
 export const GET = handler(async () => {
   const { profile, supabase } = await requireUser();
@@ -18,6 +19,7 @@ export const GET = handler(async () => {
     goals: check(goals),
     activitySettings: activitySettings.data ?? [],
     ai: ai ?? { features: {}, budgetBlocked: false, maxPhotos: 3, maxRecordingSeconds: 60 },
+    runEnabled: runEnabledFor(profile.role),
     integrations: {
       push: integrations.push,
       vapidPublicKey: serverEnv.vapidPublic ?? null,
@@ -31,6 +33,7 @@ const preferencesSchema = z
     calorieDisplay: z.enum(["remaining", "consumed"]),
     logButtonAction: z.enum(["sheet", "camera"]),
     personalization: z.boolean(),
+    learnFromCorrections: z.boolean(),
     adaptiveRecommendations: z.boolean(),
     installDismissed: z.boolean(),
     lastLogMethod: z.string().max(20),

@@ -1,7 +1,7 @@
 import { addMonths, format, parseISO, subDays } from "date-fns";
 import { z } from "zod";
 import { dedupeImports, type WorkoutForAdjust } from "@/lib/activity/adjust";
-import { handler, HttpError, isoDate, ok, parseQuery, requireUser } from "@/lib/api";
+import { handler, HttpError, isoDate, ok, parseQuery, requireRunUser } from "@/lib/api";
 import { addDaysIso, todayIn } from "@/lib/dates";
 import { adherence, aerobicTrend, easyPaceTrend, intervalAnalysis, trainingLoad, weeklySeries, weightedPace, type ResultRow } from "@/lib/run/analytics";
 import { DISTANCES } from "@/lib/run/catalog";
@@ -16,7 +16,7 @@ const n = (v: unknown) => (v === null || v === undefined ? null : Number(v));
  * activity already in Fuel that isn't linked to a workout, each session once.
  */
 export const GET = handler(async (req: Request) => {
-  const { profile, supabase } = await requireUser();
+  const { profile, supabase } = await requireRunUser();
   const q = parseQuery(req.url, z.object({ range: z.enum(["1w", "1m", "3m", "6m", "1y", "all", "custom"]).default("3m"), from: isoDate.optional(), to: isoDate.optional() }));
   const today = todayIn(profile.timezone);
   const to = q.range === "custom" && q.to ? q.to : today;

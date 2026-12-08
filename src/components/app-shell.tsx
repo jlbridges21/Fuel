@@ -71,8 +71,13 @@ export function AppShell({ children }: { children: ReactNode }) {
     }
     if (launched || pathname !== "/") return;
     const exp = storedExperience() ?? me.data.profile.preferences?.lastExperience;
-    if (exp === "run") router.replace(lastPath("run"));
+    if (exp === "run" && me.data.runEnabled) router.replace(lastPath("run"));
   }, [me.data, pathname, router]);
+
+  // Fuel Run is admin-only for launch: send everyone else back to Fuel.
+  useEffect(() => {
+    if (me.data && !me.data.runEnabled && isRun) router.replace("/");
+  }, [me.data, isRun, router]);
 
   useEffect(() => {
     const onVisible = () => {

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { check, handler, isoDate, ok, parseJson, requireUser } from "@/lib/api";
+import { check, handler, isoDate, ok, parseJson, requireRunUser } from "@/lib/api";
 import { RECORD_DISTANCES } from "@/lib/run/analytics";
 
 const schema = z.discriminatedUnion("action", [
@@ -9,13 +9,13 @@ const schema = z.discriminatedUnion("action", [
 ]);
 
 export const GET = handler(async () => {
-  const { supabase } = await requireUser();
+  const { supabase } = await requireRunUser();
   return ok({ records: check(await supabase.from("personal_records").select("*").order("achieved_on", { ascending: false })), distances: RECORD_DISTANCES });
 });
 
 /** Manual records are labelled as such; automatic ones come only from well-supported data. */
 export const POST = handler(async (req: Request) => {
-  const { profile, supabase } = await requireUser();
+  const { profile, supabase } = await requireRunUser();
   const b = await parseJson(req, schema);
   if (b.action === "add") return ok({ record: check(await supabase.from("personal_records").insert({ user_id: profile.id, record_type: b.record_type, distance_km: b.distance_km, duration_s: b.duration_s, achieved_on: b.achieved_on, source: "manual", race_name: b.race_name ?? null, notes: b.notes ?? null }).select("*").single()) });
   if (b.action === "update") {

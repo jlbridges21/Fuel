@@ -3,6 +3,7 @@ import type { SupabaseClient, User } from "@supabase/supabase-js";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { serverEnv } from "./env";
+import { runEnabledFor } from "./run/access";
 import { createAdminClient, createClient } from "./supabase/server";
 
 export class HttpError extends Error {
@@ -61,6 +62,13 @@ export async function requireUser(): Promise<AuthContext> {
     profile.role = "super_admin";
   }
   return { user, profile, supabase };
+}
+
+/** Authenticate a Fuel Run request; Fuel Run is admin-only until it launches. */
+export async function requireRunUser(): Promise<AuthContext> {
+  const ctx = await requireUser();
+  if (!runEnabledFor(ctx.profile.role)) throw new HttpError(404, "not_found", "Fuel Run isn't available yet.");
+  return ctx;
 }
 
 export async function requireAdmin(): Promise<AuthContext> {

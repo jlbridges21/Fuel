@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { buildCoachContext } from "@/lib/coach";
+import { runEnabledFor } from "@/lib/run/access";
 import { runContextForNutritionCoach } from "@/lib/run/coach";
 import { aiErrorResponse } from "@/lib/ai/errors";
 import { COACH_SYSTEM } from "@/lib/ai/prompts";
@@ -36,7 +37,7 @@ export const POST = handler(async (req: Request) => {
 
   let data = await buildCoachContext(supabase, profile);
   // Planned training from Fuel Run, only when the question is about training/fueling for it.
-  if (/\b(run|runs|running|race|training|workout|long run|marathon|5k|10k)\b/i.test(body.message)) {
+  if (runEnabledFor(profile.role) && /\b(run|runs|running|race|training|workout|long run|marathon|5k|10k)\b/i.test(body.message)) {
     const runCtx = await runContextForNutritionCoach(supabase, profile).catch(() => null);
     if (runCtx) data = JSON.stringify({ ...JSON.parse(data), upcoming_training: runCtx });
   }
@@ -48,7 +49,7 @@ export const POST = handler(async (req: Request) => {
   while (turns.length && turns[0].role !== "user") turns.shift();
 
   try {
-    const { text } = await runText({ feature: "coach", userId: profile.id, system: COACH_SYSTEM, turns });
+    const { text } = await runText({ feature: "coach", userId: profile.id, system: COACH_SYSTEM, turns, minOutputTokens: 2500 });
     const reply = text || "Sorry — I couldn't come up with an answer. Please try rephrasing.";
     check(await supabase.from("coach_messages").insert({ conversation_id: conversationId, user_id: profile.id, role: "assistant", content: reply.slice(0, 20000) }));
     await supabase.from("coach_conversations").update({ updated_at: new Date().toISOString() }).eq("id", conversationId);

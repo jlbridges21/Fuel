@@ -1,9 +1,10 @@
 "use client";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, Check, Info, Save } from "lucide-react";
+import { ArrowLeft, Camera, Check, ChevronRight, Info, Save } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 import { Button, cn, Field, Input, Segmented, Switch, Tag } from "@/components/ui/primitives";
+import { ScreenshotPicker } from "@/components/log/screenshot-picker";
 import { Sheet } from "@/components/ui/sheet";
 import { CALORIE_BASIS_LABEL, type Adjustment } from "@/lib/activity/adjust";
 import { ACTIVITIES, ACTIVITY_FIELDS, ACTIVITY_LABEL, estimateWorkout, type Activity, type Intensity } from "@/lib/activity/exercise";
@@ -13,6 +14,7 @@ import { dayAdjustment, useAdjustment } from "@/lib/client/use-adjustment";
 import { ActivityBonus } from "./activity-ui";
 import { prettyDate, todayIn } from "@/lib/dates";
 import { displayWeightValue, lbToKg, weightUnitLabel } from "@/lib/nutrition/units";
+import type { ExtractedWorkout } from "@/lib/run/screenshot";
 import { isUnusualWeight } from "@/lib/weight";
 import { onOpenSheet, type SheetRequest } from "./sheet-bus";
 
@@ -153,6 +155,9 @@ function WorkoutForm({ initialStatus, initialActivity, onDone }: { initialStatus
   const [templateName, setTemplateName] = useState("");
   const [templateId, setTemplateId] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  // Screenshot import (Runna, Garmin, Strava, Apple Fitness, treadmill…)
+  const [shotMode, setShotMode] = useState(false);
+  const [shot, setShot] = useState<ExtractedWorkout | null>(null);
 
   const weightKg = day.data?.weights[0]?.weight_kg ?? (me.data?.health?.starting_weight_kg ? Number(me.data.health.starting_weight_kg) : null);
   const weightFromOnboarding = !day.data?.weights.length && weightKg !== null;
@@ -172,6 +177,24 @@ function WorkoutForm({ initialStatus, initialActivity, onDone }: { initialStatus
   }, [me.data, day.data, date, kcal, status, override, activity, durMin]);
   const current = useAdjustment(me.data, day.data, date);
 
+  const applyShot = (x: ExtractedWorkout) => {
+    const a: Activity = x.treadmill ? "running" : (["running", "walking", "hiking", "cycling"] as const).find((k) => k === x.activity_type) ?? "other";
+    setActivity(a);
+    setStatus("completed");
+    setTemplateId(null);
+    if (x.distance_km) setDistance(String(Math.round((units === "imperial" ? x.distance_km / 1.609344 : x.distance_km) * 100) / 100));
+    const secs = x.moving_s ?? x.elapsed_s;
+    if (secs) setDuration(String(Math.round((secs / 60) * 10) / 10));
+    if (x.calories) {
+      setOverride(true);
+      setCalories(String(Math.round(x.calories)));
+    }
+    setShot(x);
+    setShotMode(false);
+    toast.success("Workout read — check the details, then save.");
+  };
+  const logDate = shot?.date ?? date;
+
   const save = async () => {
     if (!activity || !date) return;
     if (!est && !(override && calories)) return toast.error(weightKg ? "Add a duration or distance." : "Log your weight first, or enter calories burned.");
@@ -186,7 +209,7 @@ function WorkoutForm({ initialStatus, initialActivity, onDone }: { initialStatus
           distance_km: distKm,
           intensity: ACTIVITY_FIELDS[activity].intensity ? intensity : null,
           calories: override && calories !== "" ? Number(calories) : null,
-          local_date: date,
+          local_date: logDate,
           template_id: templateId,
         },
       });
@@ -205,9 +228,32 @@ function WorkoutForm({ initialStatus, initialActivity, onDone }: { initialStatus
     setBusy(false);
   };
 
+  if (shotMode) {
+    return (
+      <div className="space-y-4">
+        <button onClick={() => setShotMode(false)} className="flex items-center gap-1 text-sm font-semibold text-primary">
+          <ArrowLeft className="h-4 w-4" /> Back
+        </button>
+        <ScreenshotPicker endpoint="/api/exercise/screenshot" onExtracted={applyShot} maxPhotos={me.data?.ai.maxPhotos ?? 3} available={me.data?.ai.features.run_screenshot !== false} />
+      </div>
+    );
+  }
+
   if (!activity) {
     return (
       <div className="space-y-4">
+        {(initialStatus ?? "completed") === "completed" && (
+          <button onClick={() => setShotMode(true)} className="flex w-full items-center gap-3 rounded-2xl border border-line bg-card p-3 text-left transition active:scale-[0.99]">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+              <Camera className="h-5 w-5" />
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block font-semibold">Upload screenshot</span>
+              <span className="block text-sm text-fg-muted">From Runna, Garmin, Strava, Apple Fitness or a treadmill</span>
+            </span>
+            <ChevronRight className="h-4 w-4 text-fg-subtle" />
+          </button>
+        )}
         <p className="text-sm font-medium text-fg-muted">What are you doing{date && tz && date === todayIn(tz) ? " today" : ""}?</p>
         <div className="grid grid-cols-3 gap-2">
           {ACTIVITIES.map((a) => (
@@ -248,7 +294,20 @@ function WorkoutForm({ initialStatus, initialActivity, onDone }: { initialStatus
   const f = ACTIVITY_FIELDS[activity];
   return (
     <div className="space-y-4">
-      <button onClick={() => setActivity(null)} className="flex items-center gap-1 text-sm font-semibold text-primary">
+      {shot && (
+        <div className="space-y-1 rounded-2xl bg-muted p-3 text-sm">
+          <div className="font-semibold">
+            From your screenshot{shot.source_app ? ` (${shot.source_app})` : ""} · {logDate ? prettyDate(logDate) : ""}
+          </div>
+          {shot.warnings.map((w) => (
+            <div key={w} className="text-warning">
+              {w}
+            </div>
+          ))}
+          <div className="text-fg-muted">Check the values below before saving.</div>
+        </div>
+      )}
+      <button onClick={() => (setActivity(null), setShot(null))} className="flex items-center gap-1 text-sm font-semibold text-primary">
         <ArrowLeft className="h-4 w-4" /> {ACTIVITY_EMOJI[activity]} {ACTIVITY_LABEL[activity]}
       </button>
       <Segmented size="sm" value={status} onChange={setStatus} options={[{ value: "planned", label: "Planned" }, { value: "completed", label: "Completed" }]} />
