@@ -37,7 +37,7 @@ export const GET = handler(async (req: Request) => {
 
   const [resultsRes, entriesRes, plan, runner, recordsRes, racesRes] = await Promise.all([
     supabase.from("workout_results").select("id, workout_id, activity_id, local_date, activity_type, completion, distance_km, moving_s, elapsed_s, avg_hr, max_hr, source, provenance, workout_feedback(rpe, difficulty), scheduled_workouts(type, planned_distance_km)").gte("local_date", loadFrom).lte("local_date", to).order("local_date").limit(5000),
-    supabase.from("exercise_entries").select("id, activity, status, source, excluded, matched_entry_id, local_date, logged_at, distance_km, duration_min, external_id, source_meta").eq("activity", "running").eq("status", "completed").eq("excluded", false).gte("local_date", loadFrom).lte("local_date", to).limit(5000),
+    supabase.from("exercise_entries").select("id, activity, status, source, excluded, matched_entry_id, local_date, logged_at, distance_km, duration_min, external_id, source_meta").eq("activity", "running").eq("status", "completed").eq("excluded", false).neq("source", "strava").gte("local_date", loadFrom).lte("local_date", to).limit(5000),
     currentPlan(supabase),
     getRunner(supabase),
     supabase.from("personal_records").select("*").order("achieved_on", { ascending: false }),

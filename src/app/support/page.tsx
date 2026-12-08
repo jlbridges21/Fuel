@@ -1,0 +1,82 @@
+import type { Metadata } from "next";
+import Image from "next/image";
+import Link from "next/link";
+
+export const metadata: Metadata = { title: "Support" };
+
+/**
+ * Public support page (no sign-in needed). Strava's API Policy (§2.4, §9.3)
+ * requires support contact details for athletes who connect; this is the
+ * Support URL given to Strava.
+ */
+export default function SupportPage() {
+  const support = process.env.NEXT_PUBLIC_SUPPORT_EMAIL;
+  return (
+    <div className="pt-safe pb-safe min-h-dvh bg-bg px-5">
+      <article className="mx-auto max-w-2xl space-y-6 py-10 text-[15px] leading-relaxed">
+        <header className="space-y-3">
+          <Link href="/" className="inline-flex items-center gap-2 font-extrabold">
+            <Image src="/icons/flame-mark.png" alt="" width={28} height={28} /> Fuel
+          </Link>
+          <h1 className="text-3xl font-extrabold tracking-tight">Support</h1>
+          <p>Fuel is a nutrition and calorie tracking app. We&apos;re happy to help with your account, logging, goals or connected services.</p>
+        </header>
+
+        <Section title="Contact us">
+          {support ? (
+            <p>
+              Email{" "}
+              <a href={`mailto:${support}`} className="font-semibold text-primary underline">
+                {support}
+              </a>
+              .
+            </p>
+          ) : (
+            <p>Contact the Fuel team through the person who invited you to Fuel.</p>
+          )}
+        </Section>
+
+        <Section title="Strava">
+          <ul className="list-disc space-y-1 pl-5">
+            <li>
+              <b>Connect:</b> in Fuel, open Profile → Integrations &amp; activity → Strava and tap Connect with Strava. You approve access on Strava&apos;s own page.
+            </li>
+            <li>
+              <b>Sync:</b> new workouts arrive automatically. You can also tap Sync now on the same page.
+            </li>
+            <li>
+              <b>Disconnect:</b> tap Disconnect Strava on that page, or revoke Fuel in your Strava settings. Fuel then deletes all of your Strava data right away.
+            </li>
+            <li>
+              <b>How long data is kept:</b> Strava workouts are kept in Fuel for at most 7 days, then deleted automatically. They are shown only to you and are never sent to AI features or
+              anyone else.
+            </li>
+          </ul>
+        </Section>
+
+        <Section title="Your data">
+          <ul className="list-disc space-y-1 pl-5">
+            <li>Download your data in Profile → Privacy.</li>
+            <li>Delete your account, and everything in it, in Profile → Account.</li>
+            <li>
+              Read the{" "}
+              <Link href="/privacy" className="font-semibold text-primary underline">
+                privacy policy
+              </Link>
+              .
+            </li>
+          </ul>
+        </Section>
+      </article>
+    </div>
+  );
+}
+
+function Section({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <section className="space-y-2">
+      <h2 className="text-lg font-bold">{title}</h2>
+      {children}
+    </section>
+  );
+}

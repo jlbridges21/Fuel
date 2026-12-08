@@ -6,7 +6,7 @@
  * Missing data is "not assessed" (excluded, weights renormalized), never zero.
  */
 
-import { bandedCalorieRatio } from "./nutrition/achievement";
+import { bandedCalorieRatio, bandFor } from "./nutrition/achievement";
 
 export const SCORE_VERSION = "hs-2";
 
@@ -47,6 +47,8 @@ export interface DayInput {
   workoutsPlanned: number;
   workoutsCompleted: number;
   weight: WeightAssessment;
+  /** The day's Strava activity bonus has expired; over-target calories can't be judged. */
+  activityExpired?: boolean;
 }
 
 export interface WeightAssessment {
@@ -120,7 +122,9 @@ export function scoreDay(d: DayInput): DayScore {
   // Calories
   const cal = d.totals.calories ?? 0;
   const calRatio = t.calories > 0 ? cal / t.calories : 0;
-  if (inProgress && calRatio <= 1.05) comps.push(pending("calories", `${Math.round(cal).toLocaleString("en-US")} of ${Math.round(t.calories).toLocaleString("en-US")} kcal so far.`));
+  const expiredOver = Boolean(d.activityExpired) && calRatio > bandFor(d.goal).high;
+  if (expiredOver) comps.push(na("calories", "This day's Strava activity is no longer stored, so calories aren't scored."));
+  else if (inProgress && calRatio <= 1.05) comps.push(pending("calories", `${Math.round(cal).toLocaleString("en-US")} of ${Math.round(t.calories).toLocaleString("en-US")} kcal so far.`));
   else comps.push(ok("calories", closeness(d.goal !== undefined ? bandedCalorieRatio(calRatio, d.goal) : calRatio), calRatio > 1.05 ? `About ${Math.round((calRatio - 1) * 100)}% above your target.` : calRatio < 0.95 ? `About ${Math.round((1 - calRatio) * 100)}% below your target.` : "Close to your calorie target."));
 
   // Protein
@@ -133,7 +137,8 @@ export function scoreDay(d: DayInput): DayScore {
   }
 
   // Carbs & fat (wider tolerance — normal day-to-day variation)
-  if (!t.carbs_g || !t.fat_g) comps.push(na("macros", "No carb/fat targets."));
+  if (expiredOver) comps.push(na("macros", "This day's Strava activity is no longer stored, so carbs and fat aren't scored."));
+  else if (!t.carbs_g || !t.fat_g) comps.push(na("macros", "No carb/fat targets."));
   else {
     const rc = (d.totals.carbs_g ?? 0) / t.carbs_g;
     const rf = (d.totals.fat_g ?? 0) / t.fat_g;

@@ -77,7 +77,7 @@ await db.query(`
   insert into public.approved_emails (email, grant_role) values
     ('alice@fuel.test','user'), ('bob@fuel.test','user'),
     ('carol@fuel.test','user'), ('dave@fuel.test','user'), ('erin@fuel.test','user'),
-    ('frank@fuel.test','user'), ('gina@fuel.test','user'), ('dad@fuel.test','user'), ('henry@fuel.test','user'),
+    ('frank@fuel.test','user'), ('gina@fuel.test','user'), ('dad@fuel.test','user'), ('henry@fuel.test','user'), ('ivy@fuel.test','user'),
     -- Fuel Run is admin-only for launch, so its test accounts are admins.
     ('runner@fuel.test','super_admin'), ('runner2@fuel.test','super_admin')
   on conflict do nothing;

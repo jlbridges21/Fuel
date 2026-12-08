@@ -15,7 +15,7 @@ const n = (v: unknown) => (v === null || v === undefined ? null : Number(v));
  */
 export async function recentRunningFromFuel(supabase: SupabaseClient, today: string) {
   const from = addDaysIso(today, -42);
-  const { data } = await supabase.from("exercise_entries").select("id, activity, status, source, excluded, matched_entry_id, local_date, logged_at, distance_km, duration_min, external_id, source_meta").eq("activity", "running").eq("status", "completed").eq("excluded", false).gte("local_date", from).lte("local_date", today);
+  const { data } = await supabase.from("exercise_entries").select("id, activity, status, source, excluded, matched_entry_id, local_date, logged_at, distance_km, duration_min, external_id, source_meta").eq("activity", "running").eq("status", "completed").eq("excluded", false).neq("source", "strava").gte("local_date", from).lte("local_date", today);
   const rows = (data ?? []).map((r) => ({ ...r, distance_km: n(r.distance_km), duration_min: n(r.duration_min), calories: null })) as Array<WorkoutForAdjust & { local_date: string; distance_km: number | null }>;
   const imports = dedupeImports(rows.filter((r) => r.source !== "manual"));
   const importIds = new Set(rows.filter((r) => r.source !== "manual").map((r) => r.id));

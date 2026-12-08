@@ -49,7 +49,7 @@ export function ScreenshotPicker({ endpoint, onExtracted, maxPhotos, available }
   if (!available) return <Card className="p-4 text-sm text-fg-muted">Screenshot analysis is unavailable right now (AI paused or not configured). You can still enter your workout manually.</Card>;
   return (
     <div className="space-y-3">
-      <p className="text-sm text-fg-muted">Add up to {maxPhotos} screenshots of the same workout (Garmin Connect, Strava, Apple Fitness, treadmill…). Images are analysed and then discarded — they aren&apos;t stored.</p>
+      <p className="text-sm text-fg-muted">Add up to {maxPhotos} screenshots of the same workout (Runna, Garmin Connect, Apple Fitness, treadmill…). Images are analysed and then discarded — they aren&apos;t stored.</p>
       <div className="grid grid-cols-3 gap-2">
         {files.map((f, i) => (
           <div key={f.url} className="relative aspect-[9/16] overflow-hidden rounded-2xl border border-line bg-muted">

@@ -86,6 +86,14 @@ export default function SignupPage() {
           </Link>
         </p>
       </form>
+      <p className="mt-4 flex justify-center gap-4 text-center text-xs text-fg-subtle">
+        <Link href="/privacy" className="underline">
+          Privacy policy
+        </Link>
+        <Link href="/support" className="underline">
+          Support
+        </Link>
+      </p>
     </Card>
   );
 }

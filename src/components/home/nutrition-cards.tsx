@@ -15,8 +15,10 @@ export function CalorieCard({ totals, target, adjustment, mode, onToggle }: { to
   const goal = target !== null ? target + bonus : null;
   const remaining = goal !== null ? goal - consumed : null;
   const over = remaining !== null && remaining < 0;
+  // Strava's 7-day limit: this day's activity bonus is gone, so "over" can't be judged.
+  const expired = Boolean(adjustment?.expired);
   const big = mode === "remaining" && remaining !== null ? Math.abs(remaining) : consumed;
-  const label = mode === "remaining" && remaining !== null ? (over ? "Calories over target" : "Calories remaining") : "Calories eaten";
+  const label = mode === "remaining" && remaining !== null ? (over ? (expired ? "Over base goal · activity bonus expired" : "Calories over target") : "Calories remaining") : "Calories eaten";
 
   return (
     <Card
@@ -40,7 +42,7 @@ export function CalorieCard({ totals, target, adjustment, mode, onToggle }: { to
         <div className="text-[44px] font-extrabold leading-none tracking-tight tabular" data-testid="calories-big">
           {Math.round(big).toLocaleString()}
         </div>
-        <div className={cn("mt-1 text-[15px] font-medium", over && mode === "remaining" ? "text-warning" : "text-fg-muted")}>{label}</div>
+        <div className={cn("mt-1 text-[15px] font-medium", over && !expired && mode === "remaining" ? "text-warning" : "text-fg-muted")}>{label}</div>
         <div className="mt-2 text-[13px] text-fg-subtle tabular">
           {Math.round(consumed).toLocaleString()} {goal !== null ? `of ${Math.round(goal).toLocaleString()}` : ""} cal eaten
         </div>
@@ -67,13 +69,27 @@ export function CalorieCard({ totals, target, adjustment, mode, onToggle }: { to
             <ChevronRight className="h-4 w-4 opacity-70" />
           </button>
         )}
+        {expired && adjustment && (
+          <button
+            onClick={(e) => {
+              e.stopPropagation();
+              openSheet({ kind: "adjustment" });
+            }}
+            data-testid="activity-expired"
+            aria-label="Activity bonus expired. Tap for details."
+            className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-muted px-3 py-1.5 text-[13px] font-semibold text-fg-muted"
+          >
+            <ActivityIcon className="h-4 w-4" /> Activity bonus expired
+            <ChevronRight className="h-4 w-4 opacity-70" />
+          </button>
+        )}
         {totals.incomplete.includes("calories") && (
           <div className="mt-1 flex items-center gap-1 text-[11px] text-fg-subtle">
             <Info className="h-3 w-3" /> Some items have unknown calories
           </div>
         )}
       </div>
-      <ProgressRing value={goal ? consumed / goal : 0} size={112} stroke={11} color={over ? "var(--warning)" : "var(--cal)"} label={`${Math.round(consumed)} calories eaten`}>
+      <ProgressRing value={goal ? consumed / goal : 0} size={112} stroke={11} color={over && expired ? "var(--text-subtle)" : over ? "var(--warning)" : "var(--cal)"} label={`${Math.round(consumed)} calories eaten`}>
         <FlameGlyph />
       </ProgressRing>
     </Card>

@@ -196,7 +196,7 @@ test.describe.serial("Strava: connect, sync, webhooks, disconnect", () => {
   test("privacy setting and disconnect (revokes and deletes Strava data)", async ({ page }) => {
     await signIn(page, "dad@fuel.test");
     await page.goto("/profile/integrations/strava");
-    await expect(page.getByText("Strava data is never shared with Fuel's AI Coach")).toBeVisible();
+    await expect(page.getByText("Strava data, and anything calculated from it, is never shared with AI features")).toBeVisible();
     // Coach context never mentions Strava workouts (Strava API agreement §5.3).
     const before = mock.deauthorized;
     await page.getByRole("button", { name: "Disconnect Strava" }).click();
@@ -221,4 +221,24 @@ test.describe.serial("Strava: connect, sync, webhooks, disconnect", () => {
     const st = await (await page.request.get("/api/health/status")).json();
     expect(st.integrations.find((i: { provider: string }) => i.provider === "strava").status).toBe("disconnected");
   });
+});
+
+test("the privacy policy is public and covers Strava data, consent and deletion", async ({ browser }) => {
+  const ctx = await browser.newContext(); // signed out
+  const page = await ctx.newPage();
+  await page.goto("/privacy");
+  await expect(page).toHaveURL(/\/privacy$/);
+  await expect(page.getByRole("heading", { name: "Privacy policy" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Strava" })).toBeVisible();
+  await expect(page.getByText("never sent to an AI provider")).toBeVisible();
+  await expect(page.getByText("at most 7 days").first()).toBeVisible();
+  await page.goto("/login");
+  await expect(page.getByRole("link", { name: "Privacy policy" })).toHaveAttribute("href", "/privacy");
+  await expect(page.getByRole("link", { name: "Support" })).toHaveAttribute("href", "/support");
+  // The Support URL given to Strava works without signing in.
+  await page.goto("/support");
+  await expect(page).toHaveURL(/\/support$/);
+  await expect(page.getByRole("heading", { name: "Support" })).toBeVisible();
+  await expect(page.getByText("Fuel then deletes all of your Strava data right away")).toBeVisible();
+  await ctx.close();
 });

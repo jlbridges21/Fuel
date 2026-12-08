@@ -1,7 +1,8 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Profile } from "../api";
-import { computeAdjustment, normalizeSettings, settingsForDate, type ActivitySettings, type Adjustment, type ImportedDay, type WorkoutForAdjust } from "../activity/adjust";
+import { computeAdjustment, normalizeSettings, settingsForDate, stravaExpiredOnOrBefore, type ActivitySettings, type Adjustment, type ImportedDay, type WorkoutForAdjust } from "../activity/adjust";
+import { stravaEnv } from "../env";
 import { addDaysIso, dateRange, todayIn } from "../dates";
 import { assessWeightTrend, scoreDay, type DayScore } from "../health-score";
 import { dayAchievement, type Achievement } from "../nutrition/achievement";
@@ -18,6 +19,8 @@ export interface ActivityContext {
   /** Body-weight history (ascending) for resting-energy corrections. */
   weights: Array<{ date: string; kg: number }>;
   startWeightKg: number | null;
+  /** Latest date whose Strava data has passed Strava's retention limit. */
+  stravaExpiredOnOrBefore: string;
 }
 
 /** Most recent body weight on or before a date (else the earliest known, else onboarding weight). */
@@ -69,6 +72,7 @@ export async function loadActivityContext(supabase: SupabaseClient, start: strin
     plans: new Map((plans.data ?? []).map((p) => [p.local_date, { plan: p.plan, dismissed: p.dismissed, override_kcal: n(p.override_kcal) }])),
     weights: (weights.data ?? []).map((w) => ({ date: w.local_date, kg: Number(w.weight_kg) })),
     startWeightKg: n(hp.data?.starting_weight_kg),
+    stravaExpiredOnOrBefore: stravaExpiredOnOrBefore(new Date(), stravaEnv.retentionDays),
   };
   return opts.excludeStrava ? withoutStrava(ctx) : ctx;
 }
@@ -80,7 +84,7 @@ export function adjustmentFor(ctx: ActivityContext, date: string): Adjustment | 
   const s = settingsForDate(ctx.settings, date);
   const imported = ctx.imported.find((r) => r.local_date === date && r.source === s.primary_source) ?? null;
   const workouts = ctx.workouts.filter((w) => w.local_date === date);
-  return computeAdjustment({ targets: t, settings: s, date, imported, workouts, bodyKg: bodyKgOn(ctx, date), dayOverride: ctx.plans.get(date)?.override_kcal ?? null });
+  return computeAdjustment({ targets: t, settings: s, date, imported, workouts, bodyKg: bodyKgOn(ctx, date), dayOverride: ctx.plans.get(date)?.override_kcal ?? null, stravaExpiredOnOrBefore: ctx.stravaExpiredOnOrBefore });
 }
 
 interface Totals {
@@ -171,8 +175,9 @@ export async function scoreRange(supabase: SupabaseClient, profile: Profile, sta
       workoutsPlanned: wos.filter((w) => w.status === "planned").length,
       workoutsCompleted: wos.filter((w) => w.status === "completed").length,
       weight: assessWeightTrend(health?.goal ?? null, slope === null ? null : slope * 7, slope !== null && sm.length >= 6),
+      activityExpired: adj?.expired,
     });
-    const achievement = dayAchievement({ date, today, goal: health?.goal, consumed: t?.calories ?? null, entries: t?.entries ?? 0, target: adj?.adjusted.calories ?? base?.calories ?? null, markedComplete: done.has(date) });
+    const achievement = dayAchievement({ date, today, goal: health?.goal, consumed: t?.calories ?? null, entries: t?.entries ?? 0, target: adj?.adjusted.calories ?? base?.calories ?? null, markedComplete: done.has(date), activityExpired: adj?.expired });
     days.push({ ...score, adjustment: adj, achievement });
   }
   return { days, ctx };
@@ -201,7 +206,7 @@ export async function achievementRange(supabase: SupabaseClient, profile: Profil
   for (const date of dateRange(start, last)) {
     const base = targetsForDate(ctx.goals, date);
     const adj = adjustmentFor(ctx, date);
-    out[date] = dayAchievement({ date, today, goal: health.data?.goal, consumed: cal.get(date)?.kcal ?? null, entries: cal.get(date)?.n ?? 0, target: adj?.adjusted.calories ?? base?.calories ?? null, markedComplete: done.has(date) });
+    out[date] = dayAchievement({ date, today, goal: health.data?.goal, consumed: cal.get(date)?.kcal ?? null, entries: cal.get(date)?.n ?? 0, target: adj?.adjusted.calories ?? base?.calories ?? null, markedComplete: done.has(date), activityExpired: adj?.expired });
   }
   return out;
 }

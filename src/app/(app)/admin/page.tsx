@@ -699,7 +699,7 @@ function StravaSetupPanel() {
   const qc = useQueryClient();
   const q = useQuery({
     queryKey: ["admin-strava"],
-    queryFn: () => api<{ configured: boolean; missing: string[]; callbackDomain: string; redirectUri: string; webhookUrl: string; retentionDays: number; subscription: { id: string; callback_url: string } | null }>("/api/admin/strava"),
+    queryFn: () => api<{ configured: boolean; missing: string[]; callbackDomain: string; redirectUri: string; webhookUrl: string; retentionDays: number; supportEmail: string | null; privacyUrl: string; subscription: { id: string; callback_url: string } | null }>("/api/admin/strava"),
   });
   const [busy, setBusy] = useState(false);
   if (!q.data) return <Skeleton className="h-32" />;
@@ -729,7 +729,9 @@ function StravaSetupPanel() {
       <ul className="space-y-2">
         {step(d.configured, d.configured ? "Strava API keys are set." : <>Create an API application at strava.com/settings/api (Strava requires an active subscription for this), with Authorization Callback Domain <b>{d.callbackDomain}</b>, then add {d.missing.join(", ")} in Vercel and redeploy.</>)}
         {step(Boolean(d.subscription), d.subscription ? <>Webhook active (id {d.subscription.id}). Optionally set STRAVA_WEBHOOK_SUBSCRIPTION_ID={d.subscription.id}.</> : <>Create the webhook so new workouts arrive automatically ({d.webhookUrl}).</>)}
-        {step(true, <>Strava workouts are kept {d.retentionDays} days (STRAVA_RETENTION_DAYS) and excluded from AI.</>)}
+        {step(true, <>Strava workouts are kept {d.retentionDays} days (STRAVA_RETENTION_DAYS) and excluded from AI, including Fuel Run.</>)}
+        {step(Boolean(d.supportEmail), d.supportEmail ? <>Support contact shown to users: {d.supportEmail}.</> : <>Add NEXT_PUBLIC_SUPPORT_EMAIL in Vercel and redeploy. Strava requires a support contact, shown on the privacy policy.</>)}
+        {step(true, <>Privacy policy: <a href={d.privacyUrl} className="font-semibold text-primary underline">{d.privacyUrl}</a></>)}
       </ul>
       {d.configured && (
         <div className="flex gap-2">

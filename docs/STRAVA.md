@@ -31,12 +31,12 @@ So turning this on means paying for a Strava subscription. Nothing was purchased
 5. Run the new migration `supabase/migrations/20261130000001_strava.sql` in the
    Supabase SQL editor.
 6. Open Fuel → Profile → Admin → Health → **Strava setup** → **Create webhook**.
-7. Download the official "Connect with Strava" button and "Powered by Strava"
-   logos from <https://developers.strava.com/guidelines> and save them as
-   `public/brand/strava/btn_strava_connect_with_orange.svg`,
-   `public/brand/strava/api_logo_pwrdBy_strava_horiz_orange.svg` and
-   `public/brand/strava/api_logo_pwrdBy_strava_horiz_white.svg`. Until then a
-   text version in Strava orange is shown.
+7. Official Strava artwork (unmodified, from
+   <https://developers.strava.com/guidelines>, downloaded 2026-12-08) is in
+   `public/brand/strava/`: the orange and white "Connect with Strava" buttons
+   and the orange and white horizontal "Powered by Strava" logos.
+   Set `NEXT_PUBLIC_SUPPORT_EMAIL` in Vercel: Strava requires a support contact,
+   which the public privacy policy at `/privacy` shows.
 8. Test with one account (Profile → Integrations & activity → Strava). Once a
    workout arrives, set `FUEL_RETIRE_APPLE_HEALTH_SHORTCUT=1` to retire the
    Apple Health Shortcut for new users.
@@ -60,10 +60,25 @@ So turning this on means paying for a Strava subscription. Nothing was purchased
 - **No AI** (§5.3, §5.10): Strava workouts, manual entries reconciled against
   them and Strava-based goal adjustments are removed before building AI Coach
   and weekly AI summary inputs (`withoutStrava` in `src/lib/health/context.ts`).
-- **Retention** (§6.2): Strava rows are deleted after `STRAVA_RETENTION_DAYS`
-  (default 7) by the daily cleanup job. This means older Strava days lose their
-  workout-based goal increase. Ask developers@strava.com if a longer period is
-  allowed for showing an athlete's own workouts back to them.
+  Fuel Run (which uses AI for plan explanations, race briefings and reviews)
+  never reads Strava workouts at all: no matching, volume, predictions or
+  records from them. Any leftover Fuel Run rows derived from Strava are deleted
+  by the daily cleanup, on disconnect and on activity deletion
+  (`deleteStravaRunResults`).
+- **Privacy policy and support** (§2.1, §2.4, §7.2, §7.3): public page at
+  `/privacy`, linked from sign-in, sign-up, Profile → Privacy and the Strava
+  page; support email from `NEXT_PUBLIC_SUPPORT_EMAIL`.
+- **Retention** (§5.5, §6.2, §6.4): Strava rows are deleted after
+  `STRAVA_RETENTION_DAYS` (default 7) by the daily cleanup job, and nothing
+  derived from them (such as a day's activity bonus or a "goal met" flag) is
+  stored. Past that limit, a day whose activity source was Strava is flagged
+  `expired` by the adjustment engine (`stravaExpiredOnOrBefore` in
+  `src/lib/activity/adjust.ts`) using only the user's own settings and the
+  date. If the day is over its base goal it shows as "Not judged" — a hollow
+  calendar dot, no Health Score for calories or macros — instead of "missed";
+  met and under-goal days keep their outcome. Garmin and Apple Health days are
+  unaffected. To keep Strava-based bonuses longer, Strava's written permission
+  (developers@strava.com) would be needed first.
 - **Deletion**: disconnecting revokes access at Strava and deletes all Strava
   data immediately; a Strava "deauthorize" or "activity deleted" webhook does
   the same; account deletion revokes too.
@@ -71,3 +86,13 @@ So turning this on means paying for a Strava subscription. Nothing was purchased
   routes and photos are never stored. Admin pages show connection status only.
 - **Attribution**: "Powered by Strava", a "View on Strava" link on each
   workout, and Garmin named when a Strava workout was recorded on a Garmin device.
+
+## Requesting more than 10 athletes
+
+Self-serve capacity tops out at 10 (strava.com/settings/api). Beyond that, apply
+through Strava's Developer Program form:
+<https://share.hsforms.com/1VXSwPUYqSH6IxK0y51FjHwcnkd8> (linked from
+<https://developers.strava.com/docs/rate-limits/>). Include screenshots of every
+place Strava data appears in Fuel and of the "Connect with Strava" button. Strava
+says it raises limits for apps approaching capacity, at its discretion.
+

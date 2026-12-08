@@ -310,6 +310,30 @@ export function ActivityBonus({ a, onClose }: { a: Adjustment; onClose: () => vo
     </div>
   );
   const basisSub = a.basis === "all_day" ? "All-day active calories from your watch" : a.basis === "workouts" ? "From your workouts" : a.basis === "override" ? "Entered by you for this day" : undefined;
+  if (a.expired)
+    return (
+      <div className="space-y-2" data-testid="activity-bonus-sheet">
+        <span className="mb-1 flex h-12 w-12 items-center justify-center rounded-2xl bg-muted text-fg-muted">
+          <ActivityIcon className="h-6 w-6" />
+        </span>
+        <div className="text-2xl font-extrabold leading-tight tracking-tight">Activity bonus expired</div>
+        <p className="text-sm text-fg-muted">
+          This day&apos;s activity came from Strava. Strava only lets apps keep its data for 7 days, so Fuel can no longer show how much activity added to this day&apos;s goal.
+        </p>
+        <p className="text-sm text-fg-muted">
+          Because of that, Fuel doesn&apos;t mark this day as over your goal. Food you logged stays in your history. To keep activity history permanently, use a Garmin or Apple Watch as your activity source when you have one.
+        </p>
+        <div className="my-2 border-t border-line" />
+        {row("Base goal", a.base.calories.toLocaleString())}
+        {a.total > 0 && row("Activity still on record", `+${a.total.toLocaleString()} kcal`, "Workouts you logged yourself")}
+        <Button className="mt-2 w-full" onClick={onClose}>
+          Done
+        </Button>
+        <Link href="/profile/integrations" onClick={onClose} className="block py-2 text-center text-sm font-semibold text-primary">
+          Activity settings
+        </Link>
+      </div>
+    );
   return (
     <div className="space-y-1" data-testid="activity-bonus-sheet">
       <span className="mb-1 flex h-12 w-12 items-center justify-center rounded-2xl bg-primary-soft text-primary dark:text-primary-bright">

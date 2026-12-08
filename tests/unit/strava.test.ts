@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { computeAdjustment, countedWorkouts, DEFAULT_ACTIVITY_SETTINGS, sameImportedSession, workoutNetKcal, type ActivitySettings, type WorkoutForAdjust } from "@/lib/activity/adjust";
+import { computeAdjustment, countedWorkouts, DEFAULT_ACTIVITY_SETTINGS, sameImportedSession, stravaExpiredOnOrBefore, workoutNetKcal, type ActivitySettings, type WorkoutForAdjust } from "@/lib/activity/adjust";
+import { scoreDay } from "@/lib/health-score";
+import { dayAchievement } from "@/lib/nutrition/achievement";
 import { findDuplicatePairs, type ReconcileWorkout } from "@/lib/activity/reconcile";
 import { withoutStrava, type ActivityContext } from "@/lib/health/context";
 import { isStravaEvent } from "@/lib/health/strava";
@@ -158,6 +160,7 @@ describe("AI never sees Strava data", () => {
     plans: new Map(),
     weights: [],
     startWeightKg: null,
+    stravaExpiredOnOrBefore: "2000-01-01",
   };
   it("drops Strava workouts, entries reconciled against them, and a Strava primary source", () => {
     const safe = withoutStrava(ctx);
@@ -166,3 +169,59 @@ describe("AI never sees Strava data", () => {
     expect(ctx.workouts).toHaveLength(4); // the original is untouched
   });
 });
+
+describe("Strava's 7-day limit and past days' goals", () => {
+  it("computes the cut-off date from the retention period", () => {
+    expect(stravaExpiredOnOrBefore(new Date("2026-12-08T15:00:00Z"), 7)).toBe("2026-12-01");
+  });
+
+  it("within the limit, a Strava workout raises the goal as usual", () => {
+    const a = computeAdjustment({ targets, settings: S({ primary_source: "strava", mode: "wearable" }), date: DATE, imported: null, workouts: [strava], bodyKg: 80, stravaExpiredOnOrBefore: "2000-01-01" });
+    expect(a.expired).toBe(false);
+    expect(a.total).toBeGreaterThan(0);
+  });
+
+  it("past the limit, the bonus is gone, flagged as expired, and leftover Strava rows are ignored", () => {
+    const a = computeAdjustment({ targets, settings: S({ primary_source: "strava", mode: "wearable" }), date: DATE, imported: null, workouts: [strava], bodyKg: 80, stravaExpiredOnOrBefore: DATE });
+    expect(a.expired).toBe(true);
+    expect(a.total).toBe(0);
+    expect(a.note).toMatch(/Strava/);
+  });
+
+  it("never expires days whose source isn't Strava, or a per-day amount the user entered", () => {
+    expect(computeAdjustment({ targets, settings: S({ primary_source: "garmin", mode: "wearable" }), date: DATE, imported: null, workouts: [], stravaExpiredOnOrBefore: DATE }).expired).toBe(false);
+    expect(computeAdjustment({ targets, settings: S({ primary_source: "strava", mode: "fixed" }), date: DATE, imported: null, workouts: [], stravaExpiredOnOrBefore: DATE }).expired).toBe(false);
+    const own = computeAdjustment({ targets, settings: S({ primary_source: "strava", mode: "wearable" }), date: DATE, imported: null, workouts: [], dayOverride: 400, stravaExpiredOnOrBefore: DATE });
+    expect(own.expired).toBe(false);
+    expect(own.total).toBe(200);
+  });
+
+  it("an expired day over the base goal is not judged; met and under stay as they were", () => {
+    const base = { date: "2026-11-20", today: "2026-12-08", goal: "maintain", entries: 4, target: 2700, markedComplete: true, activityExpired: true };
+    expect(dayAchievement({ ...base, consumed: 3200 })).toBe("unjudged");
+    expect(dayAchievement({ ...base, consumed: 2650 })).toBe("met");
+    expect(dayAchievement({ ...base, consumed: 1500 })).toBe("missed");
+    expect(dayAchievement({ ...base, consumed: 3200, activityExpired: false })).toBe("missed");
+  });
+
+  it("the Health Score doesn't score calories or macros on an expired day that's over the base goal", () => {
+    const day = {
+      date: "2026-11-20",
+      goal: "maintain",
+      status: "complete" as const,
+      totals: { calories: 3200, protein_g: 180, carbs_g: 380, fat_g: 100, fiber_g: 30, sat_fat_g: 20, sodium_mg: 2000, fiberKnown: true },
+      targets: { calories: 2700, protein_g: 180, carbs_g: 300, fat_g: 80, fiber_g: 30, water_ml: null, sat_fat_max_g: null, sodium_max_mg: null },
+      water_ml: 0,
+      tracksWater: false,
+      plan: null,
+      workoutsPlanned: 0,
+      workoutsCompleted: 0,
+      weight: { score: null, text: "" },
+    };
+    const expired = scoreDay({ ...day, activityExpired: true });
+    expect(expired.components.find((c) => c.key === "calories")?.status).toBe("not_assessed");
+    expect(expired.overall).toBeNull();
+    expect(scoreDay(day).components.find((c) => c.key === "calories")?.status).toBe("assessed");
+  });
+});
+

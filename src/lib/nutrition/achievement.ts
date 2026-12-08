@@ -8,7 +8,8 @@
  * rewarded when losing.
  */
 
-export type Achievement = "met" | "missed" | "insufficient" | "in_progress" | "future";
+/** "unjudged": over the base goal on a day whose Strava activity bonus has expired (can't tell). */
+export type Achievement = "met" | "missed" | "insufficient" | "in_progress" | "future" | "unjudged";
 
 export const GOAL_BANDS: Record<string, { low: number; high: number; label: string }> = {
   lose: { low: 0.88, high: 1.03, label: "within −12% / +3% of target" },
@@ -34,6 +35,8 @@ export function dayAchievement(args: {
   entries: number;
   target: number | null;
   markedComplete: boolean;
+  /** The day's Strava activity bonus has expired (Strava's 7-day limit). */
+  activityExpired?: boolean;
 }): Achievement {
   const { date, today, consumed, entries, target, markedComplete } = args;
   if (date > today) return "future";
@@ -44,7 +47,12 @@ export function dayAchievement(args: {
   if (!entries) return "insufficient";
   // A past day with very little logged (and not marked done) is most likely unfinished logging.
   if (!markedComplete && ratio < MIN_LOGGED_SHARE) return "insufficient";
-  return ratio >= low && ratio <= high ? "met" : "missed";
+  if (ratio >= low && ratio <= high) return "met";
+  // Over the goal, but the day's activity bonus (which would have raised the goal)
+  // is no longer stored: don't call it missed. Under the goal stays missed —
+  // a larger goal would only make that gap bigger.
+  if (args.activityExpired && ratio > high) return "unjudged";
+  return "missed";
 }
 
 /**

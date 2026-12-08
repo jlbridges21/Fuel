@@ -1,7 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
-const PUBLIC_PATHS = ["/login", "/signup", "/forgot-password", "/auth", "/offline", "/privacy"];
+const PUBLIC_PATHS = ["/login", "/signup", "/forgot-password", "/auth", "/offline", "/privacy", "/support"];
 
 /**
  * Refreshes the Supabase session cookie and performs an optimistic redirect

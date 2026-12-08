@@ -11,6 +11,7 @@ import { api } from "./api";
 export interface MeResponse {
   /** Fuel Run is admin-only until launch. */
   runEnabled?: boolean;
+  stravaRetentionDays?: number;
   profile: {
     id: string;
     email: string;

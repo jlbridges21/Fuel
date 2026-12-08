@@ -155,7 +155,7 @@ function WorkoutForm({ initialStatus, initialActivity, onDone }: { initialStatus
   const [templateName, setTemplateName] = useState("");
   const [templateId, setTemplateId] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  // Screenshot import (Runna, Garmin, Strava, Apple Fitness, treadmill…)
+  // Screenshot import (Runna, Garmin, Apple Fitness, treadmill…)
   const [shotMode, setShotMode] = useState(false);
   const [shot, setShot] = useState<ExtractedWorkout | null>(null);
 
@@ -249,7 +249,7 @@ function WorkoutForm({ initialStatus, initialActivity, onDone }: { initialStatus
             </span>
             <span className="min-w-0 flex-1">
               <span className="block font-semibold">Upload screenshot</span>
-              <span className="block text-sm text-fg-muted">From Runna, Garmin, Strava, Apple Fitness or a treadmill</span>
+              <span className="block text-sm text-fg-muted">From Runna, Garmin Connect, Apple Fitness or a treadmill</span>
             </span>
             <ChevronRight className="h-4 w-4 text-fg-subtle" />
           </button>

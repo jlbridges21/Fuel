@@ -14,6 +14,7 @@ export const ACHIEVEMENT_LABEL: Record<Achievement, string> = {
   insufficient: "Not enough data",
   in_progress: "In progress",
   future: "",
+  unjudged: "Not judged (Strava activity expired)",
 };
 
 export function useAchievements(from: string, to: string, enabled = true) {
@@ -33,6 +34,7 @@ export function AchievementDot({ status, selected }: { status: Achievement | und
     missed: "bg-danger",
     insufficient: selected ? "bg-white/60" : "bg-fg-subtle/60",
     in_progress: selected ? "bg-white" : "bg-primary",
+    unjudged: selected ? "border border-white bg-transparent" : "border border-fg-subtle bg-transparent",
   }[status];
   return <span data-achievement={status} className={cn("mt-0.5 h-1.5 w-1.5 rounded-full", color, selected && (status === "met" || status === "missed") && "ring-[1.5px] ring-white")} aria-hidden />;
 }
@@ -165,7 +167,7 @@ export function MonthPicker({ open, onOpenChange, date, today, onSelect }: { ope
           })}
         </div>
         <div className="flex flex-wrap justify-center gap-x-4 gap-y-1 pt-1 text-xs text-fg-muted">
-          {(["met", "missed", "in_progress", "insufficient"] as const).map((s) => (
+          {(["met", "missed", "in_progress", "insufficient", "unjudged"] as const).map((s) => (
             <span key={s} className="flex items-center gap-1.5">
               <AchievementDot status={s} />
               {ACHIEVEMENT_LABEL[s]}

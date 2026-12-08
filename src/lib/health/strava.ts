@@ -296,10 +296,31 @@ export async function syncStrava(userId: string, days = 3) {
 
 // ---------------------------------------------------------------- deletion
 
+/**
+ * Delete Fuel Run data derived from Strava workouts: results, and the personal
+ * records and benchmarks built from them. Fuel Run no longer reads Strava data
+ * (API Policy §5.3 bars derived data from AI features, which Fuel Run uses), so
+ * any such rows are leftovers and are removed. Without a user id, all users.
+ */
+export async function deleteStravaRunResults(userId?: string) {
+  const admin = createAdminClient();
+  let q = admin.from("workout_results").select("id").eq("source", "strava").limit(1000);
+  if (userId) q = q.eq("user_id", userId);
+  const { data } = await q;
+  const ids = (data ?? []).map((r) => r.id as string);
+  if (!ids.length) return 0;
+  await admin.from("personal_records").delete().in("result_id", ids);
+  await admin.from("runner_benchmarks").delete().in("result_id", ids);
+  await admin.from("races").update({ result_id: null }).in("result_id", ids);
+  await admin.from("workout_results").delete().in("id", ids); // splits and feedback cascade
+  return ids.length;
+}
+
 /** Remove every Strava-derived record for a user (disconnect, deauthorization, account deletion). */
 export async function deleteStravaData(userId: string) {
   const admin = createAdminClient();
   const { count } = await admin.from("exercise_entries").delete({ count: "exact" }).eq("user_id", userId).eq("source", "strava");
+  await deleteStravaRunResults(userId);
   return count ?? 0;
 }
 
@@ -336,6 +357,7 @@ export async function disconnectStrava(userId: string, opts: { revoke: boolean }
 /** Daily: delete Strava rows past the retention window. */
 export async function purgeExpiredStrava() {
   const { count } = await createAdminClient().from("exercise_entries").delete({ count: "exact" }).eq("source", "strava").lt("retain_until", new Date().toISOString());
+  await deleteStravaRunResults();
   return count ?? 0;
 }
 
@@ -381,6 +403,7 @@ async function handleEvent(ev: EventRow) {
   }
   if (ev.aspect_type === "delete") {
     await admin.from("exercise_entries").delete().eq("user_id", userId).eq("source", "strava").eq("external_id", ev.object_id);
+    await deleteStravaRunResults(userId);
     return "deleted";
   }
   // create / update (title, type, privacy): read the activity again.

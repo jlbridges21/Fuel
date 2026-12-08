@@ -30,6 +30,13 @@ export default function PrivacyPage() {
     <div className="mx-auto max-w-xl">
       <PageHeader title="Privacy & data" back="/profile" />
       <div className="space-y-5 px-4">
+        <p className="text-sm text-fg-muted">
+          How Fuel handles your data is explained in the{" "}
+          <a href="/privacy" className="font-semibold text-primary underline">
+            privacy policy
+          </a>
+          .
+        </p>
         <Section title="Export your data">
           <Card className="space-y-3 p-4">
             <Select value={type} onChange={(e) => setType(e.target.value)} aria-label="Data to export">

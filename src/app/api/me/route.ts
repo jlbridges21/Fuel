@@ -2,7 +2,7 @@ import { z } from "zod";
 import { aiAvailability } from "@/lib/ai/run";
 import { check, handler, ok, parseJson, requireUser } from "@/lib/api";
 import { isValidTimeZone } from "@/lib/dates";
-import { integrations, serverEnv } from "@/lib/env";
+import { integrations, serverEnv, stravaEnv } from "@/lib/env";
 import { runEnabledFor } from "@/lib/run/access";
 
 export const GET = handler(async () => {
@@ -20,6 +20,8 @@ export const GET = handler(async () => {
     activitySettings: activitySettings.data ?? [],
     ai: ai ?? { features: {}, budgetBlocked: false, maxPhotos: 3, maxRecordingSeconds: 60 },
     runEnabled: runEnabledFor(profile.role),
+    /** Strava's retention limit, so Home applies the same cut-off as the server. */
+    stravaRetentionDays: stravaEnv.retentionDays,
     integrations: {
       push: integrations.push,
       vapidPublicKey: serverEnv.vapidPublic ?? null,

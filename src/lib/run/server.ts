@@ -349,7 +349,7 @@ export async function syncImports(supabase: SupabaseClient, profile: Profile, pl
   const today = todayIn(profile.timezone);
   const from = addDaysIso(today, -10);
   const [{ data: acts }, { data: results }, { data: dismissed }] = await Promise.all([
-    supabase.from("exercise_entries").select("id, activity, local_date, logged_at, distance_km, duration_min, calories, source, excluded, status, retain_until, source_meta").eq("activity", "running").eq("status", "completed").neq("source", "manual").eq("excluded", false).gte("local_date", from),
+    supabase.from("exercise_entries").select("id, activity, local_date, logged_at, distance_km, duration_min, calories, source, excluded, status, retain_until, source_meta").eq("activity", "running").eq("status", "completed").neq("source", "manual").neq("source", "strava").eq("excluded", false).gte("local_date", from),
     supabase.from("workout_results").select("activity_id, workout_id").gte("local_date", addDaysIso(from, -2)),
     supabase.from("runner_profiles").select("onboarding").maybeSingle(),
   ]);
@@ -373,6 +373,7 @@ export async function syncImports(supabase: SupabaseClient, profile: Profile, pl
 
 /** One result per imported activity (idempotent through the unique activity_id index). */
 export async function createResultFromActivity(supabase: SupabaseClient, profile: Profile, a: { id: string; local_date: string; logged_at?: string | null; distance_km: number | null; duration_min: number | null; calories?: number | null; source: string; retain_until?: string | null }, workoutId: string | null) {
+  if (a.source === "strava") return null; // Strava data stays out of Fuel Run (API Policy §5.3)
   const moving = a.duration_min ? a.duration_min * 60 : null;
   let completion: string = "unplanned";
   if (workoutId) {

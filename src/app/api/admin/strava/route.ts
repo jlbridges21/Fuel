@@ -13,6 +13,9 @@ export const GET = handler(async () => {
     redirectUri: redirectUri(),
     webhookUrl: `${serverEnv.appUrl.replace(/\/$/, "")}/api/strava/webhook`,
     retentionDays: stravaEnv.retentionDays,
+    /** Strava's API Policy (§2.4, §9.3) requires a support contact for users. */
+    supportEmail: process.env.NEXT_PUBLIC_SUPPORT_EMAIL ?? null,
+    privacyUrl: `${serverEnv.appUrl.replace(/\/$/, "")}/privacy`,
   };
   if (!stravaEnv.configured) return ok({ ...base, subscription: null });
   const sub = await webhookSubscription("view").catch(() => null);

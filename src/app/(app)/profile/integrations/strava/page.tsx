@@ -324,9 +324,9 @@ function DataUse({ retentionDays }: { retentionDays: number }) {
     <Section title="How Fuel uses Strava data">
       <Card className="space-y-2 p-4 text-sm">
         {[
-          "Fuel reads your activities' type, start time, duration, distance and calories — never titles, photos, routes or other athletes.",
+          "Fuel reads your activities' type, start time, duration, distance, calories and device — never titles, photos, routes or other athletes.",
           "Only you can see your Strava workouts in Fuel.",
-          "Strava data is never shared with Fuel's AI Coach or AI summaries.",
+          "Strava data, and anything calculated from it, is never shared with AI features (Coach, summaries, Fuel Run) or anyone else.",
           `Strava workouts are kept in Fuel for ${retentionDays} days, then deleted automatically.`,
           "Deleting a workout in Strava, or disconnecting, removes it from Fuel.",
         ].map((t) => (
@@ -334,6 +334,13 @@ function DataUse({ retentionDays }: { retentionDays: number }) {
             <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-primary" /> <span>{t}</span>
           </p>
         ))}
+        <p className="pt-1 text-xs text-fg-muted">
+          More in Fuel&apos;s{" "}
+          <a href="/privacy" className="font-semibold text-primary underline">
+            privacy policy
+          </a>
+          .
+        </p>
       </Card>
     </Section>
   );
