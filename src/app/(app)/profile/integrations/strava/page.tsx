@@ -326,7 +326,7 @@ function DataUse({ retentionDays }: { retentionDays: number }) {
         {[
           "Fuel reads your activities' type, start time, duration, distance, calories and device — never titles, photos, routes or other athletes.",
           "Only you can see your Strava workouts in Fuel.",
-          "Strava data, and anything calculated from it, is never shared with AI features (Coach, summaries, Fuel Run) or anyone else.",
+          "Strava data, and anything calculated from it, is never shared with AI features or anyone else.",
           `Strava workouts are kept in Fuel for ${retentionDays} days, then deleted automatically.`,
           "Deleting a workout in Strava, or disconnecting, removes it from Fuel.",
         ].map((t) => (
