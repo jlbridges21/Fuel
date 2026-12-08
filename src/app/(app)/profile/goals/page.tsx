@@ -1,8 +1,9 @@
 "use client";
 import { useQueryClient } from "@tanstack/react-query";
-import { ChevronDown, Calculator } from "lucide-react";
+import { ChevronDown, Calculator, History } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
+import { GOAL_HISTORY_KEY, GoalHistorySheet } from "@/components/goals/goal-history-sheet";
 import { fitMacros, SaveBar, TargetsEditor, type TargetValues } from "@/components/goals/targets-editor";
 import { Card, cn, Field, Input, PageHeader, Section, Segmented, Select, Skeleton, Switch } from "@/components/ui/primitives";
 import { api, errorMessage } from "@/lib/client/api";
@@ -32,6 +33,7 @@ export default function GoalsPage() {
   const [pct, setPct] = useState({ p: 30, c: 40, f: 30 });
   const [retro, setRetro] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [historyOpen, setHistoryOpen] = useState(false);
   const units = me.data?.profile.units ?? "imperial";
 
   const current = useMemo(() => (me.data ? goalForDate(me.data.goals, todayIn(me.data.profile.timezone)) : null), [me.data]);
@@ -93,7 +95,6 @@ export default function GoalsPage() {
     const num = (s: string) => (s === "" ? null : Number(s));
     try {
       const tw = targetWeight ? (units === "imperial" ? lbToKg(Number(targetWeight)) : Number(targetWeight)) : null;
-      await api("/api/me/health", { method: "PUT", json: { goal, activity_level: activity || null, target_weight_kg: tw && tw > 20 ? tw : null } });
       await api("/api/goals", {
         method: "POST",
         json: {
@@ -107,10 +108,11 @@ export default function GoalsPage() {
           weekly_budget_enabled: weekly,
           exercise_adjust_enabled: exerciseAdj,
           retroactive: retro,
+          settings: { goal, activity_level: activity || null, target_weight_kg: tw && tw > 20 && tw <= 400 ? tw : null, adaptive_recommendations: adaptive },
         },
       });
-      await api("/api/me", { method: "PATCH", json: { preferences: { adaptiveRecommendations: adaptive } } });
       await qc.invalidateQueries({ queryKey: ["me"] });
+      qc.invalidateQueries({ queryKey: GOAL_HISTORY_KEY });
       qc.invalidateQueries({ queryKey: ["progress"] });
       toast.success(retro ? "Targets updated for all days" : "Targets updated from today — past days keep their targets");
     } catch (e) {
@@ -121,7 +123,27 @@ export default function GoalsPage() {
 
   return (
     <div className="mx-auto max-w-xl">
-      <PageHeader title="Goals & targets" back="/profile" />
+      <PageHeader
+        title="Goals & targets"
+        back="/profile"
+        action={
+          <button onClick={() => setHistoryOpen(true)} className="rounded-full p-2 hover:bg-muted" aria-label="Targets history">
+            <History className="h-5 w-5" />
+          </button>
+        }
+      />
+      <GoalHistorySheet
+        open={historyOpen}
+        onOpenChange={setHistoryOpen}
+        units={units}
+        onRestored={async () => {
+          await qc.invalidateQueries({ queryKey: ["me"] });
+          qc.invalidateQueries({ queryKey: GOAL_HISTORY_KEY });
+          qc.invalidateQueries({ queryKey: ["progress"] });
+          setMode("grams");
+          setT(null); // re-read the form from the restored targets
+        }}
+      />
       <div className="space-y-5 px-4">
         <Section title="Your goal">
           <Card className="space-y-3 p-4">

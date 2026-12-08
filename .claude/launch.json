@@ -27,6 +27,28 @@
         "dev"
       ],
       "port": 3000
+    },
+    {
+      "name": "fuel-stack-alt",
+      "runtimeExecutable": "env",
+      "runtimeArgs": [
+        "FUEL_STACK_PORT=54331",
+        "node",
+        "scripts/local-stack/stack.mjs"
+      ],
+      "port": 54331,
+      "url": "http://127.0.0.1:54331"
+    },
+    {
+      "name": "fuel-e2e-alt",
+      "runtimeExecutable": "env",
+      "runtimeArgs": [
+        "FUEL_STACK_PORT=54331",
+        "npm",
+        "run",
+        "dev:e2e"
+      ],
+      "port": 3100
     }
   ]
 }
