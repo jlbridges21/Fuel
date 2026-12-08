@@ -11,6 +11,7 @@ import { MealThumb } from "@/components/meal/meal-thumb";
 import { Button, Card, cn, EmptyState, Field, Input, PageHeader, Segmented, Skeleton, Spinner, Switch } from "@/components/ui/primitives";
 import { Sheet } from "@/components/ui/sheet";
 import { api, errorMessage, haptic, newRequestId } from "@/lib/client/api";
+import { postOrQueue } from "@/lib/client/outbox";
 import { useRefreshNutrition } from "@/lib/client/hooks";
 import { entryTotals, fmt, PORTION_PRESETS, sumNutrients } from "@/lib/nutrition/calc";
 import type { FoodEntry } from "@/lib/nutrition/types";
@@ -62,8 +63,13 @@ function FavoritesList({ filter }: { filter: "all" | "foods" | "meals" }) {
     setPortionFor(null);
     setPending((p) => ({ ...p, [f.id]: true }));
     try {
-      const res = await api<{ entry: FoodEntry }>(`/api/favorites/${f.id}/log`, { method: "POST", json: { client_request_id: newRequestId(), local_date: localDate, serving_multiplier: multiplier } });
+      const res = await postOrQueue<{ entry: FoodEntry }>(`/api/favorites/${f.id}/log`, { client_request_id: newRequestId(), local_date: localDate, serving_multiplier: multiplier }, { label: f.name, idempotent: true });
       haptic("success");
+      if (res.queued) {
+        setLogged((l) => ({ ...l, [f.id]: (l[f.id] ?? 0) + 1 }));
+        toast.success(`${f.name} saved offline — it'll sync when you're back online`);
+        return;
+      }
       refresh();
       // Don't refetch favorites here: they're sorted by last use, and re-sorting
       // mid-session would move rows under the user's finger. Order refreshes next visit.
@@ -72,7 +78,7 @@ function FavoritesList({ filter }: { filter: "all" | "foods" | "meals" }) {
         action: {
           label: "Undo",
           onClick: async () => {
-            await api(`/api/entries/${res.entry.id}`, { method: "DELETE" }).catch(() => undefined);
+            await api(`/api/entries/${res.data.entry.id}`, { method: "DELETE" }).catch(() => undefined);
             setLogged((l) => ({ ...l, [f.id]: Math.max(0, (l[f.id] ?? 1) - 1) }));
             refresh();
           },

@@ -77,7 +77,7 @@ await db.query(`
   insert into public.approved_emails (email, grant_role) values
     ('alice@fuel.test','user'), ('bob@fuel.test','user'),
     ('carol@fuel.test','user'), ('dave@fuel.test','user'), ('erin@fuel.test','user'),
-    ('frank@fuel.test','user'), ('gina@fuel.test','user'), ('dad@fuel.test','user'), ('henry@fuel.test','user'), ('ivy@fuel.test','user'), ('jade@fuel.test','user'),
+    ('frank@fuel.test','user'), ('gina@fuel.test','user'), ('dad@fuel.test','user'), ('henry@fuel.test','user'), ('ivy@fuel.test','user'), ('jade@fuel.test','user'), ('kai@fuel.test','user'), ('lena@fuel.test','user'),
     -- Fuel Run is admin-only for launch, so its test accounts are admins.
     ('runner@fuel.test','super_admin'), ('runner2@fuel.test','super_admin')
   on conflict do nothing;
@@ -327,6 +327,12 @@ const server = http.createServer(async (req, res) => {
     if (req.method === "OPTIONS") return send(res, 204, undefined, { "access-control-allow-headers": "*", "access-control-allow-methods": "*" });
     if (url.pathname === "/health") return send(res, 200, { ok: true });
     // A training-plan calendar like Runna's, with sessions relative to today (America/Chicago).
+    // A recipe page with schema.org Recipe data, like most recipe sites publish.
+    if (url.pathname === "/fixtures/recipe.html") {
+      const ld = { "@context": "https://schema.org", "@type": "Recipe", name: "Sheet-Pan Chicken Fajitas", recipeYield: ["4", "4 servings"], recipeIngredient: ["1.5 lb chicken breast", "2 bell peppers", "1 onion", "8 small tortillas"], nutrition: { "@type": "NutritionInformation", calories: "480 calories", proteinContent: "42 g", carbohydrateContent: "44 g", fatContent: "14 g", fiberContent: "5 g", sodiumContent: "780 mg" } };
+      res.writeHead(200, { "content-type": "text/html; charset=utf-8" });
+      return res.end(`<!doctype html><html><head><title>Fajitas</title><script type="application/ld+json">${JSON.stringify(ld)}</script></head><body><h1>Sheet-Pan Chicken Fajitas</h1></body></html>`);
+    }
     if (url.pathname === "/fixtures/training.ics") {
       const day = (n) => new Date(Date.now() + n * 86_400_000).toLocaleDateString("en-CA", { timeZone: "America/Chicago" }).replaceAll("-", "");
       const ev = (uid, date, summary, extra = []) => ["BEGIN:VEVENT", `UID:${uid}`, `DTSTART;VALUE=DATE:${date}`, `SUMMARY:${summary}`, ...extra, "END:VEVENT"];

@@ -4,6 +4,7 @@ import { check, handler, ok, parseJson, requireUser } from "@/lib/api";
 import { isValidTimeZone } from "@/lib/dates";
 import { integrations, serverEnv, stravaEnv } from "@/lib/env";
 import { runEnabledFor } from "@/lib/run/access";
+import { createAdminClient } from "@/lib/supabase/server";
 
 export const GET = handler(async () => {
   const { profile, supabase } = await requireUser();
@@ -20,6 +21,8 @@ export const GET = handler(async () => {
     activitySettings: activitySettings.data ?? [],
     ai: ai ?? { features: {}, budgetBlocked: false, maxPhotos: 3, maxRecordingSeconds: 60 },
     runEnabled: runEnabledFor(profile.role),
+    /** Admins: unread feedback/support messages (shown as badges). */
+    supportUnread: profile.role === "super_admin" ? await supportUnread() : 0,
     /** Strava's retention limit, so Home applies the same cut-off as the server. */
     stravaRetentionDays: stravaEnv.retentionDays,
     integrations: {
@@ -81,3 +84,9 @@ export const PATCH = handler(async (req: Request) => {
   const data = check(await supabase.from("profiles").update(update).eq("id", profile.id).select("*").single());
   return ok({ profile: data });
 });
+
+async function supportUnread(): Promise<number> {
+  const { count } = await createAdminClient().from("support_messages").select("id", { count: "exact", head: true }).eq("status", "unread");
+  return count ?? 0;
+}
+

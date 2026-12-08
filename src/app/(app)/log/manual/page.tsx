@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { HistoricalBanner, useLogContext } from "@/components/log/log-context";
 import { Button, cn, Field, Input, PageHeader, Segmented, Textarea } from "@/components/ui/primitives";
 import { api, errorMessage, haptic, newRequestId } from "@/lib/client/api";
+import { postOrQueue } from "@/lib/client/outbox";
 import { useRefreshNutrition } from "@/lib/client/hooks";
 import { caloriesFromMacros } from "@/lib/nutrition/calc";
 import { MEAL_TYPES, NUTRIENT_META, type FoodEntry, type MealType, type NutrientKey } from "@/lib/nutrition/types";
@@ -42,9 +43,9 @@ export default function ManualPage() {
     if (!(qty > 0)) return toast.error("Quantity must be greater than zero.");
     setSaving(true);
     try {
-      const res = await api<{ entry: FoodEntry }>("/api/entries", {
-        method: "POST",
-        json: {
+      const res = await postOrQueue<{ entry: FoodEntry }>(
+        "/api/entries",
+        {
           client_request_id: rid.current,
           name: f.name.trim(),
           local_date: f.date || localDate,
@@ -54,10 +55,19 @@ export default function ManualPage() {
           notes: f.notes.trim() || null,
           ingredients: [{ name: f.name.trim(), quantity: qty, unit: f.unit.trim() || "serving", grams: null, calories: cal, ...vals, source: "user" }],
         },
-      });
+        { label: `${f.name.trim()}${cal !== null ? ` · ${Math.round(cal)} cal` : ""}`, idempotent: true },
+      );
       haptic("success");
+      if (res.queued) {
+        // Stay here: changing screens can fail without a connection.
+        toast.success("Saved offline — it'll sync when you're back online");
+        setF((x) => ({ ...x, name: "", calories: "", protein_g: "", carbs_g: "", fat_g: "", quantity: "1", notes: "" }));
+        rid.current = newRequestId();
+        setSaving(false);
+        return;
+      }
       refresh();
-      router.replace(`/meal/${res.entry.id}?new=1`);
+      router.replace(`/meal/${res.data.entry.id}?new=1`);
     } catch (e) {
       toast.error(errorMessage(e));
       setSaving(false);

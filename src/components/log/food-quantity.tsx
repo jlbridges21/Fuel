@@ -4,6 +4,7 @@ import { useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { Button, Card, Field, Input, Segmented, Tag } from "@/components/ui/primitives";
 import { api, errorMessage, haptic, newRequestId } from "@/lib/client/api";
+import { postOrQueue } from "@/lib/client/outbox";
 import { useRefreshNutrition } from "@/lib/client/hooks";
 import { fmt, fromPer100g } from "@/lib/nutrition/calc";
 import type { FoodEntry, Ingredient, LogMethod, Nutrients } from "@/lib/nutrition/types";
@@ -65,13 +66,21 @@ export function FoodQuantityLogger({
     if (onAdd) return onAdd(ing);
     setSaving(true);
     try {
-      const res = await api<{ entry: FoodEntry }>("/api/entries", {
-        method: "POST",
-        json: { client_request_id: rid.current, name: food.name, local_date: localDate, method, ingredients: [ing] },
-      });
+      const res = await postOrQueue<{ entry: FoodEntry }>(
+        "/api/entries",
+        { client_request_id: rid.current, name: food.name, local_date: localDate, method, ingredients: [ing] },
+        { label: `${food.name}${ing.calories !== null && ing.calories !== undefined ? ` · ${Math.round(ing.calories)} cal` : ""}`, idempotent: true },
+      );
       haptic("success");
+      if (res.queued) {
+        // Stay here: changing screens can fail without a connection.
+        toast.success("Saved offline — it'll sync when you're back online");
+        rid.current = newRequestId();
+        setSaving(false);
+        return;
+      }
       refresh();
-      router.replace(`/meal/${res.entry.id}?new=1`);
+      router.replace(`/meal/${res.data.entry.id}?new=1`);
     } catch (e) {
       toast.error(errorMessage(e));
       setSaving(false);

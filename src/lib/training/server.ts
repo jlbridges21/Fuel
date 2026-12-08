@@ -1,11 +1,10 @@
 import "server-only";
-import { lookup } from "node:dns/promises";
-import { isIP } from "node:net";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { HttpError, type Profile } from "../api";
 import { addDaysIso, todayIn } from "../dates";
 import { decrypt, encrypt, sha256 } from "../health/crypto";
 import { EMPTY_TRAINING_DAY, isLongRun, type TrainingDay } from "../nutrition/fueling";
+import { fetchPublicText, normalizePublicUrl } from "../net/safe-fetch";
 import { createAdminClient } from "../supabase/server";
 import { parseTrainingCalendar, type CalendarSession } from "./ical";
 
@@ -32,74 +31,18 @@ export function trainingPrefs(profile: Pick<Profile, "preferences">): TrainingPr
 
 // ---------------------------------------------------------------- fetching
 
-function isPrivateAddress(ip: string): boolean {
-  if (isIP(ip) === 6) {
-    const v = ip.toLowerCase();
-    return v === "::1" || v === "::" || v.startsWith("fc") || v.startsWith("fd") || v.startsWith("fe80") || v.startsWith("::ffff:127.") || v.startsWith("::ffff:10.") || v.startsWith("::ffff:192.168.");
-  }
-  const [a, b] = ip.split(".").map(Number);
-  return a === 10 || a === 127 || a === 0 || (a === 169 && b === 254) || (a === 172 && b >= 16 && b <= 31) || (a === 192 && b === 168) || (a === 100 && b >= 64 && b <= 127) || a >= 224;
-}
-
-/** Local test stack only: the e2e calendar fixture is served from 127.0.0.1. Never in production. */
-const allowLocal = () => process.env.NODE_ENV !== "production" && process.env.FUEL_ALLOW_LOCAL_CALENDAR === "1";
+const FEED_MESSAGES = {
+  badUrl: "That doesn't look like a calendar link. Copy the whole link from Runna and paste it here.",
+  unreachable: "Fuel couldn't reach that calendar. Check the link and try again.",
+  gone: "That calendar link no longer works. In Runna, copy the calendar link again and paste it here.",
+};
 
 /** Accepts https:// and webcal:// links; returns the https URL to fetch. */
-export function normalizeFeedUrl(input: string): URL {
-  const raw = input.trim().replace(/^webcals?:\/\//i, "https://");
-  let url: URL;
-  try {
-    url = new URL(raw);
-  } catch {
-    throw new HttpError(400, "bad_url", "That doesn't look like a calendar link. Copy the whole link from Runna and paste it here.");
-  }
-  if (url.protocol !== "https:" && !(allowLocal() && url.protocol === "http:")) throw new HttpError(400, "bad_url", "Calendar links must start with https:// or webcal://.");
-  if (url.username || url.password) throw new HttpError(400, "bad_url", "That calendar link isn't supported.");
-  return url;
-}
+export const normalizeFeedUrl = (input: string) => normalizePublicUrl(input, FEED_MESSAGES);
 
-async function assertPublicHost(url: URL) {
-  if (allowLocal()) return;
-  const host = url.hostname.replace(/^\[|\]$/g, "");
-  if (host === "localhost" || host.endsWith(".local") || host.endsWith(".internal")) throw new HttpError(400, "bad_url", "That calendar link isn't reachable.");
-  const addrs = isIP(host) ? [{ address: host }] : await lookup(host, { all: true }).catch(() => []);
-  if (!addrs.length) throw new HttpError(400, "unreachable", "Fuel couldn't reach that calendar. Check the link and try again.");
-  if (addrs.some((a) => isPrivateAddress(a.address))) throw new HttpError(400, "bad_url", "That calendar link isn't reachable.");
-}
-
-/** Download a calendar feed safely: public hosts only, ≤ 3 redirects, 10 s, 2 MB. */
+/** Download a calendar feed safely (public hosts only, ≤ 3 redirects, 10 s, 2 MB). */
 export async function fetchFeed(input: string): Promise<string> {
-  let url = normalizeFeedUrl(input);
-  for (let hop = 0; hop < 4; hop++) {
-    await assertPublicHost(url);
-    const res = await fetch(url, { redirect: "manual", signal: AbortSignal.timeout(10_000), headers: { Accept: "text/calendar, text/plain;q=0.8, */*;q=0.5", "User-Agent": "Fuel calendar reader" } }).catch(() => {
-      throw new HttpError(400, "unreachable", "Fuel couldn't reach that calendar. Check the link and try again.");
-    });
-    if (res.status >= 300 && res.status < 400 && res.headers.get("location")) {
-      url = normalizeFeedUrl(new URL(res.headers.get("location")!, url).toString());
-      continue;
-    }
-    if (res.status === 404 || res.status === 410) throw new HttpError(400, "feed_gone", "That calendar link no longer works. In Runna, copy the calendar link again and paste it here.");
-    if (!res.ok) throw new HttpError(400, "unreachable", `The calendar didn't respond (error ${res.status}). Try again later.`);
-    const len = Number(res.headers.get("content-length") ?? 0);
-    if (len > MAX_BYTES) throw new HttpError(400, "too_large", "That calendar is too large to read.");
-    const reader = res.body?.getReader();
-    if (!reader) throw new HttpError(400, "unreachable", "The calendar was empty.");
-    const chunks: Uint8Array[] = [];
-    let size = 0;
-    for (;;) {
-      const { done, value } = await reader.read();
-      if (done) break;
-      size += value.byteLength;
-      if (size > MAX_BYTES) {
-        await reader.cancel();
-        throw new HttpError(400, "too_large", "That calendar is too large to read.");
-      }
-      chunks.push(value);
-    }
-    return new TextDecoder().decode(Buffer.concat(chunks));
-  }
-  throw new HttpError(400, "unreachable", "That calendar link redirects too many times.");
+  return (await fetchPublicText(input, { accept: "text/calendar, text/plain;q=0.8, */*;q=0.5", maxBytes: MAX_BYTES, messages: FEED_MESSAGES })).text;
 }
 
 function readSessions(ics: string, timeZone: string): CalendarSession[] {

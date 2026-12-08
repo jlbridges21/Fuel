@@ -13,6 +13,8 @@ export interface MeResponse {
   /** Fuel Run is admin-only until launch. */
   runEnabled?: boolean;
   stravaRetentionDays?: number;
+  /** Admins only: unread feedback/support messages. */
+  supportUnread?: number;
   profile: {
     id: string;
     email: string;

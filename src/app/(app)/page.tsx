@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
 import { EmptyFeed, FoodFeed } from "@/components/home/food-feed";
+import { PendingSync, QuickAdd } from "@/components/home/quick-add";
 import { InstallCard } from "@/components/home/install-card";
 import { CalorieCard, MacroCards, NutritionDetails } from "@/components/home/nutrition-cards";
 import { WaterCard } from "@/components/home/water-card";
@@ -127,6 +128,8 @@ export default function HomePage() {
                 </button>
               )}
             </div>
+            <PendingSync />
+            {date === today && today && <QuickAdd today={today} entryCount={day.data?.entries.length ?? 0} />}
             {day.data && day.data.entries.length > 0 ? <FoodFeed entries={day.data.entries} timeZone={tz!} date={date} today={today} /> : <EmptyFeed onLog={() => setLogOpen(true)} />}
 
             <div className="space-y-3 pt-2">

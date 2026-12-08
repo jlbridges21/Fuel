@@ -9,6 +9,7 @@ import { Sheet } from "@/components/ui/sheet";
 import { CALORIE_BASIS_LABEL, type Adjustment } from "@/lib/activity/adjust";
 import { ACTIVITIES, ACTIVITY_FIELDS, ACTIVITY_LABEL, estimateWorkout, type Activity, type Intensity } from "@/lib/activity/exercise";
 import { api, errorMessage, haptic } from "@/lib/client/api";
+import { postOrQueue } from "@/lib/client/outbox";
 import { useDay, useMe, useRefreshNutrition, useSelectedDate, type WorkoutRow } from "@/lib/client/hooks";
 import { dayAdjustment, useAdjustment } from "@/lib/client/use-adjustment";
 import { ActivityBonus } from "./activity-ui";
@@ -79,7 +80,12 @@ function WeighIn({ onDone }: { onDone: () => void }) {
     }
     setBusy(true);
     try {
-      await api("/api/weight", { method: "POST", json: { weight_kg: kg, local_date: date, time: time || undefined, note: note || null } });
+      const res = await postOrQueue("/api/weight", { weight_kg: kg, local_date: date, time: time || undefined, note: note || null }, { label: `Weigh-in · ${n.toFixed(1)} ${weightUnitLabel(units)}`, idempotent: false });
+      if (res.queued) {
+        toast.success("Weigh-in saved offline — it'll sync when you're back online");
+        onDone();
+        return;
+      }
       haptic("success");
       ["weights", "progress", "day", "health-score"].forEach((k) => qc.invalidateQueries({ queryKey: [k] }));
       toast.success(`Saved ${n.toFixed(1)} ${weightUnitLabel(units)}`, { action: { label: "View progress", onClick: () => (window.location.href = "/progress?tab=weight") } });

@@ -7,6 +7,7 @@ import { Button, Card, Input } from "@/components/ui/primitives";
 import { ProgressBar } from "@/components/ui/rings";
 import { Sheet } from "@/components/ui/sheet";
 import { api, errorMessage, haptic } from "@/lib/client/api";
+import { postOrQueue } from "@/lib/client/outbox";
 import { useMe, useRefreshNutrition, type DayResponse } from "@/lib/client/hooks";
 import { formatTime } from "@/lib/dates";
 import { flOzToMl, formatWater, mlToFlOz } from "@/lib/nutrition/units";
@@ -37,11 +38,13 @@ export function useAddWater() {
     const tempId = `temp-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
     haptic("success");
     edit(local_date, (w) => [...w, { id: tempId, amount_ml, logged_at: new Date().toISOString() }]);
-    const saving = api<{ water: WaterEntry }>("/api/water", { method: "POST", json: { amount_ml, local_date } }).then(
+    const saving = postOrQueue<{ water: WaterEntry }>("/api/water", { amount_ml, local_date }, { label: `Water · ${amount_ml} ml`, idempotent: false }).then(
       (r) => {
-        edit(local_date, (w) => w.map((x) => (x.id === tempId ? { ...r.water, amount_ml: Number(r.water.amount_ml) } : x)));
+        // Offline: keep the optimistic glass; it syncs (and is replaced) when the connection returns.
+        if (r.queued) return null;
+        edit(local_date, (w) => w.map((x) => (x.id === tempId ? { ...r.data.water, amount_ml: Number(r.data.water.amount_ml) } : x)));
         settle();
-        return r.water.id;
+        return r.data.water.id;
       },
       (e) => {
         edit(local_date, (w) => w.filter((x) => x.id !== tempId));

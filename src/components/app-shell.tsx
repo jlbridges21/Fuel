@@ -12,6 +12,8 @@ import { applyTheme } from "@/components/providers";
 import { Button, cn } from "@/components/ui/primitives";
 import { useMe, useOnline } from "@/lib/client/hooks";
 import { api, haptic } from "@/lib/client/api";
+import { flushOutbox, useOutbox } from "@/lib/client/outbox";
+import { toast } from "sonner";
 
 const RUN_TABS = [
   { href: "/run", label: "Today", icon: CalendarDays },
@@ -90,6 +92,29 @@ export function AppShell({ children }: { children: ReactNode }) {
     return () => document.removeEventListener("visibilitychange", onVisible);
   }, [qc]);
 
+  // Offline outbox: send anything logged without a connection once it's back.
+  const outbox = useOutbox();
+  useEffect(() => {
+    const run = async () => {
+      const r = await flushOutbox();
+      if (r.sent) {
+        ["day", "suggestions", "weights", "progress", "favorites"].forEach((k) => qc.invalidateQueries({ queryKey: [k] }));
+        toast.success(`Synced ${r.sent} item${r.sent === 1 ? "" : "s"} logged offline`);
+      }
+      for (const f of r.failed) toast.error(`Couldn't save "${f}" — please log it again.`);
+    };
+    void run();
+    const onVisible = () => document.visibilityState === "visible" && void run();
+    window.addEventListener("online", run);
+    document.addEventListener("visibilitychange", onVisible);
+    const t = outbox.length ? window.setInterval(run, 30_000) : undefined;
+    return () => {
+      window.removeEventListener("online", run);
+      document.removeEventListener("visibilitychange", onVisible);
+      if (t) window.clearInterval(t);
+    };
+  }, [qc, outbox.length]);
+
   // Refresh the training calendar (Runna etc.) once per app session; the server
   // only re-reads it every few hours.
   useEffect(() => {
@@ -137,7 +162,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       {!online && (
         <div className="pt-safe fixed inset-x-0 top-0 z-40 bg-warning text-white">
           <div className="flex items-center justify-center gap-2 py-1.5 text-xs font-medium">
-            <WifiOff className="h-3.5 w-3.5" /> You&apos;re offline — logging and AI need a connection.
+            <WifiOff className="h-3.5 w-3.5" /> You&apos;re offline — food you log is saved and syncs later. Photos and AI need a connection.
           </div>
         </div>
       )}
@@ -170,7 +195,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               </button>
             </div>
             {TABS.slice(2).map((t) => (
-              <NavTab key={t.href} {...t} active={pathname.startsWith(t.href)} />
+              <NavTab key={t.href} {...t} active={pathname.startsWith(t.href)} dot={t.href === "/profile" && (me.data?.supportUnread ?? 0) > 0} />
             ))}
           </div>
         </nav>
@@ -181,10 +206,13 @@ export function AppShell({ children }: { children: ReactNode }) {
   );
 }
 
-function NavTab({ href, label, icon: Icon, active }: { href: string; label: string; icon: typeof Home; active: boolean }) {
+function NavTab({ href, label, icon: Icon, active, dot }: { href: string; label: string; icon: typeof Home; active: boolean; dot?: boolean }) {
   return (
-    <Link href={href} className={cn("flex flex-col items-center justify-center gap-0.5 py-2 text-[11px] font-medium transition", active ? "text-primary dark:text-primary-bright" : "text-fg-subtle")} aria-current={active ? "page" : undefined}>
-      <Icon className="h-6 w-6" strokeWidth={active ? 2.4 : 2} />
+    <Link href={href} className={cn("flex flex-col items-center justify-center gap-0.5 py-2 text-[11px] font-medium transition", active ? "text-primary dark:text-primary-bright" : "text-fg-subtle")} aria-current={active ? "page" : undefined} aria-label={dot ? `${label} (new messages)` : undefined}>
+      <span className="relative">
+        <Icon className="h-6 w-6" strokeWidth={active ? 2.4 : 2} />
+        {dot && <span className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full bg-danger ring-2 ring-[var(--nav-bg)]" data-testid="nav-dot" />}
+      </span>
       {label}
     </Link>
   );
