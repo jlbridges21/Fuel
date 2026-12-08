@@ -167,6 +167,12 @@ test.describe.serial("Strava: connect, sync, webhooks, disconnect", () => {
     await expect(link).toHaveAttribute("href", "https://www.strava.com/activities/9001");
     await expect(page.getByText("Apple Watch Series 9")).toBeVisible();
     await page.screenshot({ path: `${SHOTS}/strava-workout-detail.png` });
+
+    // Progress → Activity → workout history: the same attribution must be there too.
+    await page.goto("/progress?tab=activity");
+    await page.getByText(/Strava-reported/).first().click();
+    await expect(page.getByRole("link", { name: "View on Strava" })).toHaveAttribute("href", "https://www.strava.com/activities/9001");
+    await expect(page.getByRole("dialog").getByAltText("Powered by Strava").first()).toBeAttached();
   });
 
   test("webhooks: validation, new workout, deletion", async ({ page }) => {

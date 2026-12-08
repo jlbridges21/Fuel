@@ -59,7 +59,7 @@ export const GET = handler(async (req: Request) => {
       ).some((x) => x.id === w.id);
       const kg = bodyKgOn(ctx, w.local_date);
       const net = workoutNetKcal(w, kg);
-      return { body_kg: kg, matched_entry_id: w.matched_entry_id ?? null, id: w.id, local_date: w.local_date, logged_at: w.logged_at, activity: w.activity, status: w.status, source: w.source, duration_min: w.duration_min, distance_km: w.distance_km, calories: w.calories, calories_source: w.calories_source ?? null, override_kcal: w.override_kcal ?? null, excluded: Boolean(w.excluded), counted, net_kcal: net.kcal, basis: net.basis };
+      return { body_kg: kg, matched_entry_id: w.matched_entry_id ?? null, id: w.id, local_date: w.local_date, logged_at: w.logged_at, activity: w.activity, status: w.status, source: w.source, external_id: w.external_id ?? null, source_meta: w.source_meta ?? null, duration_min: w.duration_min, distance_km: w.distance_km, calories: w.calories, calories_source: w.calories_source ?? null, override_kcal: w.override_kcal ?? null, excluded: Boolean(w.excluded), counted, net_kcal: net.kcal, basis: net.basis };
     });
 
   const nums = (k: "active_kcal" | "steps") => series.map((d) => d[k]).filter((v): v is number => v !== null);

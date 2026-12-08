@@ -31,6 +31,8 @@ export interface WorkoutDetailData {
   override_kcal: number | null;
   excluded: boolean;
   matched_entry_id?: string | null;
+  /** False when another source's copy of the same session is the one counted. */
+  counted?: boolean;
 }
 
 export const activityLabel = (a: string) => ACTIVITY_LABEL[a as Activity] ?? a;
@@ -153,7 +155,7 @@ function WorkoutDetail({ w, units, bodyKg, onClose }: { w: WorkoutDetailData; un
         {fmtDuration(w.duration_min) && row("Duration", fmtDuration(w.duration_min))}
         {pace && row("Pace", `${Math.floor(pace)}:${String(Math.round((pace % 1) * 60)).padStart(2, "0")} /${units === "imperial" ? "mi" : "km"}`)}
         {row("Calories", w.calories !== null ? `${Math.round(w.calories).toLocaleString()} kcal (${calorieSourceLabel({ ...w, override_kcal: null })})` : "Not provided")}
-        {row("Counts toward goal", w.excluded ? "Excluded" : net.kcal !== null ? `${Math.round(net.kcal).toLocaleString()} kcal` : "—")}
+        {row("Counts toward goal", w.excluded ? "Excluded" : w.counted === false && w.status === "completed" ? "No — counted once from your activity source" : net.kcal !== null ? `${Math.round(net.kcal).toLocaleString()} kcal` : "—")}
       </div>
       {!w.excluded && net.basis !== "unknown" && <p className="text-xs text-fg-subtle">{basisText[net.basis]}</p>}
       {w.source === "strava" && w.external_id && (
