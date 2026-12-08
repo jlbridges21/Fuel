@@ -13,7 +13,7 @@ export const GET = handler(async (req: Request) => {
   const { days } = parseQuery(req.url, z.object({ days: z.coerce.number().int().min(7).max(365).default(30) }));
   const end = todayIn(profile.timezone);
   const start = addDaysIso(end, -(days - 1));
-  const [ctx, food] = await Promise.all([loadActivityContext(supabase, start, end), supabase.from("food_entry_totals").select("local_date, calories").gte("local_date", start).lte("local_date", end).limit(20000)]);
+  const [ctx, food] = await Promise.all([loadActivityContext(supabase, start, end, { profile }), supabase.from("food_entry_totals").select("local_date, calories").gte("local_date", start).lte("local_date", end).limit(20000)]);
   const eaten = new Map<string, number>();
   for (const r of food.data ?? []) if (r.calories !== null) eaten.set(r.local_date, (eaten.get(r.local_date) ?? 0) + Number(r.calories));
 

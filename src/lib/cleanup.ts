@@ -1,6 +1,7 @@
 import "server-only";
 import { logAppError } from "./api";
 import { purgeExpiredStrava, processStravaEvents } from "./health/strava";
+import { syncAllCalendars } from "./training/server";
 import { createAdminClient } from "./supabase/server";
 
 /**
@@ -14,7 +15,7 @@ import { createAdminClient } from "./supabase/server";
  */
 export async function runCleanup() {
   const admin = createAdminClient();
-  const result = { expiredPhotos: 0, deletedMealPhotos: 0, orphans: 0, staleReservations: 0, cacheRows: 0, stravaExpired: 0, stravaEvents: 0, errors: 0 };
+  const result = { expiredPhotos: 0, deletedMealPhotos: 0, orphans: 0, staleReservations: 0, cacheRows: 0, stravaExpired: 0, stravaEvents: 0, trainingCalendars: 0, errors: 0 };
   const nowIso = new Date().toISOString();
   await admin.from("maintenance_runs").upsert({ job: "cleanup", last_run_at: nowIso });
 
@@ -80,6 +81,14 @@ export async function runCleanup() {
   } catch {
     result.errors++;
     await logAppError("cleanup", "Strava maintenance failed");
+  }
+
+  // 6. Training calendars (Runna etc.): refresh upcoming sessions daily.
+  try {
+    result.trainingCalendars = await syncAllCalendars();
+  } catch {
+    result.errors++;
+    await logAppError("cleanup", "Training calendar sync failed");
   }
 
   await admin.from("maintenance_runs").upsert({

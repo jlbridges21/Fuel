@@ -3,6 +3,8 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Profile } from "../api";
 import { computeAdjustment, normalizeSettings, settingsForDate, stravaExpiredOnOrBefore, type ActivitySettings, type Adjustment, type ImportedDay, type WorkoutForAdjust } from "../activity/adjust";
 import { stravaEnv } from "../env";
+import type { TrainingDay } from "../nutrition/fueling";
+import { trainingDays } from "../training/server";
 import { addDaysIso, dateRange, todayIn } from "../dates";
 import { assessWeightTrend, scoreDay, type DayScore } from "../health-score";
 import { dayAchievement, type Achievement } from "../nutrition/achievement";
@@ -21,6 +23,8 @@ export interface ActivityContext {
   startWeightKg: number | null;
   /** Latest date whose Strava data has passed Strava's retention limit. */
   stravaExpiredOnOrBefore: string;
+  /** Training per date (for training-aware macros), when loaded with a profile. */
+  training?: Map<string, TrainingDay>;
 }
 
 /** Most recent body weight on or before a date (else the earliest known, else onboarding weight). */
@@ -54,7 +58,12 @@ export function withoutStrava(ctx: ActivityContext): ActivityContext {
   };
 }
 
-export async function loadActivityContext(supabase: SupabaseClient, start: string, end: string, opts: { excludeStrava?: boolean } = {}): Promise<ActivityContext> {
+export async function loadActivityContext(
+  supabase: SupabaseClient,
+  start: string,
+  end: string,
+  opts: { excludeStrava?: boolean; profile?: Pick<Profile, "preferences" | "units"> } = {},
+): Promise<ActivityContext> {
   const [goals, settings, imported, workouts, plans, weights, hp] = await Promise.all([
     supabase.from("nutrition_goals").select("*").order("effective_from"),
     supabase.from("activity_settings").select("*").order("effective_from"),
@@ -74,7 +83,16 @@ export async function loadActivityContext(supabase: SupabaseClient, start: strin
     startWeightKg: n(hp.data?.starting_weight_kg),
     stravaExpiredOnOrBefore: stravaExpiredOnOrBefore(new Date(), stravaEnv.retentionDays),
   };
-  return opts.excludeStrava ? withoutStrava(ctx) : ctx;
+  const out = opts.excludeStrava ? withoutStrava(ctx) : ctx;
+  // Training-aware macros. Built from the (possibly Strava-free) workouts, so AI
+  // contexts never see shifts derived from Strava data. Needs tomorrow's plans too.
+  if (opts.profile) {
+    const { data: next } = await supabase.from("exercise_entries").select(WORKOUT_SELECT).eq("local_date", addDaysIso(end, 1));
+    const tomorrowRows = (next ?? []).map((w) => ({ ...w, distance_km: n(w.distance_km), duration_min: n(w.duration_min) })) as typeof out.workouts;
+    const pool = opts.excludeStrava ? [...out.workouts, ...tomorrowRows.filter((w) => w.source !== "strava")] : [...out.workouts, ...tomorrowRows];
+    out.training = await trainingDays(supabase, opts.profile, start, end, pool).catch(() => new Map());
+  }
+  return out;
 }
 
 /** Adjustment for a date using that date's goal + settings versions (never today's settings retroactively). */
@@ -84,7 +102,7 @@ export function adjustmentFor(ctx: ActivityContext, date: string): Adjustment | 
   const s = settingsForDate(ctx.settings, date);
   const imported = ctx.imported.find((r) => r.local_date === date && r.source === s.primary_source) ?? null;
   const workouts = ctx.workouts.filter((w) => w.local_date === date);
-  return computeAdjustment({ targets: t, settings: s, date, imported, workouts, bodyKg: bodyKgOn(ctx, date), dayOverride: ctx.plans.get(date)?.override_kcal ?? null, stravaExpiredOnOrBefore: ctx.stravaExpiredOnOrBefore });
+  return computeAdjustment({ targets: t, settings: s, date, imported, workouts, bodyKg: bodyKgOn(ctx, date), dayOverride: ctx.plans.get(date)?.override_kcal ?? null, stravaExpiredOnOrBefore: ctx.stravaExpiredOnOrBefore, training: ctx.training ? { today: ctx.training.get(date) ?? null, tomorrow: ctx.training.get(addDaysIso(date, 1)) ?? null } : null });
 }
 
 interface Totals {
@@ -102,7 +120,7 @@ interface Totals {
 /** Deterministic per-day Health Scores for a date range. */
 export async function scoreRange(supabase: SupabaseClient, profile: Profile, start: string, end: string, health?: { goal: string | null }, opts: { excludeStrava?: boolean } = {}) {
   const today = todayIn(profile.timezone);
-  const ctx = await loadActivityContext(supabase, start, end, opts);
+  const ctx = await loadActivityContext(supabase, start, end, { ...opts, profile });
   const [totals, water, status, weights, waterHist] = await Promise.all([
     supabase.from("food_entry_totals").select("local_date, calories, protein_g, carbs_g, fat_g, fiber_g, sat_fat_g, sodium_mg, unknown_secondary").gte("local_date", start).lte("local_date", end).limit(20000),
     supabase.from("water_entries").select("local_date, amount_ml").gte("local_date", start).lte("local_date", end),
@@ -189,7 +207,7 @@ export async function achievementRange(supabase: SupabaseClient, profile: Profil
   const last = end > today ? today : end;
   if (start > last) return {};
   const [ctx, totals, status, health] = await Promise.all([
-    loadActivityContext(supabase, start, last),
+    loadActivityContext(supabase, start, last, { profile }),
     supabase.from("food_entry_totals").select("local_date, calories").gte("local_date", start).lte("local_date", last).limit(10000),
     supabase.from("daily_log_status").select("local_date, completed").gte("local_date", start).lte("local_date", last),
     supabase.from("user_health_profiles").select("goal").maybeSingle(),

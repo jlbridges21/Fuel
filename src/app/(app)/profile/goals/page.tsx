@@ -1,17 +1,19 @@
 "use client";
 import { useQueryClient } from "@tanstack/react-query";
-import { ChevronDown, Calculator, History } from "lucide-react";
+import { ChevronDown, ChevronRight, History, Target } from "lucide-react";
+import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 import { GOAL_HISTORY_KEY, GoalHistorySheet } from "@/components/goals/goal-history-sheet";
-import { fitMacros, SaveBar, TargetsEditor, type TargetValues } from "@/components/goals/targets-editor";
+import { CalorieFloorWarning, fitMacros, SaveBar, TargetsEditor, type TargetValues } from "@/components/goals/targets-editor";
 import { Card, cn, Field, Input, PageHeader, Section, Segmented, Select, Skeleton, Switch } from "@/components/ui/primitives";
 import { api, errorMessage } from "@/lib/client/api";
 import { useMe } from "@/lib/client/hooks";
 import { todayIn } from "@/lib/dates";
 import { goalForDate } from "@/lib/nutrition/goals";
-import { ACTIVITY_INFO, ageFromBirthDate, calculateTargets, GOAL_INFO, macrosFromPercent, rescaleMacros, type ActivityLevel, type Goal } from "@/lib/nutrition/targets";
-import { displayWeightValue, lbToKg, weightUnitLabel } from "@/lib/nutrition/units";
+import { calorieFloor } from "@/lib/nutrition/plan";
+import { ACTIVITY_INFO, ageFromBirthDate, GOAL_INFO, macrosFromPercent, mifflinStJeor, rescaleMacros, type ActivityLevel, type Goal } from "@/lib/nutrition/targets";
+import { displayWeightValue, formatWeight, lbToKg } from "@/lib/nutrition/units";
 
 const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 type Override = { calories?: number; protein_g?: number; carbs_g?: number; fat_g?: number };
@@ -64,25 +66,13 @@ export default function GoalsPage() {
   if (!me.data || !t) return <Skeleton className="m-4 h-96" />;
   const h = me.data.health;
 
-  const recalc = () => {
-    const latestWeight = h?.starting_weight_kg ? Number(h.starting_weight_kg) : null;
-    const res = calculateTargets({
-      sex: h?.sex ?? null,
-      ageYears: h?.birth_date ? ageFromBirthDate(h.birth_date) : null,
-      heightCm: h?.height_cm ? Number(h.height_cm) : null,
-      weightKg: latestWeight,
-      activity: activity || null,
-      goal,
-      rateKgPerWeek: h?.rate_kg_per_week ? Number(h.rate_kg_per_week) : null,
-      proteinPriority: h?.protein_priority,
-    });
-    if (!res.ok) {
-      toast.error(res.reason === "under_18" ? "Automatic targets are only calculated for adults." : "Add your birth date, sex, height and weight (during onboarding or below) to calculate targets.");
-      return;
-    }
-    setT(res.targets);
-    toast.success(`Recalculated from your profile (maintenance ≈ ${res.tdee} cal)`);
-  };
+  // Safe minimum, from the health profile (falls back to the sex-based floor).
+  const floor = (() => {
+    const kg = h?.starting_weight_kg ? Number(h.starting_weight_kg) : null;
+    const age = h?.birth_date ? ageFromBirthDate(h.birth_date) : null;
+    const bmr = h?.sex && kg && h.height_cm && age ? mifflinStJeor(h.sex, kg, Number(h.height_cm), age) : null;
+    return h?.sex ? calorieFloor(h.sex, bmr) : null;
+  })();
 
   const save = async () => {
     let values = t;
@@ -146,28 +136,22 @@ export default function GoalsPage() {
       />
       <div className="space-y-5 px-4">
         <Section title="Your goal">
-          <Card className="space-y-3 p-4">
-            <Select value={goal} onChange={(e) => setGoal(e.target.value as Goal)} aria-label="Goal">
-              {(Object.keys(GOAL_INFO) as Goal[]).map((g) => (
-                <option key={g} value={g}>
-                  {GOAL_INFO[g].label}
-                </option>
-              ))}
-            </Select>
-            <Select value={activity} onChange={(e) => setActivity(e.target.value as ActivityLevel)} aria-label="Activity level">
-              <option value="">Activity level…</option>
-              {(Object.keys(ACTIVITY_INFO) as ActivityLevel[]).map((a) => (
-                <option key={a} value={a}>
-                  {ACTIVITY_INFO[a].label} — {ACTIVITY_INFO[a].detail}
-                </option>
-              ))}
-            </Select>
-            <Field label={`Target weight (${weightUnitLabel(units)})`} htmlFor="g-tw">
-              <Input id="g-tw" inputMode="decimal" value={targetWeight} onChange={(e) => setTargetWeight(e.target.value.replace(/[^\d.]/g, ""))} />
-            </Field>
-            <button onClick={recalc} className="flex items-center gap-1.5 text-sm font-semibold text-primary">
-              <Calculator className="h-4 w-4" /> Recalculate targets from my profile
-            </button>
+          <Card className="space-y-3 p-4" data-testid="goal-summary">
+            <div className="flex items-center gap-3">
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary">
+                <Target className="h-5 w-5" />
+              </span>
+              <div className="min-w-0">
+                <div className="font-semibold">{GOAL_INFO[goal]?.label ?? "No goal set"}</div>
+                <div className="text-sm text-fg-muted">
+                  {[activity ? ACTIVITY_INFO[activity as ActivityLevel].label : null, targetWeight ? `Goal ${formatWeight(units === "imperial" ? lbToKg(Number(targetWeight)) : Number(targetWeight), units)}` : null].filter(Boolean).join(" · ") || "Answer a few quick questions to set your targets"}
+                </div>
+              </div>
+            </div>
+            <Link href="/profile/goals/change" className="flex h-12 w-full items-center justify-center gap-1.5 rounded-2xl bg-primary font-semibold text-white transition active:scale-[0.99]">
+              Change goal <ChevronRight className="h-4 w-4" />
+            </Link>
+            <p className="text-xs text-fg-subtle">About a minute. Your current targets stay in History, so you can switch back anytime.</p>
           </Card>
         </Section>
 
@@ -179,6 +163,7 @@ export default function GoalsPage() {
                 value={t}
                 onChange={setT}
                 units={units}
+                floor={floor}
                 onRecalcMacros={() => setT(fitMacros(t))}
               />
             ) : (
@@ -186,6 +171,7 @@ export default function GoalsPage() {
                 <Field label="Daily calories" htmlFor="pc-cal">
                   <Input id="pc-cal" inputMode="numeric" value={t.calories || ""} onChange={(e) => setT({ ...t, calories: Number(e.target.value) || 0 })} />
                 </Field>
+                <CalorieFloorWarning calories={t.calories} floor={floor} onUseFloor={(f) => setT({ ...t, calories: f })} />
                 <div className="grid grid-cols-3 gap-2">
                   {(["p", "c", "f"] as const).map((k) => (
                     <Field key={k} label={`${k === "p" ? "Protein" : k === "c" ? "Carbs" : "Fat"} %`} htmlFor={`pc-${k}`}>

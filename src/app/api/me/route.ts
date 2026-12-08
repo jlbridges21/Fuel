@@ -36,6 +36,16 @@ const preferencesSchema = z
     logButtonAction: z.enum(["sheet", "camera"]),
     personalization: z.boolean(),
     learnFromCorrections: z.boolean(),
+    training: z.object({ liftDays: z.array(z.number().int().min(0).max(6)).max(7), macros: z.boolean() }).partial(),
+    /** Last answers from the Change goal flow, used to pre-fill it next time. */
+    goalAnswers: z
+      .object({
+        dailyLife: z.enum(["sitting", "some", "on_feet", "physical"]),
+        runDaysPerWeek: z.number().int().min(0).max(7),
+        eatingStyle: z.enum(["balanced", "high_protein", "lower_carb"]),
+        pace: z.enum(["gentle", "steady", "faster"]),
+      })
+      .partial(),
     adaptiveRecommendations: z.boolean(),
     installDismissed: z.boolean(),
     lastLogMethod: z.string().max(20),
@@ -62,7 +72,12 @@ export const PATCH = handler(async (req: Request) => {
   const { profile, supabase } = await requireUser();
   const body = await parseJson(req, patchSchema);
   const update: Record<string, unknown> = { ...body };
-  if (body.preferences) update.preferences = { ...profile.preferences, ...body.preferences };
+  if (body.preferences) {
+    const prev = profile.preferences ?? {};
+    update.preferences = { ...prev, ...body.preferences };
+    // Nested: saving one training setting keeps the others.
+    if (body.preferences.training) update.preferences = { ...(update.preferences as object), training: { ...((prev.training as object) ?? {}), ...body.preferences.training } };
+  }
   const data = check(await supabase.from("profiles").update(update).eq("id", profile.id).select("*").single());
   return ok({ profile: data });
 });

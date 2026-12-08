@@ -70,7 +70,7 @@ export async function buildCoachContext(supabase: SupabaseClient, profile: Profi
 
   // Activity, adjusted targets, weight and Health Score (all deterministic).
   // Strava-derived data is never given to the AI (Strava API agreement §5.3).
-  const actx = await loadActivityContext(supabase, addDaysIso(today, -13), today, { excludeStrava: true });
+  const actx = await loadActivityContext(supabase, addDaysIso(today, -13), today, { excludeStrava: true, profile });
   const adj = adjustmentFor(actx, today);
   const actSettings = settingsForDate(actx.settings, today);
   const importedToday = actx.imported.filter((r) => r.local_date === today);
@@ -93,6 +93,7 @@ export async function buildCoachContext(supabase: SupabaseClient, profile: Profi
       adjusted_calorie_goal: adj?.adjusted.calories ?? null,
       adjusted_carbs_g: adj?.adjusted.carbs_g ?? null,
       adjusted_fat_g: adj?.adjusted.fat_g ?? null,
+      training_macro_shift: adj?.fueling?.reasons ?? [],
       imported_today: importedToday.map((r) => ({ source: r.source, active_kcal: r.active_kcal, steps: r.steps, synced_at: r.synced_at })),
       workouts_today: workoutsToday.map((w) => `${w.status}: ${w.activity}${w.distance_km ? ` ${w.distance_km.toFixed(1)} km` : ""}${w.duration_min ? ` ${Math.round(w.duration_min)} min` : ""} ≈ ${w.calories ?? "?"} kcal (${w.source})`),
       avg_active_kcal_last_7_days: last7Active.length ? r(last7Active.reduce((s, x) => s + (x.active_kcal ?? 0), 0) / last7Active.length) : null,

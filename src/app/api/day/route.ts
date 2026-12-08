@@ -4,6 +4,7 @@ import { addDaysIso, todayIn } from "@/lib/dates";
 import { ENTRY_SELECT, hydrateEntries } from "@/lib/meals";
 import { loggingStreak } from "@/lib/nutrition/trends";
 import { createAdminClient } from "@/lib/supabase/server";
+import { trainingDays } from "@/lib/training/server";
 
 /** Everything the Home dashboard needs for one date, in one request. */
 export const GET = handler(async (req: Request) => {
@@ -30,6 +31,11 @@ export const GET = handler(async (req: Request) => {
   ]);
 
   const loggedDates = new Set((check(logged) ?? []).map((r: { local_date: string }) => r.local_date));
+  // Training today and tomorrow (calendar, lifting schedule, planned/done workouts) for training-aware macros.
+  const tomorrow = addDaysIso(date, 1);
+  const { data: tomorrowWorkouts } = await supabase.from("exercise_entries").select("local_date, activity, status, excluded, distance_km, duration_min").eq("local_date", tomorrow);
+  const pool = [...(exercise.data ?? []), ...(tomorrowWorkouts ?? [])].map((w) => ({ local_date: w.local_date, activity: w.activity, status: w.status, excluded: Boolean(w.excluded), distance_km: numOrNull(w.distance_km), duration_min: numOrNull(w.duration_min) }));
+  const training = await trainingDays(supabase, profile, date, date, pool).catch(() => new Map());
   return ok({
     date,
     today,
@@ -44,6 +50,7 @@ export const GET = handler(async (req: Request) => {
     completed: Boolean(status.data?.completed),
     loggedDates: [...loggedDates].filter((d) => d >= addDaysIso(date, -21) && d <= addDaysIso(date, 21)),
     streak: loggingStreak(loggedDates, today),
+    training: { today: training.get(date) ?? null, tomorrow: training.get(tomorrow) ?? null },
   });
 });
 

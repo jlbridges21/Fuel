@@ -90,6 +90,23 @@ export function AppShell({ children }: { children: ReactNode }) {
     return () => document.removeEventListener("visibilitychange", onVisible);
   }, [qc]);
 
+  // Refresh the training calendar (Runna etc.) once per app session; the server
+  // only re-reads it every few hours.
+  useEffect(() => {
+    if (!me.data) return;
+    try {
+      if (sessionStorage.getItem("fuel-training-sync") === "1") return;
+      sessionStorage.setItem("fuel-training-sync", "1");
+    } catch {
+      /* ignore */
+    }
+    api<{ synced: boolean }>("/api/training/sync", { method: "POST", json: {} })
+      .then((r) => {
+        if (r.synced) void qc.invalidateQueries({ queryKey: ["day"] });
+      })
+      .catch(() => undefined);
+  }, [me.data, qc]);
+
   useEffect(() => {
     if (me.data?.profile.theme) applyTheme(me.data.profile.theme);
   }, [me.data?.profile.theme]);
@@ -108,7 +125,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     );
   }
 
-  const hideNav = pathname === "/onboarding" || pathname.startsWith("/log/") || pathname.startsWith("/meal/") || pathname === "/run/onboarding" || pathname.startsWith("/run/log") || pathname === "/run/plan/print";
+  const hideNav = pathname === "/onboarding" || pathname === "/profile/goals/change" || pathname.startsWith("/log/") || pathname.startsWith("/meal/") || pathname === "/run/onboarding" || pathname.startsWith("/run/log") || pathname === "/run/plan/print";
   const onLogPress = () => {
     haptic();
     if (me.data?.profile.preferences?.logButtonAction === "camera" && me.data.ai.features.photo) router.push("/log/scan");

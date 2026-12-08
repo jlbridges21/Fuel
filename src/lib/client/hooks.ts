@@ -1,4 +1,5 @@
 "use client";
+import type { TrainingDay } from "@/lib/nutrition/fueling";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import type { ActivitySettings } from "@/lib/activity/adjust";
@@ -26,6 +27,8 @@ export interface MeResponse {
       logButtonAction?: "sheet" | "camera";
       personalization?: boolean;
       learnFromCorrections?: boolean;
+      training?: { liftDays?: number[]; macros?: boolean };
+      goalAnswers?: { dailyLife?: "sitting" | "some" | "on_feet" | "physical"; runDaysPerWeek?: number; eatingStyle?: "balanced" | "high_protein" | "lower_carb"; pace?: "gentle" | "steady" | "faster" };
       adaptiveRecommendations?: boolean;
       installDismissed?: boolean;
       lastLogMethod?: string;
@@ -110,6 +113,8 @@ export interface DayResponse {
   completed: boolean;
   loggedDates: string[];
   streak: number;
+  /** Training today/tomorrow for training-aware macros (null days have no training). */
+  training?: { today: TrainingDay | null; tomorrow: TrainingDay | null };
 }
 
 export function useDay(date: string | null) {

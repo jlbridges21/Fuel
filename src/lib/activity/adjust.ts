@@ -5,6 +5,7 @@
  *   - imported daily activity from the ONE primary source (never summed across sources),
  *   - manual workouts (planned / completed).
  */
+import { fuelingShift, type FuelingShift, type TrainingDay } from "../nutrition/fueling";
 import type { DayTargets } from "../nutrition/goals";
 
 export type ActivityMode = "fixed" | "wearable" | "manual" | "override";
@@ -230,6 +231,8 @@ export interface Adjustment {
    * base goal aren't judged. Based only on the user's own settings and the date.
    */
   expired: boolean;
+  /** Training-aware macros (calories unchanged): already included in `adjusted`. */
+  fueling: FuelingShift | null;
   detail: {
     activeKcal: number | null;
     baseline: number;
@@ -266,6 +269,8 @@ export function computeAdjustment(args: {
   dayOverride?: number | null;
   /** Latest date whose Strava data has expired (see stravaExpiredOnOrBefore). */
   stravaExpiredOnOrBefore?: string | null;
+  /** Training today/tomorrow for carb/protein shifts (omit to skip). */
+  training?: { today: TrainingDay | null; tomorrow: TrainingDay | null } | null;
 }): Adjustment {
   const { targets, settings: s, date } = args;
   const base = { calories: targets.calories, protein_g: targets.protein_g, carbs_g: targets.carbs_g, fat_g: targets.fat_g };
@@ -353,18 +358,26 @@ export function computeAdjustment(args: {
     }
   }
 
+  const adjusted = {
+    calories: base.calories + total,
+    protein_g: Math.round(base.protein_g + extraProtein),
+    carbs_g: Math.round(base.carbs_g + extraCarbs),
+    fat_g: Math.round(base.fat_g + extraFat),
+  };
+  const fueling = args.training ? fuelingShift(adjusted, args.bodyKg ?? null, args.training.today, args.training.tomorrow) : null;
+  if (fueling) {
+    adjusted.protein_g += fueling.protein;
+    adjusted.carbs_g += fueling.carbs;
+    adjusted.fat_g += fueling.fat;
+  }
+
   return {
     mode: s.mode,
     base,
     actual,
     planned: plannedPart,
     total,
-    adjusted: {
-      calories: base.calories + total,
-      protein_g: Math.round(base.protein_g + extraProtein),
-      carbs_g: Math.round(base.carbs_g + extraCarbs),
-      fat_g: Math.round(base.fat_g + extraFat),
-    },
+    adjusted,
     extraProtein: Math.round(extraProtein),
     extraCarbs: Math.round(extraCarbs),
     extraFat: Math.round(extraFat),
@@ -373,6 +386,7 @@ export function computeAdjustment(args: {
     basis,
     note: expired ? STRAVA_EXPIRED_NOTE : total > 0 ? (basis === "workouts" && s.mode === "wearable" && activeKcal === null ? note : null) : note,
     expired,
+    fueling,
     detail: { activeKcal, baseline: s.baseline_kcal, eligibleActual, eligibleProjected, pct: pct * 100, completedKcal, plannedKcal, allowance, dayOverride, workouts: counted },
   };
 }

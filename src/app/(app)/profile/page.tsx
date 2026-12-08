@@ -1,6 +1,6 @@
 "use client";
 import { useQueryClient } from "@tanstack/react-query";
-import { Bell, Brain, Watch, ChevronRight, HelpCircle, LogOut, Settings2, Shield, ShieldCheck, Target, UserRound } from "lucide-react";
+import { Bell, Brain, Dumbbell, Watch, ChevronRight, HelpCircle, LogOut, Settings2, Shield, ShieldCheck, Target, UserRound } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { Card, ListRow, PageHeader, Section, Skeleton } from "@/components/ui/primitives";
 import { useMe } from "@/lib/client/hooks";
@@ -35,6 +35,7 @@ export default function ProfilePage() {
         <Section title="Nutrition">
           <Card className="divide-y divide-line overflow-hidden">
             <ListRow href="/profile/goals" icon={<Target className="h-5 w-5" />} title="Goals & targets" subtitle={t ? `${Math.round(t.calories)} cal · ${Math.round(t.protein_g)}P / ${Math.round(t.carbs_g)}C / ${Math.round(t.fat_g)}F` : "Not set"} right={chev} />
+            <ListRow href="/profile/training" icon={<Dumbbell className="h-5 w-5" />} title="Training plan" subtitle="Runna plan and lifting days · carbs & protein" right={chev} />
             <ListRow href="/profile/integrations" icon={<Watch className="h-5 w-5" />} title="Integrations & activity" subtitle="Garmin, Apple Health, workouts, goal adjustments" right={chev} />
             <ListRow href="/profile/food-memory" icon={<Brain className="h-5 w-5" />} title="Food memory" subtitle="Brands, habits and preferences the AI uses" right={chev} />
           </Card>

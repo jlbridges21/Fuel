@@ -1,5 +1,6 @@
 "use client";
-import { Activity as ActivityIcon, ArrowLeftRight, ChevronDown, ChevronRight, Clock, Info } from "lucide-react";
+import { Activity as ActivityIcon, ArrowLeftRight, ChevronDown, ChevronRight, Clock, Dumbbell, Footprints, Info } from "lucide-react";
+import Link from "next/link";
 import { useState } from "react";
 import { Card, cn } from "@/components/ui/primitives";
 import { ProgressBar, ProgressRing } from "@/components/ui/rings";
@@ -82,6 +83,21 @@ export function CalorieCard({ totals, target, adjustment, mode, onToggle }: { to
             <ActivityIcon className="h-4 w-4" /> Activity bonus expired
             <ChevronRight className="h-4 w-4 opacity-70" />
           </button>
+        )}
+        {adjustment?.fueling && (
+          <div className="mt-2 flex flex-wrap gap-1.5" data-testid="fueling">
+            {adjustment.fueling.reasons.map((r) => (
+              <Link
+                key={r}
+                href="/profile/training"
+                onClick={(e) => e.stopPropagation()}
+                className="inline-flex items-center gap-1.5 rounded-full bg-orange-500/10 px-2.5 py-1 text-[12px] font-semibold text-orange-700 dark:text-orange-300"
+              >
+                {r.includes("protein") ? <Dumbbell className="h-3.5 w-3.5" /> : <Footprints className="h-3.5 w-3.5" />}
+                {r}
+              </Link>
+            ))}
+          </div>
         )}
         {totals.incomplete.includes("calories") && (
           <div className="mt-1 flex items-center gap-1 text-[11px] text-fg-subtle">

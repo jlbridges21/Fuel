@@ -77,7 +77,7 @@ await db.query(`
   insert into public.approved_emails (email, grant_role) values
     ('alice@fuel.test','user'), ('bob@fuel.test','user'),
     ('carol@fuel.test','user'), ('dave@fuel.test','user'), ('erin@fuel.test','user'),
-    ('frank@fuel.test','user'), ('gina@fuel.test','user'), ('dad@fuel.test','user'), ('henry@fuel.test','user'), ('ivy@fuel.test','user'),
+    ('frank@fuel.test','user'), ('gina@fuel.test','user'), ('dad@fuel.test','user'), ('henry@fuel.test','user'), ('ivy@fuel.test','user'), ('jade@fuel.test','user'),
     -- Fuel Run is admin-only for launch, so its test accounts are admins.
     ('runner@fuel.test','super_admin'), ('runner2@fuel.test','super_admin')
   on conflict do nothing;
@@ -326,6 +326,21 @@ const server = http.createServer(async (req, res) => {
   try {
     if (req.method === "OPTIONS") return send(res, 204, undefined, { "access-control-allow-headers": "*", "access-control-allow-methods": "*" });
     if (url.pathname === "/health") return send(res, 200, { ok: true });
+    // A training-plan calendar like Runna's, with sessions relative to today (America/Chicago).
+    if (url.pathname === "/fixtures/training.ics") {
+      const day = (n) => new Date(Date.now() + n * 86_400_000).toLocaleDateString("en-CA", { timeZone: "America/Chicago" }).replaceAll("-", "");
+      const ev = (uid, date, summary, extra = []) => ["BEGIN:VEVENT", `UID:${uid}`, `DTSTART;VALUE=DATE:${date}`, `SUMMARY:${summary}`, ...extra, "END:VEVENT"];
+      const ics = [
+        "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Fuel test//Training//EN",
+        ...ev("t0", day(0), "Upper body strength"),
+        ...ev("t1", day(1), "Long Run · 10 mi", ["DESCRIPTION:Easy effort\\, conversational pace"]),
+        ...ev("t2", day(2), "Easy Run · 3 mi"),
+        ...ev("t3", day(3), "Rest day"),
+        "END:VCALENDAR",
+      ].join("\r\n");
+      res.writeHead(200, { "content-type": "text/calendar; charset=utf-8" });
+      return res.end(ics);
+    }
     if (url.pathname.startsWith("/rest/v1")) return await proxyRest(req, res, url);
     if (url.pathname.startsWith("/auth/v1")) return await handleAuth(req, res, url);
     if (url.pathname.startsWith("/storage/v1")) return await handleStorage(req, res, url);
