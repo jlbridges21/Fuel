@@ -64,7 +64,7 @@ export async function requireUser(): Promise<AuthContext> {
   return { user, profile, supabase };
 }
 
-/** Authenticate a Fuel Run request; Fuel Run is admin-only until it launches. */
+/** Authenticate a Fuel Run request; 404 while Fuel Run is switched off. */
 export async function requireRunUser(): Promise<AuthContext> {
   const ctx = await requireUser();
   if (!runEnabledFor(ctx.profile.role)) throw new HttpError(404, "not_found", "Fuel Run isn't available yet.");

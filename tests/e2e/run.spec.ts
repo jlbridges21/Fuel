@@ -1,4 +1,13 @@
+import { readFileSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
+
+const readEnvE2e = () => {
+  try {
+    return readFileSync(".env.e2e", "utf8");
+  } catch {
+    return "";
+  }
+};
 
 /**
  * Fuel Run end-to-end: app switching, onboarding → plan, logging, nutrition
@@ -48,6 +57,8 @@ const onboarding = (raceDate: string) => ({
 });
 
 test.describe.configure({ mode: "serial" });
+// Fuel Run is switched off (lib/run/access); these run again when FUEL_RUN_PUBLIC=1 is set in .env.e2e.
+test.skip(!/^FUEL_RUN_PUBLIC=1$/m.test(readEnvE2e()), "Fuel Run is switched off");
 
 test("app switcher opens Fuel Run onboarding for a first-time runner and keeps Fuel intact", async ({ page }) => {
   await signIn(page, "runner@fuel.test");

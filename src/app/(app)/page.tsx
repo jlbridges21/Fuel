@@ -133,7 +133,7 @@ export default function HomePage() {
             {day.data && day.data.entries.length > 0 ? <FoodFeed entries={day.data.entries} timeZone={tz!} date={date} today={today} /> : <EmptyFeed onLog={() => setLogOpen(true)} />}
 
             <div className="space-y-3 pt-2">
-              {date === today && <RunTodayCard units={me.data.profile.units} />}
+              {date === today && me.data.runEnabled && <RunTodayCard units={me.data.profile.units} />}
               {day.data && <ActivityCard me={me.data} day={day.data} date={date} today={today} adjustment={adjustment} />}
               <WaterCard date={date} water={day.data?.water ?? []} targetMl={targets?.water_ml ?? null} />
               {date === today && me.data.profile.preferences.healthScore !== false && <HealthScoreCard />}

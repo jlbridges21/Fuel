@@ -6,7 +6,7 @@ import { toast } from "sonner";
 import { Button, Card, cn, EmptyState, Field, Input, PageHeader, Segmented, Select, Skeleton, Switch, Tag } from "@/components/ui/primitives";
 import { ProgressBar } from "@/components/ui/rings";
 import { Sheet } from "@/components/ui/sheet";
-import { FEATURE_LABEL, type AppSettings, type UsageFeature } from "@/lib/ai/settings";
+import { FEATURE_LABEL, RUN_FEATURES, type AppSettings, type UsageFeature } from "@/lib/ai/settings";
 import { api, errorMessage } from "@/lib/client/api";
 import { useMe } from "@/lib/client/hooks";
 
@@ -34,7 +34,7 @@ export default function AdminPage() {
               { value: "users", label: "Users" },
               { value: "settings", label: "AI settings" },
               { value: "health", label: "Errors & storage" },
-              { value: "run", label: "Fuel Run" },
+              ...(me.data?.runEnabled ? [{ value: "run" as const, label: "Fuel Run" }] : []),
             ]}
           />
         </div>
@@ -43,7 +43,7 @@ export default function AdminPage() {
         {tab === "users" && <Users />}
         {tab === "settings" && <SettingsPanel />}
         {tab === "health" && <Health />}
-        {tab === "run" && <RunAdmin />}
+        {tab === "run" && me.data?.runEnabled && <RunAdmin />}
       </div>
     </div>
   );
@@ -397,7 +397,7 @@ function Users() {
         title={roleUser?.makeAdmin ? "Make admin?" : "Remove admin?"}
         description={
           roleUser?.makeAdmin
-            ? `${roleUser?.email} will be able to see every user, invite and remove people, change AI settings and see admin-only features like Fuel Run.`
+            ? `${roleUser?.email} will be able to see every user, invite and remove people, and change AI settings.`
             : `${roleUser?.email} will become a regular user.`
         }
       >
@@ -453,6 +453,7 @@ interface SettingsResponse {
 
 function SettingsPanel() {
   const qc = useQueryClient();
+  const runOn = Boolean(useMe().data?.runEnabled);
   const q = useQuery({ queryKey: ["admin-settings"], queryFn: () => api<SettingsResponse>("/api/admin/settings") });
   const pricing = useQuery({ queryKey: ["admin-pricing"], queryFn: () => api<{ pricing: Array<{ id: number; provider: string; model: string; input_per_mtok: number; output_per_mtok: number; cached_input_per_mtok: number; audio_per_minute: number; effective_from: string; source_note: string | null }> }>("/api/admin/pricing") });
   const [s, setS] = useState<AppSettings | null>(null);
@@ -462,7 +463,8 @@ function SettingsPanel() {
   }, [q.data, s]);
   if (!q.data || !s) return <Skeleton className="h-96" />;
   const d = q.data;
-  const features = Object.keys(s.models) as Array<keyof AppSettings["models"]>;
+  // While Fuel Run is off, only its screenshot model is shown (Fuel's Log workout uses it).
+  const features = (Object.keys(s.models) as Array<keyof AppSettings["models"]>).filter((f) => runOn || f === "run_screenshot" || !(RUN_FEATURES as readonly string[]).includes(f));
 
   const save = async () => {
     setSaving(true);
@@ -530,10 +532,10 @@ function SettingsPanel() {
           <Field label="Max photos / meal" htmlFor="l-p">
             <Input id="l-p" inputMode="numeric" value={s.limits.maxPhotos} onChange={(e) => setS({ ...s, limits: { ...s.limits, maxPhotos: Math.min(4, Number(e.target.value) || 1) } })} />
           </Field>
-          <Field label="Fuel Run screenshots / workout" htmlFor="l-ss">
+          <Field label="Workout screenshots / upload" htmlFor="l-ss">
             <Input id="l-ss" inputMode="numeric" value={s.limits.maxScreenshots} onChange={(e) => setS({ ...s, limits: { ...s.limits, maxScreenshots: Math.min(4, Math.max(1, Number(e.target.value) || 1)) } })} />
           </Field>
-          <Field label="Fuel Run AI requests / user / day" htmlFor="l-rd">
+          <Field label="Workout screenshot uploads / user / day" htmlFor="l-rd">
             <Input id="l-rd" inputMode="numeric" value={s.limits.runAiPerDay} onChange={(e) => setS({ ...s, limits: { ...s.limits, runAiPerDay: Math.min(200, Math.max(1, Number(e.target.value) || 1)) } })} />
           </Field>
           <Field label="Max recording (s)" htmlFor="l-r">
@@ -729,7 +731,7 @@ function StravaSetupPanel() {
       <ul className="space-y-2">
         {step(d.configured, d.configured ? "Strava API keys are set." : <>Create an API application at strava.com/settings/api (Strava requires an active subscription for this), with Authorization Callback Domain <b>{d.callbackDomain}</b>, then add {d.missing.join(", ")} in Vercel and redeploy.</>)}
         {step(Boolean(d.subscription), d.subscription ? <>Webhook active (id {d.subscription.id}). Optionally set STRAVA_WEBHOOK_SUBSCRIPTION_ID={d.subscription.id}.</> : <>Create the webhook so new workouts arrive automatically ({d.webhookUrl}).</>)}
-        {step(true, <>Strava workouts are kept {d.retentionDays} days (STRAVA_RETENTION_DAYS) and excluded from AI, including Fuel Run.</>)}
+        {step(true, <>Strava workouts are kept {d.retentionDays} days (STRAVA_RETENTION_DAYS) and excluded from AI.</>)}
         {step(Boolean(d.supportEmail), d.supportEmail ? <>Support contact shown to users: {d.supportEmail}.</> : <>Add NEXT_PUBLIC_SUPPORT_EMAIL in Vercel and redeploy. Strava requires a support contact, shown on the privacy policy.</>)}
         {step(true, <>Privacy policy: <a href={d.privacyUrl} className="font-semibold text-primary underline">{d.privacyUrl}</a></>)}
       </ul>

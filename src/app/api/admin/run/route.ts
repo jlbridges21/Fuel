@@ -1,6 +1,7 @@
 import { aggregate, type UsageRow } from "@/lib/admin";
 import { RUN_FEATURES } from "@/lib/ai/settings";
-import { handler, ok, requireAdmin } from "@/lib/api";
+import { handler, HttpError, ok, requireAdmin } from "@/lib/api";
+import { runEnabledFor } from "@/lib/run/access";
 import { createAdminClient } from "@/lib/supabase/server";
 
 /**
@@ -9,6 +10,7 @@ import { createAdminClient } from "@/lib/supabase/server";
  */
 export const GET = handler(async () => {
   await requireAdmin();
+  if (!runEnabledFor()) throw new HttpError(404, "not_found", "Fuel Run is switched off.");
   const admin = createAdminClient();
   const monthStart = new Date(Date.UTC(new Date().getUTCFullYear(), new Date().getUTCMonth(), 1)).toISOString();
   const head = (table: string) => admin.from(table).select("id", { count: "exact", head: true });

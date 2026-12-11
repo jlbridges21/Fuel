@@ -76,11 +76,12 @@ describe("truncated coach replies", () => {
 });
 
 describe("Fuel Run access", () => {
-  it("is admin-only unless opened to everyone", () => {
-    expect(runEnabledFor("super_admin")).toBe(true);
+  it("is off for everyone, admins included, unless switched on", () => {
+    expect(runEnabledFor("super_admin")).toBe(false);
     expect(runEnabledFor("user")).toBe(false);
     process.env.FUEL_RUN_PUBLIC = "1";
     expect(runEnabledFor("user")).toBe(true);
+    expect(runEnabledFor("super_admin")).toBe(true);
     delete process.env.FUEL_RUN_PUBLIC;
   });
 });

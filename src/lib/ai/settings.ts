@@ -18,7 +18,7 @@ export const FEATURE_LABEL: Record<UsageFeature, string> = {
   run_coach: "Fuel Run — Running Coach Chat",
   run_plan: "Fuel Run — Training Plan Personalization",
   run_adjust: "Fuel Run — Training Plan Adjustment",
-  run_screenshot: "Fuel Run — Workout Screenshot Analysis",
+  run_screenshot: "Workout Screenshot Analysis",
   run_weekly: "Fuel Run — Weekly Training Review",
   run_race: "Fuel Run — Race Preparation Guidance",
   other: "Other",

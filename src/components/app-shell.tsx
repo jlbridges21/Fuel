@@ -76,7 +76,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     if (exp === "run" && me.data.runEnabled) router.replace(lastPath("run"));
   }, [me.data, pathname, router]);
 
-  // Fuel Run is admin-only for launch: send everyone else back to Fuel.
+  // Fuel Run is switched off (lib/run/access): send anyone on a /run page back to Fuel.
   useEffect(() => {
     if (me.data && !me.data.runEnabled && isRun) router.replace("/");
   }, [me.data, isRun, router]);
