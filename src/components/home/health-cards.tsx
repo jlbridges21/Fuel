@@ -12,7 +12,7 @@ import { openSheet } from "@/components/health/sheet-bus";
 import { Button, Card, cn } from "@/components/ui/primitives";
 import { ProgressRing } from "@/components/ui/rings";
 import { Sheet } from "@/components/ui/sheet";
-import { dedupeImports, freshness, settingsForDate, type Adjustment } from "@/lib/activity/adjust";
+import { dedupeImports, freshness, sameImportedSession, settingsForDate, type Adjustment } from "@/lib/activity/adjust";
 import { ACTIVITY_LABEL, type Activity } from "@/lib/activity/exercise";
 import { api, errorMessage } from "@/lib/client/api";
 import { useRefreshNutrition, type DayResponse, type DuplicatePair, type MeResponse, type WorkoutRow } from "@/lib/client/hooks";
@@ -36,7 +36,12 @@ export function ActivityCard({ me, day, date, today, adjustment }: { me: MeRespo
   const workouts = day.exercise.filter((w) => w.status !== "cancelled");
   // Wearable imports from a non-primary source would duplicate the primary's copy; hide them here.
   const manualWorkouts = workouts.filter((w) => w.source === "manual");
-  const importedWorkouts = src === "manual" ? dedupeImports(workouts.filter((w) => w.source !== "manual" && !w.excluded)) : workouts.filter((w) => w.source === src);
+  // Other services' workouts (e.g. Strava alongside Garmin or Apple Health) get their own rows too,
+  // unless they're another copy of a session already shown. The calories they add are unchanged:
+  // that is still decided by the primary source in computeAdjustment.
+  const primaryWorkouts = workouts.filter((w) => w.source === src);
+  const otherImports = dedupeImports(workouts.filter((w) => w.source !== "manual" && w.source !== src && !w.excluded)).filter((w) => !primaryWorkouts.some((p) => !p.excluded && sameImportedSession(p, w)));
+  const importedWorkouts = src === "manual" ? dedupeImports(workouts.filter((w) => w.source !== "manual" && !w.excluded)) : [...primaryWorkouts, ...otherImports].sort((a, b) => (a.logged_at < b.logged_at ? -1 : a.logged_at > b.logged_at ? 1 : 0));
   const [complete, setComplete] = useState<WorkoutRow | null>(null);
   const [detail, setDetail] = useState<WorkoutRow | null>(null);
   const [menu, setMenu] = useState<WorkoutRow | null>(null);
@@ -173,7 +178,7 @@ export function ActivityCard({ me, day, date, today, adjustment }: { me: MeRespo
 
       {imported && (imported.active_kcal !== null || imported.steps !== null) && (
         <div className="mt-2 flex items-center gap-3 py-1.5">
-          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-success/10 text-success">
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-blue-500/10 text-blue-600 dark:bg-blue-400/15 dark:text-blue-400">
             <ActivityIcon className="h-5 w-5" />
           </span>
           <span className="min-w-0 flex-1">

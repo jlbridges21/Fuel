@@ -147,7 +147,7 @@ export function ActivityRow({ w, units, onOpen, onMenu, duplicateOf }: { w: Work
     <SwipeRow actionLabel={w.source === "manual" ? "Delete" : "Remove"} onAction={() => remove(w)} disabled={w.excluded}>
       <div className={cn("flex items-center gap-3 py-2.5", w.excluded && "opacity-55")} data-testid="activity-row">
         <button onClick={onOpen} className="flex min-w-0 flex-1 items-center gap-3 text-left">
-          <span className={cn("flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl text-xl", w.status === "planned" ? "border border-dashed border-primary/50 bg-primary-soft/50" : "bg-success/10")} aria-hidden>
+          <span className={cn("flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl text-xl", w.status === "planned" ? "border border-dashed border-primary/50 bg-primary-soft/50" : w.source === "strava" ? "bg-[#FC4C02]/10" : "bg-success/10")} aria-hidden>
             {activityEmoji(w.activity)}
           </span>
           <span className="min-w-0 flex-1">
@@ -436,7 +436,7 @@ export function ManageActivitySheet({
           </div>
           {imp && (imp.active_kcal !== null || imp.steps !== null) && (
             <div className="flex items-center gap-3 rounded-2xl bg-muted px-3 py-2.5 text-sm">
-              <ActivityIcon className="h-5 w-5 shrink-0 text-success" />
+              <ActivityIcon className="h-5 w-5 shrink-0 text-blue-600 dark:text-blue-400" />
               <span className="flex-1 tabular">
                 {imp.active_kcal !== null ? `${Math.round(imp.active_kcal).toLocaleString()} active kcal` : ""}
                 {imp.active_kcal !== null && imp.steps !== null ? " · " : ""}
