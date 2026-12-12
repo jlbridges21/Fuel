@@ -5,6 +5,8 @@ import { Btn, Check, Container, CtaBand, Eyebrow, Faq, GetAppButtons, H1, H2, Js
 import { PRICING } from "@/lib/site/config";
 import { getPosts } from "@/lib/site/content";
 import { FEATURES } from "@/lib/site/features";
+import { GOALS } from "@/lib/site/goals";
+import { TOOLS } from "@/lib/site/tools";
 import { appLd, faqLd, pageMeta } from "@/lib/site/seo";
 
 export const metadata = pageMeta({
@@ -28,7 +30,9 @@ const STEPS = [
 ];
 
 export default function HomePage() {
-  const posts = getPosts().slice(0, 3);
+  const all = getPosts();
+  const pick = ["how-to-lose-weight-counting-calories", "how-to-lean-bulk", "how-many-calories-do-runners-need", "how-much-protein-do-you-need", "calorie-counting-for-beginners", "high-protein-breakfast-ideas"];
+  const posts = pick.map((s) => all.find((p) => p.slug === s)).filter((p) => !!p).concat(all).filter((p, i, a) => a.indexOf(p) === i).slice(0, 6);
   return (
     <>
       <JsonLd data={[appLd, faqLd(FAQ)]} />
@@ -122,6 +126,25 @@ export default function HomePage() {
                   <p className="mt-2 text-[16px] leading-relaxed text-[#4a5878]">{s.body}</p>
                 </div>
               </div>
+            ))}
+          </div>
+        </Container>
+      </section>
+
+      {/* Goals */}
+      <section className="pb-20 sm:pb-28">
+        <Container>
+          <div className="mx-auto max-w-2xl text-center">
+            <Eyebrow>Built for your goal</Eyebrow>
+            <H2 className="mt-3">Losing, building, running or just eating better.</H2>
+            <Lead className="mt-4">Same camera, different targets. Point &amp; Eat sets calories and macros for what you&apos;re working toward.</Lead>
+          </div>
+          <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+            {GOALS.map((g) => (
+              <Link key={g.slug} href={`/for/${g.slug}`} className="group rounded-[24px] border border-[#e2e8f2] bg-white p-5 transition hover:-translate-y-0.5 hover:border-[#0066f5]/40 hover:shadow-[0_20px_40px_-30px_rgb(10_27_77/0.5)]">
+                <p className="font-display text-lg font-bold group-hover:text-[#0066f5]">{g.name}</p>
+                <p className="mt-1 text-[14px] leading-snug text-[#4a5878]">{g.short}</p>
+              </Link>
             ))}
           </div>
         </Container>
@@ -229,6 +252,28 @@ export default function HomePage() {
         </Container>
       </section>
 
+      {/* Free tools */}
+      <section className="py-20 sm:py-24">
+        <Container className="grid gap-10 lg:grid-cols-[1fr_1.4fr] lg:items-center">
+          <div>
+            <Eyebrow>Free tools</Eyebrow>
+            <H2 className="mt-3">Know your numbers first.</H2>
+            <Lead className="mt-4">Free calculators for calories, maintenance, protein and weight-loss pace, built on the same formulas as the app.</Lead>
+            <Btn href="/tools" variant="secondary" className="mt-8">
+              All free tools
+            </Btn>
+          </div>
+          <div className="grid gap-4 sm:grid-cols-2">
+            {TOOLS.map((t) => (
+              <Link key={t.href} href={t.href} className="group rounded-[24px] bg-[#eef4fe] p-6 transition hover:bg-[#d6e6fd]">
+                <p className="text-lg font-bold group-hover:text-[#0066f5]">{t.name}</p>
+                <p className="mt-1 text-[15px] text-[#4a5878]">{t.short}</p>
+              </Link>
+            ))}
+          </div>
+        </Container>
+      </section>
+
       {/* Blog */}
       {posts.length > 0 && (
         <section className="py-20 sm:py-28">
@@ -236,13 +281,13 @@ export default function HomePage() {
             <div className="flex flex-wrap items-end justify-between gap-6">
               <div>
                 <Eyebrow>From the blog</Eyebrow>
-                <H2 className="mt-3">Learn the basics.</H2>
+                <H2 className="mt-3">Guides for every goal.</H2>
               </div>
               <Btn href="/blog" variant="secondary">
                 All articles
               </Btn>
             </div>
-            <div className="mt-12 grid gap-6 md:grid-cols-3">
+            <div className="mt-12 grid gap-x-6 gap-y-12 md:grid-cols-3">
               {posts.map((p) => (
                 <Link key={p.slug} href={`/blog/${p.slug}`} className="group">
                   <div className="relative aspect-[16/10] overflow-hidden rounded-[24px]">

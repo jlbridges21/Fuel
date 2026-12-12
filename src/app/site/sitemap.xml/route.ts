@@ -1,5 +1,7 @@
 import { LEGAL, SITE_URL } from "@/lib/site/config";
-import { getPosts } from "@/lib/site/content";
+import { CATEGORIES, getPosts } from "@/lib/site/content";
+import { GOALS } from "@/lib/site/goals";
+import { TOOLS } from "@/lib/site/tools";
 import { FEATURES } from "@/lib/site/features";
 import { CHAINS } from "@/lib/site/restaurants";
 
@@ -9,12 +11,18 @@ export function GET() {
     ["/", 1.0],
     ["/features", 0.9],
     ...FEATURES.map((f): [string, number] => [`/features/${f.slug}`, 0.8]),
+    ["/for", 0.8],
+    ...GOALS.map((g): [string, number] => [`/for/${g.slug}`, 0.9]),
+    ["/tools", 0.8],
+    ...TOOLS.filter((t) => t.href !== "/calorie-calculator").map((t): [string, number] => [t.href, 0.8]),
+    ["/glossary", 0.6],
     ["/how-it-works", 0.8],
     ["/pricing", 0.8],
     ["/calorie-calculator", 0.8],
     ["/restaurants", 0.7],
     ...CHAINS.map((c): [string, number] => [`/restaurants/${c.id}`, 0.6]),
-    ["/blog", 0.7],
+    ["/blog", 0.8],
+    ...CATEGORIES.filter((c) => getPosts().some((p) => p.category === c.name)).map((c): [string, number] => [`/blog/category/${c.slug}`, 0.6]),
     ...getPosts().map((p): [string, number, string] => [`/blog/${p.slug}`, 0.7, p.date]),
     ["/about", 0.5],
     ["/download", 0.6],

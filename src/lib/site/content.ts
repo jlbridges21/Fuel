@@ -1,5 +1,5 @@
 import "server-only";
-import { readFileSync, readdirSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
 import { COMPANY, LEGAL } from "./config";
 
@@ -18,6 +18,52 @@ export interface BlogPost {
   body: string;
   faq: Array<{ q: string; a: string }>;
   readMinutes: number;
+  /** H2 headings, for the table of contents. */
+  toc: Array<{ id: string; text: string }>;
+}
+
+/** Blog categories, in the order the blog shows them. Old category names map onto these. */
+export const CATEGORIES = [
+  { slug: "weight-loss", name: "Weight loss", blurb: "Calorie deficits, plateaus, hunger and keeping weight off, explained without the fads." },
+  { slug: "muscle-and-strength", name: "Muscle & strength", blurb: "Bulking, cutting, recomposition and eating to build muscle." },
+  { slug: "running-and-endurance", name: "Running & endurance", blurb: "Fueling runs, races and recovery, from 5K to marathon." },
+  { slug: "protein", name: "Protein", blurb: "How much you need, where to get it and how to hit your number." },
+  { slug: "nutrition-basics", name: "Nutrition basics", blurb: "Calories, macros, TDEE and labels, in plain language." },
+  { slug: "eating-out", name: "Eating out", blurb: "Restaurants, fast food and takeout without losing track." },
+  { slug: "meal-planning", name: "Meal planning", blurb: "Meal prep, home cooking and eating well on a budget." },
+  { slug: "food-guides", name: "Food guides", blurb: "Calories and protein in the foods and drinks you have every day." },
+  { slug: "healthy-habits", name: "Healthy habits", blurb: "Consistency, tracking habits and routines that stick." },
+] as const;
+
+const CATEGORY_ALIASES: Record<string, string> = {
+  Basics: "Nutrition basics",
+  Macros: "Nutrition basics",
+  Labels: "Nutrition basics",
+  "Meal prep": "Meal planning",
+  Snacks: "Food guides",
+  Workouts: "Muscle & strength",
+};
+
+export const categorySlug = (name: string) => CATEGORIES.find((c) => c.name === name)?.slug ?? "nutrition-basics";
+export const getCategory = (slug: string) => CATEGORIES.find((c) => c.slug === slug) ?? null;
+
+/** Heading text to an anchor id; must match the ids the Markdown component gives h2s. */
+export function headingId(text: string): string {
+  return text
+    .toLowerCase()
+    .replace(/[`*_[\]()]/g, "")
+    .replace(/&/g, "and")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+}
+
+const PHOTOS_DIR = path.join(process.cwd(), "public/brand/photos");
+/** `image:` may be "protein" (a blog photo), "blog/protein", "site/sushi" or "breakfast". */
+function imagePath(key: string): string {
+  const k = key.replace(/\.jpg$/, "");
+  if (!k.includes("/") && existsSync(path.join(PHOTOS_DIR, "blog", `${k}.jpg`))) return `/brand/photos/blog/${k}.jpg`;
+  if (existsSync(path.join(PHOTOS_DIR, `${k}.jpg`))) return `/brand/photos/${k}.jpg`;
+  return "/brand/photos/blog/counting-basics.jpg";
 }
 
 /** Splits `---` frontmatter (`key: value` lines; the value is everything after the first colon). */
@@ -57,25 +103,52 @@ function loadPost(file: string): BlogPost {
     title: meta.title ?? file,
     description: meta.description ?? "",
     date: meta.date ?? "2026-12-11",
-    category: meta.category ?? "Basics",
-    image: `/brand/photos/blog/${meta.image ?? "counting-basics"}.jpg`,
+    category: CATEGORY_ALIASES[meta.category ?? ""] ?? meta.category ?? "Nutrition basics",
+    image: imagePath(meta.image ?? "counting-basics"),
     imageAlt: meta.imageAlt ?? "",
     keywords: (meta.keywords ?? "").split(",").map((k) => k.trim()).filter(Boolean),
     body: main,
     faq,
     readMinutes: Math.max(3, Math.round(words / 230)),
+    toc: [...main.matchAll(/^## (.+)$/gm)].map((m) => ({ id: headingId(m[1]), text: m[1].replace(/[*`]/g, "").trim() })),
   };
 }
 
+let cache: BlogPost[] | null = null;
 export function getPosts(): BlogPost[] {
+  if (cache && process.env.NODE_ENV === "production") return cache;
   let files: string[] = [];
   try {
     files = readdirSync(BLOG_DIR).filter((f) => f.endsWith(".md"));
   } catch {
     return [];
   }
-  return files.map(loadPost).sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : a.title.localeCompare(b.title)));
+  cache = files.map(loadPost).sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : a.title.localeCompare(b.title)));
+  return cache;
 }
+
+export const getPostsInCategory = (name: string) => getPosts().filter((p) => p.category === name);
+
+/** Posts by slug, in the order given, skipping any that don't exist. */
+export const getPostsBySlug = (slugs: string[]) => slugs.map((s) => getPosts().find((p) => p.slug === s)).filter((p): p is BlogPost => !!p);
+
+/** Same category first, then the most keyword overlap, then the newest. */
+export function getRelated(post: BlogPost, n = 3): BlogPost[] {
+  const kw = new Set(post.keywords.flatMap((k) => k.toLowerCase().split(/\s+/)).filter((w) => w.length > 3));
+  // Posts this one links to are already in the reader's path; prefer others.
+  const linked = new Set([...post.body.matchAll(/\]\(\/blog\/([a-z0-9-]+)\)/g)].map((m) => m[1]));
+  const score = (p: BlogPost) =>
+    (p.category === post.category ? 10 : 0) + p.keywords.flatMap((k) => k.toLowerCase().split(/\s+/)).filter((w) => kw.has(w)).length - (linked.has(p.slug) ? 3 : 0);
+  return getPosts()
+    .filter((p) => p.slug !== post.slug)
+    .map((p) => ({ p, s: score(p) }))
+    .sort((a, b) => b.s - a.s)
+    .slice(0, n)
+    .map((x) => x.p);
+}
+
+/** Which posts link to which pages, for "articles that mention this" lists. */
+export const postsLinkingTo = (href: string) => getPosts().filter((p) => p.body.includes(`](${href})`));
 
 export function getPost(slug: string): BlogPost | null {
   return getPosts().find((p) => p.slug === slug) ?? null;
@@ -111,4 +184,23 @@ export function getLegal(name: string): string {
     .replace(/&#91;/g, "[");
   for (const [k, v] of Object.entries(fill)) text = text.split(k).join(v);
   return text.replace(/[ \t]+\n/g, "\n").replace(/\n{3,}/g, "\n\n");
+}
+
+/** The nutrition glossary: `### Term` entries in src/content/glossary.md. */
+export function getGlossary(): Array<{ term: string; id: string; body: string }> {
+  let raw = "";
+  try {
+    raw = readFileSync(path.join(process.cwd(), "src/content/glossary.md"), "utf8");
+  } catch {
+    return [];
+  }
+  return raw
+    .split(/^### /m)
+    .slice(1)
+    .map((chunk) => {
+      const [term, ...rest] = chunk.split("\n");
+      return { term: term.trim(), id: headingId(term), body: rest.join("\n").trim() };
+    })
+    .filter((t) => t.term && t.body)
+    .sort((a, b) => a.term.localeCompare(b.term));
 }

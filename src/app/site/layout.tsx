@@ -13,6 +13,7 @@ export const metadata: Metadata = {
   description: BRAND.description,
   applicationName: BRAND.name,
   robots: { index: true, follow: true },
+  alternates: { types: { "application/rss+xml": [{ url: "/blog/rss.xml", title: `${BRAND.name} blog` }] } },
 };
 
 export default function SiteLayout({ children }: { children: React.ReactNode }) {

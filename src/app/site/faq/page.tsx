@@ -21,6 +21,15 @@ const GROUPS: Array<{ title: string; items: Array<{ q: string; a: string }> }> =
     ],
   },
   {
+    title: "Goals",
+    items: [
+      { q: "Can I use Point & Eat to lose weight?", a: "Yes. Choose a weight loss goal and Point & Eat suggests a moderate calorie deficit, then estimates your meals against it. It's a tracking tool, not a diet program, and results depend on many things. See our weight loss page and guides." },
+      { q: "Is it good for building muscle or bulking?", a: "Yes. Pick a muscle-building goal for a modest calorie surplus with a higher protein target. Protein is shown for every meal along with what's left for the day." },
+      { q: "Does it work for runners and endurance athletes?", a: "Yes. Connect Apple Health or Garmin and the day's target can account for your training. Carbohydrates are shown for every meal, which matters most on long and hard days." },
+      { q: "I'm not trying to change my weight. Is it still useful?", a: "Many people use it simply to understand what's in their food. Set a maintenance target or ignore targets altogether." },
+    ],
+  },
+  {
     title: "Accuracy",
     items: [
       { q: "How accurate are the estimates?", a: "They're estimates and can be wrong, sometimes by a lot. Portions, hidden oils and sauces, cooking methods and lighting can't always be judged from a photo. Edit anything that looks off, and scan the nutrition label when accuracy matters." },

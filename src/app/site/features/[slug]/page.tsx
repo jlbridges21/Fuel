@@ -3,8 +3,20 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Breadcrumbs, Container, CtaBand, Eyebrow, Faq, GetAppButtons, H1, H2, JsonLd, Lead } from "@/components/site/ui";
 import { PRICING } from "@/lib/site/config";
+import { PostList } from "@/components/site/blog";
+import { getPostsBySlug } from "@/lib/site/content";
 import { FEATURES, getFeature } from "@/lib/site/features";
+import { GOALS } from "@/lib/site/goals";
 import { breadcrumbLd, faqLd, pageMeta } from "@/lib/site/seo";
+
+const FEATURE_POSTS: Record<string, string[]> = {
+  "photo-scan": ["how-to-log-meals-with-photos", "portion-sizes-without-a-scale", "hidden-calories", "calorie-counting-for-beginners"],
+  "label-scan": ["how-to-read-a-nutrition-label", "high-protein-snacks", "protein-in-common-foods", "hidden-calories"],
+  voice: ["how-to-stay-consistent-tracking-food", "how-to-track-homemade-meals", "calorie-counting-for-beginners", "meal-prep-for-easy-tracking"],
+  restaurants: ["healthy-fast-food-orders", "how-to-track-calories-eating-out", "calories-in-coffee-drinks", "calories-in-alcohol"],
+  goals: ["what-is-tdee", "how-many-calories-to-lose-weight", "macros-for-muscle-gain", "how-much-protein-do-you-need"],
+  progress: ["why-weight-fluctuates-daily", "weight-loss-plateau", "weekend-overeating", "how-to-keep-weight-off"],
+};
 
 export const dynamicParams = false;
 export function generateStaticParams() {
@@ -73,6 +85,26 @@ export default async function FeaturePage({ params }: { params: Promise<{ slug: 
       </section>
 
       <Faq items={f.faq} />
+      <section className="pb-16">
+        <Container className="grid max-w-5xl gap-10 md:grid-cols-[1fr_1.3fr]">
+          <div>
+            <h2 className="font-display text-2xl font-bold">Who uses {f.name.toLowerCase()}</h2>
+            <div className="mt-5 flex flex-wrap gap-2">
+              {GOALS.filter((g) => g.how.some((h) => h.href === `/features/${f.slug}`)).map((g) => (
+                <Link key={g.slug} href={`/for/${g.slug}`} className="rounded-full bg-[#eef4fe] px-4 py-2 text-[14px] font-semibold text-[#0a1b4d] hover:bg-[#d6e6fd]">
+                  {g.name}
+                </Link>
+              ))}
+            </div>
+          </div>
+          <div>
+            <h2 className="font-display text-2xl font-bold">Related guides</h2>
+            <div className="mt-5">
+              <PostList posts={getPostsBySlug(FEATURE_POSTS[f.slug] ?? []).slice(0, 4)} />
+            </div>
+          </div>
+        </Container>
+      </section>
 
       <section className="pb-8">
         <Container>

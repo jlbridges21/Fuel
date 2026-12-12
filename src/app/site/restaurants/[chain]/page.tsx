@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { PostList } from "@/components/site/blog";
 import { Breadcrumbs, Container, CtaBand, JsonLd } from "@/components/site/ui";
+import { getPostsBySlug } from "@/lib/site/content";
 import { CHAINS, getChain, RETRIEVED, type RestaurantItem } from "@/lib/site/restaurants";
 import { breadcrumbLd, pageMeta } from "@/lib/site/seo";
 
@@ -103,6 +105,14 @@ export default async function ChainPage({ params }: { params: Promise<{ chain: s
             <Link href="/restaurants" className="rounded-full px-4 py-2 text-[15px] font-semibold text-[#0066f5]">
               All restaurants →
             </Link>
+          </div>
+        </Container>
+      </section>
+      <section className="pb-6 pt-4">
+        <Container className="max-w-3xl">
+          <h2 className="font-display text-2xl font-bold">Eating out guides</h2>
+          <div className="mt-5">
+            <PostList posts={getPostsBySlug(["healthy-fast-food-orders", "how-to-track-calories-eating-out", "calories-in-coffee-drinks", "hidden-calories"])} />
           </div>
         </Container>
       </section>
