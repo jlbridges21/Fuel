@@ -20,13 +20,13 @@ Intermittent fasting is an umbrella term for eating patterns that cycle between 
 
 When you limit the hours you eat, a few things tend to happen:
 
-- **Fewer eating occasions.** Skipping breakfast or late-night snacks removes a meal or two.
+- **Fewer eating occasions.** [Skipping breakfast](/blog/best-breakfast-for-weight-loss) or late-night snacks removes a meal or two.
 - **Clear rules.** "No food after 8 p.m." is simple, which cuts down on grazing.
 - **Less decision fatigue.** Some people find it easier to not eat at all than to eat a small amount.
 
 Studies that compare intermittent fasting with ordinary daily calorie reduction have generally found similar weight loss when total calories are about the same. That's the key point. The fasting pattern can make a deficit easier to reach, but the deficit is still doing most of the work. To understand the deficit side, see [calorie deficit explained](/blog/calorie-deficit-explained).
 
-Researchers continue to study whether meal timing has other effects on things like blood sugar or sleep. Those questions are still being explored, so it's fair to say the main, well-supported driver of weight change with IF is total intake.
+Researchers continue to study whether [meal timing](/blog/eating-carbs-at-night) has other effects on things like blood sugar or sleep. Those questions are still being explored, so it's fair to say the main, well-supported driver of weight change with IF is total intake.
 
 ## Common intermittent fasting schedules
 
@@ -63,7 +63,7 @@ You switch to a 16:8 window from noon to 8 p.m. Breakfast and the evening snack 
 **Scenario B: lunch and dinner grow because you're hungrier.**
 Lunch rises to 900, the snack to 350, dinner to 1,000. Now it's 2,250 calories, about the same as maintenance. Same fasting window, no deficit.
 
-Both people followed 16:8 perfectly. Only one of them ate less. That's why tracking your intake, at least for a few weeks, can tell you whether IF is actually reducing your calories or just moving them.
+Both people followed 16:8 perfectly. Only one of them ate less. That's why [tracking your intake](/blog/does-calorie-counting-work), at least for a few weeks, can tell you whether IF is actually reducing your calories or just moving them.
 
 Using the rough rule of thumb that about 3,500 calories equals a pound (an approximation, not an exact conversion), Scenario A's 600 calorie deficit works out to roughly 1.2 pounds a week for many people. Results vary.
 
@@ -75,11 +75,11 @@ Fewer meals means fewer chances to eat protein. If you're trying to keep or buil
 
 ### Nutrient quality
 
-A narrow window can push people toward quick, convenient foods. Aim to fit in vegetables, fruit, whole grains and fiber, just as you would on any schedule.
+A narrow window can push people toward quick, convenient foods. Aim to fit in [vegetables, fruit, whole grains and fiber](/for/healthy-eating), just as you would on any schedule.
 
 ### Training
 
-If you exercise in the morning while fasted, you may notice lower energy, especially for long or hard sessions. Some people move their window to include a pre- or post-workout meal. [What to eat before and after workouts](/blog/what-to-eat-before-and-after-workouts) covers timing basics.
+If you [exercise in the morning while fasted](/blog/fasted-running), you may notice lower energy, especially for long or hard sessions. Some people move their window to include a pre- or post-workout meal. [What to eat before and after workouts](/blog/what-to-eat-before-and-after-workouts) covers timing basics.
 
 ### Hunger and mood
 
@@ -98,7 +98,7 @@ If you're healthy and curious, a gradual approach is usually easier than jumping
 3. **Pick a window that fits your life.** If family dinner is at 7 p.m., a noon to 8 p.m. window works better than 8 a.m. to 4 p.m.
 4. **Plan your meals inside the window,** including a good protein source at each.
 5. **Track your intake for two to three weeks** to see whether your calories actually dropped.
-6. **Check your weekly average weight** rather than daily numbers.
+6. **Check your [weekly average weight](/features/progress)** rather than daily numbers.
 7. **Stop or adjust** if you feel unwell, overly hungry or preoccupied with food.
 
 There's no prize for the longest fast. If a 12 or 14 hour window gives you the structure you need, that's enough.
@@ -124,7 +124,7 @@ IF may suit you if you're naturally not hungry in the morning, you prefer fewer 
 
 It may not suit you if you get very hungry or lightheaded without regular meals, your schedule makes fixed windows hard, or it leads to overeating when you do eat.
 
-Both are completely fine. The best eating pattern is one you can keep up comfortably while meeting your needs. If you prefer three meals and a snack, a moderate deficit with regular meals works too.
+Both are completely fine. The best eating pattern is one you can keep up comfortably while meeting your needs. If you prefer three meals and a snack, [a moderate deficit with regular meals](/blog/how-to-lose-weight-counting-calories) works too.
 
 ## Making it easier to track
 

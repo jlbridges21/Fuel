@@ -95,7 +95,7 @@ Fueling and drinking go together. Gels need water to digest comfortably, and swe
 
 ## After the long run
 
-Long runs drain glycogen, so the meal afterward matters more than after a short run. Aim for a mix of carbs and protein within a couple of hours. Our guide on [what to eat after a run](/blog/what-to-eat-after-a-run) has meal ideas and portions.
+Long runs drain glycogen, so the meal afterward matters more than after a short run. Aim for a [mix of carbs and protein](/blog/protein-after-long-runs) within a couple of hours. Our guide on [what to eat after a run](/blog/what-to-eat-after-a-run) has meal ideas and portions.
 
 If you have diabetes or another condition affected by sugar intake during exercise, talk to your doctor before adding in-run fueling.
 

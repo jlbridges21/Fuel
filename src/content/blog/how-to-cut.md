@@ -79,7 +79,7 @@ Hunger is the main reason cuts fail. A few things that help many people:
 - Build meals around protein, vegetables and high-fiber foods.
 - Choose foods that give a lot of volume for few calories. See [high-volume, low-calorie foods](/blog/high-volume-low-calorie-foods).
 - Keep a few planned snacks rather than grazing.
-- Drink water and keep calorie-dense extras (oils, sauces, nut butters) measured.
+- [Drink water](/blog/how-much-water-per-day) and keep calorie-dense extras (oils, sauces, nut butters) measured.
 
 Our guide to [losing weight without being hungry](/blog/how-to-lose-weight-without-being-hungry) goes deeper.
 

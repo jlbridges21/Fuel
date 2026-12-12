@@ -25,21 +25,21 @@ Tracking macros is simply calorie tracking with a bit more detail. Instead of on
 
 ## Protein
 
-Protein is made of amino acids, the building blocks your body uses for muscle, skin, enzymes and much more. Your body can't store protein the way it stores fat or carbs, so it helps to eat some regularly.
+Protein is made of [amino acids](/glossary#amino-acids), the building blocks your body uses for muscle, skin, enzymes and much more. Your body can't store protein the way it stores fat or carbs, so it helps to eat some regularly.
 
-Protein also tends to be filling, which is one reason many people aim to include a source at each meal. The Recommended Dietary Allowance (RDA) for adults is 0.8 grams per kilogram of body weight per day, a baseline set by the National Academies. Active people and those trying to build muscle often eat more than that.
+Protein also tends to be filling, which is one reason many people aim to include a source at each meal. The Recommended Dietary Allowance (RDA) for adults is 0.8 grams per kilogram of body weight per day, a baseline set by the National Academies. Active people and those trying to build muscle [often eat more than that](/blog/how-much-protein-do-you-need).
 
 ## Carbohydrates
 
-Carbohydrates include sugars, starches and fiber. During digestion, most carbs break down into glucose, which your cells use for energy. Fiber is a carb too, but your body doesn't fully digest it, and it plays a big role in digestion and fullness.
+Carbohydrates include sugars, starches and fiber. During digestion, most carbs break down into glucose, which your cells use for energy. [Fiber](/blog/high-fiber-foods) is a carb too, but your body doesn't fully digest it, and it plays a big role in digestion and fullness.
 
-Carbs often get a bad reputation, but they're not something to fear. Whole grains, fruit, vegetables and beans bring fiber, vitamins and minerals along with their energy. The Dietary Guidelines for Americans suggest getting 45 to 65 percent of calories from carbohydrates and keeping added sugars under 10 percent of daily calories.
+Carbs often get a bad reputation, but they're not something to fear. Whole grains, fruit, vegetables and beans bring fiber, vitamins and minerals along with their energy. The Dietary Guidelines for Americans suggest getting [45 to 65 percent of calories from carbohydrates](/blog/how-many-carbs-is-too-much) and keeping added sugars under 10 percent of daily calories.
 
 ## Fat
 
 Fat is the most energy-dense macro, at 9 calories per gram. That's why foods like nuts, cheese and oil add up quickly even in small portions. Fat is still essential: it helps you absorb fat-soluble vitamins, supports hormones and cell membranes, and makes food taste satisfying.
 
-The Dietary Guidelines suggest 20 to 35 percent of calories from fat, and recommend keeping saturated fat under 10 percent of daily calories.
+The Dietary Guidelines suggest [20 to 35 percent of calories from fat](/blog/how-much-fat-per-day), and recommend keeping saturated fat under 10 percent of daily calories.
 
 ## Doing the math: a worked example
 
@@ -50,7 +50,7 @@ Let's say your lunch has 30 grams of protein, 45 grams of carbs and 15 grams of 
 - Fat: 15 g × 9 = 135 calories
 - **Total: 435 calories**
 
-You can also flip it around. If a label says a snack has 200 calories and 12 grams of fat, you know about 108 of those calories (12 × 9) come from fat, which is more than half.
+You can also flip it around. If [a nutrition label](/blog/how-to-read-a-nutrition-label) says a snack has 200 calories and 12 grams of fat, you know about 108 of those calories (12 × 9) come from fat, which is more than half.
 
 Numbers on labels are rounded, so your math might be a few calories off from the listed total. That's normal.
 
@@ -68,13 +68,13 @@ There's no single best split. The Acceptable Macronutrient Distribution Ranges f
 
 Within those ranges, the right split for you depends on your goal, activity, preferences and what you can stick with. A few common patterns:
 
-- **Building muscle:** people often prioritize protein toward the higher end and keep enough carbs to fuel training.
+- **Building muscle:** people often [prioritize protein toward the higher end](/blog/macros-for-muscle-gain) and keep enough carbs to fuel training.
 - **Endurance training:** carbs often make up a larger share, since they fuel long efforts.
 - **General health or maintenance:** a middle-of-the-range split with plenty of fiber-rich foods works well for many people.
 
 ### Turning a split into grams
 
-Say your daily target is 2,000 calories and you choose 25 percent protein, 45 percent carbs and 30 percent fat:
+Say [your daily target](/calorie-calculator) is 2,000 calories and you choose 25 percent protein, 45 percent carbs and 30 percent fat:
 
 - Protein: 2,000 × 0.25 = 500 calories ÷ 4 = **125 g**
 - Carbs: 2,000 × 0.45 = 900 calories ÷ 4 = **225 g**
@@ -90,7 +90,7 @@ If you have a medical condition, are pregnant, or take medication, talk to a doc
 
 ## Tracking macros without the headache
 
-Logging macros by hand can feel like a lot. With Point & Eat, you point your camera at your meal and it estimates protein, carbs, fat and calories for you. These are estimates, so you can tweak portions before saving. You can also scan barcodes and nutrition labels, or describe a meal by text or voice. Your daily goal shows how much of each macro you have left.
+Logging macros by hand can feel like a lot. With Point & Eat, you point your camera at your meal and it estimates protein, carbs, fat and calories for you. These are estimates, so you can tweak portions before saving. You can also scan barcodes and nutrition labels, or describe a meal by text or voice. [Your daily goal](/features/goals) shows how much of each macro you have left.
 
 ## FAQ
 

@@ -26,7 +26,7 @@ If your average is near or below that number, you've found the reason the scale 
 
 ## Then, set a target
 
-A surplus of about 300–500 calories above maintenance is a common starting point. That usually leads to a gain of roughly 0.5–1 lb per week for most people, enough to see progress without adding fat unnecessarily fast. Our guide to [how many calories to build muscle](/blog/how-many-calories-to-build-muscle) walks through the math.
+[A surplus of about 300–500 calories above maintenance](/for/bulking) is a common starting point. That usually leads to a gain of roughly 0.5–1 lb per week for most people, enough to see progress without adding fat unnecessarily fast. Our guide to [how many calories to build muscle](/blog/how-many-calories-to-build-muscle) walks through the math.
 
 ## Worked example: closing a 650-calorie gap
 
@@ -52,7 +52,7 @@ That covers the gap with room to spare, and only one of those changes involves e
 1. **Eat on a schedule, not on hunger.** If your appetite is small, waiting until you're hungry means fewer meals. Set times: for example 8 a.m., 11 a.m., 2 p.m., 5 p.m., 8 p.m.
 2. **Add one eating occasion.** Going from three meals to three meals plus two snacks often adds 400–600 calories without making any meal bigger.
 3. **Don't skip breakfast.** Even a small one counts. A glass of whole milk and a banana is about 255 calories.
-4. **Eat a snack before bed.** Greek yogurt with granola or toast with peanut butter is an easy 300–400 calories.
+4. **Eat a [snack before bed](/blog/protein-before-bed).** Greek yogurt with granola or toast with peanut butter is an easy 300–400 calories.
 
 ### Change what you eat
 

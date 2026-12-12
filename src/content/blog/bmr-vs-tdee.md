@@ -10,7 +10,7 @@ keywords: bmr vs tdee, basal metabolic rate, total daily energy expenditure, sho
 
 BMR (basal metabolic rate) is the energy your body burns at complete rest just to keep you alive. TDEE (total daily energy expenditure) is BMR plus everything else you do in a day: moving, exercising and digesting food. Your calorie target should be based on TDEE, not BMR. BMR is a building block in the math, not a number most people are meant to eat at.
 
-That distinction sounds small, but mixing the two up is one of the most common mistakes people make when they first start counting calories. Here is how the numbers relate, which one to use, and why eating at your BMR often leads to a deficit that's bigger than it needs to be.
+That distinction sounds small, but mixing the two up is one of the most common mistakes people make when they [first start counting calories](/blog/calorie-counting-for-beginners). Here is how the numbers relate, which one to use, and why eating at your BMR often leads to a deficit that's bigger than it needs to be.
 
 ## What BMR measures
 
@@ -20,7 +20,7 @@ BMR depends mainly on:
 
 - **Body size.** Larger bodies need more energy to run.
 - **Body composition.** Muscle uses somewhat more energy at rest than fat tissue.
-- **Age.** BMR tends to decline gradually with age, partly because of changes in muscle mass.
+- **Age.** BMR tends to [decline gradually with age](/blog/does-metabolism-slow-with-age), partly because of changes in muscle mass.
 - **Sex.** Men usually have a higher BMR at the same weight, largely because of body composition differences.
 
 For many people who aren't very active, BMR makes up the largest share of daily calorie burn, often around 60 to 70 percent.
@@ -29,9 +29,9 @@ For many people who aren't very active, BMR makes up the largest share of daily 
 
 TDEE is your whole day. It starts with BMR and adds three more pieces:
 
-- **NEAT** (non-exercise activity thermogenesis): walking, standing, chores, fidgeting.
+- **NEAT** (non-exercise activity thermogenesis): [walking](/blog/how-many-steps-to-lose-weight), standing, chores, fidgeting.
 - **Exercise:** planned workouts like running, lifting or classes.
-- **TEF** (thermic effect of food): the energy used to digest food, roughly 10 percent of what you eat.
+- **TEF** ([thermic effect of food](/glossary#tef)): the energy used to digest food, roughly 10 percent of what you eat.
 
 The [what is TDEE](/blog/what-is-tdee) guide walks through each piece in more detail.
 
@@ -58,9 +58,9 @@ Then multiply BMR by 1.2 (sedentary), 1.375 (lightly active), 1.55 (moderately a
 
 Base your target on TDEE, then adjust for your goal:
 
-- **Maintain weight:** eat around your TDEE.
+- **Maintain weight:** [eat around your TDEE](/for/maintenance).
 - **Lose weight:** eat a moderate amount below TDEE, often about 300 to 500 calories a day.
-- **Build muscle:** eat a small amount above TDEE, paired with strength training and enough protein.
+- **Build muscle:** eat [a small amount above TDEE](/blog/lean-bulk-vs-dirty-bulk), paired with strength training and enough protein.
 
 BMR on its own is not a target. It answers the question "how much would I burn lying in bed all day," and almost nobody spends their day that way.
 

@@ -16,7 +16,7 @@ Below is the full math, from estimating maintenance to choosing a surplus, with 
 
 Building muscle takes energy and raw materials. A calorie surplus gives your body spare energy to build new tissue, and enough protein supplies the building blocks. Training provides the signal that tells your body to build.
 
-Some people can build muscle at maintenance or even in a small deficit, especially beginners and people returning after a break. That's called [body recomposition](/blog/body-recomposition). But for most people who want to gain muscle steadily, a modest surplus makes progress easier and more reliable.
+Some people can build muscle at maintenance or even in a small deficit, especially beginners and people returning after a break. That's called [body recomposition](/blog/body-recomposition). But for most people who [want to gain muscle steadily](/for/muscle-gain), a modest surplus makes progress easier and more reliable.
 
 ## Step 1: Estimate your maintenance calories
 
@@ -104,7 +104,7 @@ You don't have to. Some people eat 200–300 more calories on training days and 
 
 ## How your needs change over time
 
-Your calorie needs don't stay fixed during a bulk.
+Your calorie needs don't stay fixed [during a bulk](/for/bulking).
 
 - **As you gain weight,** your maintenance rises a little because a bigger body burns more.
 - **As training volume changes,** so does your burn. A higher-mileage block of cardio or a more physical job can add hundreds of calories.

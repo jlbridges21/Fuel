@@ -40,9 +40,9 @@ Most people rotate through a fairly small set of breakfasts, lunches and snacks.
 
 ### Use the fastest method for each food
 
-- **Packaged foods:** scan or copy the label.
+- **Packaged foods:** [scan or copy the label](/features/label-scan).
 - **Home meals you repeat:** save them as recipes or meals.
-- **Restaurant food:** many chains publish nutrition, so start there.
+- **Restaurant food:** [many chains publish nutrition](/restaurants), so start there.
 - **Everything else:** a reasonable estimate is fine.
 
 ### Batch your cooking
@@ -63,7 +63,7 @@ This is the habit that matters most. When a day goes sideways, a rough log keeps
 
 The good-enough column might be off by a couple hundred calories. That's fine. It keeps the habit alive and still gives you useful information.
 
-A helpful rule: **when unsure, round up a bit.** Most estimation errors in food logs go in the direction of underestimating, especially for oils, sauces and portions eaten away from home.
+A helpful rule: **when unsure, round up a bit.** [Most estimation errors in food logs](/blog/does-calorie-counting-work) go in the direction of underestimating, especially for oils, sauces and portions eaten away from home.
 
 ## Use streaks kindly
 
@@ -125,11 +125,11 @@ None of these are dramatic. Together they remove the small frictions that usuall
 
 ## When to take a break
 
-Tracking is a tool. It should make your goals easier, not take over your life. If logging makes you anxious, you feel guilty after "going over," or food starts to feel out of control, it's OK to step back and talk to a doctor, therapist or registered dietitian. Many people do well alternating periods of close tracking with periods of lighter, intuitive eating.
+Tracking is a tool. It should make your goals easier, not take over your life. If logging makes you anxious, you feel guilty after "going over," or food starts to feel out of control, it's OK to step back and talk to a doctor, therapist or registered dietitian. Many people do well [alternating periods of close tracking with periods of lighter, intuitive eating](/blog/how-to-keep-weight-off).
 
 ## Making it easier to track
 
-Point & Eat is built around low-effort logging. You can snap a photo for an estimate, scan a label, or say "two eggs, toast and a latte," and weekly averages show the bigger picture. If you're short on time most days, the page [for busy people](/for/busy-people) explains how it fits into a packed schedule.
+Point & Eat is built around low-effort logging. You can [snap a photo for an estimate](/blog/how-to-log-meals-with-photos), scan a label, or say "two eggs, toast and a latte," and weekly averages show the bigger picture. If you're short on time most days, the page [for busy people](/for/busy-people) explains how it fits into a packed schedule.
 
 ## FAQ
 

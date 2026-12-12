@@ -75,7 +75,7 @@ Most people don't need to overhaul everything. They have one or two meals that c
 Small habits add up over a week.
 
 1. **Plan the protein first.** When you decide what's for dinner, start with "what's the protein?" and build the rest around it.
-2. **Fill a quarter to a third of your plate with protein.** It's a simple visual cue that works at home and at restaurants.
+2. **Fill a quarter to a third of your plate with protein.** It's a simple visual cue that works at home and [at restaurants](/blog/healthy-fast-food-orders).
 3. **Cook protein in batches.** A tray of chicken thighs or a pot of lentils on Sunday means a protein anchor is always ready.
 4. **Keep no-cook backups.** Greek yogurt, cottage cheese, hard-boiled eggs, canned tuna, and deli turkey need zero prep.
 5. **Upgrade your swaps.** Greek yogurt instead of sour cream, milk instead of water in oats, lentil pasta instead of regular pasta, soy milk instead of almond milk.
@@ -103,7 +103,7 @@ Daily totals bounce around. One day you're at 150 grams, the next at 105 because
 
 ## What if your calories are tight?
 
-If you're eating in a calorie deficit, protein can feel harder because there's less room on the plate. A few things help:
+If you're [eating in a calorie deficit](/for/cutting), protein can feel harder because there's less room on the plate. A few things help:
 
 - **Lean toward protein-dense foods:** chicken breast, white fish, shrimp, tuna, egg whites, nonfat Greek yogurt, and cottage cheese.
 - **Watch the fat that rides along:** cooking oil, cheese, and fattier cuts can double the calories of a protein portion.

@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { CategoryChips, PostCard } from "@/components/site/blog";
+import { BlogSearch } from "@/components/site/blog-search";
 import { Container, CtaBand, Eyebrow, H2, JsonLd, PageHero } from "@/components/site/ui";
 import { BRAND, SITE_URL } from "@/lib/site/config";
 import { CATEGORIES, getPosts, getPostsBySlug } from "@/lib/site/content";
@@ -39,6 +40,7 @@ export default function BlogIndex() {
       <PageHero eyebrow="The Point & Eat blog" title="Eat smarter, track simpler." lead={`${posts.length} plain-language guides to losing weight, building muscle, fueling your training and understanding what's on your plate. No fads, no lectures.`} />
       <section className="pb-4 pt-2">
         <Container>
+          <BlogSearch className="mb-10" />
           <CategoryChips counts={counts} />
         </Container>
       </section>

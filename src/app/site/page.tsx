@@ -1,8 +1,9 @@
 import Image from "next/image";
 import Link from "next/link";
 import { PlateRings } from "@/components/home/brand-header";
-import { Phone, PhonePanel, ScenePlayer } from "@/components/site/phone";
-import { PEOPLE, RECORDING, SCAN_VIDEO, SCREEN } from "@/lib/site/app-media";
+import { AppDemo } from "@/components/site/app-demo";
+import { Phone, PhonePanel } from "@/components/site/phone";
+import { PEOPLE, RECORDING, SCREEN } from "@/lib/site/app-media";
 import { Btn, Check, Container, CtaBand, Eyebrow, Faq, GetAppButtons, H1, H2, JsonLd, Lead } from "@/components/site/ui";
 import { PRICING } from "@/lib/site/config";
 import { getPosts } from "@/lib/site/content";
@@ -110,27 +111,16 @@ export default function HomePage() {
         </Container>
       </section>
 
-      {/* Watch it work */}
+      {/* Watch it work: the real app recording */}
       <section className="relative overflow-hidden bg-[#0a1b4d] py-20 text-white sm:py-28">
         <PlateRings className="absolute -left-32 -top-32 h-[30rem] w-[30rem] text-white/[0.04]" />
-        <Container className="relative grid items-center gap-12 lg:grid-cols-[1.45fr_1fr]">
-          <ScenePlayer {...SCAN_VIDEO} />
-          <div>
+        <Container className="relative">
+          <div className="mx-auto max-w-2xl text-center">
             <Eyebrow light>Watch it work</Eyebrow>
             <H2 className="mt-3 text-white">A burrito bowl, logged in seconds.</H2>
-            <p className="mt-5 text-lg leading-relaxed text-white/75">Snap the bowl, review the estimate, tap log. Point &amp; Eat lists each food it found, from the chicken and rice to the beans and guac, and your calories and macros update right away.</p>
-            <ul className="mt-6 space-y-3 text-[16px] text-white/90">
-              {["Each food listed with its own estimate", "Fix anything with a tap before you log", "Your remaining calories update instantly"].map((t) => (
-                <li key={t} className="flex gap-3">
-                  <svg viewBox="0 0 20 20" className="h-5 w-5 shrink-0" fill="none" aria-hidden>
-                    <circle cx="10" cy="10" r="10" fill="rgb(255 255 255 / 0.15)" />
-                    <path d="M6 10.2l2.6 2.6L14 7.4" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-                  </svg>
-                  {t}
-                </li>
-              ))}
-            </ul>
+            <p className="mt-5 text-lg leading-relaxed text-white/75">This is the actual app, recorded on an iPhone. Tap a step to jump to it.</p>
           </div>
+          <AppDemo tone="dark" className="mx-auto mt-14 max-w-5xl" />
         </Container>
       </section>
 

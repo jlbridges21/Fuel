@@ -63,7 +63,7 @@ But if the extra hunger leads to an additional 350 calories a day in snacks, mos
 
 Feeling hungrier when you run more is normal. Your body is asking for fuel. The goal is not to ignore it but to feed it with foods that fill you up for the calories.
 
-1. **Eat protein at every meal.** Protein tends to be satisfying. Many active people aim for about 1.2 to 2.0 g per kg of body weight per day. See how much protein you need.
+1. **Eat protein at every meal.** Protein tends to be satisfying. Many active people aim for about 1.2 to 2.0 g per kg of body weight per day. See [how much protein you need](/blog/how-much-protein-do-you-need).
 2. **Put meals around your runs.** Eating a planned meal after a run (instead of grazing later) helps many people avoid the late-afternoon snack spiral.
 3. **Lean on high-volume foods.** Vegetables, fruit, broth-based soups, potatoes, and air-popped popcorn give a lot of food for the calories. Our list of [high-volume, low-calorie foods](/blog/high-volume-low-calorie-foods) has more.
 4. **Do not skip carbs before runs.** Running hungry and under-fueled often leads to overeating later in the day.
@@ -76,9 +76,9 @@ A big deficit and hard training do not mix well. Under-fueled runners often feel
 
 - **Keep the deficit modest.** About 300 to 500 calories a day below maintenance is a common starting point. Bigger is not better here.
 - **Stay above the floor.** Do not go below about 1,200 calories a day for women or 1,500 for men without professional supervision. With regular running, most people need well above those numbers.
-- **Fuel the key sessions.** Eat normally (or a bit more) around long runs and hard workouts. Take the deficit from rest days and lower-priority meals instead.
+- **Fuel the key sessions.** Eat normally (or a bit more) around long runs and hard workouts. Take the deficit from [rest days and lower-priority meals](/blog/what-to-eat-on-rest-days) instead.
 - **Keep carbs around runs.** Low-carb eating can make faster running feel much harder. See [what to eat before a run](/blog/what-to-eat-before-a-run).
-- **Prioritize recovery meals.** A post-run meal with carbs and protein supports the next session. See what to eat after a run.
+- **Prioritize recovery meals.** A post-run meal with carbs and protein supports the next session. See [what to eat after a run](/blog/what-to-eat-after-a-run).
 - **Watch for warning signs.** Constant fatigue, poor sleep, frequent colds, nagging injuries, or (for women) missed periods can signal you are eating too little. Talk to a doctor if these show up.
 
 ### Sample day for a 170 lb runner aiming for a modest deficit
@@ -98,7 +98,7 @@ That is a reasonable intake on a 5-mile day for many people of this size who wan
 
 ## Running plus strength training
 
-Adding two short strength sessions a week helps many runners keep muscle while losing fat, and often helps with injury resistance too. It does not need to be fancy: squats, lunges, step-ups, push-ups, and planks cover a lot.
+Adding two short strength sessions a week helps many runners keep muscle while losing fat, and often helps with [injury resistance](/blog/knee-pain-running) too. It does not need to be fancy: squats, lunges, step-ups, push-ups, and planks cover a lot.
 
 ## When the scale stalls
 

@@ -120,9 +120,9 @@ That's essentially a lean bulk without the perfectionism, and it's the approach 
 If you've been eating freely and the scale is climbing faster than you'd like, you don't need to start over. A simple way to change course:
 
 1. **Track for one normal week.** Find out what you're actually eating on average, without changing anything yet.
-2. **Estimate your new maintenance.** You weigh more now, so maintenance has probably gone up a little. The [lean bulk guide](/blog/how-to-lean-bulk) shows how to estimate it.
+2. **Estimate your new maintenance.** You weigh more now, so maintenance has probably gone up a little. The lean bulk guide shows how to estimate it.
 3. **Set a modest surplus.** Aim for about 250–400 calories above that maintenance number.
-4. **Swap, don't just subtract.** Replace one fast-food meal a day with a home-cooked or simpler restaurant option that still has plenty of protein and carbs.
+4. **Swap, don't just subtract.** Replace one fast-food meal a day with a home-cooked or [simpler restaurant option](/blog/healthy-fast-food-orders) that still has plenty of protein and carbs.
 5. **Decide whether to cut first.** If you've gained more fat than you're comfortable with, a short cut before resuming a lean bulk is a reasonable choice.
 
 ## Signs your bulk is on track

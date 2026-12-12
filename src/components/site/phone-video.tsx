@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 
 /**
  * A screen recording inside a Phone. Loads only when near the viewport, plays
@@ -9,13 +9,13 @@ import { useEffect, useRef, useState } from "react";
 export function PhoneVideo({ src, poster, label }: { src: string; poster: string; label: string }) {
   const ref = useRef<HTMLVideoElement>(null);
   const [load, setLoad] = useState(false);
-  const [still, setStill] = useState(false);
+  const still = useSyncExternalStore(
+    () => () => {},
+    () => window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+    () => false,
+  );
 
   useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      setStill(true);
-      return;
-    }
     const v = ref.current;
     if (!v) return;
     const io = new IntersectionObserver(
@@ -29,7 +29,7 @@ export function PhoneVideo({ src, poster, label }: { src: string; poster: string
     );
     io.observe(v);
     return () => io.disconnect();
-  }, []);
+  }, [still]);
 
   if (still) {
     // eslint-disable-next-line @next/next/no-img-element

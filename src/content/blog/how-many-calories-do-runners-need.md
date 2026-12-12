@@ -23,7 +23,7 @@ Separating the two is useful because your baseline stays fairly steady while you
 
 ## How many calories does running burn?
 
-The "100 calories per mile" rule is a decent starting point for an average-sized adult. A more personal version is to use your body weight. A rough, commonly used estimate is about 0.6 to 0.75 calories per pound of body weight per mile. Pace matters less than you might expect. Running a mile faster burns those calories in less time, but the total for the distance stays in a similar range.
+The ["100 calories per mile" rule](/blog/calories-burned-running) is a decent starting point for an average-sized adult. A more personal version is to use your body weight. A rough, commonly used estimate is about 0.6 to 0.75 calories per pound of body weight per mile. Pace matters less than you might expect. Running a mile faster burns those calories in less time, but the total for the distance stays in a similar range.
 
 Here is what that looks like for a few body weights, using about 0.7 calories per pound per mile:
 
@@ -105,8 +105,8 @@ As you move into higher mileage, carbohydrate becomes the nutrient to watch. Gen
 
 Total calories are only part of the picture. For most runners:
 
-- **Carbohydrates** fuel the running itself. Rice, oats, potatoes, bread, pasta, fruit, and starchy vegetables are staples.
-- **Protein** supports recovery. A range of about 1.2 to 2.0 g per kg of body weight is common for active people. See how much protein you need.
+- **Carbohydrates** fuel the running itself. Rice, oats, potatoes, bread, pasta, fruit, and starchy vegetables are [staples for runners](/blog/best-foods-for-runners).
+- **Protein** supports recovery. A range of about 1.2 to 2.0 g per kg of body weight is common for active people. See [how much protein you need](/blog/how-much-protein-do-you-need).
 - **Fat** supports hormones and helps meals feel satisfying. It also packs 9 calories per gram, so it adds up fast.
 
 A simple check: if your energy dips late in long runs or your easy runs feel hard for weeks, look at carbs first.

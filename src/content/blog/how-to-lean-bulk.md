@@ -76,7 +76,7 @@ This day uses ordinary groceries. Numbers are approximate, based on typical USDA
 | Evening | 1 cup 2% milk, 2 slices whole-wheat toast with 1 tbsp peanut butter | 375 | 20 g |
 | **Total** | | **about 3,000** | **about 164 g** |
 
-Protein lands a little above the 155 g target, which is fine. Notice there's nothing exotic here. A lean bulk is mostly regular meals, eaten consistently, with slightly bigger portions of carbs and fats than you'd eat at maintenance.
+Protein lands a little above the 155 g target, which is fine. Notice there's nothing exotic here. A lean bulk is mostly regular meals, eaten consistently, with [slightly bigger portions of carbs and fats](/blog/healthy-high-calorie-foods) than you'd eat at maintenance.
 
 ## Track your progress and adjust
 

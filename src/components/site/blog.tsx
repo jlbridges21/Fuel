@@ -68,6 +68,7 @@ export const CATEGORY_GOAL: Record<string, { href: string; label: string }> = {
   "Weight loss": { href: "/for/weight-loss", label: "Point & Eat for weight loss" },
   "Muscle & strength": { href: "/for/muscle-gain", label: "Point & Eat for building muscle" },
   "Running & endurance": { href: "/for/runners", label: "Point & Eat for runners" },
+  "Recovery & mobility": { href: "/for/runners", label: "Point & Eat for runners" },
   Protein: { href: "/for/high-protein", label: "Point & Eat for high-protein eating" },
   "Nutrition basics": { href: "/for/beginners", label: "Point & Eat for beginners" },
   "Eating out": { href: "/for/busy-people", label: "Point & Eat for busy people" },
@@ -75,6 +76,61 @@ export const CATEGORY_GOAL: Record<string, { href: string; label: string }> = {
   "Food guides": { href: "/for/healthy-eating", label: "Point & Eat for eating healthier" },
   "Healthy habits": { href: "/for/beginners", label: "Point & Eat for beginners" },
 };
+
+/** Pages to visit next from an article, by category: a goal page, a free tool and a feature. */
+const T = {
+  calories: { href: "/calorie-calculator", label: "Calorie calculator", kind: "Free tool" },
+  tdee: { href: "/tools/tdee-calculator", label: "TDEE calculator", kind: "Free tool" },
+  protein: { href: "/tools/protein-calculator", label: "Protein calculator", kind: "Free tool" },
+  deficit: { href: "/tools/calorie-deficit-calculator", label: "Calorie deficit calculator", kind: "Free tool" },
+  restaurants: { href: "/restaurants", label: "Restaurant calories, 25 chains", kind: "Free tool" },
+  glossary: { href: "/glossary", label: "Nutrition glossary", kind: "Reference" },
+};
+const F = {
+  photo: { href: "/features/photo-scan", label: "Photo scan", kind: "Feature" },
+  label: { href: "/features/label-scan", label: "Label & barcode scan", kind: "Feature" },
+  voice: { href: "/features/voice", label: "Voice & text logging", kind: "Feature" },
+  restaurants: { href: "/features/restaurants", label: "Restaurant nutrition", kind: "Feature" },
+  goals: { href: "/features/goals", label: "Personal targets", kind: "Feature" },
+  progress: { href: "/features/progress", label: "Progress & coach", kind: "Feature" },
+};
+const G = (href: string, label: string) => ({ href, label, kind: "Goal" });
+export const CATEGORY_LINKS: Record<string, Array<{ href: string; label: string; kind: string }>> = {
+  "Weight loss": [G("/for/weight-loss", "Lose weight with Point & Eat"), T.deficit, F.progress, G("/for/cutting", "Cutting: lose fat, keep muscle")],
+  "Muscle & strength": [G("/for/muscle-gain", "Build muscle with Point & Eat"), T.protein, F.goals, G("/for/bulking", "Bulk with a lean surplus")],
+  "Running & endurance": [G("/for/runners", "Point & Eat for runners"), T.tdee, F.photo, G("/for/high-protein", "Eat more protein")],
+  "Recovery & mobility": [G("/for/runners", "Point & Eat for runners"), T.protein, F.progress, G("/for/muscle-gain", "Build muscle")],
+  Protein: [G("/for/high-protein", "Hit your protein number"), T.protein, F.label, G("/for/muscle-gain", "Build muscle")],
+  "Nutrition basics": [G("/for/beginners", "Start tracking, no math"), T.tdee, T.glossary, F.goals],
+  "Eating out": [G("/for/busy-people", "Logging for busy schedules"), T.restaurants, F.restaurants, F.photo],
+  "Meal planning": [G("/for/busy-people", "Logging for busy schedules"), T.calories, F.voice, G("/for/healthy-eating", "Eat healthier")],
+  "Food guides": [G("/for/healthy-eating", "Know what's on your plate"), T.calories, F.label, F.photo],
+  "Healthy habits": [G("/for/beginners", "Start tracking, no math"), T.calories, F.voice, G("/for/maintenance", "Maintain your weight")],
+};
+
+/** A row of next steps after an article: goal page, tool and feature for its topic. */
+export function TopicLinks({ category }: { category: string }) {
+  const links = CATEGORY_LINKS[category];
+  if (!links) return null;
+  return (
+    <nav aria-label="Keep going" className="mt-12 rounded-[24px] bg-[#f7f9fc] p-6 ring-1 ring-[#e2e8f2]">
+      <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-[#4a5878]">Keep going</p>
+      <ul className="mt-4 grid gap-2 sm:grid-cols-2">
+        {links.map((l) => (
+          <li key={l.href}>
+            <Link href={l.href} className="group flex h-full items-center justify-between gap-3 rounded-2xl bg-white px-4 py-3 ring-1 ring-[#e2e8f2] transition hover:ring-[#0066f5]">
+              <span>
+                <span className="block text-[11px] font-semibold uppercase tracking-[0.12em] text-[#0066f5]">{l.kind}</span>
+                <span className="mt-0.5 block text-[15px] font-semibold text-[#0a1b4d]">{l.label}</span>
+              </span>
+              <span aria-hidden className="text-[#8592ad] transition group-hover:translate-x-0.5 group-hover:text-[#0066f5]">→</span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  );
+}
 
 /** A soft pitch placed mid-article. */
 export function InlineCta({ category }: { category: string }) {

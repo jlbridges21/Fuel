@@ -12,7 +12,7 @@ A healthy fast food order usually starts with a lean protein (grilled chicken, a
 
 This guide covers the strategies that work at almost any chain, then walks through what that looks like at burger, chicken, Mexican, sandwich, Asian, and breakfast spots. Menus change often, so it focuses on patterns rather than specific items.
 
-Food numbers are approximate, based on typical USDA values for similar ingredients. Each chain's published nutrition is the best source for an exact item.
+Food numbers are approximate, based on typical USDA values for similar ingredients. [Each chain's published nutrition](/restaurants) is the best source for an exact item.
 
 ## The five rules that work at almost every chain
 
@@ -76,11 +76,13 @@ The [Subway](/restaurants/subway) page lets you look up breads, proteins, and sa
 - **Watch sweet sauces.** Orange, sweet and sour, and similar glazes add sugar and calories quickly.
 - **Add a second protein** instead of a second starch if you want a bigger meal.
 
+The [Panda Express](/restaurants/panda-express) page shows how entrées and sides compare.
+
 ## Breakfast and coffee stops
 
-- **Eggs are a strong base.** Egg sandwiches on an English muffin, egg bites, or a plain egg plate are usually more filling than a pastry for similar calories.
+- **Eggs are a strong base.** Egg sandwiches on an English muffin, [egg bites](/restaurants/starbucks), or a plain egg plate are usually more filling than a pastry for similar calories.
 - **Oatmeal** can be a good pick if you go easy on brown sugar and dried fruit toppings.
-- **Pastries, muffins, and sweet drinks** are where breakfast calories pile up. A large muffin can be 400 to 500 calories with little protein.
+- **Pastries, muffins, and sweet drinks** are where [breakfast calories](/blog/best-breakfast-for-weight-loss) pile up. A large muffin can be 400 to 500 calories with little protein.
 
 ## A worked example: building a bowl with real numbers
 

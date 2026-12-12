@@ -16,7 +16,7 @@ That's the whole method. The rest of this guide walks through each step with rea
 
 Body weight changes when the energy you eat and the energy you burn are out of balance over time. Eat less than you burn and your body makes up the difference from stored energy, mostly fat when protein is adequate and the deficit is moderate.
 
-You can lose weight without counting anything. Many people do. Counting just takes the guessing out of it. It shows you where your calories actually come from, which is often a surprise: a splash of oil here, a coffee drink there, a handful of chips while cooking. If you are brand new to tracking, our guide to [calorie counting for beginners](/blog/calorie-counting-for-beginners) covers the basics of logging.
+You can lose weight without counting anything. Many people do. Counting just [takes the guessing out of it](/blog/does-calorie-counting-work). It shows you where your calories actually come from, which is often a surprise: a splash of oil here, a coffee drink there, a handful of chips while cooking. If you are brand new to tracking, our guide to [calorie counting for beginners](/blog/calorie-counting-for-beginners) covers the basics of logging.
 
 ## Step 1: Estimate your maintenance calories
 
@@ -113,11 +113,11 @@ Make small changes, then give each one two weeks before judging it.
 
 ## Step 7: Plan for weekends and eating out
 
-Five careful weekdays can be undone by two loose weekend days. You don't need to be perfect on weekends, but it helps to look at your **weekly** total rather than each day in isolation. Plan the restaurant meal, log it honestly, and keep the rest of the day simple. Chain restaurants publish nutrition information, which makes this easier.
+Five careful weekdays can be undone by two loose weekend days. You don't need to be perfect on weekends, but it helps to look at your **weekly** total rather than each day in isolation. Plan the restaurant meal, log it honestly, and keep the rest of the day simple. [Chain restaurants publish nutrition information](/features/restaurants), which makes this easier.
 
 ## Step 8: Know when to stop dieting
 
-Dieting isn't meant to last forever. When you reach your goal, or simply need a break, raise calories gradually back toward your new maintenance and keep tracking for a few weeks while you find it. Many people find periodic breaks of a week or two at maintenance make a long diet more livable.
+Dieting isn't meant to last forever. When you reach your goal, or simply need a break, [raise calories gradually back toward your new maintenance](/blog/how-to-keep-weight-off) and keep tracking for a few weeks while you find it. Many people find periodic breaks of a week or two at maintenance make a long diet more livable.
 
 ## A note on health and how you feel
 

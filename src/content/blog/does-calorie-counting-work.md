@@ -108,8 +108,8 @@ If full counting doesn't suit you, there are other options:
 
 - **Track only protein,** or only calories at dinner.
 - **Use hand portions** to build balanced plates. See [portion sizes without a scale](/blog/portion-sizes-without-a-scale).
-- **Track for a few weeks to learn,** then stop and eat by habit.
-- **Focus on food quality,** like more vegetables, fiber and protein, which often reduces intake naturally.
+- **[Track for a few weeks to learn](/for/beginners),** then stop and eat by habit.
+- **Focus on food quality,** like [more vegetables, fiber and protein](/for/healthy-eating), which often reduces intake naturally.
 - **Weigh in weekly** and adjust portions without logging.
 
 ## How to make counting work better
@@ -117,7 +117,7 @@ If full counting doesn't suit you, there are other options:
 1. **Start with an estimated target** from your TDEE and a moderate deficit or surplus.
 2. **Log consistently,** even if roughly.
 3. **Catch the big misses:** oils, dressings, drinks and snacks.
-4. **Use labels and published restaurant data** when available.
+4. **Use labels and [published restaurant data](/restaurants)** when available.
 5. **Watch your weekly average weight** for two to three weeks.
 6. **Adjust by 100 to 200 calories** based on the trend, not on one day.
 7. **Take breaks** when you need to.
@@ -126,7 +126,7 @@ Keep safety in mind. Commonly cited guidance suggests not going below about 1,20
 
 ## Making it easier to track
 
-Point & Eat aims to reduce the effort that makes people quit, with photo estimates you can adjust, label and barcode scans, and a weight trend line to check your numbers against reality. If you're deciding whether counting fits you, the [weight loss](/for/weight-loss) page explains how it can support that goal.
+Point & Eat aims to [reduce the effort that makes people quit](/how-it-works), with photo estimates you can adjust, label and barcode scans, and a weight trend line to check your numbers against reality. If you're deciding whether counting fits you, the [weight loss](/for/weight-loss) page explains how it can support that goal.
 
 ## FAQ
 

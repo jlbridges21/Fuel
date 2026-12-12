@@ -16,11 +16,11 @@ Here's how to handle chains, local spots, and the hidden extras that tend to add
 
 ## Start with chains: the nutrition is usually published
 
-In the US, restaurant chains with 20 or more locations are required by FDA menu labeling rules to show calories on their menus and menu boards. They also have to make more detailed nutrition information available if you ask for it. Most large chains go further and post full nutrition, including protein, carbs, and fat, on their websites or apps.
+In the US, restaurant chains with 20 or more locations are required by FDA menu labeling rules to show calories on their menus and menu boards. They also have to make more detailed nutrition information available if you ask for it. Most large chains go further and [post full nutrition](/restaurants), including protein, carbs, and fat, on their websites or apps.
 
 That makes chains the easiest place to eat out while tracking. A few tips:
 
-- **Look it up before you go.** Deciding while you're hungry and the menu is in front of you is harder. Picking something ahead of time takes the pressure off.
+- **Look it up before you go.** Deciding while you're hungry and the menu is in front of you is harder. [Picking something ahead of time](/blog/healthy-fast-food-orders) takes the pressure off.
 - **Match your actual order.** If you add cheese, swap a side, or ask for extra sauce, log those changes too. Posted numbers are for the standard build.
 - **Check the serving.** Some items are listed per piece or per half, so a full order may be two or more servings.
 - **Recheck now and then.** Recipes and portions change, so the numbers you remember from last year may not match today's menu.
@@ -60,7 +60,7 @@ One tablespoon of oil is about 120 calories, and one tablespoon of butter is abo
 
 ### Drinks
 
-Drinks are easy to forget because they don't feel like food. A regular soda, sweetened iced tea, specialty coffee, smoothie, or cocktail can each add anywhere from about 100 to 400 or more calories. Refills add up too. Log drinks the same way you log the meal. Water, unsweetened tea, and black coffee are near zero if you want an easy swap.
+Drinks are easy to forget because they don't feel like food. A regular soda, sweetened iced tea, [specialty coffee](/blog/calories-in-coffee-drinks), smoothie, or [cocktail](/blog/calories-in-alcohol) can each add anywhere from about 100 to 400 or more calories. Refills add up too. Log drinks the same way you log the meal. Water, unsweetened tea, and black coffee are near zero if you want an easy swap.
 
 ### Bread, chips, and starters
 
@@ -68,7 +68,7 @@ The basket that shows up before the meal counts. A slice of restaurant bread wit
 
 ## Portion awareness without measuring cups
 
-You can't bring a food scale to dinner, but you can use simple visual references:
+You can't bring a food scale to dinner, but you can use [simple visual references](/blog/portion-sizes-without-a-scale):
 
 | Portion | Rough visual | About how much |
 | --- | --- | --- |
@@ -87,13 +87,13 @@ A few habits that help:
 
 ## Make eating out fit your week
 
-One restaurant meal won't make or break your progress. If you know you have a dinner out on Friday, you might keep lunch a little lighter or plan a protein-forward breakfast. Looking at your intake across the week, rather than meal by meal, makes eating out feel a lot less stressful.
+One restaurant meal won't make or break your progress. If you know you have a dinner out on Friday, you might keep lunch a little lighter or plan a protein-forward breakfast. Looking at [your intake across the week](/blog/weekend-overeating), rather than meal by meal, makes eating out feel a lot less stressful.
 
 If you have a medical condition, are pregnant, or take medication, talk to a doctor or registered dietitian before changing your diet.
 
 ## How Point & Eat helps when you eat out
 
-Point & Eat includes published nutrition from 25 US restaurant chains, so you can log those items directly instead of searching around. At independent spots, you can snap a photo of your plate or describe the meal in text or voice, like "salmon, a cup of rice, and roasted vegetables," and get an estimate of calories and macros. Photo and text logging give estimates, so it's worth adjusting for extra sauce or a bigger portion when you know about it.
+Point & Eat includes [published nutrition from 25 US restaurant chains](/features/restaurants), so you can log those items directly instead of searching around. At independent spots, you can snap a photo of your plate or describe the meal in text or voice, like "salmon, a cup of rice, and roasted vegetables," and get an estimate of calories and macros. Photo and text logging give estimates, so it's worth adjusting for extra sauce or a bigger portion when you know about it.
 
 ## FAQ
 

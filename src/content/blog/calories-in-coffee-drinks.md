@@ -25,7 +25,7 @@ Numbers are approximate, based on typical USDA values for milk, cream, and sugar
 | Americano (espresso + water) | 16 oz | 10 to 15 |
 | Iced coffee, black, unsweetened | 16 oz | 5 |
 
-If you drink your coffee black, there's nothing much to track. Most people who log coffee carefully are really logging milk, cream, and sugar.
+If you drink your coffee black, there's nothing much to track. Most people who log coffee carefully are really logging milk, cream, and sugar. If your cup is a pre-run ritual, our guide to [caffeine before running](/blog/caffeine-before-running) covers dose and timing.
 
 ## Calories in milk-based coffee drinks
 

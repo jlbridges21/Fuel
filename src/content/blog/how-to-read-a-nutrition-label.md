@@ -26,11 +26,11 @@ Some packages that could reasonably be eaten in one or two sittings, like a pint
 
 ## 2. Check the calories
 
-Calories are printed in large type so they're easy to spot. They tell you how much energy is in one serving. The FDA uses 2,000 calories a day as a general reference for the % Daily Values, but your own needs may be higher or lower depending on your age, sex, size and activity.
+Calories are printed in large type so they're easy to spot. They tell you how much energy is in one serving. The FDA uses 2,000 calories a day as a general reference for the % Daily Values, but [your own needs](/calorie-calculator) may be higher or lower depending on your age, sex, size and activity.
 
 ## 3. Use % Daily Value as a quick guide
 
-The % Daily Value (% DV) tells you how much of a nutrient one serving contributes to a full day, based on that 2,000-calorie reference. You don't need to add it up all day. It's a fast way to compare foods and spot nutrients that are high or low.
+The [% Daily Value (% DV)](/glossary#daily-value-dv) tells you how much of a nutrient one serving contributes to a full day, based on that 2,000-calorie reference. You don't need to add it up all day. It's a fast way to compare foods and spot nutrients that are high or low.
 
 | % DV per serving | What it means |
 | --- | --- |
@@ -53,7 +53,7 @@ Sodium is easy to overlook. The Daily Value for sodium is 2,300 mg, and packaged
 
 Total Carbohydrate includes fiber and sugars. Below it you'll see:
 
-- **Dietary fiber:** the Daily Value is 28 g. Many people don't get enough, so higher % DV is often helpful here.
+- **Dietary fiber:** the Daily Value is 28 g. [Many people don't get enough](/blog/high-fiber-foods), so higher % DV is often helpful here.
 - **Total sugars:** includes sugars naturally found in foods like milk and fruit, plus any added sugars.
 - **Includes added sugars:** sugars added during processing, like table sugar, syrups and honey. The Daily Value is 50 g, and the Dietary Guidelines suggest keeping added sugars under 10 percent of daily calories.
 
@@ -103,7 +103,7 @@ If you have a medical condition, food allergy, are pregnant, or take medication,
 
 ## Let your phone do the label math
 
-Reading labels gets faster with practice, but doing the serving math every time is tedious. With Point & Eat, you can scan a nutrition label or barcode and adjust the number of servings you actually ate, and it updates the calories and macros for you. For meals without a label, you can snap a photo for an estimate or describe the meal by text or voice.
+Reading labels gets faster with practice, but doing the serving math every time is tedious. With Point & Eat, you can [scan a nutrition label or barcode](/features/label-scan) and adjust the number of servings you actually ate, and it updates the calories and [macros](/blog/what-are-macros) for you. For meals without a label, you can [snap a photo for an estimate](/blog/how-to-log-meals-with-photos) or [describe the meal by text or voice](/features/voice).
 
 ## FAQ
 

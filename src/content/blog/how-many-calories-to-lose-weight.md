@@ -14,9 +14,9 @@ Generic numbers like "1,500 calories" are a guess. Here's how to work out your o
 
 ## The formula in three steps
 
-1. **Estimate your resting burn (BMR)** with the Mifflin–St Jeor equation.
+1. **Estimate your resting burn (BMR)** with the [Mifflin–St Jeor](/glossary#mifflin-st-jeor) equation.
 2. **Multiply by an activity factor** to get your maintenance calories (TDEE).
-3. **Subtract a deficit** sized to about 0.5–1% of your body weight per week, staying above the safety floors.
+3. **Subtract a deficit** sized to about [0.5–1% of your body weight per week](/blog/how-fast-can-you-lose-weight), staying above the safety floors.
 
 ### Step 1: Mifflin–St Jeor
 
@@ -121,7 +121,7 @@ If you have a medical condition, take medications, are pregnant or breastfeeding
 
 ## Making it easier to track
 
-Once you have a target, the work is hitting it most days. Point & Eat builds a starting target from your age, height, weight, activity and goal, then estimates the calories in your meals from a photo so you can see what's left. You can also run your own numbers first with the [calorie calculator](/calorie-calculator).
+Once you have a target, the work is [hitting it most days](/blog/how-to-lose-weight-counting-calories). Point & Eat [builds a starting target](/features/goals) from your age, height, weight, activity and goal, then estimates the calories in your meals from a photo so you can see what's left. You can also run your own numbers first with the [calorie calculator](/calorie-calculator).
 
 ## FAQ
 

@@ -10,7 +10,7 @@ keywords: weight loss plateau, why did my weight loss stop, how to break a weigh
 
 A weight loss plateau usually happens because your calorie deficit has shrunk. As you get lighter you burn a bit less, daily movement often drops without you noticing, and portions tend to creep up over time. Water retention can also hide fat loss for a week or two. The fix is to confirm it's a real stall (three or more weeks with no change in your weekly average), tighten your logging, then make one small adjustment and give it time.
 
-Plateaus are a normal part of losing weight. They don't mean you've broken your metabolism or that your plan stopped working forever. Here's how to work out what's going on and what to try.
+Plateaus are [a normal part of losing weight](/blog/how-fast-can-you-lose-weight). They don't mean you've [broken your metabolism](/blog/does-metabolism-slow-with-age) or that your plan stopped working forever. Here's how to work out what's going on and what to try.
 
 ## First, make sure it's actually a plateau
 
@@ -41,7 +41,7 @@ Here's a worked example using the Mifflin–St Jeor equation for a 45-year-old m
 | Eating 2,000 a day | Deficit of about 495 | Deficit of about 370 |
 | Rough weekly loss (3,500 rule) | About 1 lb | About 0.75 lb |
 
-The formula only captures part of the change. Many people also move less without realizing it when they've been dieting a while, and the body becomes somewhat more efficient. So the real-world deficit may be smaller still. (The 3,500-calories-per-pound figure is a rough rule of thumb, not an exact conversion.)
+The formula only captures part of the change. Many people also move less without realizing it when they've been dieting a while, and the body becomes somewhat more efficient, a process often called [metabolic adaptation](/glossary#metabolic-adaptation). So the real-world deficit may be smaller still. (The 3,500-calories-per-pound figure is a rough rule of thumb, not an exact conversion.)
 
 ### 2. Logging has drifted
 
@@ -76,7 +76,7 @@ Starting a new workout program, a stressful week, poor sleep, a salty meal or a 
 
 1. **Confirm it.** Look at three to four weeks of weekly averages, not single weigh-ins.
 2. **Audit one week of logging.** Weigh calorie-dense foods again, log every drink and cooking fat, and include weekends. Many plateaus end here.
-3. **Recalculate your target** for your current weight. Your maintenance has likely dropped since you started.
+3. **Recalculate your target** for your current weight. A [calorie deficit calculator](/tools/calorie-deficit-calculator) makes this quick. Your maintenance has likely dropped since you started.
 4. **Make one small change.** Either reduce intake by 100–200 calories or add about 2,000–3,000 steps a day. Not both at once, and not a drastic cut.
 5. **Keep protein up.** A commonly cited range for active people is roughly 1.2–2.0 g per kg of body weight. It helps with fullness and muscle retention.
 6. **Prioritize sleep.** Poor sleep often comes with more hunger and less motivation to move.
@@ -90,7 +90,7 @@ Don't drop below about 1,200 calories a day (women) or 1,500 (men) without a doc
 
 If you've been dieting for several months and feel worn down, a planned break of one to two weeks at maintenance can help. You raise calories to your estimated maintenance, keep tracking, and keep your habits. Many people find they return to the deficit with more energy and better adherence. Weight may tick up a pound or two at first, which is mostly water and food volume, not fat.
 
-Sometimes a plateau is also a sign you've reached a weight your current lifestyle can comfortably support. That's worth considering honestly. Learning to maintain is a skill in itself, and our guide on [how to keep weight off](/blog/how-to-keep-weight-off) covers it.
+Sometimes a plateau is also a sign you've reached a weight your current lifestyle can comfortably support. That's worth considering honestly. [Learning to maintain](/for/maintenance) is a skill in itself, and our guide on [how to keep weight off](/blog/how-to-keep-weight-off) covers it.
 
 ## When to get help
 

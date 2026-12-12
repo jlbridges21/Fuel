@@ -128,7 +128,7 @@ Here's how the 185 lb man's macros would shift across different goals. Protein s
 | Maintenance | 2,800 | 150 g | 78 g | 375 g |
 | Lean bulk | 3,100 | 150 g | 86 g | 431 g |
 
-On a cut, protein often moves toward the top of the range to help protect muscle. On a bulk, the extra calories mostly go to carbs, which support the harder training that drives growth.
+[On a cut](/for/cutting), protein often moves toward the top of the range to help protect muscle. [On a bulk](/for/bulking), the extra calories mostly go to carbs, which support the harder training that drives growth.
 
 ## Common macro mistakes
 

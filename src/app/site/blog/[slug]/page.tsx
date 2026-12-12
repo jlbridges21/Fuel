@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { CATEGORY_GOAL, InlineCta, PostCard, categoryHref } from "@/components/site/blog";
+import { CATEGORY_GOAL, InlineCta, PostCard, TopicLinks, categoryHref } from "@/components/site/blog";
 import { Markdown } from "@/components/site/markdown";
 import { Breadcrumbs, Container, CtaBand, GetAppButtons, JsonLd } from "@/components/site/ui";
 import { BRAND, DISCLAIMER_SHORT, PRICING, SITE_URL } from "@/lib/site/config";
@@ -117,7 +117,8 @@ export default async function BlogPost({ params }: { params: Promise<{ slug: str
                 </div>
               </section>
             )}
-            <div className="mt-12 flex gap-4 rounded-[24px] border border-[#e2e8f2] p-6">
+            <TopicLinks category={post.category} />
+            <div className="mt-6 flex gap-4 rounded-[24px] border border-[#e2e8f2] p-6">
               <Image src="/icons/icon-512.png" alt="" width={48} height={48} className="h-12 w-12 shrink-0 rounded-2xl" />
               <div>
                 <p className="text-[15px] font-semibold text-[#0a1b4d]">Written by the {BRAND.name} team</p>
@@ -154,6 +155,13 @@ export default async function BlogPost({ params }: { params: Promise<{ slug: str
                   </ol>
                 </nav>
               )}
+              <Link href="/blog/search" className="flex items-center gap-3 rounded-2xl border border-[#e2e8f2] px-4 py-3 text-[14px] font-medium text-[#4a5878] hover:border-[#0066f5] hover:text-[#0066f5]">
+                <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" aria-hidden>
+                  <circle cx="11" cy="11" r="7" />
+                  <path d="M20 20l-3.5-3.5" />
+                </svg>
+                Search all guides
+              </Link>
               <div className="brand-gradient rounded-[24px] p-5 text-white">
                 <p className="font-display text-xl font-bold leading-tight">Track it with a photo.</p>
                 <p className="mt-2 text-[14px] leading-relaxed text-white/80">Calories and macros, estimated in seconds. {PRICING.freeScans} free scans.</p>

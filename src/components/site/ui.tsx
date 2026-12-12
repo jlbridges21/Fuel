@@ -3,6 +3,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { twMerge } from "tailwind-merge";
 import { PlateRings } from "@/components/home/brand-header";
+import { DesktopNav, MobileNav } from "./site-nav";
 import { APP_URL, COMPANY, DISCLAIMER_SHORT, FOOTER, LAUNCH, NAV } from "@/lib/site/config";
 
 /* Marketing site building blocks. Server components only, light theme only. */
@@ -91,34 +92,7 @@ export function SiteHeader() {
         <Link href="/" aria-label="Point & Eat home" className="shrink-0">
           <Image src="/icons/logo-horizontal.svg" alt="Point & Eat" width={152} height={36} priority className="h-8 w-auto" />
         </Link>
-        <nav className="hidden flex-1 items-center gap-1 lg:flex" aria-label="Main">
-          {NAV.map((n) =>
-            n.children ? (
-              <div key={n.href} className="group/menu relative">
-                <Link href={n.href} className="flex items-center gap-1 rounded-xl px-3 py-2 text-[15px] font-medium text-[#4a5878] transition hover:bg-[#eef4fe] hover:text-[#0a1b4d] group-focus-within/menu:text-[#0a1b4d]">
-                  {n.label}
-                  <svg viewBox="0 0 20 20" className="h-4 w-4 transition group-hover/menu:rotate-180" fill="none" stroke="currentColor" strokeWidth={2} aria-hidden>
-                    <path d="M6 8l4 4 4-4" strokeLinecap="round" strokeLinejoin="round" />
-                  </svg>
-                </Link>
-                <div className="invisible absolute left-0 top-full pt-2 opacity-0 transition group-focus-within/menu:visible group-focus-within/menu:opacity-100 group-hover/menu:visible group-hover/menu:opacity-100">
-                  <div className={join("grid gap-1 rounded-3xl border border-[#e2e8f2] bg-white p-2 shadow-2xl shadow-[#0a1b4d]/15", n.children.length > 6 ? "w-[560px] grid-cols-2" : "w-[300px]")}>
-                    {n.children.map((c) => (
-                      <Link key={c.href} href={c.href} className="block rounded-2xl px-4 py-3 hover:bg-[#eef4fe]">
-                        <span className="block text-[15px] font-semibold text-[#0a1b4d]">{c.label}</span>
-                        {c.detail && <span className="mt-0.5 block text-[13px] text-[#4a5878]">{c.detail}</span>}
-                      </Link>
-                    ))}
-                  </div>
-                </div>
-              </div>
-            ) : (
-              <Link key={n.href} href={n.href} className="rounded-xl px-3 py-2 text-[15px] font-medium text-[#4a5878] transition hover:bg-[#eef4fe] hover:text-[#0a1b4d]">
-                {n.label}
-              </Link>
-            ),
-          )}
-        </nav>
+        <DesktopNav items={NAV} />
         <div className="ml-auto hidden items-center gap-2 lg:flex">
           <a href={`${APP_URL}/login`} className="rounded-xl px-3 py-2 text-[15px] font-semibold text-[#0a1b4d] hover:bg-[#eef4fe]">
             Sign in
@@ -127,43 +101,11 @@ export function SiteHeader() {
             {LAUNCH.status === "live" ? "Download" : "Get early access"}
           </Btn>
         </div>
-        {/* Mobile menu without client JavaScript */}
-        <details className="group relative ml-auto lg:hidden">
-          <summary className="flex h-10 w-10 cursor-pointer list-none items-center justify-center rounded-xl text-[#0a1b4d] hover:bg-[#eef4fe] [&::-webkit-details-marker]:hidden" aria-label="Menu">
-            <svg viewBox="0 0 24 24" className="h-6 w-6 group-open:hidden" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" aria-hidden>
-              <path d="M4 7h16M4 12h16M4 17h16" />
-            </svg>
-            <svg viewBox="0 0 24 24" className="hidden h-6 w-6 group-open:block" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" aria-hidden>
-              <path d="M6 6l12 12M18 6L6 18" />
-            </svg>
-          </summary>
-          <div className="absolute right-0 top-12 max-h-[80dvh] w-[min(20rem,calc(100vw-2.5rem))] overflow-y-auto rounded-3xl border border-[#e2e8f2] bg-white p-2 shadow-2xl shadow-[#0a1b4d]/15">
-            {NAV.map((n) =>
-              n.children ? (
-                <div key={n.href} className="border-b border-[#e2e8f2] py-2 last:border-0">
-                  <Link href={n.href} className="block px-4 pb-1 pt-2 text-[12px] font-semibold uppercase tracking-[0.12em] text-[#0066f5]">
-                    {n.label}
-                  </Link>
-                  {n.children.map((c) => (
-                    <Link key={c.href} href={c.href} className="block rounded-2xl px-4 py-2.5 text-[15px] font-medium text-[#0a1b4d] hover:bg-[#eef4fe]">
-                      {c.label}
-                    </Link>
-                  ))}
-                </div>
-              ) : (
-                <Link key={n.href} href={n.href} className="block rounded-2xl px-4 py-3 text-[15px] font-medium text-[#0a1b4d] hover:bg-[#eef4fe]">
-                  {n.label}
-                </Link>
-              ),
-            )}
-            <a href={`${APP_URL}/login`} className="block rounded-2xl px-4 py-3 text-[15px] font-medium text-[#0a1b4d] hover:bg-[#eef4fe]">
-              Sign in
-            </a>
-            <Btn href="/download" className="mt-1 w-full">
-              {LAUNCH.status === "live" ? "Download" : "Get early access"}
-            </Btn>
-          </div>
-        </details>
+        <MobileNav
+          items={NAV}
+          signInHref={`${APP_URL}/login`}
+          cta={LAUNCH.status === "live" && LAUNCH.appStoreUrl ? { href: LAUNCH.appStoreUrl, label: "Download" } : { href: "/download", label: "Get early access" }}
+        />
       </Container>
     </header>
   );
@@ -173,7 +115,7 @@ export function SiteFooter() {
   return (
     <footer className="relative overflow-hidden bg-[#0a1b4d] text-white">
       <PlateRings className="absolute -right-24 -top-24 h-96 w-96 text-white/[0.04]" />
-      <Container className="relative py-16">
+      <Container className="relative pb-28 pt-16 lg:pb-16">
         <div className="grid gap-12 xl:grid-cols-[1fr_3fr]">
           <div>
             <Image src="/icons/logo-horizontal-white.svg" alt="Point & Eat" width={170} height={40} className="h-9 w-auto" />

@@ -10,7 +10,7 @@ keywords: high volume low calorie foods, low calorie filling foods, volume eatin
 
 High-volume, low-calorie foods are foods that take up a lot of space on your plate and in your stomach for relatively few calories. The best examples are non-starchy vegetables, most fruits, broth-based soups, lean proteins like chicken breast, fish, egg whites and Greek yogurt, and whole foods with lots of water and fiber, such as potatoes, oats and air-popped popcorn. Building meals around them lets you eat satisfying portions while staying in a calorie deficit.
 
-This approach is sometimes called volume eating. Below is a table of calories per serving, the idea behind it, and how to use it without your meals turning into sad salads.
+This approach is sometimes called [volume eating](/glossary#volume-eating). Below is a table of calories per serving, the idea behind it, and how to use it without your meals turning into sad salads.
 
 ## Why volume helps you feel full
 
@@ -127,8 +127,8 @@ Lunch B is physically much larger and has more protein and fiber. Many people fi
 
 1. **Start meals with vegetables or a broth-based soup.** It takes the edge off hunger before the denser foods arrive.
 2. **Pair volume with protein.** A plate of vegetables alone often isn't satisfying. Add chicken, fish, eggs, tofu, beans or Greek yogurt.
-3. **Don't fear starches.** Potatoes, oats and beans are filling for their calories. It's usually the added butter, oil and cheese that pushes them up.
-4. **Watch the toppings.** A salad can easily top 800 calories with cheese, croutons, nuts and creamy dressing. Measure dressings and oils.
+3. **Don't fear starches.** [Potatoes, oats and beans](/blog/best-carb-sources) are filling for their calories. It's usually the added butter, oil and cheese that pushes them up.
+4. **Watch the toppings.** A salad can [easily top 800 calories](/blog/hidden-calories) with cheese, croutons, nuts and creamy dressing. Measure dressings and oils.
 5. **Increase fiber gradually** and drink water with it, to avoid bloating. Our list of [high-fiber foods](/blog/high-fiber-foods) has more ideas.
 6. **Keep some foods you love.** Volume eating works best as the base of your diet, not a ban on everything else.
 7. **Prep ahead.** Washed, chopped vegetables and fruit in clear containers at eye level in the fridge get eaten. A bag of whole peppers in the crisper drawer often doesn't.
@@ -141,7 +141,7 @@ Put together, a day built on these foods might look like: oatmeal with berries a
 
 ## A quick word on balance
 
-Eating mostly very low-calorie foods can make it hard to get enough total energy, protein and healthy fats. Keep some fats in your day (olive oil, avocado, nuts, fatty fish) and make sure your overall intake stays above about 1,200 calories (women) or 1,500 (men) unless a professional is supervising. If tracking makes you anxious or food feels out of control, it's OK to step back and talk to a doctor or registered dietitian.
+Eating mostly very low-calorie foods can make it hard to get enough total energy, protein and [healthy fats](/blog/good-vs-bad-fats). Keep some fats in your day (olive oil, avocado, nuts, fatty fish) and make sure your overall intake stays above about 1,200 calories (women) or 1,500 (men) unless a professional is supervising. If tracking makes you anxious or food feels out of control, it's OK to step back and talk to a doctor or registered dietitian.
 
 ## Making it easier to track
 

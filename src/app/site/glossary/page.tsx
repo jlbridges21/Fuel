@@ -1,7 +1,8 @@
 import { Markdown } from "@/components/site/markdown";
 import { Container, CtaBand, JsonLd, PageHero } from "@/components/site/ui";
 import { SITE_URL } from "@/lib/site/config";
-import { getGlossary } from "@/lib/site/content";
+import Link from "next/link";
+import { getGlossary, getPostsBySlug } from "@/lib/site/content";
 import { pageMeta } from "@/lib/site/seo";
 
 export const metadata = pageMeta({
@@ -10,8 +11,60 @@ export const metadata = pageMeta({
   path: "/glossary",
 });
 
+/** Each term's go-to guide, so the glossary feeds readers into the blog and tools. */
+const TERM_GUIDES: Record<string, string> = {
+  "added-sugars": "hidden-calories",
+  alcohol: "calories-in-alcohol",
+  amdr: "what-are-macros",
+  bmr: "bmr-vs-tdee",
+  "body-recomposition": "body-recomposition",
+  bulk: "how-to-lean-bulk",
+  calorie: "calorie-counting-for-beginners",
+  "calorie-deficit": "calorie-deficit-explained",
+  "calorie-surplus": "how-many-calories-to-build-muscle",
+  "carb-loading": "carb-loading",
+  carbohydrate: "what-are-macros",
+  "complete-protein": "vegetarian-protein-sources",
+  cut: "how-to-cut",
+  "daily-value-dv": "how-to-read-a-nutrition-label",
+  electrolytes: "hydration-for-runners",
+  "energy-balance": "does-calorie-counting-work",
+  "energy-density": "high-volume-low-calorie-foods",
+  fat: "what-are-macros",
+  fiber: "high-fiber-foods",
+  glycogen: "fueling-long-runs",
+  "hand-portions": "portion-sizes-without-a-scale",
+  hydration: "hydration-for-runners",
+  "lean-mass": "body-recomposition",
+  leucine: "protein-timing",
+  "macro-split": "macros-for-muscle-gain",
+  macronutrients: "what-are-macros",
+  "maintenance-calories": "how-to-keep-weight-off",
+  "meal-prep": "meal-prep-for-easy-tracking",
+  "metabolic-adaptation": "weight-loss-plateau",
+  neat: "what-is-tdee",
+  plateau: "weight-loss-plateau",
+  protein: "how-much-protein-do-you-need",
+  rda: "how-much-protein-do-you-need",
+  refeed: "weight-loss-plateau",
+  satiety: "how-to-lose-weight-without-being-hungry",
+  "serving-size": "how-to-read-a-nutrition-label",
+  tdee: "what-is-tdee",
+  "volume-eating": "high-volume-low-calorie-foods",
+  "water-weight": "why-weight-fluctuates-daily",
+};
+const TERM_TOOLS: Record<string, { href: string; label: string }> = {
+  bmr: { href: "/tools/tdee-calculator", label: "TDEE calculator" },
+  tdee: { href: "/tools/tdee-calculator", label: "TDEE calculator" },
+  "mifflin-st-jeor": { href: "/tools/tdee-calculator", label: "TDEE calculator" },
+  "calorie-deficit": { href: "/tools/calorie-deficit-calculator", label: "Deficit calculator" },
+  "maintenance-calories": { href: "/calorie-calculator", label: "Calorie calculator" },
+  protein: { href: "/tools/protein-calculator", label: "Protein calculator" },
+};
+
 export default function GlossaryPage() {
   const terms = getGlossary();
+  const guides = new Map(getPostsBySlug([...new Set(Object.values(TERM_GUIDES))]).map((p) => [p.slug, p]));
   const letters = [...new Set(terms.map((t) => t.term[0].toUpperCase()))];
   const ld = {
     "@context": "https://schema.org",
@@ -44,6 +97,20 @@ export default function GlossaryPage() {
                       <dt className="text-xl font-bold text-[#0a1b4d]">{t.term}</dt>
                       <dd className="mt-1">
                         <Markdown>{t.body}</Markdown>
+                        {(guides.get(TERM_GUIDES[t.id]) || TERM_TOOLS[t.id]) && (
+                          <p className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-[14px] font-semibold">
+                            {guides.get(TERM_GUIDES[t.id]) && (
+                              <Link href={`/blog/${TERM_GUIDES[t.id]}`} className="text-[#0066f5] hover:underline">
+                                Guide: {guides.get(TERM_GUIDES[t.id])!.title} →
+                              </Link>
+                            )}
+                            {TERM_TOOLS[t.id] && (
+                              <Link href={TERM_TOOLS[t.id].href} className="text-[#0066f5] hover:underline">
+                                {TERM_TOOLS[t.id].label} →
+                              </Link>
+                            )}
+                          </p>
+                        )}
                       </dd>
                     </div>
                   ))}

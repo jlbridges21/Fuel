@@ -10,7 +10,7 @@ keywords: what to eat to build muscle, muscle building foods, diet to build musc
 
 To build muscle, eat enough total calories (usually a small surplus), get roughly 1.6–2.0 g of protein per kg of body weight spread across your meals, and fill the rest with carbs for training energy and fats for overall health. In practice, that means building each meal around a protein food like chicken, fish, eggs, Greek yogurt, tofu or beans, adding a starch like rice, oats or potatoes, and including fruit, vegetables and some healthy fat.
 
-No special products are required. Regular groceries, eaten consistently alongside a good training plan, do the job.
+No special products are required, though if you're curious about supplements, [creatine](/blog/creatine-what-research-says) is one of the most studied. Regular groceries, eaten consistently alongside a good training plan, do the job.
 
 ## The four basics
 
@@ -28,7 +28,7 @@ Carbs are your muscles' main fuel for hard sets. Eating enough helps you train h
 
 ### 4. Fats for health and flavor
 
-Fat supports hormone production and helps you absorb fat-soluble vitamins. A range of about 20–35% of calories fits the Acceptable Macronutrient Distribution Range. Fats are also calorie-dense (9 calories per gram), which helps if you struggle to eat enough.
+Fat supports hormone production and helps you absorb fat-soluble vitamins. A range of about 20–35% of calories fits the Acceptable Macronutrient Distribution Range. Fats are also [calorie-dense](/blog/healthy-high-calorie-foods) (9 calories per gram), which helps if you [struggle to eat enough](/blog/how-to-gain-weight-skinny).
 
 For the numbers behind each of these, see our guide to [macros for muscle gain](/blog/macros-for-muscle-gain).
 
@@ -49,7 +49,7 @@ If you'd like specific protein numbers for these foods, our [protein in common f
 
 ## A simple plate method
 
-You don't need to weigh every meal to eat well for muscle gain. A useful visual for a main meal:
+You don't need to weigh every meal to [eat well for muscle gain](/for/muscle-gain). A useful visual for a main meal:
 
 1. **Protein:** a portion about the size of one to two palms (roughly 4–6 oz cooked meat or fish, 3–4 eggs, or 1 cup Greek yogurt or cottage cheese)
 2. **Starch:** one to two cupped handfuls (roughly 1–2 cups of rice, pasta or potatoes)
@@ -92,14 +92,14 @@ A few things to notice:
 
 There's no magic meal, but a few patterns help most people:
 
-- **Before:** a meal with carbs and protein two to three hours before, or a small carb-heavy snack (like a banana) 30–60 minutes before.
+- **Before:** [a meal with carbs and protein two to three hours before](/blog/what-to-eat-before-and-after-workouts), or a small carb-heavy snack (like a banana) 30–60 minutes before.
 - **After:** a regular meal with protein and carbs within a few hours.
 
 If you train early in the morning, even a banana or a slice of toast beforehand can help.
 
 ## Building muscle on a budget
 
-Some of the best muscle-building foods are also the cheapest: eggs, milk, oats, rice, potatoes, dried beans and lentils, peanut butter, canned tuna, frozen vegetables and whole chickens. Buying in bulk and cooking a few base ingredients each week keeps costs down. Store brands are usually just as good as name brands for staples like these.
+Some of the best muscle-building foods are [also the cheapest](/blog/cheap-high-protein-foods): eggs, milk, oats, rice, potatoes, dried beans and lentils, peanut butter, canned tuna, frozen vegetables and whole chickens. Buying in bulk and cooking a few base ingredients each week keeps costs down. Store brands are usually just as good as name brands for staples like these.
 
 ## Common mistakes
 

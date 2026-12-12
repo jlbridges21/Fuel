@@ -129,11 +129,3 @@ export function PhonePanel({
   );
 }
 
-/** A looping, muted lifestyle clip (the phone in it shows the real app). */
-export function ScenePlayer({ src, video, alt, className }: { src: string; video: string; alt: string; className?: string }) {
-  return (
-    <div className={twMerge("relative aspect-video overflow-hidden rounded-[32px] bg-[#0a1b4d] shadow-[0_40px_80px_-35px_rgb(10_27_77/0.55)]", className)}>
-      <PhoneVideo src={video} poster={src} label={alt} />
-    </div>
-  );
-}

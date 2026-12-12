@@ -14,7 +14,7 @@ Numbers in this article are approximate, based on typical USDA values. Brands an
 
 ## Why protein at breakfast helps
 
-Many people eat most of their protein at dinner and very little in the morning. A typical breakfast of toast, cereal, or a pastry might have 5 to 10 grams. Moving some of that protein earlier in the day does a few useful things:
+Many people eat most of their protein at dinner and very little in the morning. A typical breakfast of toast, cereal, or a pastry might have 5 to 10 grams, and research on the [best breakfast for weight loss](/blog/best-breakfast-for-weight-loss) points to protein as the piece most worth adding. Moving some of that protein earlier in the day does a few useful things:
 
 - **It makes your daily target easier.** If you need 120 grams a day and breakfast gives you 8, lunch and dinner have to carry a lot. A 30-gram breakfast spreads the load.
 - **It can keep you fuller.** Protein tends to be satisfying, and many people find a protein-rich breakfast makes the late morning less snacky.
@@ -44,7 +44,7 @@ If you aren't sure what your daily number should be, start with [how much protei
 | 16. Grab-and-go box: 2 hard-boiled eggs, 1 string cheese, 1 apple | 320 | 20 g |
 | 17. Peanut butter toast: 2 slices whole-wheat toast, 1 tbsp peanut butter, 1 cup skim milk | 340 | 20 g |
 
-Protein powders vary a lot by brand. The table assumes a scoop with about 120 calories and 24 grams of protein, so check your own label and adjust. Tofu also varies: some firm tofu has nearly twice the protein per ounce of others.
+[Protein powders](/blog/whey-vs-plant-protein) vary a lot by brand. The table assumes a scoop with about 120 calories and 24 grams of protein, so check your own label and adjust. Tofu also varies: some firm tofu has nearly twice the protein per ounce of others.
 
 ## The fastest options for busy mornings
 

@@ -68,44 +68,104 @@ export const DISCLAIMER_SHORT =
   "Calories and nutrients are AI estimates and may be inaccurate. Point & Eat is not medical advice. Talk to a doctor or dietitian about your diet.";
 
 /** Main menu. Items with `children` open as dropdowns on desktop and as groups on mobile. */
-export const NAV: Array<{ label: string; href: string; children?: Array<{ href: string; label: string; detail?: string }> }> = [
-  {
-    label: "Goals",
-    href: "/for",
-    children: [
-      { href: "/for/weight-loss", label: "Lose weight", detail: "A sensible deficit, tracked in seconds" },
-      { href: "/for/muscle-gain", label: "Build muscle", detail: "Protein and calories, every meal" },
-      { href: "/for/bulking", label: "Bulk", detail: "A lean surplus on purpose" },
-      { href: "/for/cutting", label: "Cut", detail: "Lose fat, keep muscle" },
-      { href: "/for/runners", label: "Run", detail: "Fuel that moves with your miles" },
-      { href: "/for/high-protein", label: "Eat more protein", detail: "Hit your number daily" },
-      { href: "/for/beginners", label: "Start tracking", detail: "No math, no jargon" },
-      { href: "/for/maintenance", label: "Maintain", detail: "Keep the results" },
-    ],
-  },
+export interface NavLink {
+  href: string;
+  label: string;
+  detail?: string;
+}
+export interface NavItem {
+  label: string;
+  href: string;
+  /** Columns of links shown in the dropdown. */
+  groups?: Array<{ title: string; links: NavLink[] }>;
+  /** A card beside the columns that shows the app in a phone. */
+  promo?: { href: string; title: string; body: string; screen: "home" | "result" | "plan" };
+  /** The "see everything" link at the bottom of the dropdown. */
+  all?: NavLink;
+}
+
+export const NAV: NavItem[] = [
   {
     label: "Features",
     href: "/features",
-    children: [
-      { href: "/features/photo-scan", label: "Photo scan", detail: "Calories and macros from a picture" },
-      { href: "/features/label-scan", label: "Label & barcode scan", detail: "Packaged food from its own numbers" },
-      { href: "/features/voice", label: "Voice & text logging", detail: "Say what you ate" },
-      { href: "/features/restaurants", label: "Restaurant nutrition", detail: "25 popular US chains" },
-      { href: "/features/goals", label: "Personal targets", detail: "Lose, maintain or build" },
-      { href: "/features/progress", label: "Progress & coach", detail: "Trends and answers from your log" },
-      { href: "/how-it-works", label: "How it works", detail: "Point. Snap. Eat." },
+    groups: [
+      {
+        title: "Log any meal",
+        links: [
+          { href: "/features/photo-scan", label: "Photo scan", detail: "Calories and macros from a picture" },
+          { href: "/features/label-scan", label: "Label & barcode scan", detail: "Packaged food from its own numbers" },
+          { href: "/features/voice", label: "Voice & text logging", detail: "Say what you ate" },
+          { href: "/features/restaurants", label: "Restaurant nutrition", detail: "Menus from 25 US chains" },
+        ],
+      },
+      {
+        title: "Stay on track",
+        links: [
+          { href: "/features/goals", label: "Personal targets", detail: "Calories and macros set for your goal" },
+          { href: "/features/progress", label: "Progress & coach", detail: "Trends and answers from your log" },
+        ],
+      },
     ],
+    promo: { href: "/how-it-works", title: "See a real scan", body: "Watch a meal go from photo to logged in the actual app.", screen: "result" },
+    all: { href: "/features", label: "All features" },
+  },
+  { label: "How it works", href: "/how-it-works" },
+  {
+    label: "Goals",
+    href: "/for",
+    groups: [
+      {
+        title: "Change your body",
+        links: [
+          { href: "/for/weight-loss", label: "Lose weight", detail: "A sensible deficit, tracked in seconds" },
+          { href: "/for/cutting", label: "Cut", detail: "Lose fat, keep muscle" },
+          { href: "/for/muscle-gain", label: "Build muscle", detail: "Protein and calories, every meal" },
+          { href: "/for/bulking", label: "Bulk", detail: "A lean surplus on purpose" },
+          { href: "/for/maintenance", label: "Maintain", detail: "Keep the results" },
+        ],
+      },
+      {
+        title: "Fit your life",
+        links: [
+          { href: "/for/runners", label: "Run", detail: "Fuel that moves with your miles" },
+          { href: "/for/high-protein", label: "Eat more protein", detail: "Hit your number daily" },
+          { href: "/for/healthy-eating", label: "Eat healthier", detail: "Know what's on your plate" },
+          { href: "/for/beginners", label: "Start tracking", detail: "No math, no jargon" },
+          { href: "/for/busy-people", label: "Busy schedules", detail: "Logging that takes seconds" },
+        ],
+      },
+    ],
+    all: { href: "/for", label: "All goals" },
   },
   {
-    label: "Resources",
+    label: "Learn",
     href: "/blog",
-    children: [
-      { href: "/blog", label: "Blog", detail: "Guides to eating for your goal" },
-      { href: "/tools", label: "Free calculators", detail: "Calories, TDEE, protein, deficit" },
-      { href: "/restaurants", label: "Restaurant calories", detail: "Menus from 25 chains" },
-      { href: "/glossary", label: "Nutrition glossary", detail: "Every term, in plain language" },
-      { href: "/faq", label: "FAQ", detail: "Questions, answered" },
+    groups: [
+      {
+        title: "Guides",
+        links: [
+          { href: "/blog/category/weight-loss", label: "Weight loss" },
+          { href: "/blog/category/muscle-and-strength", label: "Muscle & strength" },
+          { href: "/blog/category/running-and-endurance", label: "Running & endurance" },
+          { href: "/blog/category/recovery-and-mobility", label: "Recovery & mobility" },
+          { href: "/blog/category/protein", label: "Protein" },
+          { href: "/blog/category/nutrition-basics", label: "Nutrition basics" },
+          { href: "/blog/category/eating-out", label: "Eating out" },
+        ],
+      },
+      {
+        title: "Free tools",
+        links: [
+          { href: "/calorie-calculator", label: "Calorie calculator" },
+          { href: "/tools/tdee-calculator", label: "TDEE calculator" },
+          { href: "/tools/protein-calculator", label: "Protein calculator" },
+          { href: "/tools/calorie-deficit-calculator", label: "Deficit calculator" },
+          { href: "/restaurants", label: "Restaurant calories" },
+          { href: "/glossary", label: "Nutrition glossary" },
+        ],
+      },
     ],
+    all: { href: "/blog", label: "All articles and search" },
   },
   { label: "Pricing", href: "/pricing" },
 ];

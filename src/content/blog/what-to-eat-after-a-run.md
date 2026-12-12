@@ -29,7 +29,7 @@ The idea of a strict 30-minute "window" is more relaxed than it used to be. For 
 Timing matters more when:
 
 - **You run again within about 24 hours**, especially twice in one day or a long run followed by a workout
-- **You ran fasted**, such as first thing in the morning before breakfast
+- **You ran fasted**, such as first thing in the morning before breakfast or [inside a fasting window](/blog/intermittent-fasting-and-calories)
 - **The run was long** (about 90 minutes or more) or very intense
 - **You are not hungry afterward** and might otherwise skip eating for hours
 

@@ -99,7 +99,7 @@ If you're watching calories, some fiber sources give you far more for the energy
 4. **Chia seeds:** about 7 grams per 100 calories, though the portion is small and calorie-dense.
 5. **Whole grains:** oats, barley, and whole-wheat pasta have roughly 2.5 to 4 grams per 100 calories.
 
-Legumes are a standout because they combine fiber and protein, two nutrients that tend to help with fullness. Our list of [vegetarian protein sources](/blog/vegetarian-protein-sources) covers them in more detail.
+Legumes are a standout because they combine fiber and protein, two nutrients that tend to help with fullness. Our list of [vegetarian protein sources](/blog/vegetarian-protein-sources) covers them in more detail, and they're a staple of [healthy eating on a budget](/blog/healthy-eating-on-a-budget).
 
 ## A sample day with about 35 grams of fiber
 
@@ -121,7 +121,7 @@ Going from very little fiber to a lot overnight can cause gas, bloating, or cram
 
 1. **Add one high-fiber food at a time.** For example, start with berries at breakfast for a week, then add beans at lunch.
 2. **Increase by roughly 3 to 5 grams every few days** until you reach your target.
-3. **Drink enough fluids.** Fiber works best with water.
+3. **Drink enough fluids.** Fiber works best with [water](/blog/how-much-water-per-day).
 4. **Choose whole fruit over juice.** Juice removes most of the fiber.
 5. **Swap refined grains for whole grains** one at a time: brown rice, whole-wheat pasta, whole-grain bread.
 6. **Keep the skins on** apples, pears, and potatoes when you can.
@@ -130,7 +130,7 @@ If you have a digestive condition such as IBS or inflammatory bowel disease, or 
 
 ## Fiber and weight management
 
-Fiber doesn't burn calories, but high-fiber foods often help people feel full on less. That can make eating in a calorie deficit more comfortable. If staying full is your main struggle, see [how to lose weight without being hungry](/blog/how-to-lose-weight-without-being-hungry) for more ideas that pair fiber, protein, and volume.
+Fiber doesn't burn calories, but high-fiber foods often help people feel full on less. That can make [eating in a calorie deficit](/for/weight-loss) more comfortable. If staying full is your main struggle, see [how to lose weight without being hungry](/blog/how-to-lose-weight-without-being-hungry) for more ideas that pair fiber, protein, and volume.
 
 Also note that fiber is counted inside total carbohydrates on US labels. If you track macros, you don't need to do anything special. The calories on the label already account for it.
 

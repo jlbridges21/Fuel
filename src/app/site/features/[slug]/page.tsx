@@ -4,15 +4,16 @@ import { notFound } from "next/navigation";
 import { Breadcrumbs, Container, CtaBand, Eyebrow, Faq, GetAppButtons, H1, H2, JsonLd, Lead } from "@/components/site/ui";
 import { PRICING } from "@/lib/site/config";
 import { PostList } from "@/components/site/blog";
-import { PhonePanel, PhoneTrio, ScenePlayer } from "@/components/site/phone";
-import { PEOPLE, RECORDING, SCAN_VIDEO, SCREEN, type Shot } from "@/lib/site/app-media";
+import { AppDemo } from "@/components/site/app-demo";
+import { PhonePanel, PhoneTrio } from "@/components/site/phone";
+import { PEOPLE, SCREEN, type Shot } from "@/lib/site/app-media";
 import { getPostsBySlug } from "@/lib/site/content";
 import { FEATURES, getFeature } from "@/lib/site/features";
 import { GOALS } from "@/lib/site/goals";
 import { breadcrumbLd, faqLd, pageMeta } from "@/lib/site/seo";
 
 const EXTRA: Record<string, { title: string; phones: Shot[] }> = {
-  "photo-scan": { title: "Every food, itemized and editable.", phones: [SCREEN.camera, SCREEN.detail, SCREEN.analyzing] },
+  "photo-scan": { title: "Every food, itemized and editable.", phones: [SCREEN.analyzing, SCREEN.detail, SCREEN.homeScrolled] },
   goals: { title: "From your goal to your daily plan.", phones: [SCREEN.goal, SCREEN.plan, SCREEN.goals] },
   progress: { title: "Trends you can actually read.", phones: [SCREEN.weight, SCREEN.progress, SCREEN.reminders] },
 };
@@ -77,12 +78,14 @@ export default async function FeaturePage({ params }: { params: Promise<{ slug: 
 
       {f.slug === "photo-scan" && (
         <section className="pb-16 sm:pb-24">
-          <Container className="grid items-center gap-10 lg:grid-cols-[1.4fr_1fr]">
-            <ScenePlayer {...SCAN_VIDEO} />
-            <div>
+          <Container>
+            <div className="mx-auto max-w-2xl text-center">
               <Eyebrow>Watch it work</Eyebrow>
               <H2 className="mt-3 text-[30px] sm:text-[38px]">From plate to log in a few taps.</H2>
-              <Lead className="mt-4 text-[17px] sm:text-lg">Open the camera, snap the bowl, and Point &amp; Eat lists each food with its estimated calories and macros. Log it and your day updates.</Lead>
+              <Lead className="mt-4 text-[17px] sm:text-lg">The real app, recorded on an iPhone. Tap any step to jump to it.</Lead>
+            </div>
+            <div className="mt-12 rounded-[32px] bg-[radial-gradient(120%_90%_at_50%_0%,#ffffff_0%,#eef4fe_55%,#d6e6fd_100%)] px-5 py-10 ring-1 ring-[#d6e6fd] sm:px-10 lg:py-14">
+              <AppDemo className="mx-auto max-w-4xl" />
             </div>
           </Container>
         </section>

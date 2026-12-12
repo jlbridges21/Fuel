@@ -20,7 +20,7 @@ keywords: primary keyword, 4–6 secondary keywords, comma separated
 ---
 ```
 
-Title: 50–65 characters, primary keyword near the front, Title Case. Categories (use exactly one of): `Weight loss`, `Muscle & strength`, `Running & endurance`, `Protein`, `Nutrition basics`, `Eating out`, `Meal planning`, `Food guides`, `Healthy habits`.
+Title: 50–65 characters, primary keyword near the front, Title Case. Categories (use exactly one of): `Weight loss`, `Muscle & strength`, `Running & endurance`, `Protein`, `Nutrition basics`, `Eating out`, `Meal planning`, `Food guides`, `Healthy habits`, `Recovery & mobility`.
 
 Images (pick the closest; reuse is fine, vary within your set; imageAlt must describe that photo):
 - `blog/counting-basics` — a plate of food with a phone, general tracking
@@ -47,7 +47,8 @@ Images (pick the closest; reuse is fine, vary within your set; imageAlt must des
 4. A worked example with real arithmetic when numbers are involved (e.g., a 180 lb person, a 140 lb person).
 5. 3–6 internal links, written naturally into sentences, to other articles and site pages from the URL list below. Link only URLs from the list.
 6. One short section near the end (2–4 sentences, an H2 such as "Making it easier to track") that mentions Point & Eat naturally and links to a relevant page (`/features/photo-scan`, `/for/<goal>`, `/calorie-calculator`, a `/tools/...` page). Always say estimates. Never pushy. Do not mention Point & Eat anywhere else in the body.
-7. End with `## FAQ` then 3–5 `### Question?` each followed by a 1–3 sentence plain answer. The FAQ must be the LAST section (the site parses it into FAQ schema).
+7. **Cite research.** Back every number and research claim with a source you actually read: position stands (ISSN, ACSM, IOC), systematic reviews on PubMed/PMC, NIH ODS, CDC, USDA/Dietary Guidelines, AHA, WHO. Link it inline the first time, and list all sources in a `## Sources` section (`- [Title](URL), Organization or Journal, Year`) placed right before the FAQ. Never invent a study, statistic or URL.
+8. End with `## FAQ` then 3–5 `### Question?` each followed by a 1–3 sentence plain answer. The FAQ must be the LAST section (the site parses it into FAQ schema).
 
 ## Voice
 

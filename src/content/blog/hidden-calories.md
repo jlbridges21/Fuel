@@ -8,7 +8,7 @@ imageAlt: A side salad and a chicken burger at a cafe table
 keywords: hidden calories, calories in cooking oil, calories in salad dressing, liquid calories, calories in sauces, forgotten calories
 ---
 
-Hidden calories are the ones that are easy to eat but easy to forget to log: cooking oils, butter, salad dressings, sauces, creamy coffee add-ins, drinks, and small bites or tastes throughout the day. Each one seems minor, but together they can add a few hundred calories a day. If your log says you're in a deficit but your weight isn't moving, these are the first places to look.
+Hidden calories are the ones that are easy to eat but easy to forget to log: cooking oils, butter, salad dressings, sauces, creamy coffee add-ins, drinks, and small bites or tastes throughout the day. Each one seems minor, but together they can add a few hundred calories a day. If your log says you're in a deficit but your weight isn't moving (a common reason people decide [calorie counting doesn't work](/blog/does-calorie-counting-work)), these are the first places to look.
 
 The good news is that you don't need to give any of them up. You just need to notice them. Here's where they hide, roughly how much they add, and how to catch them without making tracking a chore.
 
@@ -24,7 +24,7 @@ Most hidden calories share a few traits:
 
 ## Quick reference: common hidden calories
 
-These are approximate values based on typical USDA data. Brands and recipes vary, so check labels when you can.
+These are approximate values based on typical USDA data. Brands and recipes vary, so [check labels](/features/label-scan) when you can.
 
 | Item | Typical amount | Approx. calories |
 | --- | --- | --- |
@@ -59,7 +59,7 @@ This is the biggest one for home cooks. A generous pour of oil into a pan is oft
 
 ### Dressings and dips
 
-Salads have a healthy reputation, and they often deserve it. But a large restaurant salad with creamy dressing, cheese and croutons can rival a burger. Dips like ranch, queso and hummus add up too.
+Salads have a healthy reputation, and they often deserve it. But a large restaurant salad with creamy dressing, cheese and croutons can rival a burger, which is why [lighter fast food orders](/blog/healthy-fast-food-orders) aren't always the obvious ones. Dips like ranch, queso and hummus add up too.
 
 **How to catch it:** Ask for dressing on the side, or estimate with your thumb (about a tablespoon). Log the dressing separately from the salad.
 
@@ -126,7 +126,7 @@ Restaurant and takeout meals deserve a special mention, because you can't see th
 - **Bread baskets and chips.** Free starters are easy to eat without counting.
 - **Large drink sizes and refills.** A refilled soda counts twice.
 
-When a chain publishes its nutrition information, those numbers usually include the standard cooking fats, which makes them more complete than a guess. For independent restaurants, estimate the main items and then add a line for cooking fat, often a tablespoon or so.
+When a chain [publishes its nutrition information](/features/restaurants), those numbers usually include the standard cooking fats, which makes them more complete than a guess. For independent restaurants, estimate the main items and then add a line for cooking fat, often a tablespoon or so.
 
 ## Simple habits to catch hidden calories
 
@@ -141,7 +141,7 @@ You don't have to cut these foods. Often, small swaps are enough: measuring oil 
 
 ## Making it easier to track
 
-Point & Eat lets you log a meal by photo, label scan or voice, so you can say "plus a tablespoon of olive oil and ranch on the side" to add the extras. Photo results are estimates, and cooking fats can be hard to see, so adding them yourself helps. Learn more on the [voice logging](/features/voice) page.
+Point & Eat lets you log a meal by photo, label scan or voice, so you can say "plus a tablespoon of olive oil and ranch on the side" to add the extras. [Photo results are estimates](/blog/how-to-log-meals-with-photos), and cooking fats can be hard to see, so adding them yourself helps. Learn more on the [voice logging](/features/voice) page.
 
 ## FAQ
 

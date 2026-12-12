@@ -104,7 +104,7 @@ None of these are bad foods. They are just better eaten after your run or severa
 
 ## Coffee and fluids before a run
 
-Many runners like coffee before running, and for most people that is fine if it is something they are used to. Caffeine can also speed things up in the gut, so give yourself some time before heading out.
+Many runners like [coffee before running](/blog/caffeine-before-running), and for most people that is fine if it is something they are used to. Caffeine can also speed things up in the gut, so give yourself some time before heading out.
 
 For fluids, drink normally through the day before, then have about a glass of water (roughly 8 to 16 oz, or 240 to 480 ml) in the couple of hours before you run. You do not need to force down large amounts right before starting. Our [hydration for runners](/blog/hydration-for-runners) guide covers this in more detail.
 

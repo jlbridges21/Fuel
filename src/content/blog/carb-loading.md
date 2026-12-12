@@ -43,7 +43,7 @@ General sports-nutrition ranges for daily carbohydrate run from about 3 to 5 g/k
 | Heavy training (1 to 3 hours a day) | 6 to 10 g/kg |
 | Carb loading (1 to 3 days before an event) | 8 to 12 g/kg |
 
-Commonly cited carb-loading guidelines sit at about 10 to 12 g/kg for the 36 to 48 hours before a race. That is a lot of food. Many recreational runners find 8 to 10 g/kg more realistic and still a meaningful increase from normal eating.
+Commonly cited carb-loading guidelines sit at about 10 to 12 g/kg for the 36 to 48 hours before a race. That is a lot of food. Many [recreational runners](/for/runners) find 8 to 10 g/kg more realistic and still a meaningful increase from normal eating.
 
 ### What that means in grams
 
@@ -112,7 +112,7 @@ If you have diabetes, a gut condition, or any medical issue affected by large ch
 
 ## Making it easier to track
 
-Hitting a carb target in grams is hard to eyeball. Point & Eat estimates carbs from a photo or a quick voice note, so you can check your running total through the day and see if you need another snack. Runs pulled from Apple Health or Garmin can adjust your day's target. Try the [calorie and macro calculator](/calorie-calculator) to see your baseline.
+Hitting a carb target in grams is hard to eyeball. Point & Eat [estimates carbs from a photo](/features/photo-scan) or a quick voice note, so you can check your running total through the day and see if you need another snack. Runs pulled from Apple Health or Garmin can adjust your day's target. Try the [calorie and macro calculator](/calorie-calculator) to see your baseline.
 
 ## FAQ
 

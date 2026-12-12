@@ -1,6 +1,7 @@
 import Link from "next/link";
-import { PhonePanel, PhoneTrio, ScenePlayer } from "@/components/site/phone";
-import { RECORDING, SCAN_VIDEO, SCREEN } from "@/lib/site/app-media";
+import { AppDemo } from "@/components/site/app-demo";
+import { PhonePanel, PhoneTrio } from "@/components/site/phone";
+import { RECORDING, SCREEN } from "@/lib/site/app-media";
 import { Check, Container, CtaBand, Faq, GetAppButtons, H2, JsonLd, Lead, PageHero } from "@/components/site/ui";
 import { PRICING } from "@/lib/site/config";
 import { faqLd, pageMeta } from "@/lib/site/seo";
@@ -32,7 +33,7 @@ const STEPS = [
     title: "Adjust, log and enjoy",
     body: "Change a portion, add the dressing, remove what you didn't eat. Tap log and your day updates: calories left, macros, and progress toward your targets.",
     tips: ["Edit anything before or after logging", "Repeat a usual meal with one tap", "Daily totals update instantly"],
-    shots: [RECORDING.snap],
+    shots: [SCREEN.result, SCREEN.home],
   },
 ];
 
@@ -51,9 +52,11 @@ export default function HowItWorksPage() {
         <GetAppButtons />
       </PageHero>
       <section className="pt-4">
-        <Container className="max-w-5xl">
-          <ScenePlayer {...SCAN_VIDEO} />
-          <p className="mt-4 text-center text-sm text-[#4a5878]">A real scan, start to finish: the screen shows the Point &amp; Eat app.</p>
+        <Container>
+          <div className="rounded-[32px] bg-[radial-gradient(120%_90%_at_50%_0%,#ffffff_0%,#eef4fe_55%,#d6e6fd_100%)] px-5 py-10 ring-1 ring-[#d6e6fd] sm:px-10 lg:py-14">
+            <AppDemo className="mx-auto max-w-4xl" />
+          </div>
+          <p className="mt-4 text-center text-sm text-[#4a5878]">A real scan, start to finish, recorded in the Point &amp; Eat app. Tap a step to jump to it.</p>
         </Container>
       </section>
       <section className="py-16 sm:py-24">

@@ -8,7 +8,7 @@ imageAlt: A salmon poke bowl with avocado, edamame, mango and cucumber
 keywords: calorie deficit, what is a calorie deficit, how to create a calorie deficit, how big should a calorie deficit be, calorie deficit for weight loss
 ---
 
-A calorie deficit means eating fewer calories than your body burns, so it draws on stored energy (mostly body fat) to make up the difference. You create one by eating a little less, moving a little more, or both. For most people, a deficit of about 300–500 calories a day is a sensible starting point, which leads to a typical loss of about 0.5–1% of body weight per week.
+A calorie deficit means eating fewer calories than your body burns, so it draws on stored energy (mostly body fat) to make up the difference. You create one by eating a little less, moving a little more, or both. For most people, a deficit of about 300–500 calories a day is a sensible starting point, which leads to [a typical loss of about 0.5–1% of body weight per week](/blog/how-fast-can-you-lose-weight).
 
 That's the short answer. Below is how the deficit actually works, how to work out your own, and why bigger isn't always better.
 
@@ -33,7 +33,7 @@ Your TDEE has four main parts. The percentages below are rough, commonly cited f
 | Non-exercise activity (NEAT) | Walking, fidgeting, chores, standing | Varies widely |
 | Exercise | Planned workouts, runs, sports | Varies widely |
 
-NEAT is the sneaky one. Two people with the same body size can differ by hundreds of calories a day depending on how much they move outside of the gym. If you want the full breakdown, read [BMR vs TDEE](/blog/bmr-vs-tdee).
+[NEAT](/glossary#neat) is the sneaky one. Two people with the same body size can differ by hundreds of calories a day depending on how much they move outside of the gym. If you want the full breakdown, read [BMR vs TDEE](/blog/bmr-vs-tdee).
 
 ## The 3,500-calorie rule, and its limits
 
@@ -42,7 +42,7 @@ You'll often hear that one pound of fat equals about 3,500 calories. It's a hand
 - 500 calories a day × 7 days = 3,500 calories, or **about 1 pound a week**
 - 250 calories a day × 7 days = 1,750 calories, or **about half a pound a week**
 
-But it's approximate. Real weight loss is never perfectly linear. Early on you lose water along with fat, so the first week often looks better than the math. Later, as you get smaller, you burn a little less, so the same deficit produces a bit less loss. Use the rule to set expectations, then let your actual weekly trend guide you.
+But it's approximate. Real weight loss is never perfectly linear. Early on you lose water along with fat, so the first week often looks better than the math. Later, as you get smaller, you burn a little less, so the same deficit produces a bit less loss. Use the rule to set expectations, then let [your actual weekly trend](/features/progress) guide you.
 
 ## How to create a calorie deficit
 
@@ -65,7 +65,7 @@ Approximate values, based on typical USDA data and published restaurant nutritio
 
 ### 2. Move a little more
 
-Daily walking is one of the easiest ways to raise your burn without increasing hunger much. Exercise also helps you hold on to muscle while dieting, especially strength training. The catch: exercise calorie estimates from watches and machines are often rough, so it's wise not to count on every one of them.
+Daily walking is one of the easiest ways to raise your burn without increasing hunger much. Exercise also helps you [hold on to muscle while dieting](/for/cutting), especially strength training. The catch: exercise calorie estimates from watches and machines are often rough, so it's wise not to count on every one of them.
 
 ### 3. Combine both
 
@@ -104,9 +104,9 @@ A very aggressive deficit can look appealing, but it tends to come with trade-of
 - **More hunger and fatigue**, which makes the plan harder to stick with.
 - **More muscle loss**, especially if protein is low and you're not strength training.
 - **Lower energy for workouts**, daily movement and focus.
-- **A higher chance of rebound eating** once the diet ends.
+- **A higher chance of rebound eating** once the diet ends, which is why [keeping weight off](/blog/how-to-keep-weight-off) starts with the pace you lose it.
 
-Rapid weight loss has also been linked to a higher risk of gallstones. A moderate deficit you can hold for months usually beats a harsh one you can hold for three weeks.
+Rapid weight loss has also been linked to a higher risk of gallstones. [A moderate deficit you can hold for months](/blog/how-to-lose-weight-counting-calories) usually beats a harsh one you can hold for three weeks.
 
 ## Signs your deficit needs adjusting
 

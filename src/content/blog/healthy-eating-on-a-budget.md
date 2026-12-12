@@ -114,11 +114,11 @@ Toss chicken thighs, chunks of potato and carrots with oil and seasoning, then r
 
 ### Cook more, order less
 
-Takeout and delivery are usually the biggest budget leak. Even swapping two takeout meals a week for batch-cooked meals can make a noticeable difference.
+[Takeout and delivery](/blog/how-to-track-calories-eating-out) are usually the biggest budget leak. Even swapping two takeout meals a week for batch-cooked meals can make a noticeable difference.
 
 ### Mix cheaper and pricier proteins
 
-Stretch ground meat with lentils or beans in tacos, chili or pasta sauce. You keep the flavor and lower the cost per serving.
+Stretch ground meat with [lentils or beans](/blog/vegetarian-protein-sources) in tacos, chili or pasta sauce. You keep the flavor and lower the cost per serving.
 
 ### Buy whole and do the prep
 
@@ -126,7 +126,7 @@ Whole chickens, blocks of cheese and whole heads of lettuce are often cheaper th
 
 ### Mind the drinks
 
-Bottled drinks, specialty coffees and juices add up in both cost and calories. Water, home-brewed coffee and tea are cheap.
+Bottled drinks, [specialty coffees](/blog/calories-in-coffee-drinks) and juices add up in both cost and calories. Water, home-brewed coffee and tea are cheap.
 
 ### Reduce waste
 

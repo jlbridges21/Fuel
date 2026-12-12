@@ -78,7 +78,7 @@ Protein helps with fullness and with keeping muscle. A commonly cited range for 
 
 ### A base of filling, whole foods
 
-Vegetables, fruit, beans, whole grains, potatoes, lean proteins and dairy make it easier to eat at maintenance without feeling deprived. Leave room for foods you love too. Maintenance should be livable.
+Vegetables, fruit, beans, whole grains, potatoes, lean proteins and dairy make it easier to [eat at maintenance without feeling deprived](/for/healthy-eating). Leave room for foods you love too. Maintenance should be livable.
 
 ### Daily movement and strength training
 
@@ -114,7 +114,7 @@ It's easy to treat the end of a diet as the finish line. It's more useful to see
 
 ## Making it easier to track
 
-Maintenance mostly comes down to noticing drift early. Point & Eat shows your weight trend and weekly averages next to your estimated daily calories, and you can set a maintain goal so your target updates as your weight changes. See how it works for [maintenance](/for/maintenance).
+Maintenance mostly comes down to noticing drift early. Point & Eat shows your weight trend and weekly averages next to your estimated daily calories, and you can [set a maintain goal](/features/goals) so your target updates as your weight changes. See how it works for [maintenance](/for/maintenance).
 
 ## FAQ
 

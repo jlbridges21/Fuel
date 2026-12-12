@@ -8,7 +8,7 @@ imageAlt: A smoothie bowl topped with banana, berries and granola
 keywords: hydration for runners, how much water should runners drink, sweat rate test, electrolytes for running, drinking during a run, hyponatremia runners
 ---
 
-Most runners do well by drinking regularly through the day, having some fluid in the couple of hours before a run, and drinking during runs longer than about an hour, especially in heat. A common goal is to avoid losing more than about 2% of your body weight in sweat during a run, without drinking so much that you gain weight. The best way to find your personal amount is a simple sweat rate test, which you can do with a bathroom scale.
+Most runners do well by [drinking regularly through the day](/blog/how-much-water-per-day), having some fluid in the couple of hours before a run, and drinking during runs longer than about an hour, especially in heat. A common goal is to avoid losing more than about 2% of your body weight in sweat during a run, without drinking so much that you gain weight. The best way to find your personal amount is a simple sweat rate test, which you can do with a bathroom scale.
 
 Sweat rates vary a lot between people and conditions, so general rules only go so far. Here is how to build a plan that fits you.
 

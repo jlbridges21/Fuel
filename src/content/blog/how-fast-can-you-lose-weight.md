@@ -8,7 +8,7 @@ imageAlt: A breakfast table with muesli, berries, yogurt and coffee
 keywords: how fast can you lose weight, safe rate of weight loss, how much weight can you lose in a week, realistic weight loss, weight loss timeline
 ---
 
-A safe, realistic pace for most people is about 0.5–1% of body weight per week, which works out to roughly 0.5–2 pounds a week depending on your size. You'll often lose more in the first week or two, mostly from water, and then settle into a steadier rate. Losing faster than this is possible, but it usually comes with more hunger, more muscle loss and a harder time keeping the weight off.
+A safe, realistic pace for most people is about 0.5–1% of body weight per week, which works out to roughly 0.5–2 pounds a week depending on your size. You'll often lose more in the first week or two, mostly from water, and then settle into a steadier rate. Losing faster than this is possible, but it usually comes with more hunger, more muscle loss and [a harder time keeping the weight off](/blog/how-to-keep-weight-off).
 
 So the honest answer to "how fast can I lose weight" is: it depends on where you're starting, and slower than most people hope. The good news is that a steady pace adds up to real change over a few months.
 
@@ -102,8 +102,8 @@ If several of these show up, add 100–200 calories a day and see how you feel o
 ## How to stay at a steady pace
 
 1. **Set your target from your own numbers**, not a generic diet. Our [how many calories to lose weight](/blog/how-many-calories-to-lose-weight) guide shows the formula with examples.
-2. **Keep protein reasonably high.** A commonly cited range for active people is roughly 1.2–2.0 g per kg of body weight.
-3. **Strength train two or three times a week** if you can. It helps you keep muscle while losing fat.
+2. **Keep protein reasonably high.** A [commonly cited range](/tools/protein-calculator) for active people is roughly 1.2–2.0 g per kg of body weight.
+3. **Strength train two or three times a week** if you can. It helps you [keep muscle while losing fat](/blog/body-recomposition).
 4. **Track weekly averages, not daily weigh-ins.** Daily weight bounces with water.
 5. **Adjust every two to three weeks** by 100–200 calories based on the trend, not on one bad morning.
 
@@ -113,7 +113,7 @@ If you have a medical condition, take medications, are pregnant or breastfeeding
 
 ## Making it easier to track
 
-Seeing your pace clearly is easier with a weekly average than a single weigh-in. Point & Eat shows your weight trend alongside your estimated daily calories, so you can tell if you're on pace before adjusting. If you want to plan the deficit first, try the [calorie deficit calculator](/tools/calorie-deficit-calculator).
+Seeing your pace clearly is easier with a weekly average than a single weigh-in. Point & Eat [shows your weight trend](/features/progress) alongside your estimated daily calories, so you can tell if you're on pace before adjusting. If you want to plan the deficit first, try the [calorie deficit calculator](/tools/calorie-deficit-calculator).
 
 ## FAQ
 

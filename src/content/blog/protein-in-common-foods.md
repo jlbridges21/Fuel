@@ -119,7 +119,7 @@ Grains aren't usually thought of as protein foods, but they add up. Two cups of 
 | Walnuts | 1 oz | 185 | 4 g |
 | Chia seeds | 1 oz | 140 | 5 g |
 
-Nuts and seeds are nutritious and filling, but most of their calories come from fat. They're a good addition to meals, not usually the main protein source.
+Nuts and seeds are nutritious and filling, but [most of their calories come from fat](/blog/how-much-fat-per-day). They're a good addition to meals, not usually the main protein source.
 
 ## A few vegetables, for comparison
 
@@ -158,7 +158,7 @@ Using the charts above, here's how the categories roughly rank:
 3. **About 6 to 10 g per 100 kcal:** whole eggs, milk, edamame, lentils, black and kidney beans, cheddar.
 4. **Under 6 g per 100 kcal:** chickpeas, grains, nuts, seeds, and nut butters.
 
-Foods in every group can fit a healthy diet. The ranking just helps when you're trying to raise protein without raising calories much. If you're not sure what daily target to aim for, see [how much protein you need](/blog/how-much-protein-do-you-need).
+Foods in every group can fit a healthy diet. The ranking just helps when you're trying to [raise protein without raising calories much](/blog/high-protein-snacks). If you're not sure what daily target to aim for, see [how much protein you need](/blog/how-much-protein-do-you-need).
 
 ## Making it easier to track
 

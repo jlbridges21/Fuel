@@ -20,7 +20,7 @@ Your body keeps the sodium concentration in your blood within a tight range. Aft
 
 ### Carbohydrates and glycogen
 
-Your body stores carbohydrate in your muscles and liver as glycogen, and each gram of glycogen is stored with roughly three grams of water. A high-carb day refills those stores and the scale goes up. A low-carb day does the opposite. This is also why low-carb diets often show a big drop in the first week: it's largely water leaving with glycogen.
+Your body stores carbohydrate in your muscles and liver as [glycogen](/glossary#glycogen), and each gram of glycogen is stored with roughly three grams of water. A high-carb day refills those stores and the scale goes up. A low-carb day does the opposite. This is also why low-carb diets often show [a big drop in the first week](/blog/how-fast-can-you-lose-weight): it's largely water leaving with glycogen.
 
 ### Food and drink still in your system
 
@@ -100,7 +100,7 @@ There's no single number that applies to everyone, but swings of a few pounds ov
 
 ## Using the scale alongside other signs
 
-The scale is one tool. A waist measurement every couple of weeks, progress photos, how your clothes fit, and how your workouts feel can all show progress when the scale is temporarily stuck behind water retention.
+The scale is one tool. A [waist measurement](/blog/how-to-lose-belly-fat) every couple of weeks, progress photos, how your clothes fit, and how your workouts feel can all show progress when the scale is temporarily stuck behind water retention, which is exactly what happens during a [body recomposition](/blog/body-recomposition).
 
 It also helps to pair the scale with your food log. If you know you were in a deficit all week and the scale went up after a salty Saturday dinner, you can relax. If you're not sure what you ate, a jump is harder to interpret. Our guide to [how many calories to lose weight](/blog/how-many-calories-to-lose-weight) helps you set the target that the trend is measured against.
 

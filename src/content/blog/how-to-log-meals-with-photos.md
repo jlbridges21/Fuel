@@ -10,7 +10,7 @@ keywords: how to log meals with photos, photo food logging, food photo calorie e
 
 To log meals with photos well, take the picture before you eat, in good light, with the whole plate in frame and the foods spread out so each one is visible. Shoot from above or at a slight angle, include a fork or your hand for scale, and then add anything the camera can't see, like cooking oil, butter, dressing or the drink beside you. For packaged foods, use the label instead, since the printed numbers beat any visual estimate.
 
-Photo logging is one of the fastest ways to keep a food diary. A picture takes seconds, and it captures details you'd forget by evening. But a photo is only as useful as what it shows. These tips work whether you're keeping a simple photo diary or using a tool that estimates calories from images.
+Photo logging is [one of the fastest ways to keep a food diary](/for/busy-people). A picture takes seconds, and it captures details you'd forget by evening. But a photo is only as useful as what it shows. These tips work whether you're keeping a simple photo diary or using a tool that estimates calories from images.
 
 ## Why photo logging helps
 
@@ -123,7 +123,7 @@ If you track calories, check your weekly averages every week or two. If the tren
 
 ## Making it easier to track
 
-Point & Eat is built around this workflow. You point your camera at a meal, it estimates calories, protein, carbs and fat, and you can adjust portions or add oil and dressing before saving. For packaged foods, it reads the printed label or barcode instead. See how it works on the [photo scan](/features/photo-scan) page.
+Point & Eat is [built around this workflow](/how-it-works). You point your camera at a meal, it estimates calories, protein, carbs and fat, and you can adjust portions or add oil and dressing before saving. For packaged foods, it reads the printed label or barcode instead. See how it works on the [photo scan](/features/photo-scan) page.
 
 ## FAQ
 

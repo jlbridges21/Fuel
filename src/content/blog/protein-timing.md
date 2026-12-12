@@ -26,7 +26,7 @@ Most of the results come from the first three. Distribution and timing are worth
 
 ## What about the "anabolic window"?
 
-You may have heard that you need protein within 30 minutes after a workout or you'll lose your gains. That strict window has been widely questioned. Many sports-nutrition sources now describe the period around training as a few hours on either side, not minutes.
+You may have heard that you need [protein within 30 minutes after a workout](/blog/protein-before-or-after-workout) or you'll lose your gains. That strict window has been widely questioned. Many sports-nutrition sources now describe the period around training as a few hours on either side, not minutes.
 
 A practical takeaway:
 

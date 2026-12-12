@@ -1,5 +1,5 @@
 ---
-title: Calorie Counting for Beginners — A Simple, Calm Guide
+title: Calorie Counting for Beginners: A Simple, Calm Guide
 description: New to calorie counting? Learn what calories are, how to find a starting target, and simple habits that make tracking easier and more consistent.
 date: 2026-12-11
 category: Basics
@@ -31,13 +31,13 @@ That's why a tablespoon of olive oil (about 14 grams of fat) has roughly 120 cal
 
 ## Finding your starting number
 
-Your maintenance calories are roughly the amount you'd eat to keep your weight about the same. It depends on your age, sex, height, weight and how active you are. Online calculators and apps give you an estimate, but treat it as a starting point, not a fact. Real bodies vary.
+Your [maintenance calories](/blog/what-is-tdee) are roughly the amount you'd eat to keep your weight about the same. It depends on your age, sex, height, weight and how active you are. Online calculators like our [TDEE calculator](/tools/tdee-calculator) and apps give you an estimate, but treat it as a starting point, not a fact. Real bodies vary.
 
 Once you have an estimate, your target depends on your goal:
 
 - **Maintain:** eat around your maintenance number.
-- **Lose weight:** a moderate deficit is the approach most often cited, commonly around 300 to 500 calories a day below maintenance.
-- **Build muscle:** a small surplus above maintenance, paired with strength training and enough protein.
+- **Lose weight:** [a moderate deficit](/blog/how-to-lose-weight-counting-calories) is the approach most often cited, commonly around 300 to 500 calories a day below maintenance.
+- **Build muscle:** a small surplus above maintenance, paired with strength training and [enough protein](/blog/how-much-protein-do-you-need).
 
 Very low calorie diets aren't a good do-it-yourself project. Commonly cited guidance suggests women generally shouldn't go below about 1,200 calories a day, and men below about 1,500, without medical supervision. If you have a medical condition, are pregnant, or take medication, talk to a doctor or registered dietitian before changing your diet.
 
@@ -89,15 +89,15 @@ A large flavored latte can be 250 to 400 calories, and a glass of wine around 12
 
 ## Eating out and busy days
 
-Restaurant meals are harder to estimate because portions and cooking fats vary. Many large chains publish nutrition information, which gives you a solid starting point. For everything else, pick the closest match, log it, and don't stress about precision.
+Restaurant meals are harder to estimate because portions and cooking fats vary. Many large chains publish [nutrition information](/restaurants), which gives you a solid starting point. For everything else, pick the closest match, log it, and don't stress about precision.
 
 ## Making it easier with Point & Eat
 
-The biggest reason people stop counting is friction. Point & Eat is built to cut that down: point your camera at your plate and it estimates the calories and macros for you. Photo estimates are estimates, so you can review and adjust portions before saving. You can also scan a barcode or nutrition label, describe a meal by text or voice, or pick items from 25 US restaurant chains' published nutrition. Set a goal to lose, maintain or build muscle, and your targets are there each day.
+The biggest reason people stop counting is friction. Point & Eat is built to cut that down, especially [for beginners](/for/beginners): [point your camera at your plate](/blog/how-to-log-meals-with-photos) and it estimates the calories and macros for you. Photo estimates are estimates, so you can review and adjust portions before saving. You can also scan a barcode or nutrition label, describe a meal by text or voice, or pick items from 25 US restaurant chains' published nutrition. Set a goal to lose, maintain or build muscle, and your targets are there each day.
 
 ## The bottom line
 
-Calorie counting is a tool for awareness, not a test you pass or fail. Start with an estimated target, log honestly and imperfectly, watch your trend over a few weeks, and adjust slowly. Be kind to yourself along the way. If tracking ever starts to feel stressful or obsessive, it's completely okay to step back and get support from a professional.
+Calorie counting is a tool for awareness, not a test you pass or fail, and [the evidence on whether it works](/blog/does-calorie-counting-work) is worth a look if you're unsure. Start with an estimated target, log honestly and imperfectly, watch your trend over a few weeks, and adjust slowly. Be kind to yourself along the way. If tracking ever starts to feel stressful or obsessive, it's completely okay to step back and get support from a professional.
 
 ## FAQ
 

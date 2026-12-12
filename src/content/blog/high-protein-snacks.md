@@ -116,7 +116,7 @@ Snacks are most useful for protein when your meals run low or when your daily ta
 
 If your target is moderate and your meals already have 30 grams or so each, you may not need protein-focused snacks at all. You can use the [protein calculator](/tools/protein-calculator) to get a target based on your weight and activity.
 
-If you have kidney disease or another medical condition, talk to a doctor or registered dietitian about how much protein is right for you.
+If you have kidney disease or another medical condition, talk to a doctor or registered dietitian about [how much protein is right for you](/blog/is-too-much-protein-bad).
 
 ## Making it easier to track
 

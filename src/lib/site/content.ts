@@ -27,6 +27,7 @@ export const CATEGORIES = [
   { slug: "weight-loss", name: "Weight loss", blurb: "Calorie deficits, plateaus, hunger and keeping weight off, explained without the fads." },
   { slug: "muscle-and-strength", name: "Muscle & strength", blurb: "Bulking, cutting, recomposition and eating to build muscle." },
   { slug: "running-and-endurance", name: "Running & endurance", blurb: "Fueling runs, races and recovery, from 5K to marathon." },
+  { slug: "recovery-and-mobility", name: "Recovery & mobility", blurb: "Stretching, soreness, sleep and staying healthy enough to keep training." },
   { slug: "protein", name: "Protein", blurb: "How much you need, where to get it and how to hit your number." },
   { slug: "nutrition-basics", name: "Nutrition basics", blurb: "Calories, macros, TDEE and labels, in plain language." },
   { slug: "eating-out", name: "Eating out", blurb: "Restaurants, fast food and takeout without losing track." },
@@ -205,4 +206,56 @@ export function getGlossary(): Array<{ term: string; id: string; body: string }>
     })
     .filter((t) => t.term && t.body)
     .sort((a, b) => a.term.localeCompare(b.term));
+}
+
+/** One searchable passage: a post's intro, one of its H2 sections, or one FAQ answer. */
+export interface SearchSection {
+  /** Post slug */
+  s: string;
+  /** Section heading ("" for the intro) */
+  h: string;
+  /** Anchor on the post page ("" for the top) */
+  a: string;
+  /** Plain text */
+  x: string;
+}
+export interface SearchIndex {
+  posts: Array<{ s: string; t: string; c: string; d: string; k: string }>;
+  sections: SearchSection[];
+}
+
+/** Markdown to plain text for search: drops link targets, emphasis, table pipes and heading marks. */
+function plain(md: string): string {
+  return md
+    .replace(/!\[[^\]]*\]\([^)]*\)/g, "")
+    .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
+    .replace(/^\s*\|?\s*:?-{3,}.*$/gm, "")
+    .replace(/\|/g, " ")
+    .replace(/^#{1,6}\s+/gm, "")
+    .replace(/[*_`>]/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+/** Everything the blog search looks through, split by section so results can link to the exact spot. */
+export function getSearchIndex(): SearchIndex {
+  const posts = getPosts();
+  const sections: SearchSection[] = [];
+  for (const p of posts) {
+    const parts = p.body.split(/^## /m);
+    const intro = plain(parts[0]);
+    if (intro) sections.push({ s: p.slug, h: "", a: "", x: intro });
+    for (const part of parts.slice(1)) {
+      const nl = part.indexOf("\n");
+      const heading = (nl < 0 ? part : part.slice(0, nl)).trim();
+      if (/^sources$/i.test(heading)) continue;
+      const text = plain(nl < 0 ? "" : part.slice(nl));
+      if (text) sections.push({ s: p.slug, h: heading.replace(/[*`]/g, ""), a: headingId(heading), x: text });
+    }
+    for (const f of p.faq) sections.push({ s: p.slug, h: f.q, a: "faq", x: plain(f.a) });
+  }
+  return {
+    posts: posts.map((p) => ({ s: p.slug, t: p.title, c: p.category, d: p.description, k: p.keywords.join(", ") })),
+    sections,
+  };
 }

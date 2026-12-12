@@ -46,7 +46,7 @@ Here is the same table for a 150 lb (68 kg) runner:
 | Long run | 8 | 545 | 2,180 |
 | Carb load | 10 | 680 | 2,720 |
 
-The calorie column is simply grams x 4. On a rest day, 270 g of carbs might look like oatmeal at breakfast, a sandwich at lunch, fruit, and a serving of rice at dinner. On a long-run day, it means bigger portions of starches, a carb-based snack or two, and fueling during the run itself.
+The calorie column is simply grams x 4. [On a rest day](/blog/what-to-eat-on-rest-days), 270 g of carbs might look like oatmeal at breakfast, a sandwich at lunch, fruit, and a serving of rice at dinner. On a long-run day, it means bigger portions of starches, a carb-based snack or two, and fueling during the run itself.
 
 ## Protein through a training block
 
@@ -66,7 +66,7 @@ Many runners aim for somewhere in the middle, spread as 25 to 35 g at each of th
 
 Mileage is moderate and runs are mostly easy. This is a good time to:
 
-- Build steady habits: regular meals, a reliable pre-run snack, a go-to recovery meal
+- Build steady habits: regular meals, a reliable pre-run snack, a [go-to recovery meal](/blog/protein-after-long-runs)
 - Get protein consistent across the day
 - Start experimenting with fueling on runs over about 75 to 90 minutes
 - If you want to lose a little weight, do it now with a modest deficit, not during peak weeks

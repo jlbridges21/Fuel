@@ -115,7 +115,7 @@ The hand method also works as a simple meal template, not just a measuring tool.
 - **Carbs:** 1 to 2 cupped hands, more on heavy training days
 - **Fats:** 1 to 2 thumbs
 
-These are starting points, not rules. If you're trying to lose weight, you might trim a cupped hand of carbs or a thumb of fat. If you're trying to build muscle or you train hard, you might add one. Then watch your weekly weight trend for two or three weeks and adjust. If you want a sense of how many portions fit your day, the [calorie calculator](/calorie-calculator) gives an estimated daily target you can divide across meals.
+These are starting points, not rules. If you're [trying to lose weight](/for/weight-loss), you might trim a cupped hand of carbs or a thumb of fat. If you're [trying to build muscle](/for/muscle-gain) or you train hard, you might add one. Then watch your weekly weight trend for two or three weeks and adjust. If you want a sense of how many portions fit your day, the [calorie calculator](/calorie-calculator) gives an estimated daily target you can divide across meals.
 
 ## How accurate is the hand method?
 

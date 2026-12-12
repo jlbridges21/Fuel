@@ -35,7 +35,9 @@ export default async function ChainPage({ params }: { params: Promise<{ chain: s
   const withProtein = c.items.filter((i) => (i.protein_g ?? 0) > 0);
   const topProtein = [...withProtein].sort((a, b) => (b.protein_g ?? 0) / b.calories - (a.protein_g ?? 0) / a.calories).slice(0, 3);
   const lightest = [...c.items].filter((i) => i.calories >= 100).sort((a, b) => a.calories - b.calories).slice(0, 3);
-  const others = CHAINS.filter((o) => o.id !== c.id).slice(0, 8);
+  // The next eight chains alphabetically, wrapping around, so every chain page is linked from eight others.
+  const at = CHAINS.findIndex((o) => o.id === c.id);
+  const others = Array.from({ length: Math.min(8, CHAINS.length - 1) }, (_, k) => CHAINS[(at + 1 + k) % CHAINS.length]);
 
   return (
     <>

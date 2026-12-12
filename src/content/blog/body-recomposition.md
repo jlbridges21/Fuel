@@ -10,7 +10,7 @@ keywords: body recomposition, lose fat and build muscle at the same time, recomp
 
 Body recomposition, or "recomp," means losing fat and building muscle at the same time. It works best for beginners, people returning to lifting after a break, and people with more body fat to lose. The usual approach is to eat at maintenance or in a small deficit (about 200–300 calories below), keep protein around 1.6–2.0 g per kg of body weight, and follow a progressive strength training plan. Progress is slower than a dedicated bulk or cut, and the scale may barely move.
 
-That last point trips up a lot of people. On a successful recomp, your weight can stay nearly the same while your waist gets smaller and your lifts go up. Here's who recomp suits and how to do it.
+That last point trips up a lot of people. On a successful recomp, your weight can stay nearly the same while [your waist gets smaller](/blog/how-to-lose-belly-fat) and your lifts go up. Here's who recomp suits and how to do it.
 
 ## How recomp is possible
 
@@ -26,9 +26,9 @@ The catch is that this works much better in some situations than others. The mor
 | Returning after months off | Often well | Maintenance, rebuild strength gradually |
 | More body fat to lose | Often well | Small to moderate deficit, high protein |
 | Previously low protein, now increasing it | Often noticeable | Fix protein first, keep calories steady |
-| Lean and experienced lifter | Usually slow | A dedicated [lean bulk](/blog/how-to-lean-bulk) or [cut](/blog/how-to-cut) is often more efficient |
+| Lean and experienced lifter | Usually slow | A dedicated lean bulk or cut is often more efficient |
 
-If you're in one of the first four rows, recomp is a reasonable plan. If you're already lean and have trained consistently for years, you can still recomp, but progress may be so slow that it's hard to see. Alternating focused building and cutting phases usually works better for that group.
+If you're in one of the first four rows, recomp is a reasonable plan. If you're already lean and have trained consistently for years, you can still recomp, but progress may be so slow that it's hard to see. Alternating focused building and cutting phases usually works better for that group; see our guides to a [lean bulk](/blog/how-to-lean-bulk) and [how to cut](/blog/how-to-cut).
 
 ## How to set up a recomp
 
@@ -38,19 +38,19 @@ Start with your maintenance estimate. If you have more fat to lose, subtract abo
 
 ### 2. Keep protein high
 
-Protein is the main lever in a recomp. Sports-nutrition ranges commonly cited for active people are roughly 1.2–2.0 g per kg, and recomp works best toward the upper part of that range, around 1.6–2.0 g/kg. The [protein calculator](/tools/protein-calculator) can give you a personal range, and our guide on [how to hit your protein goal](/blog/how-to-hit-your-protein-goal) has practical ways to get there.
+Protein is the main lever in a recomp. Sports-nutrition ranges commonly cited for active people are roughly 1.2–2.0 g per kg, and recomp works best toward the [upper part of that range](/blog/is-too-much-protein-bad), around 1.6–2.0 g/kg. The [protein calculator](/tools/protein-calculator) can give you a personal range, and our guide on [how to hit your protein goal](/blog/how-to-hit-your-protein-goal) has practical ways to get there.
 
 ### 3. Fill the rest with carbs and fat
 
-Once protein is set, split the remaining calories between carbs and fat. A fat intake of about 20–35% of calories fits the Acceptable Macronutrient Distribution Range. Carbs fill the rest and help fuel your training.
+Once protein is set, split the remaining calories between carbs and fat. A [fat intake of about 20–35% of calories](/blog/how-much-fat-per-day) fits the Acceptable Macronutrient Distribution Range. Carbs fill the rest and help fuel your training.
 
 ### 4. Train with progressive overload
 
-Recomp doesn't happen without a real training signal. Follow a structured program, three to five strength sessions a week, and aim to add weight or reps over time. Compound lifts like squats, presses, rows, deadlifts and their variations give you the most return for your time.
+Recomp doesn't happen without a real training signal. Follow a structured program, three to five [strength sessions](/blog/cardio-vs-weights-for-fat-loss) a week, and aim to add weight or reps over time. Compound lifts like squats, presses, rows, deadlifts and their variations give you the most return for your time.
 
 ### 5. Sleep and stay consistent
 
-Sleep supports recovery and appetite control. Consistency over months matters more than perfect days.
+[Sleep supports recovery](/blog/sleep-and-muscle-recovery) and appetite control. Consistency over months matters more than perfect days.
 
 ## Worked example: a 165 lb beginner
 

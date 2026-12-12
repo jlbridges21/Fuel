@@ -22,7 +22,7 @@ Most of the effort in tracking comes from new or unfamiliar meals. When you prep
 - **More accurate numbers.** You weighed ingredients at home instead of estimating a mystery dish.
 - **Fewer decisions.** When you're tired or hungry, the choice is already made.
 
-You don't have to prep every meal. Even prepping lunches for the workweek can take a lot of the friction out of tracking.
+You don't have to prep every meal. Even [prepping lunches for the workweek](/for/busy-people) can take a lot of the friction out of tracking.
 
 ## Batch cooking: pick two or three anchor recipes
 
@@ -31,18 +31,18 @@ Start with recipes that reheat well and that you genuinely like. Good options in
 - Chili, stews, and curries
 - Sheet-pan chicken or tofu with vegetables
 - Grain bowls with a cooked protein, a grain, and roasted vegetables
-- Egg muffins or breakfast burritos
+- [Egg muffins or breakfast burritos](/blog/high-protein-breakfast-ideas)
 - Pasta bakes or casseroles
 
-Two or three recipes per week is plenty. You can rotate in new ones as you go.
+Two or three recipes per week is plenty. You can rotate in new ones as you go. Batch cooking is also one of the easiest ways to [eat well on a budget](/blog/healthy-eating-on-a-budget).
 
 ### Build each recipe around protein
 
-If you have a protein goal, it helps to start with the protein and build out from there. A pound of raw chicken breast, for example, has roughly 100 grams of protein. Split across four containers, that's about 25 grams of protein per meal before you add anything else.
+If you have [a protein goal](/blog/how-to-hit-your-protein-goal), it helps to start with the protein and build out from there. A pound of raw chicken breast, for example, has roughly 100 grams of protein. Split across four containers, that's about 25 grams of protein per meal before you add anything else.
 
 ## Weigh the whole batch, then divide
 
-This is the most useful habit in meal prep tracking. It works for anything that gets mixed together, like soups, stir-fries, or casseroles, where you can't easily split it into equal "pieces."
+This is the most useful habit in meal prep tracking, and the same method behind [tracking any homemade meal](/blog/how-to-track-homemade-meals). It works for anything that gets mixed together, like soups, stir-fries, or casseroles, where you can't easily split it into equal "pieces."
 
 ### Step by step
 
@@ -72,7 +72,7 @@ Foods change weight as they cook. Meat loses water and gets lighter, while rice 
 
 ## Repeat meals you actually enjoy
 
-Repeating meals is one of the most underrated tracking tools. If you eat the same breakfast four days a week, you only have to figure it out once.
+Repeating meals is one of the most underrated [tools for staying consistent](/blog/how-to-stay-consistent-tracking-food). If you eat the same breakfast four days a week, you only have to figure it out once.
 
 A few ways to keep repetition from getting boring:
 
@@ -110,7 +110,7 @@ If you have a medical condition, are pregnant, or take medication, talk to a doc
 
 ## How Point & Eat fits into your prep routine
 
-Point & Eat lets you import a recipe and set how many servings it makes, so a batch only has to be entered once. After that, one-tap repeats make it quick to log the same prepped lunch day after day. If you want a quick check on a container without the math, you can snap a photo for an estimate, but weighing a batch usually gives you the closest numbers.
+Point & Eat lets you [import a recipe](/how-it-works) and set how many servings it makes, so a batch only has to be entered once. After that, one-tap repeats make it quick to log the same prepped lunch day after day. If you want a quick check on a container without the math, you can snap a photo for an estimate, but weighing a batch usually gives you the closest numbers.
 
 ## FAQ
 

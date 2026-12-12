@@ -67,7 +67,7 @@ A few patterns stand out:
 - **Dry beats canned** for legumes, often by a wide margin, but canned is still affordable and saves time.
 - **Bigger containers usually win.** A large tub of Greek yogurt or cottage cheese often costs much less per gram than single cups.
 - **Whole birds and bone-in cuts** are usually cheaper per gram of meat than boneless breasts, even after you account for the bones.
-- **Store brands** of eggs, milk, tuna, frozen chicken, and protein powder are often noticeably cheaper with the same nutrition.
+- **Store brands** of eggs, milk, tuna, frozen chicken, and [protein powder](/blog/whey-vs-plant-protein) are often noticeably cheaper with the same nutrition.
 
 ## Calories matter too, not just price
 
@@ -78,7 +78,7 @@ Here's a quick way to think about it:
 - **Cheap and lean:** lentils, beans, TVP, canned tuna, frozen chicken breast, cottage cheese, nonfat milk.
 - **Cheap and calorie-dense:** peanut butter, whole milk, chicken thighs with skin, cheese blocks.
 
-If you're cutting, lean on the first group. If you're bulking, the second group gives you calories and protein at once. For a fuller picture of how foods compare on protein per calorie, see our [protein in common foods](/blog/protein-in-common-foods) chart.
+If you're cutting, lean on the first group. If you're [bulking](/blog/lean-bulk-vs-dirty-bulk), the second group gives you calories and protein at once. For a fuller picture of how foods compare on protein per calorie, see our [protein in common foods](/blog/protein-in-common-foods) chart.
 
 ## How to stretch protein further
 

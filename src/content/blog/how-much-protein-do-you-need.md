@@ -12,7 +12,7 @@ For most healthy adults, the Recommended Dietary Allowance (RDA) for protein is 
 
 The RDA is a minimum to meet basic needs, not necessarily an ideal target for everyone. People who exercise regularly, especially with strength or endurance training, often eat more. Sports-nutrition position stands commonly cite a range of roughly 1.2 to 2.0 grams per kilogram per day for active people.
 
-Where you land within those ranges depends on your body, your activity and your goals. Below, you'll find how to calculate your own number, what that looks like in real food, and a few things to keep in mind.
+Where you land within those ranges depends on your body, your activity and your goals. Below, you'll find how to calculate your own number (or skip the math with our [protein calculator](/tools/protein-calculator)), what that looks like in real food, and a few things to keep in mind.
 
 ## The quick numbers
 
@@ -44,7 +44,7 @@ Exercise, especially strength training, increases how much protein your body use
 
 ### Your goal
 
-When people are in a calorie deficit to lose weight, they often keep protein toward the higher side to help hold on to muscle. When they're trying to build muscle, protein supports that process alongside training and enough total calories.
+When people are in a calorie deficit to lose weight, they often keep protein toward the higher side to [help hold on to muscle](/blog/body-recomposition). When they're [trying to build muscle](/for/muscle-gain), protein supports that process alongside training and enough total calories.
 
 ### Age
 
@@ -56,7 +56,7 @@ Protein needs change during pregnancy and breastfeeding, and some medical condit
 
 ## What 100 grams of protein looks like in food
 
-Numbers like "120 grams" are hard to picture. Here are approximate protein amounts for common foods, based on typical values from USDA nutrition data:
+Numbers like "120 grams" are hard to picture. Here are approximate [protein amounts for common foods](/blog/protein-in-common-foods), based on typical values from USDA nutrition data:
 
 | Food | Portion | Approx. protein |
 | --- | --- | --- |
@@ -84,11 +84,11 @@ Numbers like "120 grams" are hard to picture. Here are approximate protein amoun
 
 ### Spread it out
 
-Many people find it easier, and more filling, to include a protein source at every meal rather than trying to fit most of it into dinner.
+Many people find it easier, and more filling, to [include a protein source at every meal](/blog/protein-timing) rather than trying to fit most of it into dinner.
 
 ### Mix plant and animal sources
 
-Beans, lentils, tofu, tempeh, edamame, nuts and seeds all add protein, along with fiber. Eating a variety of protein foods across the day is a common recommendation from the Dietary Guidelines for Americans.
+[Beans, lentils, tofu, tempeh, edamame, nuts and seeds](/blog/vegetarian-protein-sources) all add protein, along with fiber. Eating a variety of protein foods across the day is a common recommendation from the Dietary Guidelines for Americans.
 
 ### Remember protein has calories too
 
@@ -96,11 +96,11 @@ At 4 calories per gram, 150 grams of protein is 600 calories. If you raise prote
 
 ### More isn't automatically better
 
-Going far beyond your needs doesn't build muscle faster. Once you're within a sensible range, consistency with training, sleep and overall eating tends to matter more.
+[Going far beyond your needs](/blog/is-too-much-protein-bad) doesn't build muscle faster. Once you're within a sensible range, consistency with training, sleep and overall eating tends to matter more.
 
 ## Keeping track without the guesswork
 
-It's hard to know how much protein you're actually eating until you track it for a few days. Point your camera at your plate and Point & Eat estimates the protein, carbs, fat and calories in your meal. Photo estimates are estimates, so you can adjust portions before you save. Set a goal to lose, maintain or build muscle, and you'll see how much protein you have left for the day.
+It's hard to know how much protein you're actually eating until you track it for a few days. Point your camera at your plate and Point & Eat estimates the protein, carbs, fat and calories in your meal. Photo estimates are estimates, so you can adjust portions before you save. Set a goal to lose, maintain or build muscle, and you'll see [how much protein you have left](/for/high-protein) for the day.
 
 ## FAQ
 

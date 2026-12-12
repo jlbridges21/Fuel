@@ -89,8 +89,8 @@ Short sleep is commonly linked with increased hunger and cravings, especially fo
 There's no single best meal schedule for weight loss. What matters most is total calories over the day and week. But timing can make a big difference to how hungry you feel.
 
 - **If you're ravenous at night**, you may be under-eating earlier. Try a bigger, protein-rich breakfast or lunch.
-- **If you're not hungry in the morning**, it's fine to eat later. Some people do well with two larger meals and a snack.
-- **Plan a snack for your hungriest time.** For many people that's mid-afternoon. A Greek yogurt or an apple with string cheese can stop a 5 p.m. raid on the pantry.
+- **If you're not hungry in the morning**, [it's fine to eat later](/blog/intermittent-fasting-and-calories). Some people do well with two larger meals and a snack.
+- **Plan a snack for your hungriest time.** For many people that's mid-afternoon. A Greek yogurt or [an apple with string cheese](/blog/filling-snacks-under-200-calories) can stop a 5 p.m. raid on the pantry.
 - **Eat slowly.** Fullness signals take a little time to catch up.
 - **Avoid long, unplanned gaps.** Going seven or eight hours without eating by accident, then arriving at dinner starving, makes portion control much harder than it needs to be.
 

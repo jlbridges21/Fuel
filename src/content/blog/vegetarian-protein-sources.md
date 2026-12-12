@@ -125,7 +125,7 @@ Vegans may want to talk with a doctor or registered dietitian about nutrients th
 - **Keep frozen edamame** in the freezer for a fast side.
 - **Try high-protein pasta** made from lentils or chickpeas.
 
-Plant proteins are often among the most budget-friendly foods too. Our guide to [cheap high-protein foods](/blog/cheap-high-protein-foods) covers how to compare them.
+Plant proteins are often among the [most budget-friendly foods](/blog/healthy-eating-on-a-budget) too. Our guide to [cheap high-protein foods](/blog/cheap-high-protein-foods) covers how to compare them.
 
 ## Making it easier to track
 

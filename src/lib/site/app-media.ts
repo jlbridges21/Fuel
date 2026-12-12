@@ -55,5 +55,3 @@ export const PEOPLE = {
   family: { src: "/brand/people/family.webp", alt: "A father showing the Point & Eat home screen while his son eats dinner" },
 } satisfies Record<string, { src: string; alt: string }>;
 
-/** A short clip of someone scanning a meal; the phone screen is the real app recording. */
-export const SCAN_VIDEO = { src: "/brand/people/scan-video.webp", video: "/brand/people/scan-video.mp4", alt: "Video: a hand scans a burrito bowl with Point & Eat and the meal is logged" };

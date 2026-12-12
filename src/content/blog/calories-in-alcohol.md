@@ -22,7 +22,7 @@ Alcohol calories are easy to miss for a few reasons:
 - **Pours are bigger than you think.** A restaurant wine pour is often 6 to 9 ounces, not 5. A pint of beer is 16 ounces, not 12.
 - **Stronger drinks have more calories.** A 7% IPA has noticeably more calories than a 4.5% lager of the same size.
 - **Mixers and syrups add sugar.** A cocktail can have as many calories from juice and syrup as from the alcohol.
-- **Drinking can change food choices.** Many people find late-night snacks or bigger meals come along with a few drinks.
+- **Drinking can change food choices.** Many people find [late-night snacks](/blog/eating-carbs-at-night) or bigger meals come along with a few drinks.
 
 Our guide to [hidden calories](/blog/hidden-calories) covers other easy-to-miss sources like cooking oil and sauces.
 
@@ -131,7 +131,7 @@ Drinks work like any other part of your day. If your target is 2,000 calories an
 
 A few people find it helps to set a weekly drink budget instead of a daily one. For example, if you usually have about six drinks a week at around 120 to 150 calories each, that's roughly 700 to 900 calories a week. Seeing that number written down makes it easier to decide which drinks are worth it to you.
 
-Also remember that the calories in drinks don't come with much protein, fiber, or other nutrients. If you're trying to reach a protein goal or eat in a deficit, keeping drinks moderate leaves more room for food that keeps you full. Our guide to the [calorie deficit](/blog/calorie-deficit-explained) explains how a daily target works.
+Also remember that the calories in drinks don't come with much protein, fiber, or other nutrients. If you're trying to [reach a protein goal](/blog/how-to-hit-your-protein-goal) or eat in a deficit, keeping drinks moderate leaves more room for food that keeps you full. Our guide to the [calorie deficit](/blog/calorie-deficit-explained) explains how a daily target works.
 
 ## Health guidance worth knowing
 

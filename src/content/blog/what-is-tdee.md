@@ -39,7 +39,7 @@ Digesting and processing food takes energy too. TEF is usually estimated at roug
 | Exercise | Planned workouts | Often 5 to 10%, more for very active people |
 | TEF | Digesting food | About 10% |
 
-These shares are approximate. Someone training for a marathon will have a much bigger exercise slice than someone who walks a little each day.
+These shares are approximate. [Someone training for a marathon](/for/runners) will have a much bigger exercise slice than someone who walks a little each day.
 
 ## How TDEE is estimated
 
@@ -120,7 +120,7 @@ None of this makes the estimate useless. It just means you treat it as a first d
 Here is a simple process that works for most goals:
 
 1. **Estimate your TDEE** with the equation or a calculator, choosing an honest activity level.
-2. **Set a target based on your goal.** Maintain at about your TDEE. To lose weight, a moderate deficit, often around 300 to 500 calories below TDEE, is commonly used. To build muscle, a small surplus is typical. The [calorie deficit explained](/blog/calorie-deficit-explained) guide covers the losing side in more detail.
+2. **Set a target based on your goal.** [Maintain at about your TDEE](/blog/how-to-keep-weight-off). To lose weight, a moderate deficit, often around 300 to 500 calories below TDEE, is commonly used. To build muscle, [a small surplus](/for/bulking) is typical. The [calorie deficit explained](/blog/calorie-deficit-explained) guide covers the losing side in more detail.
 3. **Track your intake and weight for two to three weeks.** Daily weight jumps around, so look at the weekly average.
 4. **Compare the trend to your goal.** If you're eating at your estimated maintenance and your weekly average weight is slowly rising, your true TDEE is probably a little lower than the estimate. If it's slowly falling, it's probably a little higher.
 5. **Adjust in small steps,** such as 100 to 200 calories, then reassess after another couple of weeks.

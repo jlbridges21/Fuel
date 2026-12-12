@@ -25,7 +25,7 @@ The recipe method solves all four.
 
 1. **List every ingredient,** including oil, butter, sauces, cheese and anything added at the end.
 2. **Measure or weigh each one** as you add it. Raw weights are best for meat and dry weights for grains.
-3. **Look up the nutrition for each ingredient,** using package labels when you have them and typical USDA values for fresh foods.
+3. **Look up the nutrition for each ingredient,** using [package labels](/blog/how-to-read-a-nutrition-label) when you have them and typical USDA values for fresh foods.
 4. **Add them up** for the whole recipe's calories, protein, carbs and fat.
 5. **Decide how to divide it:** by equal servings, or by cooked weight.
 6. **Save the recipe** so you can log it again with one entry.
@@ -130,7 +130,7 @@ Not every meal needs a full recipe. For simple plates like eggs and toast, or ch
 
 ## Common mistakes to avoid
 
-- **Forgetting cooking oil** or butter. It's often the biggest single source of calories in a home meal.
+- **Forgetting cooking oil** or butter. It's often the [biggest single source of calories](/blog/hidden-calories) in a home meal.
 - **Using cooked entries for raw weights** (or the reverse).
 - **Leaving out sauces and toppings** added at the table.
 - **Guessing servings** after the fact. Count or weigh while you serve.
@@ -140,7 +140,7 @@ If you're building meals around a protein target, [how to hit your protein goal]
 
 ## Making it easier to track
 
-With Point & Eat, you can describe a home meal by voice or text, like "a bowl of turkey chili with cheese," or point your camera at the plate for an estimate you can adjust. For packaged ingredients, the label scan uses the printed numbers. The [how it works](/how-it-works) page walks through each logging option.
+With Point & Eat, you can describe a home meal by voice or text, like "a bowl of turkey chili with cheese," or [point your camera at the plate](/features/photo-scan) for an estimate you can adjust. For packaged ingredients, the label scan uses the printed numbers. The [how it works](/how-it-works) page walks through each logging option.
 
 ## FAQ
 

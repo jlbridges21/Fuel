@@ -31,7 +31,7 @@ export const FEATURES: Feature[] = [
     image: "/brand/photos/site/feature-photo-scan.jpg",
     imageAlt: "A phone held over a bowl of food, scanning it",
     og: "/og/photo-scan.png",
-    phones: [RECORDING.snap, SCREEN.result],
+    phones: [SCREEN.camera, SCREEN.result],
     points: [
       { title: "Every food on the plate", body: "Each item gets its own line with a portion and its calories and macros, so a mixed plate isn't one mystery number." },
       { title: "More angles, better estimates", body: "Add up to three photos of a meal. Different angles help with portions that are hard to judge from above." },
