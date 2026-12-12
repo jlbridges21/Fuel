@@ -2,6 +2,7 @@
 import { CheckCircle2, Circle, Flame } from "lucide-react";
 import Link from "next/link";
 import { useMemo, useState } from "react";
+import { format, parseISO } from "date-fns";
 import { toast } from "sonner";
 import { EmptyFeed, FoodFeed } from "@/components/home/food-feed";
 import { PendingSync, QuickAdd } from "@/components/home/quick-add";
@@ -9,7 +10,7 @@ import { InstallCard } from "@/components/home/install-card";
 import { CalorieCard, MacroCards, NutritionDetails } from "@/components/home/nutrition-cards";
 import { WaterCard } from "@/components/home/water-card";
 import { WeekStrip } from "@/components/home/week-strip";
-import { BrandHeader } from "@/components/home/brand-header";
+import { HomeHero } from "@/components/home/brand-header";
 import { LogSheet } from "@/components/log/log-sheet";
 import { Card, Skeleton } from "@/components/ui/primitives";
 import { useQueryClient } from "@tanstack/react-query";
@@ -57,23 +58,23 @@ export default function HomePage() {
 
   return (
     <div className="mx-auto max-w-xl">
-      <header className="pt-safe sticky top-0 z-20 bg-bg/90 px-4 pb-2 backdrop-blur-xl">
-        <BrandHeader
-          subtitle={date === today ? `${greeting()}${name ? `, ${name}` : ""}` : prettyDate(date)}
-          right={
-            (day.data?.streak ?? 0) > 0 && (
-              <div className="flex items-center gap-1 rounded-full bg-card px-3 py-1.5 text-sm font-bold shadow-[var(--shadow)]" title="Days in a row with at least one meal logged" aria-label={`${day.data!.streak} day logging streak`}>
-                <Flame className="h-4 w-4 text-orange-500" /> {day.data!.streak}
-              </div>
-            )
-          }
-        />
-        <WeekStrip date={date} today={today} onSelect={setDate} />
-      </header>
+      <HomeHero
+        eyebrow={date === today ? format(parseISO(date), "EEEE, MMMM d") : "Looking back"}
+        title={date === today ? `${greeting()}${name ? `, ${name}` : ""}` : prettyDate(date)}
+        right={
+          (day.data?.streak ?? 0) > 0 && (
+            <div className="flex items-center gap-1 rounded-full bg-white/15 px-3 py-1.5 text-sm font-bold text-white ring-1 ring-white/25 backdrop-blur" title="Days in a row with at least one meal logged" aria-label={`${day.data!.streak} day logging streak`}>
+              <Flame className="h-4 w-4 text-amber-300" /> {day.data!.streak}
+            </div>
+          )
+        }
+      >
+        <WeekStrip date={date} today={today} onSelect={setDate} tone="brand" />
+      </HomeHero>
 
-      <div className="space-y-3 px-4 pt-2">
+      <div className="relative z-10 -mt-14 space-y-3 px-4">
         {date !== today && (
-          <button onClick={() => setDate(today)} className="w-full rounded-2xl bg-primary-soft px-4 py-2 text-sm font-semibold text-primary dark:text-primary-bright">
+          <button onClick={() => setDate(today)} className="w-full rounded-2xl bg-card px-4 py-2.5 text-sm font-semibold text-primary shadow-[var(--shadow)] dark:text-primary-bright">
             Viewing {prettyDate(date)} · Back to today
           </button>
         )}
@@ -107,7 +108,7 @@ export default function HomePage() {
             <InstallCard />
 
             <div className="flex items-center justify-between px-1 pt-2">
-              <h2 className="text-lg font-bold tracking-tight">{date === today ? "Today's food" : "Food log"}</h2>
+              <h2 className="font-display text-xl font-bold">{date === today ? "Today's food" : "Food log"}</h2>
               {(day.data?.entries.length ?? 0) > 0 && (
                 <button
                   className="flex items-center gap-1.5 text-[13px] font-medium text-fg-muted"
@@ -147,8 +148,9 @@ export default function HomePage() {
 
 function HomeSkeleton() {
   return (
-    <div className="mx-auto max-w-xl space-y-3 px-4 pt-16">
-      <Skeleton className="h-14" />
+    <div className="mx-auto max-w-xl">
+      <div className="brand-gradient pt-safe h-[236px] rounded-b-[32px]" />
+      <div className="relative -mt-14 space-y-3 px-4">
       <Skeleton className="h-36 rounded-[var(--radius-card)]" />
       <div className="grid grid-cols-3 gap-3">
         <Skeleton className="h-36" />
@@ -156,6 +158,7 @@ function HomeSkeleton() {
         <Skeleton className="h-36" />
       </div>
       <Skeleton className="h-20" />
+      </div>
     </div>
   );
 }

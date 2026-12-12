@@ -185,7 +185,7 @@ export default function RecipePage() {
                   <Minus className="h-5 w-5" />
                 </button>
                 <div className="text-center">
-                  <div className="text-3xl font-extrabold tabular" data-testid="recipe-servings">
+                  <div className="font-display text-3xl font-extrabold tabular" data-testid="recipe-servings">
                     {fmtServ(servings)}
                   </div>
                   <div className="text-sm text-fg-muted">serving{servings === 1 ? "" : "s"}</div>

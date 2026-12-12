@@ -135,7 +135,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               <button
                 onClick={onLogPress}
                 aria-label="Log food"
-                className="-mt-7 flex h-16 w-16 items-center justify-center rounded-full bg-primary text-white shadow-lg shadow-primary/30 ring-4 ring-bg transition active:scale-95"
+                className="brand-gradient -mt-7 flex h-16 w-16 items-center justify-center rounded-full text-white shadow-[0_10px_24px_-6px_rgb(0_102_245/0.6)] ring-4 ring-bg transition active:scale-95"
               >
                 <Plus className="h-8 w-8" strokeWidth={2.5} />
               </button>
@@ -154,7 +154,8 @@ export function AppShell({ children }: { children: ReactNode }) {
 
 function NavTab({ href, label, icon: Icon, active, dot }: { href: string; label: string; icon: typeof Home; active: boolean; dot?: boolean }) {
   return (
-    <Link href={href} className={cn("flex flex-col items-center justify-center gap-0.5 py-2 text-[11px] font-medium transition", active ? "text-primary dark:text-primary-bright" : "text-fg-subtle")} aria-current={active ? "page" : undefined} aria-label={dot ? `${label} (new messages)` : undefined}>
+    <Link href={href} className={cn("relative flex flex-col items-center justify-center gap-0.5 py-2 text-[11px] font-medium transition", active ? "font-semibold text-primary dark:text-primary-bright" : "text-fg-subtle")} aria-current={active ? "page" : undefined} aria-label={dot ? `${label} (new messages)` : undefined}>
+      {active && <span className="absolute top-0 h-[3px] w-6 rounded-full bg-primary dark:bg-primary-bright" aria-hidden />}
       <span className="relative">
         <Icon className="h-6 w-6" strokeWidth={active ? 2.4 : 2} />
         {dot && <span className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full bg-danger ring-2 ring-[var(--nav-bg)]" data-testid="nav-dot" />}

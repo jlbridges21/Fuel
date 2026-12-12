@@ -339,7 +339,7 @@ function WorkoutForm({ initialStatus, initialActivity, onDone }: { initialStatus
           <>
             <div className="flex items-baseline justify-between">
               <span className="text-sm text-fg-muted">{override ? "Calories burned (your number)" : "Estimated energy"}</span>
-              <span className="text-2xl font-extrabold tabular">≈ {Math.round(kcal)} kcal</span>
+              <span className="font-display text-2xl font-extrabold tabular">≈ {Math.round(kcal)} kcal</span>
             </div>
             {!override && est && (
               <p className="mt-1 text-xs text-fg-subtle">

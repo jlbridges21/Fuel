@@ -63,7 +63,7 @@ export function WeightAnalytics() {
         <div className="flex items-start justify-between">
           <div>
             <div className="text-xs text-fg-muted">Current weight</div>
-            <div className="text-3xl font-extrabold tabular">{current === null ? "—" : `${conv(current).toFixed(1)} ${u}`}</div>
+            <div className="font-display text-3xl font-extrabold tabular">{current === null ? "—" : `${conv(current).toFixed(1)} ${u}`}</div>
             {stats.change !== null && (
               <div className="text-sm text-fg-muted tabular">
                 {stats.change > 0 ? "+" : stats.change < 0 ? "−" : "±"}

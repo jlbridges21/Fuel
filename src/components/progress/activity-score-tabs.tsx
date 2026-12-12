@@ -180,7 +180,7 @@ export function ScoreTab() {
           <Card className="p-4">
             <div className="flex items-baseline justify-between">
               <div className="font-bold">Average score</div>
-              <div className="text-2xl font-extrabold tabular">{d.range.score ?? "–"}</div>
+              <div className="font-display text-2xl font-extrabold tabular">{d.range.score ?? "–"}</div>
             </div>
             <p className="text-xs text-fg-muted">{d.range.days} completed days scored. Days without logging or still in progress aren&apos;t counted.</p>
             <div className="mt-3">{d.days.some((x) => x.overall !== null && x.status === "complete") ? <ScoreChart data={d.days.map((x) => ({ date: x.date, value: x.status === "complete" ? x.overall : null }))} /> : <p className="py-8 text-center text-sm text-fg-muted">Not enough completed days yet.</p>}</div>

@@ -30,7 +30,7 @@ function Inner() {
   return (
     <div className="flex min-h-dvh flex-col items-center justify-center gap-3 p-8 text-center">
       {connected ? <CheckCircle2 className="h-12 w-12 text-success" /> : <XCircle className="h-12 w-12 text-warning" />}
-      <h1 className="text-xl font-bold">{connected ? "Strava is connected" : "Strava wasn't connected"}</h1>
+      <h1 className="font-display text-xl font-bold">{connected ? "Strava is connected" : "Strava wasn't connected"}</h1>
       {signedOut ? (
         <p className="max-w-xs text-sm text-fg-muted">
           {connected ? "Your workouts are being imported. " : "Nothing was changed. "}

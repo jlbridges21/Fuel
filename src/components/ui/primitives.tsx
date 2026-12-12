@@ -14,7 +14,7 @@ type Variant = "primary" | "secondary" | "ghost" | "danger" | "outline";
 type Size = "sm" | "md" | "lg" | "icon";
 
 const variants: Record<Variant, string> = {
-  primary: "bg-primary text-on-primary hover:bg-primary-deep active:bg-primary-deep shadow-sm",
+  primary: "bg-primary text-on-primary hover:bg-primary-deep active:bg-primary-deep shadow-[inset_0_1px_0_rgb(255_255_255/0.18),0_8px_18px_-8px_rgb(0_102_245/0.6)]",
   secondary: "bg-muted text-fg hover:bg-line/60",
   ghost: "bg-transparent text-fg hover:bg-muted",
   danger: "bg-danger text-white hover:opacity-90",
@@ -181,7 +181,7 @@ export function EmptyState({ icon, title, body, action }: { icon?: ReactNode; ti
   return (
     <div className="flex flex-col items-center px-6 py-10 text-center">
       {icon && <div className="mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-primary-soft text-primary dark:text-primary-bright">{icon}</div>}
-      <h3 className="text-base font-semibold">{title}</h3>
+      <h3 className="font-display text-lg font-bold">{title}</h3>
       {body && <div className="mt-1 max-w-xs text-sm text-fg-muted">{body}</div>}
       {action && <div className="mt-4">{action}</div>}
     </div>
@@ -204,7 +204,7 @@ export function PageHeader({ title, back, action, subtitle }: { title: string; b
             </button>
           ))}
         <div className="min-w-0 flex-1">
-          <h1 className="truncate text-lg font-bold tracking-tight">{title}</h1>
+          <h1 className="font-display truncate text-[21px] font-bold leading-tight">{title}</h1>
           {subtitle && <p className="-mt-0.5 truncate text-xs text-fg-muted">{subtitle}</p>}
         </div>
         {action}

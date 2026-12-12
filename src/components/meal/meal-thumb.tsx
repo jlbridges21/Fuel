@@ -1,6 +1,6 @@
 "use client";
-import { UtensilsCrossed } from "lucide-react";
 import { useState } from "react";
+import { BrandMark } from "@/components/home/brand-header";
 import { cn } from "@/components/ui/primitives";
 
 /** Meal photo thumbnail with a tasteful placeholder (missing, expired or failed URLs). */
@@ -13,7 +13,7 @@ export function MealThumb({ url, size = 56, className }: { url?: string | null; 
         style={{ width: size, height: size }}
         aria-hidden
       >
-        <UtensilsCrossed style={{ width: size * 0.4, height: size * 0.4 }} />
+        <BrandMark className="opacity-80" style={{ width: size * 0.62, height: size * 0.62 }} />
       </div>
     );
   }

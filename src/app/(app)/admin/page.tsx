@@ -90,7 +90,7 @@ function Overview() {
             <span className="text-sm font-semibold text-fg-muted">Monthly AI budget</span>
             {d.budget.hardLimit ? <Tag tone="primary">Hard limit on</Tag> : <Tag tone="warning">Hard limit off</Tag>}
           </div>
-          <div className="text-3xl font-extrabold tabular">
+          <div className="font-display text-3xl font-extrabold tabular">
             {usd(d.budget.spentMonth)} <span className="text-lg font-medium text-fg-muted">/ {usd(d.budget.monthlyUsd)}</span>
           </div>
           <ProgressBar value={d.budget.pctUsed} color={d.budget.pctUsed * 100 >= d.budget.warnPct2 ? "var(--danger)" : d.budget.pctUsed * 100 >= d.budget.warnPct1 ? "var(--warning)" : "var(--primary)"} height={10} />

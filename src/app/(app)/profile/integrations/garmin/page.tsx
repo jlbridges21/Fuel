@@ -49,7 +49,7 @@ export default function GarminSetup() {
       {path === "choose" && (
         <div className="fade-up space-y-4">
           <Watch className="h-10 w-10 text-[#007dc3]" />
-          <h1 className="text-2xl font-bold">Connect Garmin</h1>
+          <h1 className="font-display text-2xl font-bold">Connect Garmin</h1>
           <p className="text-fg-muted">Point & Eat can import your daily active calories, resting calories, steps, workouts and weigh-ins.</p>
           <button onClick={() => setPath("api")} className="w-full rounded-2xl border border-primary bg-card p-4 text-left ring-4 ring-primary/10">
             <div className="font-semibold">Direct connection (recommended)</div>
@@ -72,7 +72,7 @@ export default function GarminSetup() {
           </div>
           {step === 0 && (
             <>
-              <h1 className="text-2xl font-bold">Create your Garmin key</h1>
+              <h1 className="font-display text-2xl font-bold">Create your Garmin key</h1>
               <ol className="space-y-3 text-[15px]">
                 {[
                   <>Tap the button below and sign in to Garmin Connect.</>,
@@ -97,7 +97,7 @@ export default function GarminSetup() {
           )}
           {step === 1 && (
             <>
-              <h1 className="text-2xl font-bold">Paste your key</h1>
+              <h1 className="font-display text-2xl font-bold">Paste your key</h1>
               <p className="text-fg-muted">Point & Eat stores it encrypted on the server and only uses it to read your own data. You can disconnect anytime.</p>
               <Field label="Garmin Personal API key" htmlFor="gk">
                 <Input id="gk" autoComplete="off" autoCapitalize="none" spellCheck={false} placeholder="Paste here" value={key} onChange={(e) => setKey(e.target.value)} />
@@ -120,7 +120,7 @@ export default function GarminSetup() {
       {result && (
         <div className="fade-up flex flex-col items-center pt-8 text-center">
           <CheckCircle2 className="h-16 w-16 text-success" />
-          <h1 className="mt-4 text-2xl font-bold">Garmin Connect is connected!</h1>
+          <h1 className="font-display mt-4 text-2xl font-bold">Garmin Connect is connected!</h1>
           <p className="mt-2 text-fg-muted">{result.warning ?? `Imported ${result.records} days and records from the last 30 days.`}</p>
           <Link href="/profile/integrations" className="mt-8 w-full rounded-2xl bg-primary py-4 text-center font-semibold text-white">
             Done
@@ -130,7 +130,7 @@ export default function GarminSetup() {
 
       {path === "health" && (
         <div className="fade-up space-y-4">
-          <h1 className="text-2xl font-bold">Garmin Connect via Apple Health</h1>
+          <h1 className="font-display text-2xl font-bold">Garmin Connect via Apple Health</h1>
           <Card className="space-y-3 p-4 text-[15px]">
             {[
               <>Open the <b>Garmin Connect</b> app → <b>More</b> (☰) → <b>Settings</b> → <b>Connected Apps</b> → <b>Apple Health</b>.</>,

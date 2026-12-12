@@ -369,7 +369,7 @@ export default function ChangeGoalPage() {
 function Heading({ title, sub }: { title: string; sub: string }) {
   return (
     <div>
-      <h1 className="text-2xl font-extrabold leading-tight tracking-tight">{title}</h1>
+      <h1 className="font-display text-2xl font-extrabold leading-tight">{title}</h1>
       <p className="mt-1 text-sm text-fg-muted">{sub}</p>
     </div>
   );

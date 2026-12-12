@@ -2,6 +2,7 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { Bell, Brain, Dumbbell, Inbox, MessageSquare, Watch, ChevronRight, HelpCircle, LogOut, Settings2, Shield, ShieldCheck, Target, UserRound } from "lucide-react";
 import { useRouter } from "next/navigation";
+import { PlateRings } from "@/components/home/brand-header";
 import { Card, ListRow, PageHeader, Section, Skeleton } from "@/components/ui/primitives";
 import { useMe } from "@/lib/client/hooks";
 import { supabaseBrowser } from "@/lib/supabase/client";
@@ -23,14 +24,15 @@ export default function ProfilePage() {
     <div className="mx-auto max-w-xl">
       <PageHeader title="Profile" />
       <div className="space-y-5 px-4">
-        <Card className="flex items-center gap-4 p-4">
-          <span className="flex h-14 w-14 items-center justify-center rounded-full bg-primary text-xl font-bold text-white">{(profile.display_name ?? profile.email).charAt(0).toUpperCase()}</span>
-          <div className="min-w-0">
-            <div className="truncate text-lg font-bold">{profile.display_name ?? "Point & Eat user"}</div>
-            <div className="truncate text-sm text-fg-muted">{profile.email}</div>
-            {health?.goal && <div className="text-xs text-primary dark:text-primary-bright">{GOAL_INFO[health.goal as Goal]?.label}</div>}
+        <div className="brand-gradient relative flex items-center gap-4 overflow-hidden rounded-[var(--radius-card)] p-5 text-white shadow-[0_12px_28px_-12px_rgb(0_102_245/0.55)]">
+          <PlateRings className="absolute -right-12 -top-12 h-44 w-44 text-white/10" />
+          <span className="font-display relative flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-white/15 text-2xl font-bold ring-2 ring-white/30">{(profile.display_name ?? profile.email).charAt(0).toUpperCase()}</span>
+          <div className="relative min-w-0">
+            <div className="font-display truncate text-xl font-bold">{profile.display_name ?? "Point & Eat user"}</div>
+            <div className="truncate text-sm text-white/75">{profile.email}</div>
+            {health?.goal && <div className="mt-1 inline-flex rounded-full bg-white/15 px-2.5 py-0.5 text-xs font-semibold">{GOAL_INFO[health.goal as Goal]?.label}</div>}
           </div>
-        </Card>
+        </div>
 
         <Section title="Nutrition">
           <Card className="divide-y divide-line overflow-hidden">

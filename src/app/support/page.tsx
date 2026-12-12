@@ -18,7 +18,7 @@ export default function SupportPage() {
           <Link href="/" className="inline-flex items-center gap-2 font-extrabold">
             <Image src="/icons/mark.svg" alt="" width={28} height={28} /> Point & Eat
           </Link>
-          <h1 className="text-3xl font-extrabold tracking-tight">Support</h1>
+          <h1 className="font-display text-3xl font-extrabold">Support</h1>
           <p>Point & Eat is a nutrition and calorie tracking app. We&apos;re happy to help with your account, logging, goals or connected services.</p>
         </header>
 

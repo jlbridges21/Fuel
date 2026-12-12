@@ -33,7 +33,7 @@ function LoginForm() {
   return (
     <Card className="p-5">
       <form onSubmit={submit} className="space-y-4">
-        <h1 className="text-xl font-bold">Welcome back</h1>
+        <h1 className="font-display text-xl font-bold">Welcome back</h1>
         <Field label="Email" htmlFor="email">
           <Input id="email" type="email" autoComplete="email" inputMode="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
         </Field>

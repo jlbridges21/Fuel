@@ -21,7 +21,7 @@ export default function PrivacyPolicyPage() {
           <Link href="/" className="inline-flex items-center gap-2 font-extrabold">
             <Image src="/icons/mark.svg" alt="" width={28} height={28} /> Point & Eat
           </Link>
-          <h1 className="text-3xl font-extrabold tracking-tight">Privacy policy</h1>
+          <h1 className="font-display text-3xl font-extrabold">Privacy policy</h1>
           <p className="text-sm text-fg-muted">Last updated {UPDATED}</p>
           <p>
             Point & Eat is a nutrition and calorie tracking app. This policy explains what Point & Eat collects, why, who processes it, how long it is kept, and how you can download or delete it. Point & Eat

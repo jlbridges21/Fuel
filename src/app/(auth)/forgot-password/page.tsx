@@ -24,7 +24,7 @@ export default function ForgotPasswordPage() {
     <Card className="p-5">
       {done ? (
         <div className="text-center">
-          <h1 className="text-xl font-bold">Check your email</h1>
+          <h1 className="font-display text-xl font-bold">Check your email</h1>
           <p className="mt-2 text-sm text-fg-muted">If an account exists for {email}, you&apos;ll get a link to reset your password.</p>
           <Link href="/login" className="mt-4 inline-block font-semibold text-primary">
             Back to sign in
@@ -32,7 +32,7 @@ export default function ForgotPasswordPage() {
         </div>
       ) : (
         <form onSubmit={submit} className="space-y-4">
-          <h1 className="text-xl font-bold">Reset password</h1>
+          <h1 className="font-display text-xl font-bold">Reset password</h1>
           <Field label="Email" htmlFor="email">
             <Input id="email" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
           </Field>

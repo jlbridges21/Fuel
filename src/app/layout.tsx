@@ -1,8 +1,19 @@
 import type { Metadata, Viewport } from "next";
 import { GeistMono } from "geist/font/mono";
 import { GeistSans } from "geist/font/sans";
+import localFont from "next/font/local";
 import { Providers } from "@/components/providers";
 import "./globals.css";
+
+// Rubik italic, the typeface of the Point & Eat wordmark, for display numbers and titles (SIL OFL).
+const rubik = localFont({
+  src: [
+    { path: "./fonts/Rubik-BoldItalic.ttf", weight: "700", style: "italic" },
+    { path: "./fonts/Rubik-ExtraBoldItalic.ttf", weight: "800", style: "italic" },
+  ],
+  variable: "--font-rubik",
+  display: "swap",
+});
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000"),
@@ -37,7 +48,7 @@ export const viewport: Viewport = {
   viewportFit: "cover",
   themeColor: [
     { media: "(prefers-color-scheme: light)", color: "#F7F9FC" },
-    { media: "(prefers-color-scheme: dark)", color: "#0b1120" },
+    { media: "(prefers-color-scheme: dark)", color: "#0b0f1a" },
   ],
 };
 
@@ -46,7 +57,7 @@ const themeScript = `(function(){try{var t=localStorage.getItem('fuel-theme')||'
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`${GeistSans.variable} ${GeistMono.variable}`} suppressHydrationWarning>
+    <html lang="en" className={`${GeistSans.variable} ${GeistMono.variable} ${rubik.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>

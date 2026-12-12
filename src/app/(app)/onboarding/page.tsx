@@ -136,9 +136,15 @@ export default function OnboardingPage() {
       <div className="flex-1 py-4">
         {step === "welcome" && (
           <div className="fade-up space-y-6">
-            <div className="flex flex-col items-center pt-6 text-center">
-              <Image src="/icons/icon-192.png" alt="" width={84} height={84} className="rounded-[22px] shadow-lg" />
-              <h1 className="mt-5 text-3xl font-extrabold tracking-tight">Welcome to Point & Eat</h1>
+            <div className="relative h-48 overflow-hidden rounded-[28px] shadow-[var(--shadow)]">
+              <Image src="/brand/photos/breakfast.jpg" alt="" fill priority sizes="(max-width: 640px) 100vw, 576px" className="object-cover object-[50%_62%]" />
+              <div className="absolute inset-0 bg-[linear-gradient(180deg,transparent_35%,rgb(11_44_150/0.55)_70%,rgb(10_27_77/0.9))]" />
+              <Image src="/icons/logo-horizontal-white.svg" alt="" width={135} height={32} className="absolute bottom-4 left-5 h-8 w-auto" />
+            </div>
+            <div className="text-center">
+              <h1 className="font-display text-3xl font-extrabold">
+                Welcome to <span className="whitespace-nowrap">Point & Eat</span>
+              </h1>
               <p className="mt-2 text-fg-muted">A few quick questions to set your daily targets. About a minute.</p>
             </div>
             <Field label="What should we call you?" htmlFor="ob-name">
@@ -152,7 +158,7 @@ export default function OnboardingPage() {
 
         {step === "goal" && (
           <div className="fade-up space-y-4">
-            <h1 className="text-2xl font-bold">What&apos;s your goal?</h1>
+            <h1 className="font-display text-2xl font-bold">What&apos;s your goal?</h1>
             <div className="space-y-2">
               {(Object.keys(GOAL_INFO) as Goal[]).map((g) => (
                 <OptionCard key={g} selected={goal === g} onClick={() => setGoal(g)} title={GOAL_INFO[g].label} detail={GOAL_INFO[g].detail} />
@@ -164,7 +170,7 @@ export default function OnboardingPage() {
         {step === "body" && (
           <div className="fade-up space-y-4">
             <div>
-              <h1 className="text-2xl font-bold">About you</h1>
+              <h1 className="font-display text-2xl font-bold">About you</h1>
               <p className="text-sm text-fg-muted">Used only to estimate your energy needs. Skip anything you prefer not to share.</p>
             </div>
             <Field label="Date of birth" htmlFor="ob-dob">
@@ -193,7 +199,7 @@ export default function OnboardingPage() {
 
         {step === "activity" && (
           <div className="fade-up space-y-4">
-            <h1 className="text-2xl font-bold">How active are you?</h1>
+            <h1 className="font-display text-2xl font-bold">How active are you?</h1>
             <div className="space-y-2">
               {(Object.keys(ACTIVITY_INFO) as ActivityLevel[]).map((a) => (
                 <OptionCard key={a} selected={activity === a} onClick={() => setActivity(a)} title={ACTIVITY_INFO[a].label} detail={ACTIVITY_INFO[a].detail} />
@@ -204,7 +210,7 @@ export default function OnboardingPage() {
 
         {step === "extras" && (
           <div className="fade-up space-y-4">
-            <h1 className="text-2xl font-bold">A couple of extras</h1>
+            <h1 className="font-display text-2xl font-bold">A couple of extras</h1>
             <p className="-mt-2 text-sm text-fg-muted">Optional — you can change these anytime.</p>
             {goal !== "custom" && (
               <Field label={`Target weight (${units === "imperial" ? "lb" : "kg"})`} htmlFor="ob-tw">
@@ -229,7 +235,7 @@ export default function OnboardingPage() {
         {step === "plan" && (
           <div className="fade-up space-y-4">
             <div>
-              <h1 className="text-2xl font-bold">Your daily plan</h1>
+              <h1 className="font-display text-2xl font-bold">Your daily plan</h1>
               {calc.ok && !manual ? (
                 <p className="text-sm text-fg-muted">
                   Estimated maintenance ≈ {calc.tdee.toLocaleString()} cal. Adjust anything below.

@@ -114,7 +114,7 @@ function ProgressInner() {
                       <h2 className="font-bold">This week&apos;s budget</h2>
                       <span className="text-xs text-fg-muted">from {prettyDate(d.weekly.weekStart)}</span>
                     </div>
-                    <div className="text-2xl font-extrabold tabular">
+                    <div className="font-display text-2xl font-extrabold tabular">
                       {Math.round(d.weekly.consumed).toLocaleString()} <span className="text-base font-medium text-fg-muted">/ {Math.round(d.weekly.weeklyTarget).toLocaleString()} cal</span>
                     </div>
                     <ProgressBar value={d.weekly.weeklyTarget ? d.weekly.consumed / d.weekly.weeklyTarget : 0} />

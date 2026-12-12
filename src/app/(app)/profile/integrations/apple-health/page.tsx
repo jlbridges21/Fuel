@@ -75,7 +75,7 @@ export default function AppleHealthSetup() {
       <Shell step={STEPS.length} onBack={() => setDone(false)}>
         <div className="flex flex-col items-center pt-8 text-center">
           <CheckCircle2 className="h-16 w-16 text-success" />
-          <h1 className="mt-4 text-2xl font-bold">Apple Health is connected!</h1>
+          <h1 className="font-display mt-4 text-2xl font-bold">Apple Health is connected!</h1>
           <p className="mt-2 text-fg-muted">
             Last sync {apple?.last_success_at ? new Date(apple.last_success_at).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) : "—"}
             {latest?.active_kcal !== null && latest?.active_kcal !== undefined ? ` · ${Math.round(latest.active_kcal)} active kcal today` : ""}
@@ -249,7 +249,7 @@ function Panel({ icon, title, text, children }: { icon?: React.ReactNode; title:
   return (
     <div className="fade-up space-y-4">
       {icon && <div className="flex justify-center pt-4">{icon}</div>}
-      <h1 className="text-2xl font-bold">{title}</h1>
+      <h1 className="font-display text-2xl font-bold">{title}</h1>
       <p className="text-fg-muted">{text}</p>
       <div className="space-y-3 pt-2">{children}</div>
     </div>

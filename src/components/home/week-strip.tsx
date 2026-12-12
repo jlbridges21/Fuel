@@ -39,7 +39,10 @@ export function AchievementDot({ status, selected }: { status: Achievement | und
   return <span data-achievement={status} className={cn("mt-0.5 h-1.5 w-1.5 rounded-full", color, selected && (status === "met" || status === "missed") && "ring-[1.5px] ring-white")} aria-hidden />;
 }
 
-export function WeekStrip({ date, today, onSelect }: { date: string; today: string; onSelect: (d: string) => void }) {
+/** `tone="brand"` styles the strip for the Home hero's brand gradient (white text, white selected pill). */
+export function WeekStrip({ date, today, onSelect, tone = "default" }: { date: string; today: string; onSelect: (d: string) => void; tone?: "default" | "brand" }) {
+  const onBrand = tone === "brand";
+  const arrow = cn("flex h-9 w-7 items-center justify-center rounded-lg", onBrand ? "text-white/80 hover:bg-white/10" : "text-fg-subtle hover:bg-muted");
   const weekStart = startOfWeek(parseISO(date), { weekStartsOn: 0 });
   const days = Array.from({ length: 7 }, (_, i) => format(addDays(weekStart, i), "yyyy-MM-dd"));
   const ach = useAchievements(days[0], days[6]);
@@ -63,7 +66,7 @@ export function WeekStrip({ date, today, onSelect }: { date: string; today: stri
           touch.current = null;
         }}
       >
-        <button onClick={() => shiftWeek(-1)} className="flex h-9 w-7 items-center justify-center rounded-lg text-fg-subtle hover:bg-muted" aria-label="Previous week">
+        <button onClick={() => shiftWeek(-1)} className={arrow} aria-label="Previous week">
           <ChevronLeft className="h-5 w-5" />
         </button>
         <div className="grid flex-1 grid-cols-7 gap-1">
@@ -80,18 +83,28 @@ export function WeekStrip({ date, today, onSelect }: { date: string; today: stri
                 aria-label={`${format(parseISO(d), "EEEE, MMMM d")}${status && status !== "future" ? ` — ${ACHIEVEMENT_LABEL[status]}` : ""}`}
                 aria-pressed={selected}
                 data-date={d}
-                className={cn("flex flex-col items-center rounded-2xl py-1.5 transition disabled:opacity-30", selected ? "bg-primary text-white shadow-md shadow-primary/25" : "hover:bg-muted")}
+                className={cn(
+                  "flex flex-col items-center rounded-2xl py-1.5 transition disabled:opacity-30",
+                  onBrand
+                    ? selected
+                      ? "bg-white text-[#0b2c96] shadow-lg shadow-black/15"
+                      : "text-white hover:bg-white/10"
+                    : selected
+                      ? "bg-primary text-white shadow-md shadow-primary/25"
+                      : "hover:bg-muted",
+                )}
               >
-                <span className={cn("text-[11px] font-medium", selected ? "text-white/80" : "text-fg-subtle")}>{format(parseISO(d), "EEEEE")}</span>
-                <span className={cn("text-[15px] font-bold tabular", !selected && isToday && "text-primary dark:text-primary-bright")}>{format(parseISO(d), "d")}</span>
-                <AchievementDot status={future ? undefined : status} selected={selected} />
+                <span className={cn("text-[11px] font-medium", onBrand ? (selected ? "text-[#0066f5]" : "text-white/65") : selected ? "text-white/80" : "text-fg-subtle")}>{format(parseISO(d), "EEEEE")}</span>
+                <span className={cn("text-[15px] font-bold tabular", !onBrand && !selected && isToday && "text-primary dark:text-primary-bright", onBrand && !selected && isToday && "underline decoration-2 underline-offset-4")}>{format(parseISO(d), "d")}</span>
+                {/* On the gradient the unselected days are the "blue background" case, so the dot colours swap. */}
+                <AchievementDot status={future ? undefined : status} selected={onBrand ? !selected : selected} />
               </button>
             );
           })}
         </div>
         <button
           onClick={() => (isCurrentWeek ? setPickerOpen(true) : shiftWeek(1))}
-          className="flex h-9 w-7 items-center justify-center rounded-lg text-fg-subtle hover:bg-muted"
+          className={arrow}
           aria-label={isCurrentWeek ? "Open calendar" : "Next week"}
         >
           {isCurrentWeek ? <CalendarGlyph /> : <ChevronRight className="h-5 w-5" />}

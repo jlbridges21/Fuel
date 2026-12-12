@@ -352,7 +352,7 @@ export function ActivityBonus({ a, onClose }: { a: Adjustment; onClose: () => vo
       <div className="my-2 border-t border-line" />
       <div className="py-1">
         <div className="text-sm font-semibold">Today&apos;s goal</div>
-        <div className="text-2xl font-extrabold tabular">{a.adjusted.calories.toLocaleString()}</div>
+        <div className="font-display text-2xl font-extrabold tabular">{a.adjusted.calories.toLocaleString()}</div>
       </div>
       <Button className="mt-2 w-full" onClick={onClose}>
         Done

@@ -105,7 +105,7 @@ function Connect({ status }: { status: HealthStatus }) {
           <Watch className="h-6 w-6" />
         </span>
         <div>
-          <h1 className="text-xl font-bold">Sync workouts from Strava</h1>
+          <h1 className="font-display text-xl font-bold">Sync workouts from Strava</h1>
           <p className="text-sm text-fg-muted">Great for Apple Watch: record as usual, and workouts appear in Point & Eat automatically.</p>
         </div>
       </div>

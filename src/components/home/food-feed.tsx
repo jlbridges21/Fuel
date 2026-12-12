@@ -1,5 +1,6 @@
 "use client";
 import { Copy, MoreHorizontal, Pencil, Star, Trash2, Utensils } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 import { useEntryActions } from "@/components/meal/entry-actions";
@@ -117,15 +118,19 @@ function MenuItem({ icon, label, onClick, href, danger }: { icon: React.ReactNod
 
 export function EmptyFeed({ onLog }: { onLog: () => void }) {
   return (
-    <Card className="flex flex-col items-center px-6 py-8 text-center">
-      <div className="mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-primary-soft text-primary dark:text-primary-bright">
-        <Utensils className="h-7 w-7" />
+    <Card className="overflow-hidden">
+      <div className="relative h-36 w-full">
+        <Image src="/brand/photos/scan-bowl.jpg" alt="" fill sizes="(max-width: 640px) 100vw, 576px" className="object-cover object-[50%_55%]" />
+        <div className="absolute inset-0 bg-[linear-gradient(180deg,transparent_40%,rgb(10_27_77/0.55))]" />
+        <span className="font-display absolute bottom-3 left-4 text-lg font-bold text-white">Point. Snap. Eat.</span>
       </div>
-      <h3 className="font-semibold">Nothing logged yet</h3>
-      <p className="mt-1 max-w-xs text-sm text-fg-muted">Snap a photo of your meal, describe it, or pick a favorite. It takes seconds.</p>
-      <button onClick={onLog} className="mt-4 rounded-2xl bg-primary px-5 py-2.5 text-sm font-semibold text-white active:scale-95">
-        Log your first meal
-      </button>
+      <div className="flex flex-col items-center px-6 pb-6 pt-4 text-center">
+        <h3 className="font-display text-lg font-bold">Nothing logged yet</h3>
+        <p className="mt-1 max-w-xs text-sm text-fg-muted">Point your camera at your plate, describe it, or pick a favorite. It takes seconds.</p>
+        <button onClick={onLog} className="mt-4 flex items-center gap-2 rounded-2xl bg-primary px-5 py-2.5 text-sm font-semibold text-white shadow-[0_8px_18px_-8px_rgb(0_102_245/0.6)] active:scale-95">
+          <Utensils className="h-4 w-4" /> Log your first meal
+        </button>
+      </div>
     </Card>
   );
 }

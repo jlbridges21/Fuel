@@ -7,8 +7,8 @@
   --bg: #f7f9fc;
   --bg-elevated: #ffffff;
   --card: #ffffff;
-  --card-muted: #f1f4f9;
-  --border: #e3e8f0;
+  --card-muted: #eef3fb;
+  --border: #e2e8f2;
   --text: #0f172a;
   --text-muted: #64748b;
   --text-subtle: #94a3b8;
@@ -30,18 +30,19 @@
   --warning: #d97706;
   --danger: #dc2626;
 
-  --ring-track: #e8edf5;
-  --shadow: 0 1px 2px rgb(15 23 42 / 0.04), 0 4px 16px rgb(15 23 42 / 0.04);
+  --ring-track: #e6edf8;
+  --shadow: 0 1px 2px rgb(10 27 77 / 0.04), 0 8px 24px -6px rgb(10 27 77 / 0.08);
+  --brand-gradient: linear-gradient(135deg, #0a9bff 0%, #0066f5 45%, #0b2c96 100%);
   --nav-bg: rgb(255 255 255 / 0.86);
   color-scheme: light;
 }
 
 .dark {
-  --bg: #0b1120;
-  --bg-elevated: #121a2b;
-  --card: #151e2d;
-  --card-muted: #1b2638;
-  --border: #243044;
+  --bg: #0b0f1a;
+  --bg-elevated: #121a2c;
+  --card: #131b2e;
+  --card-muted: #1a2440;
+  --border: #222d47;
   --text: #f8fafc;
   --text-muted: #94a3b8;
   --text-subtle: #64748b;
@@ -59,9 +60,10 @@
   --water: #38bdf8;
   --fiber: #4ade80;
 
-  --ring-track: #233047;
+  --ring-track: #222e4a;
   --shadow: 0 1px 2px rgb(0 0 0 / 0.3);
-  --nav-bg: rgb(18 26 43 / 0.86);
+  --nav-bg: rgb(15 21 36 / 0.86);
+  --brand-gradient: linear-gradient(135deg, #0a7ce6 0%, #0b45c4 45%, #0a1b4d 100%);
   color-scheme: dark;
 }
 
@@ -98,10 +100,22 @@
   --color-danger: var(--danger);
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, -apple-system, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
-  --radius-card: 1.25rem;
+  /* Rubik italic: the wordmark's typeface. Use with italic + bold/extrabold. */
+  --font-display: var(--font-rubik), var(--font-geist-sans), ui-sans-serif, sans-serif;
+  --radius-card: 1.5rem;
 }
 
 @custom-variant dark (&:where(.dark, .dark *));
+
+/* Point & Eat brand surfaces ------------------------------------------------ */
+.brand-gradient {
+  background: var(--brand-gradient);
+}
+.font-display {
+  font-family: var(--font-display);
+  font-style: italic;
+  letter-spacing: -0.02em;
+}
 
 html,
 body {

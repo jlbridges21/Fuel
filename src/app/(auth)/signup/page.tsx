@@ -51,7 +51,7 @@ export default function SignupPage() {
     return (
       <Card className="p-6 text-center">
         <MailCheck className="mx-auto h-10 w-10 text-primary" />
-        <h1 className="mt-3 text-xl font-bold">Check your email</h1>
+        <h1 className="font-display mt-3 text-xl font-bold">Check your email</h1>
         <p className="mt-2 text-sm text-fg-muted">We sent a confirmation link to {email}. Open it on this device to finish setting up Point & Eat.</p>
         <Link href="/login" className="mt-4 inline-block font-semibold text-primary">
           Back to sign in
@@ -63,7 +63,7 @@ export default function SignupPage() {
     <Card className="p-5">
       <form onSubmit={submit} className="space-y-4">
         <div>
-          <h1 className="text-xl font-bold">Create your account</h1>
+          <h1 className="font-display text-xl font-bold">Create your account</h1>
           <p className="text-sm text-fg-muted">Point & Eat is invite-only. Use the email address you were invited with.</p>
         </div>
         <Field label="First name" htmlFor="name">

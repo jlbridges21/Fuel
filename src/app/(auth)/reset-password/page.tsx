@@ -28,7 +28,7 @@ export default function ResetPasswordPage() {
   return (
     <Card className="p-5">
       <form onSubmit={submit} className="space-y-4">
-        <h1 className="text-xl font-bold">Choose a new password</h1>
+        <h1 className="font-display text-xl font-bold">Choose a new password</h1>
         <Field label="New password" htmlFor="pw">
           <Input id="pw" type="password" autoComplete="new-password" required value={password} onChange={(e) => setPassword(e.target.value)} />
         </Field>

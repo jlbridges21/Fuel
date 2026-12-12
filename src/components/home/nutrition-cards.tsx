@@ -5,6 +5,7 @@ import { useState } from "react";
 import { Card, cn } from "@/components/ui/primitives";
 import { ProgressBar, ProgressRing } from "@/components/ui/rings";
 import { openSheet } from "@/components/health/sheet-bus";
+import { BrandMark } from "@/components/home/brand-header";
 import type { Adjustment } from "@/lib/activity/adjust";
 import { fmt, type Totals } from "@/lib/nutrition/calc";
 import type { DayTargets } from "@/lib/nutrition/goals";
@@ -40,7 +41,7 @@ export function CalorieCard({ totals, target, adjustment, mode, onToggle }: { to
         <ArrowLeftRight className="h-3.5 w-3.5" />
       </span>
       <div key={mode} className="toggle-fade min-w-0 flex-1">
-        <div className="text-[44px] font-extrabold leading-none tracking-tight tabular" data-testid="calories-big">
+        <div className="font-display text-[52px] font-extrabold leading-none tabular" data-testid="calories-big">
           {Math.round(big).toLocaleString()}
         </div>
         <div className={cn("mt-1 text-[15px] font-medium", over && !expired && mode === "remaining" ? "text-warning" : "text-fg-muted")}>{label}</div>
@@ -105,20 +106,23 @@ export function CalorieCard({ totals, target, adjustment, mode, onToggle }: { to
           </div>
         )}
       </div>
-      <ProgressRing value={goal ? consumed / goal : 0} size={112} stroke={11} color={over && expired ? "var(--text-subtle)" : over ? "var(--warning)" : "var(--cal)"} label={`${Math.round(consumed)} calories eaten`}>
-        <FlameGlyph />
+      <ProgressRing
+        value={goal ? consumed / goal : 0}
+        size={116}
+        stroke={12}
+        color={over && expired ? "var(--text-subtle)" : "var(--warning)"}
+        gradient={over ? undefined : BRAND_RING}
+        label={`${Math.round(consumed)} calories eaten`}
+      >
+        <BrandMark className={cn("h-12 w-12", over ? "text-fg-subtle" : "text-primary dark:text-primary-bright")} />
       </ProgressRing>
     </Card>
   );
 }
 
-function FlameGlyph() {
-  return (
-    <svg viewBox="0 0 24 24" className="h-8 w-8 text-cal" fill="currentColor" aria-hidden>
-      <path d="M12.6 2.2c.3 2.2-.4 3.9-2 5.6C8.9 9.6 7 11.4 7 14.4 7 17.5 9.2 20 12 20c.2 0 .3 0 .5 0-1.2-.6-2-1.9-2-3.4 0-2 1.5-3.2 2.7-4.3 1.4-1.2 2.3-2.4 2.2-4.4 1.6 1.4 2.6 3.4 2.6 5.8 0 3.7-2.8 6.9-6.4 7.3h.4c4.1 0 7.5-3.4 7.5-7.6 0-5.2-3.4-8.9-6.9-11.2z" />
-    </svg>
-  );
-}
+/** The brand gradient (Scan Sky → Point Blue → Deep Blue) along the calorie ring. */
+const BRAND_RING = ["#0a9bff", "#0066f5", "#0b2c96"];
+
 
 const MACROS: Array<{ key: "protein_g" | "carbs_g" | "fat_g"; label: string; color: string }> = [
   { key: "protein_g", label: "Protein", color: "var(--protein)" },
@@ -135,9 +139,10 @@ export function MacroCards({ totals, targets, mode }: { totals: Totals; targets:
         const left = goal !== null ? goal - eaten : null;
         const over = left !== null && left < 0;
         return (
-          <Card key={m.key} className="flex flex-col items-center p-3 pb-3.5">
-            <ProgressRing value={goal ? eaten / goal : 0} size={64} stroke={7} color={m.color} label={`${m.label} ${Math.round(eaten)} grams`}>
-              <span key={mode} className="toggle-fade text-[13px] font-bold tabular">
+          <Card key={m.key} className="relative flex flex-col items-center overflow-hidden p-3 pb-3.5" style={{ backgroundImage: `linear-gradient(180deg, color-mix(in srgb, ${m.color} 10%, transparent), transparent 70%)` }}>
+            <span className="absolute inset-x-0 top-0 h-1" style={{ background: m.color }} aria-hidden />
+            <ProgressRing value={goal ? eaten / goal : 0} size={66} stroke={7} color={m.color} label={`${m.label} ${Math.round(eaten)} grams`}>
+              <span key={mode} className="toggle-fade font-display text-[15px] font-bold tabular">
                 {Math.round(mode === "remaining" && left !== null ? Math.abs(left) : eaten)}g
               </span>
             </ProgressRing>
