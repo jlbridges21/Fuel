@@ -13,10 +13,8 @@ export async function proxy(request: NextRequest) {
   const pathname = request.nextUrl.pathname;
 
   // pointandeat.com: the public marketing site. No auth; served from src/app/site.
+  // www vs. bare domain is chosen in Vercel's domain settings (redirecting here too caused a loop).
   if (isMarketingHost(host)) {
-    if (host!.toLowerCase().startsWith("www.")) {
-      return NextResponse.redirect(`https://${MARKETING_APEX}${pathname}${request.nextUrl.search}`, 308);
-    }
     if (pathname.startsWith("/api/")) return NextResponse.next();
     const url = request.nextUrl.clone();
     url.pathname = pathname === "/" ? "/site" : `/site${pathname}`;
