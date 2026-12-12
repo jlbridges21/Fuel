@@ -18,6 +18,11 @@ export function PlateRings({ className }: { className?: string }) {
   );
 }
 
+/** Solid hero-blue strip under the iOS status bar (see .status-bar-band). */
+export function StatusBarBand() {
+  return <div className="status-bar-band" aria-hidden />;
+}
+
 /**
  * Home's brand hero: the white Point & Eat lockup on the brand gradient, a
  * large greeting and the week strip. Content below overlaps its rounded base.
@@ -25,6 +30,7 @@ export function PlateRings({ className }: { className?: string }) {
 export function HomeHero({ title, eyebrow, right, children }: { title: ReactNode; eyebrow?: ReactNode; right?: ReactNode; children?: ReactNode }) {
   return (
     <header className="hero-surface pt-safe relative overflow-hidden rounded-b-[32px] text-white">
+      <StatusBarBand />
       <PlateRings className="absolute -right-16 -top-16 h-72 w-72 text-white/[0.09]" />
       <div className="relative mx-auto max-w-xl px-4 pb-20">
         <div className="flex h-14 items-center">

@@ -10,7 +10,7 @@ import { InstallCard } from "@/components/home/install-card";
 import { CalorieCard, MacroCards, NutritionDetails } from "@/components/home/nutrition-cards";
 import { WaterCard } from "@/components/home/water-card";
 import { WeekStrip } from "@/components/home/week-strip";
-import { HomeHero } from "@/components/home/brand-header";
+import { HomeHero, StatusBarBand } from "@/components/home/brand-header";
 import { LogSheet } from "@/components/log/log-sheet";
 import { Card, Skeleton } from "@/components/ui/primitives";
 import { useQueryClient } from "@tanstack/react-query";
@@ -150,7 +150,9 @@ export default function HomePage() {
 function HomeSkeleton() {
   return (
     <div className="mx-auto max-w-xl">
-      <div className="hero-surface pt-safe h-[236px] rounded-b-[32px]" />
+      <div className="hero-surface pt-safe h-[236px] rounded-b-[32px]">
+        <StatusBarBand />
+      </div>
       <div className="relative -mt-14 space-y-3 px-4">
       <Skeleton className="h-36 rounded-[var(--radius-card)]" />
       <div className="grid grid-cols-3 gap-3">

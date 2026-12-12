@@ -126,6 +126,22 @@
     linear-gradient(to bottom, var(--hero-top) 0, var(--hero-top) env(safe-area-inset-top), rgb(11 69 196 / 0) calc(env(safe-area-inset-top) + 140px)),
     var(--brand-gradient);
 }
+/* iOS 26 ignores theme-color and tints the status bar from an opaque, fixed,
+   full-width element touching the top edge (falling back to the page
+   background, which painted a pale fade over the hero). This strip sits under
+   the status bar on Home only, in the hero's top colour, so iOS tints the bar
+   that blue too. It holds no content: the safe zone stays empty. */
+.status-bar-band {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 30;
+  height: env(safe-area-inset-top);
+  background-color: #0066f5;
+  pointer-events: none;
+}
+.dark .status-bar-band {
+  background-color: #0b45c4;
+}
 .font-display {
   font-family: var(--font-display);
   font-style: italic;
