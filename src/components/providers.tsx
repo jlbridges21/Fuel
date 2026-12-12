@@ -1,4 +1,5 @@
 "use client";
+import { isMarketingHost } from "@/lib/site/hosts";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useEffect, useState, type ReactNode } from "react";
 import { Toaster, toast } from "sonner";
@@ -17,6 +18,8 @@ export function applyTheme(theme: "system" | "light" | "dark") {
 function useServiceWorker() {
   useEffect(() => {
     if (!("serviceWorker" in navigator) || process.env.NODE_ENV !== "production") return;
+    // The marketing site (pointandeat.com) is not the app: no service worker or offline shell there.
+    if (isMarketingHost(location.host)) return;
     let reloading = false;
     navigator.serviceWorker
       .register("/sw.js", { scope: "/", updateViaCache: "none" })

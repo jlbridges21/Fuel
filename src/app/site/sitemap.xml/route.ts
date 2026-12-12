@@ -1,0 +1,31 @@
+import { LEGAL, SITE_URL } from "@/lib/site/config";
+import { getPosts } from "@/lib/site/content";
+import { FEATURES } from "@/lib/site/features";
+import { CHAINS } from "@/lib/site/restaurants";
+
+// pointandeat.com/sitemap.xml (the proxy rewrites it here).
+export function GET() {
+  const pages: Array<[string, number, string?]> = [
+    ["/", 1.0],
+    ["/features", 0.9],
+    ...FEATURES.map((f): [string, number] => [`/features/${f.slug}`, 0.8]),
+    ["/how-it-works", 0.8],
+    ["/pricing", 0.8],
+    ["/calorie-calculator", 0.8],
+    ["/restaurants", 0.7],
+    ...CHAINS.map((c): [string, number] => [`/restaurants/${c.id}`, 0.6]),
+    ["/blog", 0.7],
+    ...getPosts().map((p): [string, number, string] => [`/blog/${p.slug}`, 0.7, p.date]),
+    ["/about", 0.5],
+    ["/download", 0.6],
+    ["/faq", 0.6],
+    ["/support", 0.5],
+    ["/delete-my-data", 0.3],
+    // Legal drafts are noindex until final, so they stay out of the sitemap until then.
+    ...(LEGAL.status === "final" ? ["/privacy", "/consumer-health-data-privacy", "/terms", "/subscription-terms", "/disclaimer"].map((p): [string, number] => [p, 0.3]) : []),
+  ];
+  const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pages
+    .map(([p, pri, mod]) => `  <url><loc>${SITE_URL}${p === "/" ? "" : p}</loc>${mod ? `<lastmod>${mod}</lastmod>` : ""}<priority>${pri.toFixed(1)}</priority></url>`)
+    .join("\n")}\n</urlset>\n`;
+  return new Response(xml, { headers: { "content-type": "application/xml; charset=utf-8" } });
+}

@@ -1,0 +1,41 @@
+import Link from "next/link";
+import { Container, CtaBand, PageHero } from "@/components/site/ui";
+import { CHAINS, RETRIEVED } from "@/lib/site/restaurants";
+import { pageMeta } from "@/lib/site/seo";
+
+export const metadata = pageMeta({
+  title: "Restaurant calories and macros",
+  description: `Calories, protein, carbs and fat for popular menu items at ${CHAINS.length} US restaurant chains, from each chain's published nutrition information.`,
+  path: "/restaurants",
+  image: "/og/restaurants.png",
+});
+
+export default function RestaurantsIndex() {
+  return (
+    <>
+      <PageHero eyebrow="Restaurant nutrition" title="Calories and macros at popular chains." lead={`Popular items from ${CHAINS.length} US restaurant chains, from the nutrition information each chain publishes. Log any of them in Point & Eat in a tap.`} />
+      <section className="py-12 sm:py-20">
+        <Container>
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {CHAINS.map((c) => {
+              const cals = c.items.map((i) => i.calories);
+              return (
+                <Link key={c.id} href={`/restaurants/${c.id}`} className="group rounded-[24px] border border-[#e2e8f2] p-6 transition hover:-translate-y-0.5 hover:border-[#0066f5]/40 hover:shadow-[0_20px_40px_-30px_rgb(10_27_77/0.5)]">
+                  <h2 className="text-xl font-bold group-hover:text-[#0066f5]">{c.name}</h2>
+                  <p className="mt-1 text-[15px] text-[#4a5878]">
+                    {c.items.length} items · {Math.min(...cals)}–{Math.max(...cals)} calories
+                  </p>
+                  <span className="mt-4 inline-block text-[15px] font-semibold text-[#0066f5]">See calories →</span>
+                </Link>
+              );
+            })}
+          </div>
+          <p className="mx-auto mt-12 max-w-3xl text-center text-sm leading-relaxed text-[#4a5878]">
+            Numbers come from each chain&apos;s published nutrition information, last checked {RETRIEVED}. Menus and recipes change, portions vary by location, and customizations change the totals. Check the restaurant&apos;s own information when accuracy matters. Do not use these figures to check for allergens.
+          </p>
+        </Container>
+      </section>
+      <CtaBand title="Eating somewhere else?" body="Snap your plate and Point & Eat estimates it, anywhere you eat." />
+    </>
+  );
+}
