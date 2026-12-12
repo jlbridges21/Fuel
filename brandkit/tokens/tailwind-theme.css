@@ -1,0 +1,13 @@
+/* Paste into src/app/globals.css (Tailwind v4 @theme). Replaces the old Fuel orange. */
+@theme inline {
+  --color-brand-sky: #0A9BFF;
+  --color-brand-blue: #0066F5;
+  --color-brand-deep: #0B2C96;
+  --color-brand-navy: #0A1B4D;
+  --color-brand-plate: #D6E6FD;
+  --color-brand-mist: #EEF4FE;
+  --color-macro-protein: #FF6B4A;
+  --color-macro-carbs: #FFB020;
+  --color-macro-fat: #17C29B;
+  --font-display: "Rubik", var(--font-geist-sans), sans-serif;
+}

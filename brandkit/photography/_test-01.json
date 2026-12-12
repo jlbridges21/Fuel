@@ -1,0 +1,23 @@
+[
+  {
+    "created_at": "2026-12-11T21:04:02.042414Z",
+    "display_name": "Nano Banana Pro",
+    "id": "5865e3ac-9b80-40aa-9475-7caf23620403",
+    "job_type": "nano_banana_pro",
+    "min_result_url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Gow1rIKkRrUX5UJBW9eKfS6YyY/hf_20261211_210402_5865e3ac-9b80-40aa-9475-7caf23620403_min.webp",
+    "params": {
+      "application": null,
+      "aspect_ratio": "16:9",
+      "batch_size": 1,
+      "height": 1536,
+      "input_image": null,
+      "input_images": [],
+      "prompt": "Editorial lifestyle food photography for the homepage hero of a calorie tracking app. A person's hand holds a modern smartphone over a colorful grain bowl (quinoa, roasted sweet potato, avocado, chickpeas, greens, lemon) on a sunlit light-oak kitchen table, phone seen from the back and slightly angled as if photographing the meal; the plate is the hero, sharp and appetizing. Natural soft morning daylight from a window on the left, shallow depth of field, clean uncluttered modern kitchen softly blurred in the background, subtle cool blue accents in the props: a blue linen napkin and a pale blue ceramic glass echoing brand blue #0066F5. Generous empty space on the left third for headline text. Realistic hand with natural skin and five fingers. No text, no logos, no brand names, no watermarks, no screen content visible. Shot on a full-frame camera, 50mm lens, true-to-life color.",
+      "resolution": "2k",
+      "surface": null,
+      "width": 2752
+    },
+    "result_url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Gow1rIKkRrUX5UJBW9eKfS6YyY/hf_20261211_210402_5865e3ac-9b80-40aa-9475-7caf23620403.png",
+    "status": "completed"
+  }
+]

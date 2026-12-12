@@ -1,0 +1,33 @@
+[
+  {
+    "created_at": "2026-12-11T21:15:34.447652Z",
+    "display_name": "GPT Image 2.6",
+    "id": "096bbb7d-a8d4-49f3-9980-b03d8e134827",
+    "job_type": "gpt_image_2_6",
+    "min_result_url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Gow1rIKkRrUX5UJBW9eKfS6YyY/hf_20261211_211534_096bbb7d-a8d4-49f3-9980-b03d8e134827_min.webp",
+    "params": {
+      "aspect_ratio": "1:1",
+      "height": 1024,
+      "medias": [
+        {
+          "data": {
+            "id": "e99c4b5f-f080-4f6c-b519-e5435eb8cc55",
+            "type": "media_input",
+            "url": "https://d2ol7oe51mr4n9.cloudfront.net/user_3Gow1rIKkRrUX5UJBW9eKfS6YyY/e99c4b5f-f080-4f6c-b519-e5435eb8cc55.png"
+          },
+          "role": "image"
+        }
+      ],
+      "model": "aurora-img-alpha",
+      "output_format": "png",
+      "prompt": "Use Image 1 as the exact app icon: a rounded-square blue gradient icon with white corner brackets, a white plate in the center, a fork on the left and a knife on the right. Render it as a premium glossy 3D app icon object standing upright at a slight three-quarter angle on a clean pure white seamless studio background, soft natural contact shadow and faint reflection below, crisp edges, Apple-style product render for a press kit. Preserve the exact shapes, proportions and colors (#0A9BFF to #0066F5 to #0B2C96 gradient, white symbol). No text.",
+      "quality": "high",
+      "reference_elements": [],
+      "remove_bg": false,
+      "resolution": "1k",
+      "width": 1024
+    },
+    "result_url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Gow1rIKkRrUX5UJBW9eKfS6YyY/hf_20261211_211534_096bbb7d-a8d4-49f3-9980-b03d8e134827.png",
+    "status": "completed"
+  }
+]

@@ -1,0 +1,7 @@
+src/node_modules/
+.build/
+
+# Full-size AI originals (~400 MB) stay local; web-sized JPGs in photography/web are committed.
+photography/*.png
+photography/_jobs.json
+video/

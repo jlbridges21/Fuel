@@ -1,0 +1,21 @@
+/* Point & Eat design tokens */
+:root {
+  --pe-sky: #0A9BFF;
+  --pe-blue: #0066F5;
+  --pe-deep: #0B2C96;
+  --pe-navy: #0A1B4D;
+  --pe-plate: #D6E6FD;
+  --pe-mist: #EEF4FE;
+  --pe-paper: #F7F9FC;
+  --pe-white: #FFFFFF;
+  --pe-slate: #4A5878;
+  --pe-night: #0B0F1A;
+  --pe-protein: #FF6B4A;
+  --pe-carbs: #FFB020;
+  --pe-fat: #17C29B;
+  --pe-gradient: linear-gradient(135deg, #0A9BFF 0%, #0066F5 45%, #0B2C96 100%);
+  --pe-font-display: "Rubik", system-ui, sans-serif;   /* 700/800 italic */
+  --pe-font-body: "Geist", system-ui, sans-serif;      /* 400/500/600 */
+  --pe-radius-card: 18px;
+  --pe-radius-button: 12px;
+}

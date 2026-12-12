@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Point &amp; Eat — Brand kit mockup for approval</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:ital,wght@0,400;0,500;0,700;0,800;1,700;1,800;1,900&family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --sky:#0A9BFF; --blue:#0066F5; --deep:#0B2C96; --navy:#0A1B4D; --plate:#D6E6FD; --mist:#EEF4FE; --paper:#F7F9FC; --line:#E3E8F2; --ink2:#4A5878;
+    --protein:#FF6B4A; --carbs:#FFB020; --fat:#17C29B;
+    --grad:linear-gradient(135deg,#0A9BFF 0%,#0066F5 45%,#0B2C96 100%);
+  }
+  *{box-sizing:border-box} body{margin:0;font-family:Geist,system-ui,sans-serif;color:var(--navy);background:var(--paper);-webkit-font-smoothing:antialiased}
+  h1,h2,h3,.disp{font-family:Rubik,sans-serif}
+  h2{font-weight:800;font-style:italic;font-size:34px;letter-spacing:-.02em;margin:0 0 6px}
+  h3{font-weight:700;font-size:17px;margin:28px 0 12px}
+  .wrap{max-width:1240px;margin:0 auto;padding:0 32px}
+  header.top{background:var(--grad);color:#fff;padding:56px 0 48px}
+  header.top h1{font-weight:900;font-style:italic;font-size:52px;letter-spacing:-.03em;margin:18px 0 8px}
+  header.top p{font-size:17px;opacity:.92;max-width:760px;line-height:1.5;margin:0}
+  .pill{display:inline-block;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.3);padding:6px 12px;border-radius:99px;font-size:13px;font-weight:600}
+  section{padding:56px 0;border-bottom:1px solid var(--line)}
+  .lead{color:var(--ink2);font-size:16px;line-height:1.55;max-width:860px;margin:0 0 8px}
+  .grid{display:grid;gap:16px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px}
+  .cap{font-size:12.5px;color:var(--ink2);margin-top:10px;line-height:1.4}
+  .cap b{color:var(--navy)}
+  .tag{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:3px 8px;border-radius:6px}
+  .free{background:#E6F8F2;color:#0B7A5E} .hf{background:#FFF1E8;color:#B2481F}
+  .toc{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+  .toc a{color:#fff;text-decoration:none;font-size:13px;font-weight:600;background:rgba(255,255,255,.12);padding:6px 11px;border-radius:8px}
+  .checker{background-color:#fff;background-image:linear-gradient(45deg,#eef1f6 25%,transparent 25%),linear-gradient(-45deg,#eef1f6 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#eef1f6 75%),linear-gradient(-45deg,transparent 75%,#eef1f6 75%);background-size:16px 16px;background-position:0 0,0 8px,8px -8px,-8px 0}
+  .tile{display:flex;align-items:center;justify-content:center;border-radius:14px;min-height:170px;padding:18px}
+  .swatch{border-radius:16px;overflow:hidden;border:1px solid var(--line);background:#fff}
+  .swatch .c{height:96px}
+  .swatch .m{padding:10px 12px;font-size:12.5px;line-height:1.45}
+  .swatch .m b{font-size:13.5px;display:block}
+  code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px}
+  table{border-collapse:collapse;width:100%;font-size:13px;background:#fff;border-radius:14px;overflow:hidden}
+  th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{background:var(--mist);font-weight:700;font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+  td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .phone{background:#0d1220;border-radius:34px;padding:9px;box-shadow:0 18px 40px rgba(10,27,77,.28)}
+  .phone .scr{border-radius:26px;overflow:hidden;position:relative}
+  .ph{background:repeating-linear-gradient(135deg,#e9eef7 0 10px,#f3f6fb 10px 20px);display:flex;align-items:center;justify-content:center;text-align:center;color:#6a7896;font-size:12px;font-weight:600;padding:10px;line-height:1.35}
+  .photo{border-radius:12px;display:flex;align-items:flex-end;padding:10px;color:#fff;font-size:11.5px;font-weight:600;line-height:1.3;position:relative;overflow:hidden}
+  .photo::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 40%,rgba(5,15,45,.65))}
+  .photo span{position:relative;z-index:1}
+  .do{border-left:4px solid var(--fat)} .dont{border-left:4px solid var(--protein)}
+  ul.rules{margin:0;padding-left:18px;line-height:1.6;font-size:14px}
+  .tree{font-family:ui-monospace,Menlo,monospace;font-size:12.5px;line-height:1.55;background:#0A1B4D;color:#cfe0ff;border-radius:16px;padding:20px 22px;white-space:pre;overflow:auto}
+  .total{font-family:Rubik;font-weight:800;font-size:22px}
+  .note{background:#FFF8E6;border:1px solid #FFE2A3;border-radius:14px;padding:14px 16px;font-size:14px;line-height:1.5}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <span class="pill">Mockup for approval · no credits spent yet</span>
+    <div style="display:flex;align-items:center;gap:28px;margin-top:26px;flex-wrap:wrap">
+      <div id="heroLogo"></div>
+    </div>
+    <h1>Point &amp; Eat brand kit</h1>
+    <p>Everything the app, website, App Store, Play Store, social and email need, generated from one redrawn vector of your logo. Marked <b>FREE</b> items are built exactly in code from the vector (sharp at every size, editable). Marked <b>HIGGSFIELD</b> items use the 111 credits for photography and video, which is where AI is genuinely better than a designer's template.</p>
+    <nav class="toc">
+      <a href="#s1">1 · Logo redraw</a><a href="#s2">2 · Colors &amp; type</a><a href="#s3">3 · Logo system</a><a href="#s4">4 · iOS icons</a><a href="#s5">5 · Android</a><a href="#s6">6 · Web icons</a><a href="#s7">7 · Share images</a><a href="#s8">8 · Store artwork</a><a href="#s9">9 · Social &amp; email</a><a href="#s10">10 · Higgsfield shot list</a><a href="#s11">11 · Brand guide &amp; files</a>
+    </nav>
+  </div>
+</header>
+
+<!-- 1 -->
+<section id="s1"><div class="wrap">
+  <h2>1 · The logo, redrawn as a vector</h2>
+  <p class="lead">Your supplied logo (left) stays the reference. On the right is the vector rebuild: same composition and colors, cleaned up so it stays crisp from a 16px favicon to a billboard. Changes are deliberate refinements a designer would make: perfectly centred plate, matched bracket weights, fork and knife balanced either side, and a smooth gradient without the soft blur.</p>
+  <div class="grid" style="grid-template-columns:1fr 1fr">
+    <div class="card"><div class="tile" style="background:#fff;min-height:420px"><img src="../assets/official-logo.webp" style="max-height:400px"></div><div class="cap"><b>Supplied</b> · raster WebP, 1199×1312</div></div>
+    <div class="card"><div class="tile" style="background:#fff;min-height:420px" id="redraw"></div><div class="cap"><b>Vector rebuild</b> · SVG master, every other asset is generated from this <span class="tag free">free</span></div></div>
+  </div>
+  <h3>Small-size check</h3>
+  <div class="card" style="display:flex;gap:26px;align-items:flex-end;flex-wrap:wrap" id="sizes"></div>
+  <p class="cap">At 16–32px the brackets and plate still read. The favicon uses a simplified version (thicker brackets, no inner plate shading) so it doesn't turn to mush.</p>
+</div></section>
+
+<!-- 2 -->
+<section id="s2"><div class="wrap">
+  <h2>2 · Colors and type</h2>
+  <p class="lead">Brand colors are sampled from your logo. The three macro colors are new: the app needs them for protein, carbs and fat in charts, and they give marketing a warm, appetising counterpoint to all the blue.</p>
+  <div class="grid" style="grid-template-columns:repeat(4,1fr)" id="swatches"></div>
+  <div class="card" style="margin-top:16px"><div style="height:90px;border-radius:12px;background:var(--grad)"></div><div class="cap"><b>Signature gradient</b> · <code>linear-gradient(135deg, #0A9BFF 0%, #0066F5 45%, #0B2C96 100%)</code> · used on the app icon, hero bands, store backgrounds. Never on body text.</div></div>
+  <h3>Typography</h3>
+  <div class="grid" style="grid-template-columns:1.3fr 1fr">
+    <div class="card">
+      <div class="disp" style="font-weight:800;font-style:italic;font-size:64px;letter-spacing:-.03em;line-height:1">Point &amp; Eat</div>
+      <div class="disp" style="font-weight:800;font-style:italic;font-size:34px;letter-spacing:-.02em;margin-top:14px">Point at your plate.</div>
+      <div class="disp" style="font-weight:700;font-size:20px;margin-top:10px">Calories and macros from a photo</div>
+      <div class="cap"><b>Display: Rubik</b> ExtraBold Italic 800 for headlines and the wordmark, Bold 700 for subheads. The closest licensed match to the wordmark in your logo: rounded corners, slanted, heavy. Free for commercial use (SIL Open Font License) via Google Fonts.</div>
+    </div>
+    <div class="card">
+      <div style="font-family:Geist;font-size:15.5px;line-height:1.6">Take a photo of your meal and Point &amp; Eat estimates its calories, protein, carbs and fat. Check labels when accuracy matters.</div>
+      <div style="font-family:Geist;font-weight:600;font-size:28px;margin-top:14px;font-variant-numeric:tabular-nums">1,840 <span style="font-size:15px;color:var(--ink2)">kcal · 142g P</span></div>
+      <div class="cap"><b>Body and UI: Geist</b> 400 / 500 / 600. Already in the app today, so no UI font swap. Free (SIL Open Font License). Tabular numbers for calorie and macro figures.</div>
+    </div>
+  </div>
+</div></section>
+
+<!-- 3 -->
+<section id="s3"><div class="wrap">
+  <h2>3 · Logo system <span class="tag free">free</span></h2>
+  <p class="lead">Four layouts × four color treatments = 16 logo files, each as SVG plus PNG at 1×, 2×, 4×. Wordmark letters are converted to outlines so the files never depend on the font being installed.</p>
+  <div class="grid" style="grid-template-columns:repeat(4,1fr)" id="logoSystem"></div>
+  <h3>Clear space and minimum size</h3>
+  <div class="grid" style="grid-template-columns:1fr 1fr">
+    <div class="card"><div class="tile" style="background:var(--mist)" id="clearspace"></div><div class="cap"><b>Clear space</b> = the width of one bracket arm (¼ of the icon) on every side. Nothing enters the dashed zone.</div></div>
+    <div class="card"><div class="tile" style="background:#fff;gap:30px;flex-wrap:wrap" id="minsize"></div><div class="cap"><b>Minimum sizes</b> · icon 16px (favicon version), horizontal lockup 96px wide, stacked lockup 64px wide, print 0.4 in / 10 mm icon.</div></div>
+  </div>
+</div></section>
+
+<!-- 4 -->
+<section id="s4"><div class="wrap">
+  <h2>4 · iOS app icon <span class="tag free">free</span></h2>
+  <p class="lead">Mark only, no wordmark. Delivered as square 1024×1024 PNGs with no transparency (iOS rounds the corners itself), plus the dark and tinted layers iOS 18+ asks for, packaged as a ready-to-drop Xcode <code>AppIcon.appiconset</code>.</p>
+  <div class="grid" style="grid-template-columns:repeat(4,1fr)" id="iosIcons"></div>
+  <h3>On the home screen</h3>
+  <div class="grid" style="grid-template-columns:repeat(3,1fr)" id="homescreens"></div>
+</div></section>
+
+<!-- 5 -->
+<section id="s5"><div class="wrap">
+  <h2>5 · Android icons <span class="tag free">free</span></h2>
+  <p class="lead">Adaptive icon as separate layers (Android masks them into circles, squircles or rounded squares depending on the phone), a one-color themed icon for Android 13+, every mipmap density, and the 512×512 Play Store icon.</p>
+  <div class="grid" style="grid-template-columns:repeat(6,1fr)" id="android"></div>
+</div></section>
+
+<!-- 6 -->
+<section id="s6"><div class="wrap">
+  <h2>6 · Web icons <span class="tag free">free</span></h2>
+  <p class="lead">Replaces everything in <code>public/icons</code> and <code>src/app/icon.png</code> / <code>favicon.ico</code>, plus a manifest snippet.</p>
+  <div class="grid" style="grid-template-columns:2fr 1fr 1fr 1fr 1fr" id="web"></div>
+</div></section>
+
+<!-- 7 -->
+<section id="s7"><div class="wrap">
+  <h2>7 · Sharing images (Open Graph / Twitter) <span class="tag free">free</span> + <span class="tag hf">photo</span></h2>
+  <p class="lead">1200×630 card for every marketing page, so links look intentional when shared in iMessage, Slack, X, Facebook or LinkedIn. Each is also an editable HTML template, so new blog posts and restaurant pages get a card automatically (Next.js <code>opengraph-image</code>). Six are shown; the full list is below them.</p>
+  <div class="grid" style="grid-template-columns:repeat(3,1fr)" id="og"></div>
+  <p class="cap" id="ogList"></p>
+</div></section>
+
+<!-- 8 -->
+<section id="s8"><div class="wrap">
+  <h2>8 · Store artwork <span class="tag free">free</span> + <span class="tag hf">photo</span></h2>
+  <p class="lead">Six App Store screenshots in both required sizes (6.9" 1320×2868 and 6.5" 1284×2778), plus Play Store versions. The frames, headlines and backgrounds are finished; the phone screens are placeholders, because Apple requires screenshots to show the real app. Drop real captures in once the native build runs and the set is done.</p>
+  <div class="grid" style="grid-template-columns:repeat(6,1fr)" id="screens"></div>
+  <h3>Launch screen and Play Store feature graphic</h3>
+  <div class="grid" style="grid-template-columns:repeat(2,160px) 1fr;align-items:start" id="splash"></div>
+</div></section>
+
+<!-- 9 -->
+<section id="s9"><div class="wrap">
+  <h2>9 · Social and email <span class="tag free">free</span> + <span class="tag hf">photo</span></h2>
+  <p class="lead">Every template keeps text and graphics at least 7–12% in from each edge and out of each platform's crop and UI zones (dashed lines). Profile avatars, banners at each platform's exact size, Instagram post and story templates, and an email header for Supabase sign-up and password emails.</p>
+  <div class="grid" style="grid-template-columns:repeat(4,1fr)" id="social"></div>
+</div></section>
+
+<!-- 10 -->
+<section id="s10"><div class="wrap">
+  <h2>10 · Higgsfield shot list: where the 111 credits go</h2>
+  <p class="lead">Credits are spent only on what can't be drawn in code: food and lifestyle photography for the website, App Store and social, 3D device and icon renders, and two short motion clips. Logos and icons are never AI-generated, because image models subtly warp marks and letters.</p>
+  <div class="note" style="margin:14px 0 20px"><b>About the "app preview video":</b> Apple only accepts App Store preview videos captured from the real app, so AI footage can't be used there. The two clips below are for the website hero and social media. Record the App Store preview from the simulator once the native app runs.</div>
+  <div class="grid" style="grid-template-columns:repeat(6,1fr)" id="shots"></div>
+  <h3>Budget</h3>
+  <table id="budget"></table>
+</div></section>
+
+<!-- 11 -->
+<section id="s11"><div class="wrap">
+  <h2>11 · Brand guide and what you'll receive</h2>
+  <div class="grid" style="grid-template-columns:1fr 1fr">
+    <div class="card do"><h3 style="margin-top:0">Do</h3><ul class="rules">
+      <li>Use the full-color icon on white or very light backgrounds; the white version on the gradient, navy or photos.</li>
+      <li>Keep the "&amp;" in Point Blue in the full-color wordmark.</li>
+      <li>Use the macro colors only for protein, carbs and fat data and small accents.</li>
+      <li>Label every calorie figure in marketing as an estimate.</li>
+      <li>Show real app screens in store listings and ads.</li>
+    </ul></div>
+    <div class="card dont"><h3 style="margin-top:0">Don't</h3><ul class="rules">
+      <li>Stretch, rotate, outline or add effects to the logo.</li>
+      <li>Recolor the icon gradient or put the full-color icon on busy photos.</li>
+      <li>Retype the wordmark in another font: use the outlined files.</li>
+      <li>Claim accuracy percentages, weight-loss results or endorsements.</li>
+      <li>Use competitor names in App Store keywords or metadata.</li>
+    </ul></div>
+  </div>
+  <h3>Delivered files (all in <code>brandkit/</code>, later copied into the app)</h3>
+  <div class="tree">brandkit/
+├─ logo/            16 lockups × SVG + PNG @1x/2x/4x (mark, horizontal, stacked, wordmark × color, white, navy, black)
+├─ app-icons/
+│  ├─ ios/          AppIcon.appiconset (1024 light, dark, tinted + Contents.json)
+│  └─ android/      adaptive foreground/background/monochrome (SVG + PNG), mipmap-mdpi…xxxhdpi, play-store-512.png
+├─ web/             favicon.ico (16/32/48), favicon.svg, apple-touch-icon.png, icon-192/512, maskable-192/512,
+│                   safari-pinned-tab.svg, manifest snippet
+├─ og/              12 page cards (1200×630 PNG) + editable HTML templates for blog and restaurant pages
+├─ store/
+│  ├─ ios/          6 screenshots × 6.9" and 6.5" (with screen placeholders), launch screen light/dark
+│  └─ play/         feature graphic 1024×500, 6 phone screenshots 1080×1920
+├─ social/          avatars (1080 circle-safe), banners: X 1500×500, LinkedIn 1584×396, YouTube 2560×1440,
+│                   Facebook 1640×624; IG post 1080×1350 ×6, story 1080×1920 ×3 templates
+├─ email/           header 1200×400 (shown at 600×200), footer lockup
+├─ photography/     ~43 Higgsfield images at 2K, named by page and use
+├─ video/           website hero loop 16:9, social reel 9:16 (1080p, 5 s)
+├─ tokens/          tokens.css, tokens.json, Tailwind @theme snippet for globals.css
+└─ brand-guide/     brand-guide.html + brand-guide.pdf (logo, color, type, icon, photo and voice rules)</div>
+</div></section>
+
+<section style="border:0"><div class="wrap">
+  <div class="card" style="background:var(--navy);color:#fff;border:0;padding:28px">
+    <div class="disp" style="font-weight:800;font-style:italic;font-size:26px">Approve to generate</div>
+    <p style="opacity:.85;line-height:1.55;margin:8px 0 0;max-width:900px">After you approve, the free assets are built from the vector and the Higgsfield shots run in batches, with every result kept in <code>brandkit/</code>. The total stays at or under 111 credits; any credits left after retries go to extra alternates of the homepage hero and App Store photos.</p>
+  </div>
+</div></section>
+
+<script>
+/* ---------- vector master ---------- */
+const C={sky:'#0A9BFF',blue:'#0066F5',deep:'#0B2C96',navy:'#0A1B4D',plate:'#D6E6FD',white:'#FFFFFF'};
+let uid=0;
+function symbol(fg,{shade=true,plateFill=null,bold=false}={}){
+  const id='p'+(uid++);
+  const sw=bold?78:52;
+  const br=bold?
+    `<path d="M150 420V270a120 120 0 0 1 120-120h150M874 420V270a120 120 0 0 0-120-120H604M150 604v150a120 120 0 0 0 120 120h150M874 604v150a120 120 0 0 1-120 120H604" fill="none" stroke="${fg}" stroke-width="${sw}" stroke-linecap="round"/>`:
+    `<path d="M178 398V274a96 96 0 0 1 96-96h124M846 398V274a96 96 0 0 0-96-96H626M178 626v124a96 96 0 0 0 96 96h124M846 626v124a96 96 0 0 1-96 96H626" fill="none" stroke="${fg}" stroke-width="${sw}" stroke-linecap="round"/>`;
+  if(bold){ return br+`<circle cx="512" cy="512" r="150" fill="${fg}"/>`; }
+  const inner = shade
+    ? `<defs><radialGradient id="${id}" cx=".42" cy=".38" r=".75"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".55" stop-color="#EEF4FE"/><stop offset="1" stop-color="#C9DCFB"/></radialGradient>
+       <filter id="${id}s" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="14" stdDeviation="18" flood-color="#061A5C" flood-opacity=".35"/></filter></defs>
+       <g filter="url(#${id}s)"><circle cx="512" cy="512" r="168" fill="${fg}"/></g>
+       <circle cx="512" cy="512" r="124" fill="url(#${id})"/><circle cx="512" cy="512" r="124" fill="none" stroke="#BFD6FB" stroke-width="5"/>`
+    : `<circle cx="512" cy="512" r="168" fill="none" stroke="${fg}" stroke-width="34"/><circle cx="512" cy="512" r="112" fill="none" stroke="${fg}" stroke-width="14"/>`;
+  const fork=`<g fill="${fg}"><rect x="252" y="342" width="17" height="104" rx="8.5"/><rect x="279" y="342" width="17" height="104" rx="8.5"/><rect x="306" y="342" width="17" height="104" rx="8.5"/>
+     <path d="M252 430h71v18c0 34-17 56-35.5 60-18.5-4-35.5-26-35.5-60z"/><rect x="274" y="492" width="28" height="190" rx="14"/></g>`;
+  const knife=`<path fill="${fg}" d="M766 346c0-16-10-22-20-15-28 20-40 84-40 150v44c0 22 10 34 20 40v114a14 14 0 0 0 28 0V560c8-4 12-12 12-24z"/>`;
+  return br+inner+fork+knife;
+}
+function icon({size=120,mode='color',radius=230,full=false}){
+  const id='g'+(uid++);
+  let bg='',fg=C.white,opt={};
+  if(mode==='color'){bg=`<defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${C.sky}"/><stop offset=".45" stop-color="${C.blue}"/><stop offset="1" stop-color="${C.deep}"/></linearGradient><radialGradient id="${id}h" cx=".25" cy=".15" r=".7"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs>
+    <rect width="1024" height="1024" rx="${full?0:radius}" fill="url(#${id})"/><rect width="1024" height="1024" rx="${full?0:radius}" fill="url(#${id}h)"/>`;}
+  else if(mode==='dark'){bg=`<rect width="1024" height="1024" rx="${full?0:radius}" fill="#0B0F1A"/>`;fg='url(#dk'+id+')';
+    bg+=`<defs><linearGradient id="dk${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5CC0FF"/><stop offset="1" stop-color="#2F7BFF"/></linearGradient></defs>`;opt={shade:false};}
+  else if(mode==='tinted'){bg=`<rect width="1024" height="1024" rx="${full?0:radius}" fill="#1a1a1a"/>`;fg='#D9D9D9';opt={shade:false};}
+  else if(mode==='navy'){bg=`<rect width="1024" height="1024" rx="${full?0:radius}" fill="${C.navy}"/>`;}
+  else if(mode==='white'){bg=`<rect width="1024" height="1024" rx="${full?0:radius}" fill="#fff"/>`;fg=C.blue;opt={shade:false};}
+  else if(mode==='glyph-blue'){fg=C.blue;opt={shade:false};}
+  else if(mode==='glyph-white'){fg='#fff';opt={shade:false};}
+  else if(mode==='glyph-black'){fg='#000';opt={shade:false};}
+  else if(mode==='glyph-navy'){fg=C.navy;opt={shade:false};}
+  else if(mode==='fav'){bg=`<defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${C.sky}"/><stop offset="1" stop-color="${C.deep}"/></linearGradient></defs><rect width="1024" height="1024" rx="${full?0:radius}" fill="url(#${id})"/>`;opt={bold:true};}
+  return `<svg width="${size}" height="${size}" viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg">${bg}${symbol(fg,opt)}</svg>`;
+}
+function word({h=40,ink=C.navy,amp=C.blue}){
+  return `<span class="disp" style="font-weight:700;font-style:italic;font-size:${h}px;letter-spacing:-.03em;color:${ink};line-height:1;white-space:nowrap">Point <span style="color:${amp}">&amp;</span> Eat</span>`;
+}
+function horiz({h=64,mode='color'}){
+  const m=lockColors(mode);
+  return `<div style="display:flex;align-items:center;gap:${h*.28}px">${icon({size:h,mode:m.icon})}${word({h:h*.56,ink:m.ink,amp:m.amp})}</div>`;
+}
+function stacked({h=110,mode='color'}){
+  const m=lockColors(mode);
+  return `<div style="display:flex;flex-direction:column;align-items:center;gap:${h*.16}px">${icon({size:h,mode:m.icon})}${word({h:h*.29,ink:m.ink,amp:m.amp})}</div>`;
+}
+function lockColors(mode){
+  return {color:{icon:'color',ink:C.navy,amp:C.blue},white:{icon:'glyph-white',ink:'#fff',amp:'#fff'},navy:{icon:'glyph-navy',ink:C.navy,amp:C.navy},black:{icon:'glyph-black',ink:'#000',amp:'#000'}}[mode];
+}
+const $=id=>document.getElementById(id);
+
+/* 1 */
+$('heroLogo').innerHTML=`<div style="display:flex;align-items:center;gap:22px">${icon({size:96})}${word({h:58,ink:'#fff',amp:'#9FD6FF'})}</div>`;
+$('redraw').innerHTML=stacked({h:250});
+$('sizes').innerHTML=[256,128,64,32].map(s=>`<div style="text-align:center">${icon({size:s})}<div class="cap">${s}px</div></div>`).join('')+
+ [32,16].map(s=>`<div style="text-align:center">${icon({size:s,mode:'fav',radius:200})}<div class="cap">${s}px favicon</div></div>`).join('');
+
+/* 2 */
+const sw=[
+ ['Scan Sky','#0A9BFF','Gradient start, highlights, links on dark'],
+ ['Point Blue','#0066F5','Primary: buttons, the "&", active states'],
+ ['Deep Blue','#0B2C96','Gradient end, pressed states'],
+ ['Navy Ink','#0A1B4D','Wordmark, headlines, body text'],
+ ['Plate','#D6E6FD','Soft fills, selected chips'],
+ ['Mist','#EEF4FE','Section backgrounds, cards on white'],
+ ['Paper','#F7F9FC','Page background'],
+ ['White','#FFFFFF','Surfaces, icon symbol'],
+ ['Protein','#FF6B4A','Protein data, warm accents (new)'],
+ ['Carbs','#FFB020','Carb data (new)'],
+ ['Fat','#17C29B','Fat data, success (new)'],
+ ['Slate','#4A5878','Secondary text'],
+];
+$('swatches').innerHTML=sw.map(([n,h,u])=>`<div class="swatch"><div class="c" style="background:${h};${h==='#FFFFFF'?'border-bottom:1px solid #E3E8F2':''}"></div><div class="m"><b>${n}</b><code>${h}</code><br>${u}</div></div>`).join('');
+
+/* 3 */
+const modes=[['color','Full color','#fff'],['white','White (reverse)','linear-gradient(135deg,#0A9BFF,#0066F5 45%,#0B2C96)'],['navy','One color · navy','#fff'],['black','One color · black','#fff']];
+let ls='';
+for(const [m,label,bg] of modes){
+  ls+=`<div class="card"><div class="tile" style="background:${bg};min-height:110px">${icon({size:84,mode:m==='color'?'color':lockColors(m).icon})}</div><div class="cap"><b>Mark</b> · ${label}</div></div>`;
+}
+for(const [m,label,bg] of modes){ls+=`<div class="card"><div class="tile" style="background:${bg};min-height:110px">${horiz({h:46,mode:m})}</div><div class="cap"><b>Horizontal</b> · ${label}</div></div>`;}
+for(const [m,label,bg] of modes){ls+=`<div class="card"><div class="tile" style="background:${bg};min-height:190px">${stacked({h:92,mode:m})}</div><div class="cap"><b>Stacked</b> · ${label}</div></div>`;}
+for(const [m,label,bg] of modes){const lc=lockColors(m);ls+=`<div class="card"><div class="tile" style="background:${bg};min-height:90px">${word({h:38,ink:lc.ink,amp:lc.amp})}</div><div class="cap"><b>Wordmark</b> · ${label}</div></div>`;}
+$('logoSystem').innerHTML=ls;
+$('clearspace').innerHTML=`<div style="padding:34px;border:2px dashed #7FA6F0;border-radius:10px">${horiz({h:70})}</div>`;
+$('minsize').innerHTML=`${icon({size:16,mode:'fav',radius:200})}${horiz({h:20})}${stacked({h:40})}`;
+
+/* 4 */
+$('iosIcons').innerHTML=[
+ ['color','Light (default)','1024×1024, opaque, square corners'],
+ ['dark','Dark','iOS 18+ dark appearance: glyph on near-black'],
+ ['tinted','Tinted','iOS 18+ tinted: grayscale glyph, iOS adds the tint'],
+ ['color','Rounded preview','How iOS masks it — not a file you upload']
+].map(([m,t,d],i)=>`<div class="card"><div class="tile checker">${i===3?icon({size:150,mode:m}):icon({size:150,mode:m,full:true})}</div><div class="cap"><b>${t}</b> · ${d}</div></div>`).join('');
+const hs=(bg,mode,label,fg)=>`<div class="card"><div style="background:${bg};border-radius:20px;padding:26px 18px;display:grid;grid-template-columns:repeat(4,1fr);gap:18px 10px;justify-items:center">
+ ${['#34C759','#FF9500','#5856D6','#FF2D55','APP','#30B0C7','#AF52DE','#FFCC00'].map((c,i)=>c==='APP'?`<div style="text-align:center">${icon({size:58,mode,radius:230})}<div style="font-size:10.5px;color:${fg};margin-top:4px;font-weight:500">Point &amp; Eat</div></div>`:`<div style="text-align:center"><div style="width:58px;height:58px;border-radius:13px;background:${c};opacity:${mode==='tinted'?.35:.85}"></div><div style="font-size:10.5px;color:${fg};margin-top:4px;opacity:.7">App</div></div>`).join('')}
+ </div><div class="cap"><b>${label}</b></div></div>`;
+$('homescreens').innerHTML=hs('linear-gradient(160deg,#cfe3ff,#fbe8f0)','color','Light home screen','#1a2238')+hs('linear-gradient(160deg,#141a2b,#000)','dark','Dark home screen','#e9eefc')+hs('linear-gradient(160deg,#2a2208,#0c0a02)','tinted','Tinted (user picks a color)','#f3e6b8');
+
+/* 5 */
+const and=[
+ [`<div class="checker" style="width:120px;height:120px;border-radius:8px;display:flex;align-items:center;justify-content:center"><div style="width:80px">${icon({size:80,mode:'glyph-white'}).replace('<svg','<svg style="filter:drop-shadow(0 0 1px #0066F5)"')}</div></div>`,'Foreground layer','108dp, symbol inside 66dp safe zone'],
+ [`<div style="width:120px;height:120px;border-radius:8px;background:linear-gradient(135deg,#0A9BFF,#0066F5 45%,#0B2C96)"></div>`,'Background layer','gradient, full bleed'],
+ [`<div style="width:120px;height:120px;border-radius:50%;overflow:hidden">${icon({size:120,full:true})}</div>`,'Circle mask','Pixel, most phones'],
+ [`<div style="width:120px;height:120px;border-radius:32px;overflow:hidden">${icon({size:120,full:true})}</div>`,'Squircle mask','Samsung, others'],
+ [`<div style="width:120px;height:120px;border-radius:50%;background:#DDE6F6;display:flex;align-items:center;justify-content:center">${icon({size:84,mode:'glyph-navy'})}</div>`,'Themed (monochrome)','Android 13+ wallpaper-tinted'],
+ [`<div style="width:120px;height:120px;border-radius:24px;overflow:hidden;box-shadow:0 6px 16px rgba(0,0,0,.15)">${icon({size:120,full:true})}</div>`,'Play Store 512×512','32-bit PNG, Google rounds it'],
+];
+$('android').innerHTML=and.map(([h,t,d])=>`<div class="card"><div class="tile" style="background:#F2F5FA;min-height:150px">${h}</div><div class="cap"><b>${t}</b><br>${d}</div></div>`).join('');
+
+/* 6 */
+$('web').innerHTML=`<div class="card"><div style="background:#DEE3EC;border-radius:12px 12px 0 0;padding:10px 12px 0;display:flex;gap:6px"><div style="background:#fff;border-radius:9px 9px 0 0;padding:8px 12px;display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:500">${icon({size:16,mode:'fav',radius:200})} Point &amp; Eat — AI calorie counter</div><div style="padding:8px 12px;font-size:12.5px;color:#667">New tab</div></div><div style="background:#fff;height:60px;border:1px solid #DEE3EC;border-top:0;border-radius:0 0 12px 12px;display:flex;align-items:center;padding:0 14px;font-size:13px;color:#556">pointandeat.com</div><div class="cap"><b>favicon.ico</b> (16/32/48) + <b>favicon.svg</b> (adapts to dark tabs)</div></div>`+
+ [[icon({size:90,radius:0,full:true}),'apple-touch-icon','180×180, opaque'],[icon({size:90}),'PWA icons','192 and 512'],[`<div style="position:relative">${icon({size:90,full:true})}<div style="position:absolute;inset:9px;border:2px dashed #fff;border-radius:50%"></div></div>`,'Maskable','192 and 512, 80% safe zone'],[icon({size:80,mode:'glyph-black'}),'Safari pinned tab','single-color SVG']]
+ .map(([h,t,d])=>`<div class="card"><div class="tile" style="background:#F2F5FA;min-height:120px">${h}</div><div class="cap"><b>${t}</b><br>${d}</div></div>`).join('');
+
+/* 7 OG */
+const ogPages=[
+ ['Home','Point at your plate.','Calories and macros from a photo.','photo','Hero photo: phone scanning a plate'],
+ ['Features','Photo, label, voice, restaurants.','Four ways to log a meal in seconds.','grad',''],
+ ['Pricing','$39.99 a year.','Start with 50 free scans.','grad',''],
+ ['How it works','Point. Snap. Eat.','Your meal, logged in three steps.','photo','Step photo: snapping a meal'],
+ ['Blog post','How much protein do you need?','Template: title, category and photo come from the post','photo','Blog header photo'],
+ ['Restaurant page','Chipotle burrito bowl calories','Template: auto-made for each of 425 menu items','navy',''],
+];
+$('og').innerHTML=ogPages.map(([p,t,s,kind,ph])=>{
+  const photoBg=kind==='photo';
+  const bg=kind==='grad'?'var(--grad)':kind==='navy'?'#0A1B4D':'linear-gradient(135deg,#0A1B4D,#0B2C96)';
+  return `<div class="card"><div style="aspect-ratio:1200/630;border-radius:10px;overflow:hidden;position:relative;background:${bg};color:#fff;display:flex">
+   <div style="flex:1;padding:7% 7%;display:flex;flex-direction:column;justify-content:space-between;position:relative;z-index:2">
+     <div style="display:flex;align-items:center;gap:7px">${icon({size:22,mode:'color'})}<span class="disp" style="font-weight:800;font-style:italic;font-size:13px">Point &amp; Eat</span></div>
+     <div><div class="disp" style="font-weight:800;font-style:italic;font-size:21px;line-height:1.05;letter-spacing:-.02em">${t}</div><div style="font-size:11px;opacity:.85;margin-top:6px">${s}</div></div>
+     <div style="font-size:10px;opacity:.7">pointandeat.com</div>
+   </div>
+   ${photoBg?`<div class="ph" style="width:42%;font-size:10.5px;background:repeating-linear-gradient(135deg,#2a3f78 0 10px,#24376a 10px 20px);color:#b9cdf5">${ph}<br>(Higgsfield)</div>`:`<div style="position:absolute;right:-30px;bottom:-40px;opacity:.14">${icon({size:210,mode:'glyph-white'})}</div>`}
+  </div><div class="cap"><b>${p}</b></div></div>`;}).join('');
+$('ogList').innerHTML='<b>All 12 cards:</b> Home · Features · Photo scan · Label scan · Restaurant mode · Voice logging · How it works · Pricing · About (founder story) · Download · Support/FAQ · Legal (privacy, terms) — plus the blog and restaurant templates that generate cards automatically.';
+
+/* 8 store */
+const shotsCopy=[
+ ['Point at your plate.','Calories and macros from one photo.','photo'],
+ ['Scan any label.','Packaged food, logged in a snap.','grad'],
+ ['Eating out? Covered.','25 restaurant chains built in.','grad'],
+ ['Say what you ate.','Log by voice in seconds.','grad'],
+ ['Goals that fit you.','Lose, maintain or build.','grad'],
+ ['See your week.','Trends, streaks and one-tap repeats.','navy'],
+];
+$('screens').innerHTML=shotsCopy.map(([h,s,k],i)=>`<div><div style="aspect-ratio:1320/2868;border-radius:14px;overflow:hidden;background:${k==='navy'?'#0A1B4D':k==='photo'?'linear-gradient(180deg,#0B2C96,#0A1B4D)':'var(--grad)'};color:#fff;padding:12% 9% 0;display:flex;flex-direction:column;align-items:center;text-align:center;position:relative">
+  ${k==='photo'?`<div class="ph" style="position:absolute;inset:0;background:repeating-linear-gradient(135deg,#2a3f78 0 10px,#24376a 10px 20px);color:#b9cdf5;align-items:flex-end;padding-bottom:8px;font-size:9.5px">Higgsfield food photo behind phone</div>`:''}
+  <div style="position:relative;z-index:2"><div class="disp" style="font-weight:800;font-style:italic;font-size:15px;line-height:1.05;letter-spacing:-.02em">${h}</div><div style="font-size:9.5px;opacity:.85;margin-top:5px;line-height:1.3">${s}</div></div>
+  <div class="phone" style="margin-top:14px;width:86%;position:relative;z-index:2;padding:5px;border-radius:22px"><div class="scr ph" style="aspect-ratio:9/19.5;border-radius:18px;font-size:9.5px">Real app<br>screen ${i+1}</div></div>
+ </div><div class="cap" style="text-align:center">${i+1} of 6</div></div>`).join('');
+$('splash').innerHTML=`<div><div style="aspect-ratio:9/19.5;border-radius:18px;background:#fff;border:1px solid var(--line);display:flex;align-items:center;justify-content:center">${icon({size:64})}</div><div class="cap" style="text-align:center"><b>Launch</b> · light</div></div>
+<div><div style="aspect-ratio:9/19.5;border-radius:18px;background:#0B0F1A;display:flex;align-items:center;justify-content:center">${icon({size:64})}</div><div class="cap" style="text-align:center"><b>Launch</b> · dark</div></div>
+<div class="card"><div style="aspect-ratio:1024/500;border-radius:10px;overflow:hidden;background:var(--grad);display:flex;align-items:center;padding:0 7%;color:#fff;position:relative">
+ <div style="position:relative;z-index:2">${horiz({h:52,mode:'white'})}<div class="disp" style="font-weight:700;font-size:19px;margin-top:14px;opacity:.95">Calories and macros from a photo</div></div>
+ <div class="ph" style="position:absolute;right:0;top:0;bottom:0;width:42%;background:repeating-linear-gradient(135deg,#3b6fd8 0 10px,#3566cc 10px 20px);color:#dbe7ff">Higgsfield: hand + phone over a plate</div>
+</div><div class="cap"><b>Play Store feature graphic</b> · 1024×500</div></div>`;
+
+/* 9 social */
+const soc=[
+ [`<div style="width:110px;height:110px;border-radius:50%;overflow:hidden">${icon({size:110,full:true})}</div>`,'Avatar','1080×1080, safe inside a circle crop'],
+ [`<div style="width:100%;aspect-ratio:3/1;border-radius:8px;background:var(--grad);position:relative;overflow:hidden"><div style="position:absolute;inset:16% 18%;border:1px dashed rgba(255,255,255,.35);border-radius:4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px">${horiz({h:16,mode:'white'})}<span style="color:#fff;opacity:.85;font-size:6.5px;font-weight:600;white-space:nowrap;text-align:center">Calories and macros from a photo</span></div></div>`,'X header','1500×500 · content inside the centre 56%, clear of the avatar and crop'],
+ [`<div style="width:100%;aspect-ratio:4/1;border-radius:8px;background:#0A1B4D;display:flex;align-items:center;justify-content:flex-end;padding-right:10%"><span class="disp" style="color:#fff;font-weight:800;font-style:italic;font-size:11px">Point at your plate.</span></div>`,'LinkedIn banner','1584×396 · left third kept clear for the avatar, 10% side margin'],
+ [`<div style="width:100%;aspect-ratio:16/9;border-radius:8px;background:var(--grad);display:flex;align-items:center;justify-content:center"><div style="border:1px dashed rgba(255,255,255,.5);padding:10px 16px">${horiz({h:16,mode:'white'})}</div></div>`,'YouTube channel art','2560×1440, centred safe area'],
+ [`<div style="width:100%;aspect-ratio:4/5;border-radius:8px;overflow:hidden;position:relative" class="ph"><div style="position:absolute;left:8%;bottom:8%;right:8%;text-align:left"><div style="background:#fff;border-radius:10px;padding:8px 10px;color:#0A1B4D;font-size:11px;box-shadow:0 6px 16px rgba(0,0,0,.15)"><b style="font-family:Rubik">Chicken burrito bowl</b><br><span style="color:#FF6B4A">●</span> 42g P &nbsp;<span style="color:#FFB020">●</span> 68g C &nbsp;<span style="color:#17C29B">●</span> 21g F<br><span style="color:#4A5878">~ 640 kcal estimate</span></div></div></div>`,'Instagram post ×6','1080×1350, food photo + result card'],
+ [`<div style="width:64%;margin:auto;aspect-ratio:9/16;border-radius:10px;background:var(--grad);position:relative;overflow:hidden;color:#fff"><div style="position:absolute;left:0;right:0;top:0;height:14%;background:rgba(0,0,0,.12);border-bottom:1px dashed rgba(255,255,255,.35)"></div><div style="position:absolute;left:0;right:0;bottom:0;height:18%;background:rgba(0,0,0,.12);border-top:1px dashed rgba(255,255,255,.35)"></div><div style="position:absolute;top:14%;bottom:18%;left:12%;right:12%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;text-align:center">${icon({size:30,mode:'glyph-white'})}<span class="disp" style="font-weight:800;font-style:italic;font-size:10px;line-height:1.1">Point. Snap. Eat.</span></div></div>`,'Story ×3','1080×1920 · shaded bands are Instagram\'s UI zones; content stays in the middle with 12% side margins'],
+ [`<div style="width:100%;border-radius:8px;overflow:hidden;border:1px solid var(--line)"><div style="background:var(--grad);padding:14px;display:flex;justify-content:center">${horiz({h:26,mode:'white'})}</div><div style="background:#fff;padding:10px 12px;font-size:11px;line-height:1.5"><b>Confirm your email</b><br><span style="color:#4A5878">Tap the button to finish setting up your account.</span><div style="background:#0066F5;color:#fff;border-radius:8px;padding:6px;text-align:center;margin-top:8px;font-weight:600">Confirm email</div></div></div>`,'Email header','1200×400 @2x + matching button style'],
+ [`<div style="width:100%;aspect-ratio:1640/624;border-radius:8px;background:linear-gradient(90deg,#0A1B4D,#0B2C96);display:flex;align-items:center;justify-content:center">${horiz({h:20,mode:'white'})}</div>`,'Facebook cover','1640×624 · centred, clear of the mobile crop'],
+];
+$('social').innerHTML=soc.map(([h,t,d])=>`<div class="card"><div class="tile" style="background:#F2F5FA;min-height:170px">${h}</div><div class="cap"><b>${t}</b> · ${d}</div></div>`).join('');
+
+/* 10 shots */
+const NB='Nano Banana Pro 2K', GP='GPT Image 2.6 high 2K (logo reference)', KL='Kling 3.0 Turbo 1080p 5s';
+const shots=[
+ ['Web','Homepage hero','Hand holding an iPhone over a colorful grain bowl on a sunlit kitchen table, camera viewfinder framing the plate','16:9',NB,2],
+ ['Web','Homepage hero · mobile crop','Same scene composed vertically for phones','9:16',NB,2],
+ ['Web','Feature · photo scan','Overhead salmon, rice and greens bowl, phone hovering above','4:3',NB,2],
+ ['Web','Feature · label scan','Hand scanning the nutrition label on a granola box','4:3',NB,2],
+ ['Web','Feature · restaurant mode','Burger, fries and drink on a diner counter, phone beside','4:3',NB,2],
+ ['Web','Feature · voice logging','Person at a kitchen counter speaking to their phone, breakfast in front','4:3',NB,2],
+ ['Web','Feature · goals','Person after a workout checking their phone, water bottle, gym bag','4:3',NB,2],
+ ['Web','Feature · history & repeats','Same oatmeal breakfast photographed three mornings, calm routine','4:3',NB,2],
+ ['Web','How it works · Point','Phone raised toward a plate of tacos','1:1',NB,2],
+ ['Web','How it works · Snap','Close-up thumb tapping the shutter, plate blurred behind','1:1',NB,2],
+ ['Web','How it works · Eat','Friends sharing the same meal, relaxed, phones away','1:1',NB,2],
+ ['Web','About · founder story','Father and adult son cooking together at home (illustrative, not you)','3:2',NB,2],
+ ['Web','Pricing band','Bright breakfast spread with negative space for the price','21:9',NB,2],
+ ['Web','Support / FAQ','Clean kitchen counter, phone on a stand, soft morning light','16:9',NB,2],
+ ['Blog','Protein guide','High-protein plates: eggs, chicken, Greek yogurt','16:9',NB,2],
+ ['Blog','Meal prep','Five glass meal-prep containers on a counter','16:9',NB,2],
+ ['Blog','Eating out','Restaurant table, menu, shared plates','16:9',NB,2],
+ ['Blog','Macros explained','Flat lay sorted into protein, carbs and fat groups','16:9',NB,2],
+ ['Blog','Smart snacks','Fruit, nuts, yogurt cups on a board','16:9',NB,2],
+ ['Blog','Calorie counting basics','Simple home dinner, phone at the edge of frame','16:9',NB,2],
+ ['Blog','Fueling workouts','Runner\'s post-run breakfast, shoes in background','16:9',NB,2],
+ ['Blog','Reading food labels','Close-up of a nutrition panel on a package','16:9',NB,2],
+ ['Product','3D app icon render','Glossy 3D version of the icon floating on soft blue, for press and hero','1:1',GP,2],
+ ['Product','Icon on a home screen','iPhone in hand showing the Point & Eat icon on its home screen','4:5',GP,2],
+ ['Product','iPhone mockup · front','Clean iPhone, blank screen for compositing real UI, blue studio backdrop','4:5',GP,2],
+ ['Product','iPhone mockup · in hand over food','Phone held over a plate, blank screen for real UI','4:5',GP,2],
+ ['Product','Two-phone hero','Two iPhones angled, blank screens, blue gradient studio','16:9',GP,2],
+ ['Store','App Store #1 background','Vivid plate shot with top space for headline','9:16',NB,2],
+ ['Store','App Store alt background','Restaurant meal, top space for headline','9:16',NB,2],
+ ['Store','App Store alt background','Breakfast scene, top space for headline','9:16',NB,2],
+ ['Store','Play feature graphic photo','Hand + phone over plate, right-weighted for the logo','16:9',NB,2],
+ ['Social','IG post · pasta','Weeknight pasta, room for the result card','4:5',NB,2],
+ ['Social','IG post · sushi','Sushi platter overhead','4:5',NB,2],
+ ['Social','IG post · smoothie bowl','Smoothie bowl with fruit, bright','4:5',NB,2],
+ ['Social','IG post · burrito bowl','Burrito bowl, matches the template mockup','4:5',NB,2],
+ ['Social','IG post · steak dinner','Steak, potatoes, greens, moody light','4:5',NB,2],
+ ['Social','IG post · pizza night','Pizza slices on a board, casual','4:5',NB,2],
+ ['Social','Story background · morning','Coffee and eggs, vertical','9:16',NB,2],
+ ['Social','Story background · lunch','Desk lunch, salad, vertical','9:16',NB,2],
+ ['Social','Story background · dinner','Family dinner table, vertical','9:16',NB,2],
+ ['Social','Banner photo','Long table of colorful dishes for headers','21:9',NB,2],
+ ['Email','Email hero','Cheerful breakfast, wide and calm for welcome email','21:9',NB,2],
+ ['Brand','Brand photo-style sample','Reference image for the guide: natural light, real food, blue accents','3:2',NB,2],
+ ['Video','Website hero loop','Slow push-in on a hand framing a plate with a phone, steam rising','16:9',KL,10],
+ ['Video','Social reel','Vertical: phone sweeps over three dishes, quick cuts feel','9:16',KL,10],
+];
+const hue=(i)=>[['#d97a3d','#7a3a14'],['#3d8f5a','#174d2a'],['#c9a032','#6a4f0e'],['#c2553f','#5e1f12'],['#4a7fd1','#1b3b77'],['#8e5bc9','#3f2369']][i%6];
+$('shots').innerHTML=shots.map((s,i)=>{const [a,b]=s[4]===GP?['#3d7ff0','#0b2c96']:s[4]===KL?['#0A1B4D','#000']:hue(i);
+ const ar={'16:9':'16/9','9:16':'9/16','4:3':'4/3','1:1':'1/1','3:2':'3/2','21:9':'21/9','4:5':'4/5'}[s[3]];
+ return `<div><div class="photo" style="aspect-ratio:${s[3]==='9:16'?'9/12':ar};background:linear-gradient(135deg,${a},${b})"><span>${s[4]===KL?'▶ ':''}${s[1]}</span></div><div class="cap"><b>${i+1}. ${s[0]}</b> · ${s[3]} · ${s[5]} cr<br>${s[2]}</div></div>`;}).join('');
+const sum=shots.reduce((a,s)=>a+s[5],0);
+const groups={};shots.forEach(s=>{const g=s[0];groups[g]=groups[g]||{n:0,c:0};groups[g].n++;groups[g].c+=s[5];});
+$('budget').innerHTML=`<tr><th>Group</th><th>Items</th><th>Model</th><th class="n">Credits</th></tr>`+
+ Object.entries(groups).map(([g,v])=>`<tr><td>${g}</td><td>${v.n}</td><td>${g==='Product'?GP:g==='Video'?KL:NB}</td><td class="n">${v.c}</td></tr>`).join('')+
+ `<tr><td><b>Planned</b></td><td>${shots.length}</td><td></td><td class="n"><b>${sum}</b></td></tr>
+  <tr><td>Retry reserve</td><td>—</td><td>Re-runs any shot that comes out wrong; unused reserve becomes extra homepage/App Store alternates</td><td class="n">${(111.36-sum).toFixed(2)}</td></tr>
+  <tr><td class="total">Total</td><td></td><td>Balance today: 111.36 credits</td><td class="n total">≤ 111</td></tr>`;
+</script>
+</body>
+</html>
