@@ -17,6 +17,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { api, errorMessage, haptic } from "@/lib/client/api";
 import { useDay, useMe, useRefreshNutrition, useSelectedDate, type MeResponse } from "@/lib/client/hooks";
 import { prettyDate } from "@/lib/dates";
+import { useHeroStatusBar } from "@/lib/client/status-bar";
 import { dailyTotals } from "@/lib/nutrition/calc";
 import { targetsForDate } from "@/lib/nutrition/goals";
 import { ActivityCard, HealthScoreCard, WeightCard } from "@/components/home/health-cards";
@@ -28,6 +29,7 @@ function greeting() {
 }
 
 export default function HomePage() {
+  useHeroStatusBar();
   const me = useMe();
   const tz = me.data?.profile.timezone;
   const [date, setDate] = useSelectedDate(tz);
@@ -73,6 +75,7 @@ export default function HomePage() {
       </HomeHero>
 
       <div className="relative z-10 -mt-14 space-y-3 px-4">
+        <InstallCard />
         {date !== today && (
           <button onClick={() => setDate(today)} className="w-full rounded-2xl bg-card px-4 py-2.5 text-sm font-semibold text-primary shadow-[var(--shadow)] dark:text-primary-bright">
             Viewing {prettyDate(date)} · Back to today
@@ -104,8 +107,6 @@ export default function HomePage() {
             )}
             <CalorieCard totals={totals} target={targets?.calories ?? null} adjustment={adjustment} mode={mode} onToggle={toggleMode} />
             <MacroCards totals={totals} targets={adjustment ? adjustment.adjusted : targets} mode={mode} />
-
-            <InstallCard />
 
             <div className="flex items-center justify-between px-1 pt-2">
               <h2 className="font-display text-xl font-bold">{date === today ? "Today's food" : "Food log"}</h2>
@@ -149,7 +150,7 @@ export default function HomePage() {
 function HomeSkeleton() {
   return (
     <div className="mx-auto max-w-xl">
-      <div className="brand-gradient pt-safe h-[236px] rounded-b-[32px]" />
+      <div className="hero-surface pt-safe h-[236px] rounded-b-[32px]" />
       <div className="relative -mt-14 space-y-3 px-4">
       <Skeleton className="h-36 rounded-[var(--radius-card)]" />
       <div className="grid grid-cols-3 gap-3">

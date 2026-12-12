@@ -24,8 +24,8 @@ export function PlateRings({ className }: { className?: string }) {
  */
 export function HomeHero({ title, eyebrow, right, children }: { title: ReactNode; eyebrow?: ReactNode; right?: ReactNode; children?: ReactNode }) {
   return (
-    <header className="brand-gradient pt-safe relative overflow-hidden rounded-b-[32px] text-white">
-      <PlateRings className="absolute -right-16 -top-10 h-64 w-64 text-white/[0.09]" />
+    <header className="hero-surface pt-safe relative overflow-hidden rounded-b-[32px] text-white">
+      <PlateRings className="absolute -right-16 -top-16 h-72 w-72 text-white/[0.09]" />
       <div className="relative mx-auto max-w-xl px-4 pb-20">
         <div className="flex h-14 items-center">
           <Image src="/icons/logo-horizontal-white.svg" alt="Point & Eat" width={118} height={28} priority className="h-7 w-auto" />

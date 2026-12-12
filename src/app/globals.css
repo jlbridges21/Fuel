@@ -111,6 +111,21 @@
 .brand-gradient {
   background: var(--brand-gradient);
 }
+/* Home hero: the brand gradient under a solid band that fills the iOS status
+   bar (matching the theme-color Home sets) and melts into the gradient below,
+   so there is no seam or pale fade at the top of the screen. */
+.hero-surface {
+  --hero-top: #0066f5;
+  background:
+    linear-gradient(to bottom, var(--hero-top) 0, var(--hero-top) env(safe-area-inset-top), rgb(0 102 245 / 0) calc(env(safe-area-inset-top) + 140px)),
+    var(--brand-gradient);
+}
+.dark .hero-surface {
+  --hero-top: #0b45c4;
+  background:
+    linear-gradient(to bottom, var(--hero-top) 0, var(--hero-top) env(safe-area-inset-top), rgb(11 69 196 / 0) calc(env(safe-area-inset-top) + 140px)),
+    var(--brand-gradient);
+}
 .font-display {
   font-family: var(--font-display);
   font-style: italic;
