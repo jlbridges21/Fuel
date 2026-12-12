@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 /**
  * Local Supabase-compatible test stack (no Docker):
- *   - PostgreSQL (real) with Fuel's migrations and RLS
+ *   - PostgreSQL (real) with Point & Eat's migrations and RLS
  *   - PostgREST (real) for /rest/v1 — RLS enforced exactly as in Supabase
  *   - A small gateway emulating the subset of Supabase Auth (/auth/v1) and
- *     Storage (/storage/v1) endpoints Fuel uses.
+ *     Storage (/storage/v1) endpoints Point & Eat uses.
  * Used by Playwright end-to-end tests. NOT for production.
  */
 import { spawn, execFileSync } from "node:child_process";
@@ -77,9 +77,7 @@ await db.query(`
   insert into public.approved_emails (email, grant_role) values
     ('alice@fuel.test','user'), ('bob@fuel.test','user'),
     ('carol@fuel.test','user'), ('dave@fuel.test','user'), ('erin@fuel.test','user'),
-    ('frank@fuel.test','user'), ('gina@fuel.test','user'), ('dad@fuel.test','user'), ('henry@fuel.test','user'), ('ivy@fuel.test','user'), ('jade@fuel.test','user'), ('kai@fuel.test','user'), ('lena@fuel.test','user'),
-    -- Fuel Run is admin-only for launch, so its test accounts are admins.
-    ('runner@fuel.test','super_admin'), ('runner2@fuel.test','super_admin')
+    ('frank@fuel.test','user'), ('gina@fuel.test','user'), ('dad@fuel.test','user'), ('henry@fuel.test','user'), ('ivy@fuel.test','user'), ('jade@fuel.test','user'), ('kai@fuel.test','user'), ('lena@fuel.test','user')
   on conflict do nothing;
   notify pgrst, 'reload schema';
 `);
@@ -337,7 +335,7 @@ const server = http.createServer(async (req, res) => {
       const day = (n) => new Date(Date.now() + n * 86_400_000).toLocaleDateString("en-CA", { timeZone: "America/Chicago" }).replaceAll("-", "");
       const ev = (uid, date, summary, extra = []) => ["BEGIN:VEVENT", `UID:${uid}`, `DTSTART;VALUE=DATE:${date}`, `SUMMARY:${summary}`, ...extra, "END:VEVENT"];
       const ics = [
-        "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Fuel test//Training//EN",
+        "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Point & Eat test//Training//EN",
         ...ev("t0", day(0), "Upper body strength"),
         ...ev("t1", day(1), "Long Run · 10 mi", ["DESCRIPTION:Easy effort\\, conversational pace"]),
         ...ev("t2", day(2), "Easy Run · 3 mi"),

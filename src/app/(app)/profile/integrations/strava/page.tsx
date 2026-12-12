@@ -16,10 +16,10 @@ import { todayIn } from "@/lib/dates";
 
 const ERRORS: Record<string, string> = {
   denied: "Strava access wasn't granted, so nothing was connected.",
-  scope: "Fuel needs permission to view your activities. Try again and leave “View data about your activities” checked.",
+  scope: "Point & Eat needs permission to view your activities. Try again and leave “View data about your activities” checked.",
   state: "That Strava link expired. Tap Connect with Strava to try again.",
-  in_use: "That Strava account is already connected to a different Fuel account.",
-  not_configured: "Strava isn't available in Fuel yet.",
+  in_use: "That Strava account is already connected to a different Point & Eat account.",
+  not_configured: "Strava isn't available in Point & Eat yet.",
   rate_limited: "Strava is busy right now. Please try again in about 15 minutes.",
   unavailable: "Couldn't reach Strava. Please try again shortly.",
 };
@@ -106,7 +106,7 @@ function Connect({ status }: { status: HealthStatus }) {
         </span>
         <div>
           <h1 className="text-xl font-bold">Sync workouts from Strava</h1>
-          <p className="text-sm text-fg-muted">Great for Apple Watch: record as usual, and workouts appear in Fuel automatically.</p>
+          <p className="text-sm text-fg-muted">Great for Apple Watch: record as usual, and workouts appear in Point & Eat automatically.</p>
         </div>
       </div>
       <ul className="space-y-2 text-sm">
@@ -123,17 +123,17 @@ function Connect({ status }: { status: HealthStatus }) {
               <span className="flex items-center gap-1.5 font-medium">
                 <Lock className="h-3.5 w-3.5" /> Include private activities
               </span>
-              <span className="block text-xs text-fg-muted">Workouts you set to “Only You” in Strava. Off: Fuel only sees activities visible to your followers or everyone.</span>
+              <span className="block text-xs text-fg-muted">Workouts you set to “Only You” in Strava. Off: Point & Eat only sees activities visible to your followers or everyone.</span>
             </span>
             <Switch checked={includePrivate} onChange={setIncludePrivate} label="Include private activities" />
           </label>
           <StravaConnectButton onClick={start} loading={busy} />
-          <p className="text-center text-xs text-fg-subtle">You&apos;ll approve access on Strava, then come right back. Fuel never sees your Strava password. A free Strava account works.</p>
+          <p className="text-center text-xs text-fg-subtle">You&apos;ll approve access on Strava, then come right back. Point & Eat never sees your Strava password. A free Strava account works.</p>
         </>
       ) : (
         <div className="rounded-2xl border border-warning/30 bg-warning/10 p-3 text-sm" data-testid="strava-unavailable">
-          <div className="font-semibold">Strava isn&apos;t available in Fuel yet</div>
-          <p className="text-fg-muted">The Fuel owner still needs to finish setting up Fuel&apos;s Strava connection. You can set up Strava on your Apple Watch now (below) so it&apos;s ready.</p>
+          <div className="font-semibold">Strava isn&apos;t available in Point & Eat yet</div>
+          <p className="text-fg-muted">The Point & Eat owner still needs to finish setting up Point & Eat&apos;s Strava connection. You can set up Strava on your Apple Watch now (below) so it&apos;s ready.</p>
         </div>
       )}
     </Card>
@@ -171,7 +171,7 @@ function Connected({ status, integ, waiting }: { status: HealthStatus; integ: He
         window.location.href = r.reauthorize; // Strava asks once for the extra permission
         return;
       }
-      toast.success(includePrivate ? "Private activities will be imported" : "Private activities removed from Fuel");
+      toast.success(includePrivate ? "Private activities will be imported" : "Private activities removed from Point & Eat");
       invalidate();
     } catch (e) {
       toast.error(errorMessage(e));
@@ -193,7 +193,7 @@ function Connected({ status, integ, waiting }: { status: HealthStatus; integ: He
     setBusy(true);
     try {
       await api("/api/health/strava", { method: "DELETE", json: {} });
-      toast.success("Strava disconnected and its data deleted from Fuel");
+      toast.success("Strava disconnected and its data deleted from Point & Eat");
       invalidate();
       router.push("/profile/integrations");
     } catch (e) {
@@ -221,7 +221,7 @@ function Connected({ status, integ, waiting }: { status: HealthStatus; integ: He
             {integ.status === "error" && integ.last_error && <p className="mt-1 text-xs text-warning">{integ.last_error}</p>}
           </div>
         </div>
-        {!status.strava.available && <p className="rounded-xl bg-warning/10 p-2 text-xs text-warning">Strava syncing is paused because Fuel&apos;s Strava setup is incomplete.</p>}
+        {!status.strava.available && <p className="rounded-xl bg-warning/10 p-2 text-xs text-warning">Strava syncing is paused because Point & Eat&apos;s Strava setup is incomplete.</p>}
         {integ.status === "error" && (
           <p className="text-sm">Strava access ended or expired. Disconnect, then connect again.</p>
         )}
@@ -232,7 +232,7 @@ function Connected({ status, integ, waiting }: { status: HealthStatus; integ: He
           <div className="rounded-2xl border border-primary/25 bg-primary-soft/40 p-3 text-sm">
             <div className="font-semibold">Use Strava for activity calories?</div>
             <p className="text-xs text-fg-muted">
-              Right now Fuel uses {current.primary_source === "manual" ? "workouts you log yourself" : current.primary_source === "garmin" ? "Garmin" : "Apple Health"} for calorie adjustments. Only one source counts, so nothing is added twice.
+              Right now Point & Eat uses {current.primary_source === "manual" ? "workouts you log yourself" : current.primary_source === "garmin" ? "Garmin" : "Apple Health"} for calorie adjustments. Only one source counts, so nothing is added twice.
             </p>
             <Button size="sm" className="mt-2" onClick={makePrimary}>
               Use Strava
@@ -248,7 +248,7 @@ function Connected({ status, integ, waiting }: { status: HealthStatus; integ: He
               <span className="flex items-center gap-1.5 font-medium">
                 <Lock className="h-3.5 w-3.5" /> Include private activities
               </span>
-              <span className="block text-xs text-fg-muted">“Only You” activities in Strava. Turning this off removes them from Fuel right away.</span>
+              <span className="block text-xs text-fg-muted">“Only You” activities in Strava. Turning this off removes them from Point & Eat right away.</span>
             </span>
             <Switch checked={Boolean(integ.strava?.includePrivate)} onChange={setPrivacy} label="Include private activities" disabled={savingPrivacy} />
           </label>
@@ -266,7 +266,7 @@ function Connected({ status, integ, waiting }: { status: HealthStatus; integ: He
 
       <Sheet open={confirm} onOpenChange={setConfirm} title="Disconnect Strava?">
         <div className="space-y-4">
-          <p className="text-sm text-fg-muted">Fuel will revoke its access to your Strava account and delete every workout it imported from Strava. Your Strava account and its activities are not affected. Workouts you logged in Fuel stay.</p>
+          <p className="text-sm text-fg-muted">Point & Eat will revoke its access to your Strava account and delete every workout it imported from Strava. Your Strava account and its activities are not affected. Workouts you logged in Point & Eat stay.</p>
           <Button variant="danger" className="w-full" onClick={disconnect} loading={busy}>
             Disconnect and delete Strava data
           </Button>
@@ -286,7 +286,7 @@ function AppleWatchGuide({ defaultOpen }: { defaultOpen: boolean }) {
     <>In Strava, tap <b>You</b>, then the <b>Settings</b> gear → <b>Manage Apps and Devices</b> → <b>Health</b> → <b>Connect</b>.</>,
     <>When iPhone asks, allow Strava to read <b>Workouts</b> (and <b>Workout Routes</b> if you want maps in Strava).</>,
     <>Back on Strava&apos;s Health screen, turn on <b>Automatic Uploads</b>.</>,
-    <>Record workouts with the <b>Workout</b> app on your Apple Watch, as usual. Each one goes to Strava, then to Fuel.</>,
+    <>Record workouts with the <b>Workout</b> app on your Apple Watch, as usual. Each one goes to Strava, then to Point & Eat.</>,
     <>Come back here and tap <b>Connect with Strava</b>.</>,
   ];
   return (
@@ -310,7 +310,7 @@ function AppleWatchGuide({ defaultOpen }: { defaultOpen: boolean }) {
               ))}
             </ol>
             <p className="text-xs text-fg-subtle">
-              Strava imports workouts recorded by Apple&apos;s Workout app (other apps may not sync), and only from the last 30 days. Using Garmin? Connect Garmin directly instead — if you connect both, Fuel counts each workout once.
+              Strava imports workouts recorded by Apple&apos;s Workout app (other apps may not sync), and only from the last 30 days. Using Garmin? Connect Garmin directly instead — if you connect both, Point & Eat counts each workout once.
             </p>
           </div>
         )}
@@ -321,21 +321,21 @@ function AppleWatchGuide({ defaultOpen }: { defaultOpen: boolean }) {
 
 function DataUse({ retentionDays }: { retentionDays: number }) {
   return (
-    <Section title="How Fuel uses Strava data">
+    <Section title="How Point & Eat uses Strava data">
       <Card className="space-y-2 p-4 text-sm">
         {[
-          "Fuel reads your activities' type, start time, duration, distance, calories and device — never titles, photos, routes or other athletes.",
-          "Only you can see your Strava workouts in Fuel.",
+          "Point & Eat reads your activities' type, start time, duration, distance, calories and device — never titles, photos, routes or other athletes.",
+          "Only you can see your Strava workouts in Point & Eat.",
           "Strava data, and anything calculated from it, is never shared with AI features or anyone else.",
-          `Strava workouts are kept in Fuel for ${retentionDays} days, then deleted automatically.`,
-          "Deleting a workout in Strava, or disconnecting, removes it from Fuel.",
+          `Strava workouts are kept in Point & Eat for ${retentionDays} days, then deleted automatically.`,
+          "Deleting a workout in Strava, or disconnecting, removes it from Point & Eat.",
         ].map((t) => (
           <p key={t} className="flex gap-2">
             <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-primary" /> <span>{t}</span>
           </p>
         ))}
         <p className="pt-1 text-xs text-fg-muted">
-          More in Fuel&apos;s{" "}
+          More in Point & Eat&apos;s{" "}
           <a href="/privacy" className="font-semibold text-primary underline">
             privacy policy
           </a>

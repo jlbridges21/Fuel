@@ -3,11 +3,9 @@ import { logAppError } from "@/lib/api";
 import { syncGarmin } from "@/lib/health/garmin";
 import { isAuthorizedCron } from "@/lib/cron";
 import { integrations } from "@/lib/env";
-import { dueOccurrence, NOTIFICATION_TEXT, type PrefRow } from "@/lib/notifications";
+import { dueOccurrence, NOTIFICATION_KINDS, NOTIFICATION_TEXT, type PrefRow } from "@/lib/notifications";
 import { sendPush, type PushSubRow } from "@/lib/push";
 import { createAdminClient } from "@/lib/supabase/server";
-import { runEnabledFor } from "@/lib/run/access";
-import { runReminderRelevant } from "@/lib/run/notify";
 
 export const maxDuration = 60;
 
@@ -33,15 +31,14 @@ export async function GET(req: Request) {
 }
 
 async function sendDue(admin: ReturnType<typeof createAdminClient>) {
-  const { data: prefs } = await admin.from("notification_preferences").select("user_id, kind, enabled, time_local, days").eq("enabled", true);
+  const { data: prefs } = await admin.from("notification_preferences").select("user_id, kind, enabled, time_local, days").eq("enabled", true).in("kind", [...NOTIFICATION_KINDS]);
   if (!prefs?.length) return { sent: 0, failed: 0 };
   const userIds = [...new Set(prefs.map((p) => p.user_id))];
   const [{ data: profiles }, { data: subs }] = await Promise.all([
-    admin.from("profiles").select("id, timezone, status, role").in("id", userIds),
+    admin.from("profiles").select("id, timezone, status").in("id", userIds),
     admin.from("push_subscriptions").select("*").in("user_id", userIds),
   ]);
   const tz = new Map((profiles ?? []).filter((p) => p.status === "active").map((p) => [p.id, p.timezone as string]));
-  const runUsers = new Set((profiles ?? []).filter((p) => runEnabledFor(p.role)).map((p) => p.id));
   const now = new Date();
   let sent = 0;
   let failed = 0;
@@ -51,8 +48,6 @@ async function sendDue(admin: ReturnType<typeof createAdminClient>) {
     if (!zone) continue;
     const occurrence = dueOccurrence(p, zone, now);
     if (!occurrence) continue;
-    if (p.kind.startsWith("run_") && !runUsers.has(p.user_id)) continue;
-    if (p.kind.startsWith("run_") && !(await runReminderRelevant(admin, p.user_id, p.kind, occurrence).catch(() => false))) continue;
     // Claim this occurrence first; unique constraint prevents duplicates across overlapping runs.
     const claim = await admin.from("notification_delivery_log").insert({ user_id: p.user_id, kind: p.kind, occurrence_key: occurrence, status: "sent" });
     if (claim.error) continue; // already sent

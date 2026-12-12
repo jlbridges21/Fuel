@@ -64,7 +64,7 @@ async function http(url: string, init: RequestInit): Promise<Response> {
 }
 
 function requireConfig() {
-  if (!stravaEnv.configured) throw new StravaError("not_configured", "Strava isn't available in Fuel yet.");
+  if (!stravaEnv.configured) throw new StravaError("not_configured", "Strava isn't available in Point & Eat yet.");
   return { clientId: stravaEnv.clientId!, clientSecret: stravaEnv.clientSecret! };
 }
 
@@ -113,19 +113,19 @@ async function tokenRequest(body: Record<string, string>) {
 /**
  * Finish the OAuth redirect. The user is identified by the single-use state
  * (created while signed in), so this also works when iOS returns from the
- * Strava app into a browser context without the Fuel session cookie.
+ * Strava app into a browser context without the Point & Eat session cookie.
  */
 export async function completeAuthorization(params: { state: string | null; code: string | null; scope: string | null; error: string | null }) {
   requireConfig();
-  if (!params.state) throw new StravaError("state", "This Strava link has expired. Start again from Fuel.");
+  if (!params.state) throw new StravaError("state", "This Strava link has expired. Start again from Point & Eat.");
   const admin = createAdminClient();
   const { data: st } = await admin.from("oauth_states").select("*").eq("state_hash", sha256(params.state)).eq("provider", "strava").maybeSingle();
-  if (!st || st.used_at || new Date(st.expires_at).getTime() < Date.now()) throw new StravaError("state", "This Strava link has expired. Start again from Fuel.");
+  if (!st || st.used_at || new Date(st.expires_at).getTime() < Date.now()) throw new StravaError("state", "This Strava link has expired. Start again from Point & Eat.");
   await admin.from("oauth_states").update({ used_at: new Date().toISOString() }).eq("id", st.id).is("used_at", null);
   const userId: string = st.user_id;
   if (params.error || !params.code) throw Object.assign(new StravaError("denied", "Strava access wasn't granted."), { userId });
   const scope = grantedActivityScope(params.scope);
-  if (!scope) throw Object.assign(new StravaError("scope", "Fuel needs permission to view your activities. Connect again and keep “View data about your activities” checked."), { userId });
+  if (!scope) throw Object.assign(new StravaError("scope", "Point & Eat needs permission to view your activities. Connect again and keep “View data about your activities” checked."), { userId });
 
   const tok = await tokenRequest({ code: params.code, grant_type: "authorization_code" });
   const athleteId = tok.athlete?.id ? String(tok.athlete.id) : null;
@@ -134,7 +134,7 @@ export async function completeAuthorization(params: { state: string | null; code
   const { data: other } = await admin.from("health_integrations").select("user_id").eq("provider", "strava").eq("external_account_id", athleteId).neq("status", "disconnected").neq("user_id", userId).maybeSingle();
   if (other) {
     await revokeToken(tok.access_token).catch(() => undefined);
-    throw Object.assign(new StravaError("in_use", "That Strava account is already connected to a different Fuel account."), { userId });
+    throw Object.assign(new StravaError("in_use", "That Strava account is already connected to a different Point & Eat account."), { userId });
   }
 
   const includePrivate = Boolean((st.options as { includePrivate?: boolean })?.includePrivate) && scope === "all";
@@ -191,8 +191,8 @@ async function accessToken(integ: Integration): Promise<string> {
 async function getJson(token: string, path: string): Promise<unknown> {
   const res = await http(`${stravaEnv.apiBase}${path}`, { headers: { Authorization: `Bearer ${token}`, Accept: "application/json" } });
   if (res.status === 401) throw new StravaError("revoked", "Strava access was revoked. Connect again.");
-  if (res.status === 429) throw new StravaError("rate_limited", "Strava is limiting requests. Fuel will try again later.");
-  if (res.status === 404 || res.status === 403) return null; // deleted, or no longer visible to Fuel
+  if (res.status === 429) throw new StravaError("rate_limited", "Strava is limiting requests. Point & Eat will try again later.");
+  if (res.status === 404 || res.status === 403) return null; // deleted, or no longer visible to Point & Eat
   if (!res.ok) throw new StravaError("unavailable", `Strava returned an error (${res.status}).`);
   return res.json().catch(() => null);
 }
@@ -297,10 +297,9 @@ export async function syncStrava(userId: string, days = 3) {
 // ---------------------------------------------------------------- deletion
 
 /**
- * Delete Fuel Run data derived from Strava workouts: results, and the personal
- * records and benchmarks built from them. Fuel Run no longer reads Strava data
- * (API Policy §5.3 bars derived data from AI features, which Fuel Run uses), so
- * any such rows are leftovers and are removed. Without a user id, all users.
+ * Delete leftover data from the removed Fuel Run feature that was derived from
+ * Strava workouts: results, and the personal records and benchmarks built from
+ * them. Strava's rules require removing it. Without a user id, all users.
  */
 export async function deleteStravaRunResults(userId?: string) {
   const admin = createAdminClient();
@@ -324,7 +323,7 @@ export async function deleteStravaData(userId: string) {
   return count ?? 0;
 }
 
-/** Disconnect: revoke Fuel's access at Strava (best effort), then delete all Strava data immediately. */
+/** Disconnect: revoke Point & Eat's access at Strava (best effort), then delete all Strava data immediately. */
 export async function disconnectStrava(userId: string, opts: { revoke: boolean } = { revoke: true }) {
   const admin = createAdminClient();
   const integ = await loadIntegration(userId);
@@ -394,7 +393,7 @@ async function handleEvent(ev: EventRow) {
   const userId = integ.user_id as string;
 
   if (ev.object_type === "athlete") {
-    // The athlete revoked Fuel in Strava settings → delete everything now.
+    // The athlete revoked Point & Eat in Strava settings → delete everything now.
     if (String(ev.updates?.authorized) === "false") {
       await disconnectStrava(userId, { revoke: false });
       return "deauthorized";

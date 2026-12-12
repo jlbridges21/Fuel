@@ -67,7 +67,7 @@ test.describe.serial("Health, activity, weight & score", () => {
     const { code } = await (await page.request.post("/api/health/pairing-code")).json();
     expect(code).toMatch(/^[A-Z2-9]{4}-[A-Z2-9]{4}$/);
 
-    // The Shortcut has no Fuel session — only the code / key.
+    // The Shortcut has no Point & Eat session — only the code / key.
     const shortcut = await pwRequest.newContext({ baseURL });
     const pair = await shortcut.post("/api/health/pair", { data: { code: code.toLowerCase().replace("-", ""), device: "Test iPhone" } });
     expect(pair.ok()).toBeTruthy();

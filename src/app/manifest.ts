@@ -3,15 +3,15 @@ import type { MetadataRoute } from "next";
 export default function manifest(): MetadataRoute.Manifest {
   return {
     id: "/",
-    name: "Fuel",
-    short_name: "Fuel",
-    description: "Snap it. Track it. Fuel your goals.",
+    name: "Point & Eat",
+    short_name: "Point & Eat",
+    description: "Point at your plate to estimate calories and macros from a photo.",
     start_url: "/",
     scope: "/",
     display: "standalone",
     orientation: "portrait",
-    background_color: "#f5f7fb",
-    theme_color: "#2563eb",
+    background_color: "#F7F9FC",
+    theme_color: "#0066F5",
     categories: ["health", "food", "lifestyle"],
     icons: [
       { src: "/icons/icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" },

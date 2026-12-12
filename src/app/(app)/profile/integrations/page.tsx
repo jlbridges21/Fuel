@@ -67,7 +67,7 @@ export default function IntegrationsPage() {
     <div className="mx-auto max-w-xl">
       <PageHeader title="Integrations & activity" back="/profile" />
       <div className="space-y-5 px-4 pb-10">
-        <p className="px-1 text-sm text-fg-muted">Connecting a watch is optional. Fuel works great with manually planned and logged workouts too.</p>
+        <p className="px-1 text-sm text-fg-muted">Connecting a watch is optional. Point & Eat works great with manually planned and logged workouts too.</p>
 
         <Section title="Connected apps">
           <IntegrationCard
@@ -88,7 +88,7 @@ export default function IntegrationsPage() {
             tint="text-white"
             tintStyle={{ background: STRAVA_ORANGE }}
             title="Strava"
-            desc={st.data.strava.available ? "Recommended for Apple Watch. Workouts sync automatically through Strava — no shortcuts to run." : "Recommended for Apple Watch. Coming soon — the Fuel owner is finishing setup."}
+            desc={st.data.strava.available ? "Recommended for Apple Watch. Workouts sync automatically through Strava — no shortcuts to run." : "Recommended for Apple Watch. Coming soon — the Point & Eat owner is finishing setup."}
             status={strava?.status === "disconnected" ? undefined : strava}
             onPrimary={connected(strava) && st.data.strava.available ? syncStrava : undefined}
             primaryHref={connected(strava) ? undefined : "/profile/integrations/strava"}
@@ -102,7 +102,7 @@ export default function IntegrationsPage() {
               icon={<Heart className="h-6 w-6 fill-current" />}
               tint="bg-[#ff2d55]/10 text-[#ff2d55]"
               title={appleLegacy ? "Apple Health (Shortcut)" : "Apple Health"}
-              desc={appleLegacy ? "The older Shortcut-based sync. Strava now handles Apple Watch workouts automatically; your past Apple Health records stay in Fuel." : "Automatically sync activity and calories burned from your Apple Watch and iPhone."}
+              desc={appleLegacy ? "The older Shortcut-based sync. Strava now handles Apple Watch workouts automatically; your past Apple Health records stay in Point & Eat." : "Automatically sync activity and calories burned from your Apple Watch and iPhone."}
               status={apple}
               primaryHref={connected(apple) ? runShortcutUrl() : "/profile/integrations/apple-health"}
               primaryLabel={connected(apple) ? "Sync now" : "Set up"}
@@ -113,7 +113,7 @@ export default function IntegrationsPage() {
           {stravaWorking && connected(apple) && (
             <div className="rounded-2xl border border-primary/25 bg-primary-soft/40 p-3 text-sm" data-testid="apple-retire-hint">
               <div className="font-semibold">Strava is working — you can retire the Shortcut</div>
-              <p className="text-xs text-fg-muted">Disconnect Apple Health (keep its history) and delete the “Fuel Health Sync” shortcut and its automation on your iPhone. Then set Strava as your activity source below.</p>
+              <p className="text-xs text-fg-muted">Disconnect Apple Health (keep its history) and delete the “Point & Eat Health Sync” shortcut and its automation on your iPhone. Then set Strava as your activity source below.</p>
             </div>
           )}
           <Card className="flex items-start gap-3 p-4">
@@ -314,7 +314,7 @@ function ActivitySettingsForm({ status }: { status: HealthStatus }) {
   const usesPct = adjusting;
   const MODES = [
     ["wearable", "Automatic", "Recommended for connected watches", "Uses all-day active calories from Garmin or Apple Health. If those aren't available (Strava only sends workouts), uses your workout calories instead."],
-    ["manual", "Workout-based", null, "Uses completed workouts — imported from your watch or logged in Fuel — plus planned ones if you choose."],
+    ["manual", "Workout-based", null, "Uses completed workouts — imported from your watch or logged in Point & Eat — plus planned ones if you choose."],
     ["override", "Manual override", null, "Your goal only changes on days you enter extra activity calories yourself (from Home → activity breakdown)."],
     ["fixed", "Show activity only", null, "Activity is shown, but your calorie and macro goals stay the same every day."],
   ] as const;
@@ -322,7 +322,7 @@ function ActivitySettingsForm({ status }: { status: HealthStatus }) {
   return (
     <Section title="Activity & nutrition">
       <Card className="space-y-5 p-4">
-        <Field label="Primary activity source" hint={`Only one source counts for calories burned, so nothing is counted twice (Garmin workouts can also appear in Strava and Apple Health).${s.primary_source === "strava" ? " Strava provides workouts, not all-day activity, so Fuel adjusts from your workout calories." : ""}`}>
+        <Field label="Primary activity source" hint={`Only one source counts for calories burned, so nothing is counted twice (Garmin workouts can also appear in Strava and Apple Health).${s.primary_source === "strava" ? " Strava provides workouts, not all-day activity, so Point & Eat adjusts from your workout calories." : ""}`}>
           <Segmented size="sm" value={s.primary_source} onChange={(v) => set({ primary_source: v, mode: v === "manual" && s.mode === "wearable" ? "manual" : s.mode })} options={sourceOptions} />
         </Field>
 
@@ -369,7 +369,7 @@ function ActivitySettingsForm({ status }: { status: HealthStatus }) {
             <div className="space-y-2 rounded-2xl bg-muted p-3">
               <div className="text-sm font-semibold">Is some activity already in your base goal?</div>
               <p className="text-xs text-fg-muted">
-                If your calorie goal was set with an activity level (like “moderately active”) or already assumes your usual workouts, that energy is already counted. Tell Fuel roughly how much, so it isn&apos;t added a second time. If your goal was set for a mostly sitting day, leave these at 0.
+                If your calorie goal was set with an activity level (like “moderately active”) or already assumes your usual workouts, that energy is already counted. Tell Point & Eat roughly how much, so it isn&apos;t added a second time. If your goal was set for a mostly sitting day, leave these at 0.
               </p>
               {s.mode === "wearable" && (
                 <Field label="Daily active calories already included" htmlFor="baseline" hint={baselineSuggestion ? `Your goal used your activity level, which covers about ${baselineSuggestion} kcal/day.` : undefined}>
@@ -383,7 +383,7 @@ function ActivitySettingsForm({ status }: { status: HealthStatus }) {
                   </div>
                 </Field>
               )}
-              <Field label="Workout calories already included (per day)" htmlFor="allowance" hint={s.mode === "wearable" ? "Used when Fuel falls back to workout calories." : "Workout calories up to this amount are treated as already in your goal."}>
+              <Field label="Workout calories already included (per day)" htmlFor="allowance" hint={s.mode === "wearable" ? "Used when Point & Eat falls back to workout calories." : "Workout calories up to this amount are treated as already in your goal."}>
                 <Input id="allowance" inputMode="numeric" value={s.workout_allowance_kcal} onChange={(e) => set({ workout_allowance_kcal: num(e.target.value), base_includes: num(e.target.value) > 0 ? "includes_routine" : "excludes_workouts" })} />
               </Field>
             </div>
@@ -445,7 +445,7 @@ function ActivitySettingsForm({ status }: { status: HealthStatus }) {
         <Button className="w-full" onClick={save} loading={saving}>
           Save activity settings
         </Button>
-        <p className="text-xs text-fg-subtle">Fuel never lowers your goal because you were inactive, and never changes your base targets. Estimates aren&apos;t exact — adjust if your progress suggests otherwise.</p>
+        <p className="text-xs text-fg-subtle">Point & Eat never lowers your goal because you were inactive, and never changes your base targets. Estimates aren&apos;t exact — adjust if your progress suggests otherwise.</p>
       </Card>
     </Section>
   );

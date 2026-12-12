@@ -81,7 +81,7 @@ export default function CoachPage() {
     <div className="mx-auto flex min-h-[calc(100dvh-6.5rem)] max-w-xl flex-col">
       <PageHeader
         title="Coach"
-        subtitle="Answers based on your Fuel data"
+        subtitle="Answers based on your Point & Eat data"
         action={
           <div className="flex gap-1">
             <button onClick={() => setHistoryOpen(true)} className="rounded-full p-2 hover:bg-muted" aria-label="Conversation history">

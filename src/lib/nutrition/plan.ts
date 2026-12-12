@@ -6,12 +6,12 @@
  * Method (standard dietetic practice, kept conservative):
  *  - Resting energy: Mifflin–St Jeor.
  *  - Maintenance: resting energy × daily-life factor, plus training — but only
- *    when Fuel isn't already adding workout calories day by day (otherwise the
+ *    when Point & Eat isn't already adding workout calories day by day (otherwise the
  *    same exercise would be counted twice).
  *  - Fat loss: 0.25 / 0.5 / 0.75 % of body weight per week, never more than 1 %
  *    or a 25 % deficit. Muscle gain: a lean 150–400 kcal surplus.
  *  - Floor: never below the higher of 1,200 (women) / 1,500 (men) kcal and
- *    resting energy — Fuel won't recommend aggressively low targets.
+ *    resting energy — Point & Eat won't recommend aggressively low targets.
  *  - Protein by goal (1.4–2.2 g/kg), using adjusted body weight when BMI ≥ 30.
  *  - Fat ≥ 20 % of calories and ≥ 0.6 g/kg; carbs fill the rest, with at least
  *    3 g/kg for regular runners where the budget allows.
@@ -29,7 +29,7 @@ export const PLAN_GOALS: Record<PlanGoal, { label: string; detail: string }> = {
   maintain: { label: "Maintain", detail: "Stay where I am" },
   gain_muscle: { label: "Build muscle", detail: "Lean gain with plenty of protein" },
   recomp: { label: "Lose fat & build muscle", detail: "Slow change, high protein" },
-  performance: { label: "Fuel my training", detail: "Energy for running and lifting" },
+  performance: { label: "Power my training", detail: "Energy for running and lifting" },
 };
 
 export const PACES: Record<Pace, { label: string; lossPctPerWeek: number; gainKcal: number }> = {
@@ -102,7 +102,7 @@ const KCAL_PER_KG = 7700;
 const r10 = (n: number) => Math.round(n / 10) * 10;
 const r50 = (n: number) => Math.round(n / 50) * 50;
 
-/** Lowest calorie target Fuel will recommend for this person. */
+/** Lowest calorie target Point & Eat will recommend for this person. */
 export function calorieFloor(sex: Sex | null | undefined, bmr?: number | null): number {
   const bySex = sex === "female" ? 1200 : 1500;
   return Math.round(Math.max(bySex, bmr && Number.isFinite(bmr) ? bmr : 0) / 10) * 10;
@@ -147,7 +147,7 @@ export function recommendPlan(a: PlanAnswers, p: Partial<PlanProfile>, opts: { w
   const trainingFactor = opts.workoutsAddedDaily ? 0 : Math.min(0.5, runDays * 0.08 + liftDays.length * 0.06);
   const factor = lifeFactor + trainingFactor;
   const maintenance = bmr * factor;
-  if (opts.workoutsAddedDaily && sessions > 0) reasons.push("Your workouts aren't built into this number — Fuel adds them each day from your watch or logged workouts, so nothing is counted twice.");
+  if (opts.workoutsAddedDaily && sessions > 0) reasons.push("Your workouts aren't built into this number — Point & Eat adds them each day from your watch or logged workouts, so nothing is counted twice.");
 
   const floor = Math.min(calorieFloor(p.sex, bmr), r10(maintenance));
   let calories = maintenance;
@@ -214,7 +214,7 @@ export function recommendPlan(a: PlanAnswers, p: Partial<PlanProfile>, opts: { w
         carbs += fromProtein;
       }
     }
-    if (runDays >= 3) reasons.push("Enough carbs to fuel regular running.");
+    if (runDays >= 3) reasons.push("Enough carbs for regular running.");
   }
   protein = Math.round(protein);
   fat = Math.round(fat);

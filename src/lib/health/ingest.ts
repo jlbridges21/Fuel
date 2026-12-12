@@ -116,7 +116,7 @@ export async function ingest(args: {
     if (local < minDate || local > maxDate) continue;
     const { data: existing } = await admin.from("exercise_entries").select("id, calories, calories_source, duration_min, distance_km").eq("user_id", args.userId).eq("source", args.provider).eq("external_id", wo.external_id).maybeSingle();
 
-    // No calories from the source → deterministic Fuel estimate (net), clearly labelled.
+    // No calories from the source → deterministic Point & Eat estimate (net), clearly labelled.
     let calories = bounded(wo.calories, 10000);
     let caloriesSource: "imported" | "estimate" = "imported";
     let estimate: Record<string, unknown> | null = null;

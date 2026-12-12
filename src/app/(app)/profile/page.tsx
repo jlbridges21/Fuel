@@ -26,7 +26,7 @@ export default function ProfilePage() {
         <Card className="flex items-center gap-4 p-4">
           <span className="flex h-14 w-14 items-center justify-center rounded-full bg-primary text-xl font-bold text-white">{(profile.display_name ?? profile.email).charAt(0).toUpperCase()}</span>
           <div className="min-w-0">
-            <div className="truncate text-lg font-bold">{profile.display_name ?? "Fuel user"}</div>
+            <div className="truncate text-lg font-bold">{profile.display_name ?? "Point & Eat user"}</div>
             <div className="truncate text-sm text-fg-muted">{profile.email}</div>
             {health?.goal && <div className="text-xs text-primary dark:text-primary-bright">{GOAL_INFO[health.goal as Goal]?.label}</div>}
           </div>
@@ -47,7 +47,7 @@ export default function ProfilePage() {
             <ListRow href="/profile/notifications" icon={<Bell className="h-5 w-5" />} title="Reminders" right={chev} />
             <ListRow href="/profile/privacy" icon={<Shield className="h-5 w-5" />} title="Privacy & data" subtitle="Export, photos, history" right={chev} />
             <ListRow href="/profile/help" icon={<HelpCircle className="h-5 w-5" />} title="Help & about" right={chev} />
-            <ListRow href="/profile/feedback" icon={<MessageSquare className="h-5 w-5" />} title="Send feedback" subtitle="Questions, bugs and ideas — straight to the Fuel team" right={chev} />
+            <ListRow href="/profile/feedback" icon={<MessageSquare className="h-5 w-5" />} title="Send feedback" subtitle="Questions, bugs and ideas — straight to the Point & Eat team" right={chev} />
           </Card>
         </Section>
 

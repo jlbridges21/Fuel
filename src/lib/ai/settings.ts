@@ -1,8 +1,6 @@
 import { z } from "zod";
 
-export const AI_FEATURES = ["photo", "label", "text", "correction", "transcription", "coach", "weekly_summary", "run_coach", "run_plan", "run_adjust", "run_screenshot", "run_weekly", "run_race"] as const;
-/** Fuel Run features (for separate cost reporting). */
-export const RUN_FEATURES: ReadonlyArray<AiFeature> = ["run_coach", "run_plan", "run_adjust", "run_screenshot", "run_weekly", "run_race"];
+export const AI_FEATURES = ["photo", "label", "text", "correction", "transcription", "coach", "weekly_summary", "run_screenshot"] as const;
 export type AiFeature = (typeof AI_FEATURES)[number];
 export type UsageFeature = AiFeature | "other";
 export type Provider = "anthropic" | "openai";
@@ -15,12 +13,7 @@ export const FEATURE_LABEL: Record<UsageFeature, string> = {
   transcription: "Voice transcription",
   coach: "AI nutrition coach",
   weekly_summary: "Weekly summaries",
-  run_coach: "Fuel Run — Running Coach Chat",
-  run_plan: "Fuel Run — Training Plan Personalization",
-  run_adjust: "Fuel Run — Training Plan Adjustment",
   run_screenshot: "Workout Screenshot Analysis",
-  run_weekly: "Fuel Run — Weekly Training Review",
-  run_race: "Fuel Run — Race Preparation Guidance",
   other: "Other",
 };
 
@@ -62,12 +55,7 @@ export const appSettingsSchema = z.object({
     transcription: modelRef,
     coach: modelRef,
     weekly_summary: modelRef,
-    run_coach: modelRef,
-    run_plan: modelRef,
-    run_adjust: modelRef,
     run_screenshot: modelRef,
-    run_weekly: modelRef,
-    run_race: modelRef,
   }),
   features: z.object({
     photo: z.boolean(),
@@ -77,12 +65,7 @@ export const appSettingsSchema = z.object({
     transcription: z.boolean(),
     coach: z.boolean(),
     weekly_summary: z.boolean(),
-    run_coach: z.boolean(),
-    run_plan: z.boolean(),
-    run_adjust: z.boolean(),
     run_screenshot: z.boolean(),
-    run_weekly: z.boolean(),
-    run_race: z.boolean(),
   }),
   budget: z.object({
     monthlyUsd: z.number().min(0).max(1000),
@@ -98,9 +81,9 @@ export const appSettingsSchema = z.object({
     maxPhotos: z.number().int().min(1).max(4),
     maxRecordingSeconds: z.number().int().min(10).max(120),
     coachHistoryMessages: z.number().int().min(2).max(20),
-    /** Fuel Run: screenshots per workout upload */
+    /** Log workout: screenshots per upload */
     maxScreenshots: z.number().int().min(1).max(4).default(3),
-    /** Fuel Run: AI coach + plan explanation requests per user per day */
+    /** Log workout: screenshot reads per user per day */
     runAiPerDay: z.number().int().min(1).max(200).default(30),
   }),
 });
@@ -134,12 +117,7 @@ export function defaultSettings(): AppSettings {
       correction: mk("AI_CORRECTION_MODEL", cheapText, 3000),
       coach: mk("AI_COACH_MODEL", cheapText, 2500),
       weekly_summary: mk("AI_WEEKLY_SUMMARY_MODEL", cheapText, 600),
-      run_coach: mk("AI_RUN_COACH_MODEL", cheapText, 900),
-      run_plan: mk("AI_RUN_PLAN_MODEL", cheapText, 700),
-      run_adjust: mk("AI_RUN_ADJUST_MODEL", cheapText, 500),
       run_screenshot: mk("AI_RUN_SCREENSHOT_MODEL", cheapVision, 1500),
-      run_weekly: mk("AI_RUN_WEEKLY_MODEL", cheapText, 500),
-      run_race: mk("AI_RUN_RACE_MODEL", cheapText, 700),
       transcription: mk("AI_TRANSCRIPTION_MODEL", "gpt-4o-mini-transcribe", 1000),
     },
     features: {
@@ -150,12 +128,7 @@ export function defaultSettings(): AppSettings {
       transcription: true,
       coach: true,
       weekly_summary: true,
-      run_coach: true,
-      run_plan: true,
-      run_adjust: true,
       run_screenshot: true,
-      run_weekly: true,
-      run_race: true,
     },
     budget: {
       monthlyUsd: Number.isFinite(budget) && budget > 0 ? budget : 2,

@@ -1,7 +1,5 @@
 import { z } from "zod";
 import { buildCoachContext } from "@/lib/coach";
-import { runEnabledFor } from "@/lib/run/access";
-import { runContextForNutritionCoach } from "@/lib/run/coach";
 import { aiErrorResponse } from "@/lib/ai/errors";
 import { COACH_SYSTEM } from "@/lib/ai/prompts";
 import { loadSettings, runText } from "@/lib/ai/run";
@@ -35,12 +33,7 @@ export const POST = handler(async (req: Request) => {
 
   check(await supabase.from("coach_messages").insert({ conversation_id: conversationId, user_id: profile.id, role: "user", content: body.message }));
 
-  let data = await buildCoachContext(supabase, profile);
-  // Planned training from Fuel Run, only when the question is about training/fueling for it.
-  if (runEnabledFor(profile.role) && /\b(run|runs|running|race|training|workout|long run|marathon|5k|10k)\b/i.test(body.message)) {
-    const runCtx = await runContextForNutritionCoach(supabase, profile).catch(() => null);
-    if (runCtx) data = JSON.stringify({ ...JSON.parse(data), upcoming_training: runCtx });
-  }
+  const data = await buildCoachContext(supabase, profile);
   const turns = [
     ...history.map((h) => ({ role: h.role, content: h.content.slice(0, 2000) })),
     { role: "user" as const, content: `<DATA>\n${data}\n</DATA>\n\nQuestion: ${body.message}` },

@@ -16,10 +16,10 @@ export default function SupportPage() {
       <article className="mx-auto max-w-2xl space-y-6 py-10 text-[15px] leading-relaxed">
         <header className="space-y-3">
           <Link href="/" className="inline-flex items-center gap-2 font-extrabold">
-            <Image src="/icons/flame-mark.png" alt="" width={28} height={28} /> Fuel
+            <Image src="/icons/mark.svg" alt="" width={28} height={28} /> Point & Eat
           </Link>
           <h1 className="text-3xl font-extrabold tracking-tight">Support</h1>
-          <p>Fuel is a nutrition and calorie tracking app. We&apos;re happy to help with your account, logging, goals or connected services.</p>
+          <p>Point & Eat is a nutrition and calorie tracking app. We&apos;re happy to help with your account, logging, goals or connected services.</p>
         </header>
 
         <Section title="Contact us">
@@ -32,23 +32,23 @@ export default function SupportPage() {
               .
             </p>
           ) : (
-            <p>Contact the Fuel team through the person who invited you to Fuel.</p>
+            <p>Contact the Point & Eat team through the person who invited you to Point & Eat.</p>
           )}
         </Section>
 
         <Section title="Strava">
           <ul className="list-disc space-y-1 pl-5">
             <li>
-              <b>Connect:</b> in Fuel, open Profile → Integrations &amp; activity → Strava and tap Connect with Strava. You approve access on Strava&apos;s own page.
+              <b>Connect:</b> in Point & Eat, open Profile → Integrations &amp; activity → Strava and tap Connect with Strava. You approve access on Strava&apos;s own page.
             </li>
             <li>
               <b>Sync:</b> new workouts arrive automatically. You can also tap Sync now on the same page.
             </li>
             <li>
-              <b>Disconnect:</b> tap Disconnect Strava on that page, or revoke Fuel in your Strava settings. Fuel then deletes all of your Strava data right away.
+              <b>Disconnect:</b> tap Disconnect Strava on that page, or revoke Point & Eat in your Strava settings. Point & Eat then deletes all of your Strava data right away.
             </li>
             <li>
-              <b>How long data is kept:</b> Strava workouts are kept in Fuel for at most 7 days, then deleted automatically. They are shown only to you and are never sent to AI features or
+              <b>How long data is kept:</b> Strava workouts are kept in Point & Eat for at most 7 days, then deleted automatically. They are shown only to you and are never sent to AI features or
               anyone else.
             </li>
           </ul>

@@ -9,8 +9,7 @@ import { InstallCard } from "@/components/home/install-card";
 import { CalorieCard, MacroCards, NutritionDetails } from "@/components/home/nutrition-cards";
 import { WaterCard } from "@/components/home/water-card";
 import { WeekStrip } from "@/components/home/week-strip";
-import { AppSwitcher } from "@/components/run/app-switcher";
-import { RunTodayCard } from "@/components/run/fuel-card";
+import { BrandHeader } from "@/components/home/brand-header";
 import { LogSheet } from "@/components/log/log-sheet";
 import { Card, Skeleton } from "@/components/ui/primitives";
 import { useQueryClient } from "@tanstack/react-query";
@@ -59,8 +58,7 @@ export default function HomePage() {
   return (
     <div className="mx-auto max-w-xl">
       <header className="pt-safe sticky top-0 z-20 bg-bg/90 px-4 pb-2 backdrop-blur-xl">
-        <AppSwitcher
-          current="fuel"
+        <BrandHeader
           subtitle={date === today ? `${greeting()}${name ? `, ${name}` : ""}` : prettyDate(date)}
           right={
             (day.data?.streak ?? 0) > 0 && (
@@ -133,7 +131,6 @@ export default function HomePage() {
             {day.data && day.data.entries.length > 0 ? <FoodFeed entries={day.data.entries} timeZone={tz!} date={date} today={today} /> : <EmptyFeed onLog={() => setLogOpen(true)} />}
 
             <div className="space-y-3 pt-2">
-              {date === today && me.data.runEnabled && <RunTodayCard units={me.data.profile.units} />}
               {day.data && <ActivityCard me={me.data} day={day.data} date={date} today={today} adjustment={adjustment} />}
               <WaterCard date={date} water={day.data?.water ?? []} targetMl={targets?.water_ml ?? null} />
               {date === today && me.data.profile.preferences.healthScore !== false && <HealthScoreCard />}

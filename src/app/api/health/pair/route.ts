@@ -21,11 +21,11 @@ export const POST = handler(async (req: Request) => {
   const { data: row } = await admin.from("health_pairing_codes").select("*").eq("code_hash", sha256(normalizePairingCode(body.code))).maybeSingle();
   if (!row || row.redeemed_at || new Date(row.expires_at) < new Date() || row.attempts >= 5) {
     if (row) await admin.from("health_pairing_codes").update({ attempts: row.attempts + 1 }).eq("id", row.id);
-    throw new HttpError(400, "invalid_code", "That code is invalid or expired. Get a new code in Fuel → Profile → Integrations.");
+    throw new HttpError(400, "invalid_code", "That code is invalid or expired. Get a new code in Point & Eat → Profile → Integrations.");
   }
   // Single use: mark redeemed atomically.
   const { data: claimed } = await admin.from("health_pairing_codes").update({ redeemed_at: new Date().toISOString() }).eq("id", row.id).is("redeemed_at", null).select("id");
-  if (!claimed?.length) throw new HttpError(400, "invalid_code", "That code was already used. Get a new code in Fuel.");
+  if (!claimed?.length) throw new HttpError(400, "invalid_code", "That code was already used. Get a new code in Point & Eat.");
 
   const { data: integ } = await admin
     .from("health_integrations")
@@ -34,5 +34,5 @@ export const POST = handler(async (req: Request) => {
     .single();
   const token = newSyncToken();
   await admin.from("health_sync_credentials").insert({ user_id: row.user_id, integration_id: integ!.id, token_hash: sha256(token), token_hint: token.slice(-4), device_label: body.device ?? "iPhone" });
-  return ok({ token, message: "Paired with Fuel ✓" });
+  return ok({ token, message: "Paired with Point & Eat ✓" });
 });

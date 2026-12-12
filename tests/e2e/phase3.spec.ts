@@ -28,7 +28,7 @@ async function signIn(page: Page, email: string) {
   const skip = page.getByRole("button", { name: "Skip" });
   if (await skip.isVisible({ timeout: 3000 }).catch(() => false)) {
     await skip.click();
-    await page.getByRole("button", { name: "Start using Fuel" }).click();
+    await page.getByRole("button", { name: "Start using Point & Eat" }).click();
     await page.waitForURL((u) => !u.pathname.startsWith("/onboarding"));
   }
 }
@@ -128,7 +128,7 @@ test("Feedback reaches the shared admin inbox with an unread badge and a dot on 
   await user.goto("/profile/feedback");
   await user.getByRole("radio", { name: /Something's wrong/ }).click();
   await user.getByRole("textbox", { name: "Message", exact: true }).fill(text);
-  await user.getByRole("button", { name: "Send to the Fuel team" }).click();
+  await user.getByRole("button", { name: "Send to the Point & Eat team" }).click();
   await expect(user.getByTestId("feedback-sent")).toBeVisible();
   await expect(user.getByText("Your messages")).toBeVisible();
   expect((await user.request.get("/api/admin/support")).status()).toBe(403);

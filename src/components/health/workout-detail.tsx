@@ -53,7 +53,7 @@ export function fmtDuration(min: number | null) {
 export function calorieSourceLabel(w: Pick<WorkoutDetailData, "source" | "calories_source" | "override_kcal" | "calories">): string {
   if (w.override_kcal !== null) return "your override";
   if (w.calories === null) return "calories unknown";
-  if (w.calories_source === "estimate") return "Fuel estimate";
+  if (w.calories_source === "estimate") return "Point & Eat estimate";
   if (w.calories_source === "manual") return "entered by you";
   return `${SOURCE_NAME[w.source]}-reported`;
 }
@@ -139,7 +139,7 @@ function WorkoutDetail({ w, units, bodyKg, onClose }: { w: WorkoutDetailData; un
   );
   const basisText: Record<CalorieBasis, string> = {
     ...CALORIE_BASIS_LABEL,
-    wearable_gross: `Garmin's ${w.calories ? Math.round(w.calories).toLocaleString() : "—"} kcal includes resting energy you'd burn anyway; Fuel subtracts about ${w.calories && net.kcal !== null ? Math.round(w.calories - net.kcal) : "—"} kcal for the ${fmtDuration(w.duration_min) ?? "workout"}.`,
+    wearable_gross: `Garmin's ${w.calories ? Math.round(w.calories).toLocaleString() : "—"} kcal includes resting energy you'd burn anyway; Point & Eat subtracts about ${w.calories && net.kcal !== null ? Math.round(w.calories - net.kcal) : "—"} kcal for the ${fmtDuration(w.duration_min) ?? "workout"}.`,
   };
 
   return (

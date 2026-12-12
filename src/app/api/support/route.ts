@@ -16,7 +16,7 @@ export const GET = handler(async () => {
   return ok({ messages });
 });
 
-/** Send feedback or a support question to the Fuel team (admins). */
+/** Send feedback or a support question to the Point & Eat team (admins). */
 export const POST = handler(async (req: Request) => {
   const { profile, supabase } = await requireUser();
   const body = await parseJson(req, schema);
@@ -33,7 +33,7 @@ export const POST = handler(async (req: Request) => {
     const ids = (admins ?? []).map((a) => a.id).filter((id) => id !== profile.id);
     if (ids.length) {
       const { data: subs } = await admin.from("push_subscriptions").select("*").in("user_id", ids);
-      if (subs?.length) await sendPush(subs as PushSubRow[], { title: "New Fuel message", body: `${body.category === "bug" ? "Bug report" : body.category === "idea" ? "Idea" : "Question"} from ${profile.display_name ?? "a user"}`, url: "/profile/support" });
+      if (subs?.length) await sendPush(subs as PushSubRow[], { title: "New Point & Eat message", body: `${body.category === "bug" ? "Bug report" : body.category === "idea" ? "Idea" : "Question"} from ${profile.display_name ?? "a user"}`, url: "/profile/support" });
     }
   } catch {
     /* ignore */

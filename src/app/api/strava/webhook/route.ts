@@ -37,7 +37,7 @@ export async function POST(req: Request) {
   const expected = stravaEnv.webhookSubscriptionId;
   if (expected && String(body.subscription_id ?? "") !== expected) return NextResponse.json({ ok: true });
   const admin = createAdminClient();
-  // Only events for athletes connected to Fuel are kept.
+  // Only events for athletes connected to Point & Eat are kept.
   const { data: integ } = await admin.from("health_integrations").select("id").eq("provider", "strava").eq("external_account_id", String(body.owner_id)).neq("status", "disconnected").maybeSingle();
   if (!integ) return NextResponse.json({ ok: true });
   const updates = body.updates && typeof body.updates === "object" ? Object.fromEntries(Object.entries(body.updates).filter(([k]) => ["authorized", "type", "private", "visibility"].includes(k))) : {};

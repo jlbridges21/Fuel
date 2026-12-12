@@ -91,7 +91,7 @@ export default function TrainingPage() {
                 );
               })}
             </div>
-            <p className="text-xs text-fg-subtle">Strength workouts from your watch, or logged or planned in Fuel, count as lifting days automatically.</p>
+            <p className="text-xs text-fg-subtle">Strength workouts from your watch, or logged or planned in Point & Eat, count as lifting days automatically.</p>
           </Card>
         </Section>
       </div>
@@ -136,7 +136,7 @@ function ConnectCalendar({ onConnected }: { onConnected: () => void }) {
         </span>
         <div>
           <div className="font-semibold">Add your Runna plan</div>
-          <div className="text-sm text-fg-muted">Fuel reads your upcoming runs to plan your carbs. One-time setup, about 1 minute.</div>
+          <div className="text-sm text-fg-muted">Point & Eat reads your upcoming runs to plan your carbs. One-time setup, about 1 minute.</div>
         </div>
       </div>
       <ol className="space-y-2.5">
@@ -156,7 +156,7 @@ function ConnectCalendar({ onConnected }: { onConnected: () => void }) {
       <Button className="w-full" size="lg" onClick={connect} loading={busy} disabled={url.trim().length < 10}>
         <Link2 className="h-4 w-4" /> Connect
       </Button>
-      <p className="text-xs text-fg-subtle">Works with other training apps too — any calendar link (TrainingPeaks, Google Calendar…) that lists your sessions. Fuel only reads it; it never changes your plan.</p>
+      <p className="text-xs text-fg-subtle">Works with other training apps too — any calendar link (TrainingPeaks, Google Calendar…) that lists your sessions. Point & Eat only reads it; it never changes your plan.</p>
     </Card>
   );
 }
@@ -230,7 +230,7 @@ function Connected({ d, units, onChange }: { d: TrainingResponse; units: "imperi
           Remove
         </Button>
       </div>
-      <Sheet open={confirm} onOpenChange={setConfirm} title="Remove your Runna plan?" description="Fuel forgets the calendar link and your upcoming sessions. Your Runna plan isn't affected.">
+      <Sheet open={confirm} onOpenChange={setConfirm} title="Remove your Runna plan?" description="Point & Eat forgets the calendar link and your upcoming sessions. Your Runna plan isn't affected.">
         <Button variant="danger" className="w-full" onClick={disconnect}>
           Remove plan
         </Button>

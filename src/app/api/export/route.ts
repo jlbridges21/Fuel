@@ -76,7 +76,7 @@ export const GET = handler(async (req: Request) => {
   return new Response(csv, {
     headers: {
       "Content-Type": "text/csv; charset=utf-8",
-      "Content-Disposition": `attachment; filename="fuel-${q.type}-${from}-to-${to}.csv"`,
+      "Content-Disposition": `attachment; filename="point-and-eat-${q.type}-${from}-to-${to}.csv"`,
       "Cache-Control": "no-store",
     },
   });

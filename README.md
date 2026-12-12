@@ -1,10 +1,10 @@
-<p align="center"><img src="public/icons/logo-horizontal-web.png" alt="Fuel" width="280"></p>
+<p align="center"><img src="public/icons/logo-horizontal.svg" alt="Point & Eat" width="280"></p>
 
-<p align="center"><b>Snap it. Track it. Fuel your goals.</b><br>A private, AI-powered calorie & nutrition tracker for iPhone (installable web app).</p>
+<p align="center"><b>Point. Snap. Eat.</b><br>A private, AI-powered calorie & nutrition tracker for iPhone (installable web app).</p>
 
 ---
 
-## What Fuel does
+## What Point & Eat does
 
 - **Snap a photo** of a meal → AI identifies foods, estimates portions and nutrition, and **logs it automatically**. Edit, **Fix Results** in plain English ("that's Diet Dr Pepper"), change the portion, or undo.
 - Also log by **description**, **voice**, **nutrition label photo**, **USDA food search**, **barcode**, **manual entry**, **favorites** and **recent meals** (repeats cost nothing).
@@ -58,7 +58,7 @@ git add -A
 ```
 
 ```bash
-git commit -m "Fuel"
+git commit -m "Point & Eat"
 ```
 
 ```bash
@@ -101,13 +101,13 @@ gh repo create fuel --private --source=. --push
 ### 7. Invite your dad (and others)
 **Profile → Administration → Users → Invite someone** → enter their email → **Approve email**. Then send them the link to your app; they tap **Create account** with that email. (Toggle "Also send an invitation email" to have Supabase email them a link — Supabase's free built-in email is rate-limited to a few per hour.)
 
-Fuel blocks sign-ups from any email you haven't approved — enforced inside the database.
+Point & Eat blocks sign-ups from any email you haven't approved — enforced inside the database.
 
 ### 8. Install on iPhone
-1. Open your Fuel URL in **Safari**.
+1. Open your Point & Eat URL in **Safari**.
 2. Tap the **Share** button.
 3. Choose **Add to Home Screen** → **Add**.
-4. Open Fuel from the Home Screen (it runs full-screen like an app).
+4. Open Point & Eat from the Home Screen (it runs full-screen like an app).
 
 ---
 
@@ -116,10 +116,10 @@ Fuel blocks sign-ups from any email you haven't approved — enforced inside the
 Everything here is free and uses no AI.
 
 1. **Apply the health migrations, in order.** Supabase → SQL Editor → paste and run [`supabase/migrations/20261128000001_health_activity.sql`](supabase/migrations/20261128000001_health_activity.sql), then [`supabase/migrations/20261129000001_activity_fixes.sql`](supabase/migrations/20261129000001_activity_fixes.sql), then [`supabase/migrations/20261129000002_workout_duplicates.sql`](supabase/migrations/20261129000002_workout_duplicates.sql) (duplicate-workout reconciliation). The second one adds workout overrides and exclusions, the per-day override and the "Manual override" mode. It is additive and safe to re-run.
-2. **Garmin (direct).** Each person connects in Fuel: **Profile → Integrations & activity → Garmin → Connect**.
+2. **Garmin (direct).** Each person connects in Point & Eat: **Profile → Integrations & activity → Garmin → Connect**.
    - The wizard walks them through creating their own free Garmin **Personal API** key and pasting it in.
-   - Fuel stores the key encrypted on the server and refreshes Garmin data every 3 hours using the existing 5-minute reminder job. Re-running `supabase/scheduled-jobs.sql` isn't needed.
-3. **Apple Health.** Build the **Fuel Health Sync** shortcut once by following [docs/APPLE_HEALTH_SHORTCUT.md](docs/APPLE_HEALTH_SHORTCUT.md).
+   - Point & Eat stores the key encrypted on the server and refreshes Garmin data every 3 hours using the existing 5-minute reminder job. Re-running `supabase/scheduled-jobs.sql` isn't needed.
+3. **Apple Health.** Build the **Point & Eat Health Sync** shortcut once by following [docs/APPLE_HEALTH_SHORTCUT.md](docs/APPLE_HEALTH_SHORTCUT.md).
    - Then put its iCloud link in Vercel as `FUEL_APPLE_HEALTH_SHORTCUT_URL` and redeploy.
    - Everyone else installs it from the in-app wizard.
 4. **Manual workouts.** These need no setup.
@@ -133,20 +133,10 @@ Everything here is free and uses no AI.
 - **Weight trend.** A daily average of weigh-ins is smoothed with a gap-aware exponentially weighted average.
 - **Health Score.** Seven weighted components (see the in-app "How is my score calculated?"). Missing data is excluded and the rest re-weighted, never counted as zero.
 
-## Fuel Run — running plans & coaching (optional)
-
-Fuel Run is a second experience in the same app: tap the logo in the top-left to switch. It gives you personalised, adaptive running plans, workouts, logging, progress and a running coach. Everything runs on your existing Supabase, Vercel and AI keys, with no new paid services.
-
-1. **Run the migration.** Supabase → SQL Editor → paste and run [`supabase/migrations/20261201000001_fuel_run.sql`](supabase/migrations/20261201000001_fuel_run.sql). It's additive and safe to re-run.
-2. **Optional: set models and limits.** Under **Administration → AI settings** you can pick models and turn features on or off. The "Fuel Run —" rows are the new cost categories. Default AI cost for two people is about **$0.08/month**.
-3. **Optional: turn on reminders.** In Fuel Run, go to **Profile → Reminders** (needs push notifications enabled).
-
-How it works, the training methodology, references and limitations are in [docs/FUEL_RUN.md](docs/FUEL_RUN.md).
-
 ## Push notifications (optional)
 1. Run `npm run vapid` and add the three printed values to Vercel → redeploy.
 2. Make sure the scheduled jobs from step 5 are set up (reminders are checked every 5 minutes).
-3. On iPhone (iOS 16.4+), Fuel must be **installed to the Home Screen** first. Then **Profile → Reminders → Enable**.
+3. On iPhone (iOS 16.4+), Point & Eat must be **installed to the Home Screen** first. Then **Profile → Reminders → Enable**.
 
 Notification text never includes your nutrition numbers.
 
@@ -189,12 +179,12 @@ The AI test double (`FUEL_MOCK_AI=1`) is refused in production builds.
 ---
 
 ## Troubleshooting
-- **"Fuel isn't connected to its database yet"** → Supabase variables missing in Vercel; add them and redeploy.
+- **"Point & Eat isn't connected to its database yet"** → Supabase variables missing in Vercel; add them and redeploy.
 - **"This email hasn't been invited yet"** → approve it in Admin → Users (or check `SUPER_ADMIN_EMAIL` spelling).
 - **Confirmation/reset link goes to localhost or fails** → set Supabase Site URL and Redirect URLs (setup step 1.5).
 - **"AI isn't configured yet"** → add `ANTHROPIC_API_KEY` (or OpenAI) in Vercel and redeploy; check Admin → AI settings shows "Configured".
 - **"The monthly AI budget has been reached"** → raise it in Admin → AI settings, or wait for next month. Non-AI logging still works.
-- **Camera doesn't open** → iPhone Settings → Safari → Camera → Allow. Fuel falls back to the regular photo picker.
+- **Camera doesn't open** → iPhone Settings → Safari → Camera → Allow. Point & Eat falls back to the regular photo picker.
 - **Reminders don't arrive** → app must be installed to Home Screen (iOS 16.4+), VAPID keys set, scheduled jobs created; check Admin → Errors & storage.
 - **Food search says unavailable** → add a `USDA_API_KEY` (the shared demo key is heavily rate-limited).
 

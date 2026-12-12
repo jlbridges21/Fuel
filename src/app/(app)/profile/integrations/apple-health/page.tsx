@@ -51,7 +51,7 @@ export default function AppleHealthSetup() {
 
   const runWithCode = () => {
     if (!code) return;
-    window.location.href = `shortcuts://run-shortcut?name=${encodeURIComponent("Fuel Health Sync")}&input=text&text=${encodeURIComponent(code)}`;
+    window.location.href = `shortcuts://run-shortcut?name=${encodeURIComponent("Point & Eat Health Sync")}&input=text&text=${encodeURIComponent(code)}`;
   };
 
   const chooseAdjust = async (adjust: boolean) => {
@@ -90,26 +90,26 @@ export default function AppleHealthSetup() {
   return (
     <Shell step={step} onBack={step > 0 ? () => setStep(step - 1) : undefined}>
       {step === 0 && (
-        <Panel icon={<Heart className="h-10 w-10 fill-[#ff2d55] text-[#ff2d55]" />} title="Connect Apple Health" text="Fuel can import your activity and calories burned from your Apple Watch and iPhone using a simple iPhone Shortcut.">
+        <Panel icon={<Heart className="h-10 w-10 fill-[#ff2d55] text-[#ff2d55]" />} title="Connect Apple Health" text="Point & Eat can import your activity and calories burned from your Apple Watch and iPhone using a simple iPhone Shortcut.">
           <Big onClick={() => setStep(1)}>Get started</Big>
         </Panel>
       )}
 
       {step === 1 && (
-        <Panel title="Install the shortcut" text="Install our free “Fuel Health Sync” shortcut. You only need to do this once.">
+        <Panel title="Install the shortcut" text="Install our free “Point & Eat Health Sync” shortcut. You only need to do this once.">
           {shortcutUrl ? (
             <>
               <a href={shortcutUrl} className="block w-full rounded-2xl bg-primary py-4 text-center text-lg font-semibold text-white">
                 Install shortcut
               </a>
-              <Tip>When the Shortcuts app opens, tap <b>Add Shortcut</b> at the bottom. Then come back to Fuel.</Tip>
+              <Tip>When the Shortcuts app opens, tap <b>Add Shortcut</b> at the bottom. Then come back to Point & Eat.</Tip>
               <Big variant="secondary" onClick={() => setStep(2)}>
                 I added it
               </Big>
             </>
           ) : (
             <>
-              <Tip>The shared shortcut link hasn&apos;t been set up yet. Ask the person who runs your Fuel app to publish it (it takes them about 10 minutes, once).</Tip>
+              <Tip>The shared shortcut link hasn&apos;t been set up yet. Ask the person who runs your Point & Eat app to publish it (it takes them about 10 minutes, once).</Tip>
               <Big variant="secondary" onClick={() => setStep(2)}>
                 I already have the shortcut
               </Big>
@@ -119,7 +119,7 @@ export default function AppleHealthSetup() {
       )}
 
       {step === 2 && (
-        <Panel title="Pair with Fuel" text="This links the shortcut to your Fuel account. The code works once and expires in 15 minutes.">
+        <Panel title="Pair with Point & Eat" text="This links the shortcut to your Point & Eat account. The code works once and expires in 15 minutes.">
           {!code ? (
             <Big onClick={getCode}>Get my code</Big>
           ) : (
@@ -150,7 +150,7 @@ export default function AppleHealthSetup() {
       )}
 
       {step === 3 && (
-        <Panel title="Allow Health access" text="When your iPhone asks, allow Fuel Health Sync to read:">
+        <Panel title="Allow Health access" text="When your iPhone asks, allow Point & Eat Health Sync to read:">
           <ul className="space-y-2 rounded-2xl bg-muted p-4 text-sm">
             {["Active Energy", "Resting Energy", "Steps", "Exercise Minutes", "Walking + Running Distance", "Weight (optional)"].map((x) => (
               <li key={x} className="flex items-center gap-2">
@@ -158,13 +158,13 @@ export default function AppleHealthSetup() {
               </li>
             ))}
           </ul>
-          <Tip>Tap <b>Allow</b> (or “Turn On All” then Allow). Shortcuts may also ask to send data to Fuel — tap <b>Always Allow</b>.</Tip>
+          <Tip>Tap <b>Allow</b> (or “Turn On All” then Allow). Shortcuts may also ask to send data to Point & Eat — tap <b>Always Allow</b>.</Tip>
           <Big onClick={() => setStep(4)}>Next</Big>
         </Panel>
       )}
 
       {step === 4 && (
-        <Panel title="First sync" text={synced ? "Fuel received your data!" : "Run the shortcut once. Fuel will notice automatically."}>
+        <Panel title="First sync" text={synced ? "Point & Eat received your data!" : "Run the shortcut once. Point & Eat will notice automatically."}>
           {synced ? (
             <CheckCircle2 className="mx-auto h-12 w-12 text-success" />
           ) : (
@@ -172,8 +172,8 @@ export default function AppleHealthSetup() {
               <div className="flex items-center justify-center gap-2 py-4 text-fg-muted">
                 <Loader2 className="h-5 w-5 animate-spin" /> Waiting for your first sync…
               </div>
-              <Big onClick={() => (window.location.href = `shortcuts://run-shortcut?name=${encodeURIComponent("Fuel Health Sync")}${code ? `&input=text&text=${encodeURIComponent(code)}` : ""}`)}>
-                <PlayCircle className="h-5 w-5" /> Run Fuel Health Sync
+              <Big onClick={() => (window.location.href = `shortcuts://run-shortcut?name=${encodeURIComponent("Point & Eat Health Sync")}${code ? `&input=text&text=${encodeURIComponent(code)}` : ""}`)}>
+                <PlayCircle className="h-5 w-5" /> Run Point & Eat Health Sync
               </Big>
               <Troubleshooting open={help} onToggle={() => setHelp((h) => !h)} />
             </>
@@ -188,7 +188,7 @@ export default function AppleHealthSetup() {
               "Open the Shortcuts app → Automation tab.",
               "Tap + (New Automation) → Time of Day.",
               "Pick 12:00 PM, Repeat Daily, and choose Run Immediately.",
-              "Tap Next, choose “Fuel Health Sync”, tap Done.",
+              "Tap Next, choose “Point & Eat Health Sync”, tap Done.",
               "Repeat for 9:00 PM (and 8 AM / 5 PM if you like).",
             ].map((x, i) => (
               <li key={x} className="flex gap-2">
@@ -197,7 +197,7 @@ export default function AppleHealthSetup() {
               </li>
             ))}
           </ol>
-          <Tip>iPhones may not read Health data while locked, so an automation can occasionally skip. You can always tap Sync in Fuel.</Tip>
+          <Tip>iPhones may not read Health data while locked, so an automation can occasionally skip. You can always tap Sync in Point & Eat.</Tip>
           <Big onClick={() => setStep(6)}>Done — next</Big>
           <Big variant="secondary" onClick={() => setStep(6)}>
             Skip for now
@@ -206,7 +206,7 @@ export default function AppleHealthSetup() {
       )}
 
       {step === 6 && (
-        <Panel title="Calorie goal" text="Fuel can use your activity to adjust your daily calorie goal.">
+        <Panel title="Calorie goal" text="Point & Eat can use your activity to adjust your daily calorie goal.">
           <button onClick={() => chooseAdjust(true)} className="w-full rounded-2xl border border-line bg-card p-4 text-left">
             <div className="font-semibold">Automatically adjust my calorie goal</div>
             <div className="text-sm text-fg-muted">On active days, your goal goes up a bit. You can fine-tune this later.</div>

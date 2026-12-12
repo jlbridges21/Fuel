@@ -1,5 +1,5 @@
 /**
- * Fuel Health Score — a deterministic behavioral goal-alignment score (0–100).
+ * Point & Eat Health Score — a deterministic behavioral goal-alignment score (0–100).
  * It reflects how logged behavior lines up with the user's OWN targets.
  * It is not a medical or clinical assessment.
  *

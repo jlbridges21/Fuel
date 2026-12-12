@@ -110,7 +110,7 @@ export default function RecipePage() {
               </span>
               <div>
                 <div className="font-semibold">Log a recipe from a link</div>
-                <div className="text-sm text-fg-muted">Paste a recipe page. Fuel reads its servings and nutrition, then you pick how much you ate.</div>
+                <div className="text-sm text-fg-muted">Paste a recipe page. Point & Eat reads its servings and nutrition, then you pick how much you ate.</div>
               </div>
             </div>
             <div className="flex gap-2">
@@ -122,7 +122,7 @@ export default function RecipePage() {
             <Button className="w-full" size="lg" onClick={read} loading={busy} disabled={url.trim().length < 8}>
               <Link2 className="h-4 w-4" /> Get recipe
             </Button>
-            <p className="text-xs text-fg-subtle">Works with most recipe sites (AllRecipes, Food Network, NYT Cooking, food blogs…). Fuel reads the recipe&apos;s own published data — no AI.</p>
+            <p className="text-xs text-fg-subtle">Works with most recipe sites (AllRecipes, Food Network, NYT Cooking, food blogs…). Point & Eat reads the recipe&apos;s own published data — no AI.</p>
           </Card>
         ) : (
           <>

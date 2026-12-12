@@ -22,7 +22,7 @@ function useServiceWorker() {
       .register("/sw.js", { scope: "/", updateViaCache: "none" })
       .then((reg) => {
         const promptUpdate = (w: ServiceWorker) => {
-          toast("A new version of Fuel is available", {
+          toast("A new version of Point & Eat is available", {
             duration: Infinity,
             action: { label: "Update", onClick: () => w.postMessage("SKIP_WAITING") },
           });

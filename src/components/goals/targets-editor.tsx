@@ -30,7 +30,7 @@ export function TargetsEditor({
   onChange: (v: TargetValues) => void;
   units: "imperial" | "metric";
   onRecalcMacros?: () => void;
-  /** Lowest calories Fuel recommends for this person; below it a warning shows (saving is still allowed). */
+  /** Lowest calories Point & Eat recommends for this person; below it a warning shows (saving is still allowed). */
   floor?: number | null;
 }) {
   const pct = macroPercents(value.calories, value.protein_g, value.carbs_g, value.fat_g);
@@ -109,7 +109,7 @@ export function CalorieFloorWarning({ calories, floor, onUseFloor }: { calories:
       <div className="min-w-0 flex-1 text-sm">
         <div className="font-semibold">Below your safe minimum</div>
         <p className="mt-0.5 text-fg-muted">
-          Fuel recommends at least {floor.toLocaleString("en-US")} cal a day for you. Eating less makes it hard to get enough protein and nutrients, and often slows progress.
+          Point & Eat recommends at least {floor.toLocaleString("en-US")} cal a day for you. Eating less makes it hard to get enough protein and nutrients, and often slows progress.
         </p>
         {onUseFloor && (
           <button type="button" onClick={() => onUseFloor(floor)} className="mt-2 rounded-full bg-amber-500/15 px-3 py-1.5 text-xs font-semibold text-amber-700 dark:text-amber-300">

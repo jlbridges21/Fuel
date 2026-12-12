@@ -6,7 +6,7 @@ import { toast } from "sonner";
 import { Button, Card } from "@/components/ui/primitives";
 import { api, errorMessage } from "@/lib/client/api";
 import { compressImage } from "@/lib/client/image";
-import type { ExtractedWorkout } from "@/lib/run/screenshot";
+import type { ExtractedWorkout } from "@/lib/activity/screenshot";
 
 const blobToBase64 = (b: Blob) =>
   new Promise<string>((res, rej) => {

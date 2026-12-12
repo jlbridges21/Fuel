@@ -9,7 +9,7 @@ export const maxDuration = 60;
 export async function GET(req: Request) {
   const url = new URL(req.url);
   // A public landing page: after the Strava app hands back on iPhone, this may open in Safari
-  // (where Fuel isn't signed in) instead of the Home Screen app.
+  // (where Point & Eat isn't signed in) instead of the Home Screen app.
   const back = (q: Record<string, string>) => {
     const res = NextResponse.redirect(new URL(`/auth/strava?${new URLSearchParams(q)}`, serverEnv.appUrl || url.origin));
     res.headers.set("Cache-Control", "no-store");

@@ -1,5 +1,5 @@
 /**
- * Pure Strava → Fuel mapping (no I/O, safe on client and server, unit tested).
+ * Pure Strava → Point & Eat mapping (no I/O, safe on client and server, unit tested).
  * Reference: developers.strava.com/docs/reference (SummaryActivity / DetailedActivity, SportType).
  */
 import type { Activity } from "../activity/exercise";
@@ -147,7 +147,7 @@ export function parseStravaActivity(a: unknown): StravaWorkout | null {
 /** Strava activity page (required "View on Strava" link target). */
 export const stravaActivityUrl = (id: string) => `https://www.strava.com/activities/${encodeURIComponent(id)}`;
 
-/** Scopes Fuel asks for. Private activities only when the athlete opts in. */
+/** Scopes Point & Eat asks for. Private activities only when the athlete opts in. */
 export function stravaScopes(includePrivate: boolean): string {
   return includePrivate ? "read,activity:read_all" : "read,activity:read";
 }

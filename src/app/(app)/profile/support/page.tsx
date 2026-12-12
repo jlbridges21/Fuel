@@ -94,7 +94,7 @@ export default function SupportInboxPage() {
                       <div className="flex flex-wrap gap-2">
                         {m.user?.email && (
                           <a
-                            href={`mailto:${m.user.email}?subject=${encodeURIComponent("Re: your Fuel " + LABEL[m.category].toLowerCase())}&body=${encodeURIComponent(`\n\n> ${m.body.slice(0, 500)}`)}`}
+                            href={`mailto:${m.user.email}?subject=${encodeURIComponent("Re: your Point & Eat " + LABEL[m.category].toLowerCase())}&body=${encodeURIComponent(`\n\n> ${m.body.slice(0, 500)}`)}`}
                             className="inline-flex h-9 items-center gap-1.5 rounded-full bg-primary px-3.5 text-sm font-semibold text-white"
                           >
                             <Mail className="h-4 w-4" /> Reply by email

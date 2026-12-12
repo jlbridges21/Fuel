@@ -31,7 +31,7 @@ export default function PrivacyPage() {
       <PageHeader title="Privacy & data" back="/profile" />
       <div className="space-y-5 px-4">
         <p className="text-sm text-fg-muted">
-          How Fuel handles your data is explained in the{" "}
+          How Point & Eat handles your data is explained in the{" "}
           <a href="/privacy" className="font-semibold text-primary underline">
             privacy policy
           </a>
@@ -92,7 +92,7 @@ export default function PrivacyPage() {
 
         <Section title="How your data is used">
           <Card className="space-y-2 p-4 text-sm text-fg-muted">
-            <p>Food photos, meal descriptions, voice transcriptions, label photos, relevant food-memory notes, and summaries of your nutrition (for the coach) are sent to an external AI provider (Anthropic or OpenAI, as configured by the administrator) to generate estimates. Fuel never sends your password, progress photos, or other people&apos;s data.</p>
+            <p>Food photos, meal descriptions, voice transcriptions, label photos, relevant food-memory notes, and summaries of your nutrition (for the coach) are sent to an external AI provider (Anthropic or OpenAI, as configured by the administrator) to generate estimates. Point & Eat never sends your password, progress photos, or other people&apos;s data.</p>
             <p>Voice recordings are transcribed and not stored. Food searches use USDA FoodData Central; barcode lookups use Open Food Facts.</p>
             <p>The administrator can see account details and AI usage/cost metadata, but not your meals, photos or conversations through the app.</p>
             <p>Provider data-retention terms are set by each provider; review their policies if that matters to you.</p>

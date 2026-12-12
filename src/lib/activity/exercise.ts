@@ -165,7 +165,7 @@ const TYPE_MAP: Array<[RegExp, Activity]> = [
   [/tennis|soccer|basket|golf|pickle|sport/i, "sports"],
 ];
 
-/** Map a provider's activity name ("running", "HKWorkoutActivityTypeRunning", "Outdoor Run") to Fuel's types. */
+/** Map a provider's activity name ("running", "HKWorkoutActivityTypeRunning", "Outdoor Run") to Point & Eat's types. */
 export function activityFromName(name: string | null | undefined): Activity {
   return TYPE_MAP.find(([re]) => re.test(name ?? ""))?.[1] ?? "other";
 }

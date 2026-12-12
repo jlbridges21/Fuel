@@ -2,7 +2,7 @@ import { check, handler, ok, requireUser } from "@/lib/api";
 import { newPairingCode, sha256 } from "@/lib/health/crypto";
 import { createAdminClient } from "@/lib/supabase/server";
 
-/** Create a short-lived, single-use pairing code for the Fuel Health Sync Shortcut. */
+/** Create a short-lived, single-use pairing code for the Point & Eat Health Sync Shortcut. */
 export const POST = handler(async () => {
   const { profile } = await requireUser();
   const admin = createAdminClient();

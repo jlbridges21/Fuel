@@ -63,7 +63,7 @@ export default function PreferencesPage() {
           <Field label="Home cards show">
             <Segmented value={p.preferences.calorieDisplay ?? "remaining"} onChange={(v) => patch({ preferences: { calorieDisplay: v } })} options={[{ value: "remaining", label: "Remaining" }, { value: "consumed", label: "Eaten" }]} />
           </Field>
-          <ToggleRow label="Show Fuel Health Score" checked={p.preferences.healthScore !== false} onChange={(v) => patch({ preferences: { healthScore: v } })} />
+          <ToggleRow label="Show Point & Eat Health Score" checked={p.preferences.healthScore !== false} onChange={(v) => patch({ preferences: { healthScore: v } })} />
           <ToggleRow label="Daily workout check-in" checked={p.preferences.workoutCheckin !== false} onChange={(v) => patch({ preferences: { workoutCheckin: v } })} />
           <ToggleRow label="Weight card on Home" checked={p.preferences.weightCard !== false} onChange={(v) => patch({ preferences: { weightCard: v } })} />
           <Field label="The + button opens">

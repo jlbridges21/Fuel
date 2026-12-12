@@ -28,7 +28,7 @@ const DAY = ["S", "M", "T", "W", "T", "F", "S"];
 /** navigator.serviceWorker.ready never settles if no worker is registered; don't hang the UI on it. */
 async function swReady(ms = 4000): Promise<ServiceWorkerRegistration> {
   const reg = await Promise.race([navigator.serviceWorker.ready, new Promise<null>((r) => setTimeout(() => r(null), ms))]);
-  if (!reg) throw new Error("Fuel's background service isn't running. Close and reopen the app, then try again.");
+  if (!reg) throw new Error("Point & Eat's background service isn't running. Close and reopen the app, then try again.");
   return reg;
 }
 
@@ -162,13 +162,13 @@ export default function NotificationsPage() {
           </Card>
         ) : support === "needs-install" ? (
           <Card className="space-y-3 p-4">
-            <p className="text-sm text-fg-muted">On iPhone, reminders work after Fuel is added to your Home Screen (iOS 16.4+).</p>
+            <p className="text-sm text-fg-muted">On iPhone, reminders work after Point & Eat is added to your Home Screen (iOS 16.4+).</p>
             <InstallSteps />
           </Card>
         ) : support === "unsupported" ? (
           <Card className="p-4 text-sm text-fg-muted">This browser doesn&apos;t support push notifications.</Card>
         ) : support === "denied" ? (
-          <Card className="p-4 text-sm text-fg-muted">Notifications are blocked. Enable them in Settings → Notifications → Fuel, then return here.</Card>
+          <Card className="p-4 text-sm text-fg-muted">Notifications are blocked. Enable them in Settings → Notifications → Point & Eat, then return here.</Card>
         ) : (
           <Card className="p-4">
             <div className="flex items-center gap-3">
@@ -197,7 +197,7 @@ export default function NotificationsPage() {
                     {testResults.map((r, i) => (
                       <li key={i} className={r.ok ? "text-success" : "text-danger"}>
                         {r.ok ? "✓" : "✕"} {r.device}
-                        {r.thisDevice ? " (this device)" : ""} — {r.ok ? "sent. If nothing appears, check Settings → Notifications → Fuel and Focus mode." : r.reason}
+                        {r.thisDevice ? " (this device)" : ""} — {r.ok ? "sent. If nothing appears, check Settings → Notifications → Point & Eat and Focus mode." : r.reason}
                       </li>
                     ))}
                   </ul>

@@ -138,7 +138,7 @@ export default function OnboardingPage() {
           <div className="fade-up space-y-6">
             <div className="flex flex-col items-center pt-6 text-center">
               <Image src="/icons/icon-192.png" alt="" width={84} height={84} className="rounded-[22px] shadow-lg" />
-              <h1 className="mt-5 text-3xl font-extrabold tracking-tight">Welcome to Fuel</h1>
+              <h1 className="mt-5 text-3xl font-extrabold tracking-tight">Welcome to Point & Eat</h1>
               <p className="mt-2 text-fg-muted">A few quick questions to set your daily targets. About a minute.</p>
             </div>
             <Field label="What should we call you?" htmlFor="ob-name">
@@ -256,7 +256,7 @@ export default function OnboardingPage() {
       <div className="pb-safe sticky bottom-0 bg-bg py-4">
         {step === "plan" ? (
           <Button size="lg" className="w-full" onClick={finish} loading={saving}>
-            <Check className="h-5 w-5" /> Start using Fuel
+            <Check className="h-5 w-5" /> Start using Point & Eat
           </Button>
         ) : (
           <Button size="lg" className="w-full" onClick={next}>

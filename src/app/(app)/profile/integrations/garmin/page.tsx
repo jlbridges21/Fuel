@@ -50,16 +50,16 @@ export default function GarminSetup() {
         <div className="fade-up space-y-4">
           <Watch className="h-10 w-10 text-[#007dc3]" />
           <h1 className="text-2xl font-bold">Connect Garmin</h1>
-          <p className="text-fg-muted">Fuel can import your daily active calories, resting calories, steps, workouts and weigh-ins.</p>
+          <p className="text-fg-muted">Point & Eat can import your daily active calories, resting calories, steps, workouts and weigh-ins.</p>
           <button onClick={() => setPath("api")} className="w-full rounded-2xl border border-primary bg-card p-4 text-left ring-4 ring-primary/10">
             <div className="font-semibold">Direct connection (recommended)</div>
             <div className="text-sm text-fg-muted">Uses Garmin&apos;s free official Personal API key. Syncs automatically.</div>
           </button>
           <button onClick={() => setPath("health")} className="w-full rounded-2xl border border-line bg-card p-4 text-left">
             <div className="font-semibold">Garmin Connect via Apple Health</div>
-            <div className="text-sm text-fg-muted">If you&apos;d rather not create a key: Garmin shares to Apple Health, and Fuel reads it with a shortcut.</div>
+            <div className="text-sm text-fg-muted">If you&apos;d rather not create a key: Garmin shares to Apple Health, and Point & Eat reads it with a shortcut.</div>
           </button>
-          <p className="text-xs text-fg-subtle">Fuel never asks for your Garmin password.</p>
+          <p className="text-xs text-fg-subtle">Point & Eat never asks for your Garmin password.</p>
         </div>
       )}
 
@@ -98,7 +98,7 @@ export default function GarminSetup() {
           {step === 1 && (
             <>
               <h1 className="text-2xl font-bold">Paste your key</h1>
-              <p className="text-fg-muted">Fuel stores it encrypted on the server and only uses it to read your own data. You can disconnect anytime.</p>
+              <p className="text-fg-muted">Point & Eat stores it encrypted on the server and only uses it to read your own data. You can disconnect anytime.</p>
               <Field label="Garmin Personal API key" htmlFor="gk">
                 <Input id="gk" autoComplete="off" autoCapitalize="none" spellCheck={false} placeholder="Paste here" value={key} onChange={(e) => setKey(e.target.value)} />
               </Field>
@@ -136,7 +136,7 @@ export default function GarminSetup() {
               <>Open the <b>Garmin Connect</b> app → <b>More</b> (☰) → <b>Settings</b> → <b>Connected Apps</b> → <b>Apple Health</b>.</>,
               <>Turn on sharing for <b>Active Energy</b>, <b>Resting Energy</b>, <b>Steps</b>, <b>Workouts</b> and <b>Weight</b>.</>,
               <>In the iPhone <b>Health</b> app: Browse → Activity → Active Energy → Data Sources & Access → Edit, and drag <b>Connect</b> to the top. Do the same for Steps.</>,
-              <>Then set up Apple Health in Fuel (next button).</>,
+              <>Then set up Apple Health in Point & Eat (next button).</>,
             ].map((x, i) => (
               <div key={i} className="flex gap-3">
                 <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-bold text-white">{i + 1}</span>

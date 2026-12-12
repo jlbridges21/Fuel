@@ -21,7 +21,7 @@ export const GET = handler(async () => {
     credentials: check(creds) ?? [],
     latest: check(latest) ?? [],
     settings: check(settings) ?? [],
-    shortcut: { url: process.env.FUEL_APPLE_HEALTH_SHORTCUT_URL?.startsWith("https://www.icloud.com/shortcuts/") ? process.env.FUEL_APPLE_HEALTH_SHORTCUT_URL : null, name: "Fuel Health Sync" },
+    shortcut: { url: process.env.FUEL_APPLE_HEALTH_SHORTCUT_URL?.startsWith("https://www.icloud.com/shortcuts/") ? process.env.FUEL_APPLE_HEALTH_SHORTCUT_URL : null, name: "Point & Eat Health Sync" },
     appUrl: process.env.NEXT_PUBLIC_APP_URL ?? null,
     strava: { available: stravaEnv.configured, retentionDays: stravaEnv.retentionDays },
     appleHealthRetired: appleHealthRetired(),

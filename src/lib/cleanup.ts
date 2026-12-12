@@ -75,7 +75,7 @@ export async function runCleanup() {
   // 5. Strava: retention limit (API policy) and any webhook events that weren't processed yet
   try {
     result.stravaExpired = await purgeExpiredStrava();
-    // Fuel Run results copied from Strava activities follow the same retention limit.
+    // Leftover results from the removed Fuel Run feature follow the same retention limit.
     await admin.from("workout_results").delete().lt("retain_until", nowIso);
     result.stravaEvents = (await processStravaEvents({ limit: 50 })).processed;
   } catch {

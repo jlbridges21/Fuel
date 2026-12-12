@@ -1,7 +1,7 @@
 # Strava integration — owner setup and compliance notes
 
-Fuel can import workouts from Strava (ideal for Apple Watch users: Apple Watch →
-Strava → Fuel, automatically). The code ships **dormant**: until the three
+Point & Eat can import workouts from Strava (ideal for Apple Watch users: Apple Watch →
+Strava → Point & Eat, automatically). The code ships **dormant**: until the three
 required environment variables are set, the app shows Strava as "coming soon"
 and nothing else changes. Garmin, Apple Health and manual tracking are unaffected.
 
@@ -22,15 +22,15 @@ So turning this on means paying for a Strava subscription. Nothing was purchased
 
 1. Subscribe to Strava on the account that will own the app.
 2. Go to <https://www.strava.com/settings/api> and create an app:
-   - Website: your Fuel URL
-   - **Authorization Callback Domain**: your Fuel domain only, e.g. `fuel-omega-ashy.vercel.app`
+   - Website: your Point & Eat URL
+   - **Authorization Callback Domain**: your Point & Eat domain only, e.g. `fuel-omega-ashy.vercel.app`
 3. If two people will connect, raise the athlete capacity to 10 on that page.
 4. In Vercel → Settings → Environment Variables add `STRAVA_CLIENT_ID`,
    `STRAVA_CLIENT_SECRET`, `STRAVA_WEBHOOK_VERIFY_TOKEN` (any random string),
    then redeploy.
 5. Run the new migration `supabase/migrations/20261130000001_strava.sql` in the
    Supabase SQL editor.
-6. Open Fuel → Profile → Admin → Health → **Strava setup** → **Create webhook**.
+6. Open Point & Eat → Profile → Admin → Health → **Strava setup** → **Create webhook**.
 7. Official Strava artwork (unmodified, from
    <https://developers.strava.com/guidelines>, downloaded 2026-12-08) is in
    `public/brand/strava/`: the orange and white "Connect with Strava" buttons
@@ -44,12 +44,12 @@ So turning this on means paying for a Strava subscription. Nothing was purchased
 ## How it works
 
 - OAuth with a single-use, server-stored state; tokens encrypted (AES-256-GCM)
-  and refreshed automatically. Fuel never sees Strava passwords.
+  and refreshed automatically. Point & Eat never sees Strava passwords.
 - Connecting imports recent workouts (up to 30 days, limited by retention);
   webhooks deliver new/updated/deleted workouts; opening the app catches up
   (at most every 20 minutes); "Sync now" works any time.
 - Every Strava sport type is imported (unknown ones as "Other"). Missing calories
-  are estimated by Fuel's existing exercise engine.
+  are estimated by Point & Eat's existing exercise engine.
 - The same session from Garmin and Strava counts once (Strava's copy names the
   Garmin activity it came from; otherwise start time, activity and duration are
   matched). Manual entries go through the existing duplicate review.
@@ -60,10 +60,8 @@ So turning this on means paying for a Strava subscription. Nothing was purchased
 - **No AI** (§5.3, §5.10): Strava workouts, manual entries reconciled against
   them and Strava-based goal adjustments are removed before building AI Coach
   and weekly AI summary inputs (`withoutStrava` in `src/lib/health/context.ts`).
-  Fuel Run (which uses AI for plan explanations, race briefings and reviews)
-  never reads Strava workouts at all: no matching, volume, predictions or
-  records from them. Any leftover Fuel Run rows derived from Strava are deleted
-  by the daily cleanup, on disconnect and on activity deletion
+  Leftover rows from the removed Fuel Run feature that were derived from Strava
+  are deleted by the daily cleanup, on disconnect and on activity deletion
   (`deleteStravaRunResults`).
 - **Privacy policy and support** (§2.1, §2.4, §7.2, §7.3): public page at
   `/privacy`, linked from sign-in, sign-up, Profile → Privacy and the Strava
@@ -93,6 +91,6 @@ Self-serve capacity tops out at 10 (strava.com/settings/api). Beyond that, apply
 through Strava's Developer Program form:
 <https://share.hsforms.com/1VXSwPUYqSH6IxK0y51FjHwcnkd8> (linked from
 <https://developers.strava.com/docs/rate-limits/>). Include screenshots of every
-place Strava data appears in Fuel and of the "Connect with Strava" button. Strava
+place Strava data appears in Point & Eat and of the "Connect with Strava" button. Strava
 says it raises limits for apps approaching capacity, at its discretion.
 

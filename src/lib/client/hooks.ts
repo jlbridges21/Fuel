@@ -10,8 +10,6 @@ import type { FoodEntry } from "@/lib/nutrition/types";
 import { api } from "./api";
 
 export interface MeResponse {
-  /** Fuel Run is admin-only until launch. */
-  runEnabled?: boolean;
   stravaRetentionDays?: number;
   /** Admins only: unread feedback/support messages. */
   supportUnread?: number;
@@ -39,8 +37,6 @@ export interface MeResponse {
       workoutCheckin?: boolean;
       weightCard?: boolean;
       connectCardDismissed?: boolean;
-      lastExperience?: "fuel" | "run";
-      runCardDismissed?: boolean;
     };
   };
   health: {

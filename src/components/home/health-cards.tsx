@@ -21,9 +21,9 @@ import { displayWeightValue, weightUnitLabel } from "@/lib/nutrition/units";
 
 const SOURCE_NAME = { apple_health: "Apple Health", garmin: "Garmin Connect", strava: "Strava", manual: "Manual" } as const;
 
-/** Opens the installed Shortcut (iOS shows Shortcuts, then the user returns to Fuel). */
+/** Opens the installed Shortcut (iOS shows Shortcuts, then the user returns to Point & Eat). */
 export function runShortcutUrl() {
-  return "shortcuts://run-shortcut?name=" + encodeURIComponent("Fuel Health Sync");
+  return "shortcuts://run-shortcut?name=" + encodeURIComponent("Point & Eat Health Sync");
 }
 
 export function ActivityCard({ me, day, date, today, adjustment }: { me: MeResponse; day: DayResponse; date: string; today: string; adjustment: Adjustment | null }) {
@@ -284,7 +284,7 @@ export function HealthScoreCard() {
           <span className="text-lg font-extrabold tabular">{score ?? "–"}</span>
         </ProgressRing>
         <div className="min-w-0 flex-1">
-          <div className="text-[15px] font-semibold">Fuel Health Score</div>
+          <div className="text-[15px] font-semibold">Point & Eat Health Score</div>
           <div className="text-sm text-fg-muted">{q.isLoading ? "Calculating…" : t?.status === "in_progress" && score === null ? "Today's score is still developing" : scoreLabel(score)}</div>
           <div className="text-xs text-fg-subtle">
             {t?.status === "in_progress" ? `In progress${pendingParts ? ` · ${pendingParts} areas still open` : ""}` : ""}

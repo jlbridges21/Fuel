@@ -27,7 +27,7 @@ export async function api<T = unknown>(path: string, init?: RequestInit & { json
       cache: "no-store",
     });
   } catch {
-    throw new ApiError(0, "network", "Couldn't reach Fuel. Check your connection and try again.");
+    throw new ApiError(0, "network", "Couldn't reach Point & Eat. Check your connection and try again.");
   }
   const data = (await res.json().catch(() => ({}))) as Record<string, unknown>;
   if (!res.ok) {

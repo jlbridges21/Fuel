@@ -40,7 +40,7 @@ describe("Strava activity parsing", () => {
     expect(json).not.toContain("Morning Run");
     expect(json).not.toContain("abc");
   });
-  it("uses detailed calories, then ride kilojoules, else leaves calories for Fuel to estimate", () => {
+  it("uses detailed calories, then ride kilojoules, else leaves calories for Point & Eat to estimate", () => {
     expect(parseStravaActivity({ ...summary, calories: 612.4, device_name: "Apple Watch" })).toMatchObject({ calories: 612.4, meta: { calorieOrigin: "calories", device: "Apple Watch", detailed: true } });
     expect(parseStravaActivity({ ...summary, sport_type: "Ride", calories: 0, kilojoules: 780.5 })).toMatchObject({ activity: "cycling", calories: 780.5, meta: { calorieOrigin: "kilojoules" } });
     expect(parseStravaActivity({ ...summary, calories: 0 })!.calories).toBeNull();

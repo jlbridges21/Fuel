@@ -27,7 +27,7 @@ export default function SignupPage() {
       if (!pre.ok) throw new Error(preData.error ?? "Please try again.");
       if (!preData.approved) {
         setLoading(false);
-        return setError("Fuel is private. This email hasn't been invited yet — ask the administrator to add you.");
+        return setError("Point & Eat is private. This email hasn't been invited yet — ask the administrator to add you.");
       }
       const { data, error } = await supabaseBrowser().auth.signUp({
         email: clean,
@@ -52,7 +52,7 @@ export default function SignupPage() {
       <Card className="p-6 text-center">
         <MailCheck className="mx-auto h-10 w-10 text-primary" />
         <h1 className="mt-3 text-xl font-bold">Check your email</h1>
-        <p className="mt-2 text-sm text-fg-muted">We sent a confirmation link to {email}. Open it on this device to finish setting up Fuel.</p>
+        <p className="mt-2 text-sm text-fg-muted">We sent a confirmation link to {email}. Open it on this device to finish setting up Point & Eat.</p>
         <Link href="/login" className="mt-4 inline-block font-semibold text-primary">
           Back to sign in
         </Link>
@@ -64,7 +64,7 @@ export default function SignupPage() {
       <form onSubmit={submit} className="space-y-4">
         <div>
           <h1 className="text-xl font-bold">Create your account</h1>
-          <p className="text-sm text-fg-muted">Fuel is invite-only. Use the email address you were invited with.</p>
+          <p className="text-sm text-fg-muted">Point & Eat is invite-only. Use the email address you were invited with.</p>
         </div>
         <Field label="First name" htmlFor="name">
           <Input id="name" autoComplete="given-name" required maxLength={60} value={name} onChange={(e) => setName(e.target.value)} />

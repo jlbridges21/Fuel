@@ -18,11 +18,11 @@ export const POST = handler(async (req: Request) => {
     timeoutMs: 12_000,
     messages: {
       badUrl: "That doesn't look like a link. Copy the recipe page's address and paste it here.",
-      unreachable: "Fuel couldn't open that page. Check the link and try again.",
+      unreachable: "Point & Eat couldn't open that page. Check the link and try again.",
       gone: "That page no longer exists.",
     },
   });
   const recipe = parseRecipeHtml(text, finalUrl);
-  if (!recipe) throw new HttpError(422, "no_recipe", "Fuel couldn't find a recipe on that page. Try the recipe's own page (not a video or a social post), or log it another way.");
+  if (!recipe) throw new HttpError(422, "no_recipe", "Point & Eat couldn't find a recipe on that page. Try the recipe's own page (not a video or a social post), or log it another way.");
   return ok({ recipe: { ...recipe, sourceUrl: finalUrl } });
 });

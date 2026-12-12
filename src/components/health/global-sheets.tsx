@@ -15,7 +15,7 @@ import { dayAdjustment, useAdjustment } from "@/lib/client/use-adjustment";
 import { ActivityBonus } from "./activity-ui";
 import { prettyDate, todayIn } from "@/lib/dates";
 import { displayWeightValue, lbToKg, weightUnitLabel } from "@/lib/nutrition/units";
-import type { ExtractedWorkout } from "@/lib/run/screenshot";
+import type { ExtractedWorkout } from "@/lib/activity/screenshot";
 import { isUnusualWeight } from "@/lib/weight";
 import { onOpenSheet, type SheetRequest } from "./sheet-bus";
 

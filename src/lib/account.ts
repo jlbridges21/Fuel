@@ -27,7 +27,7 @@ export async function removeUserFolder(bucket: string, userId: string): Promise<
 export async function deleteUserCompletely(userId: string) {
   await removeUserFolder("meal-photos", userId);
   await removeUserFolder("progress-photos", userId);
-  // Revoke Fuel's Strava access so the athlete's authorization doesn't outlive the account.
+  // Revoke Point & Eat's Strava access so the athlete's authorization doesn't outlive the account.
   await disconnectStrava(userId).catch(() => undefined);
   const admin = createAdminClient();
   const { error } = await admin.auth.admin.deleteUser(userId);

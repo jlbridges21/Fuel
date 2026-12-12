@@ -29,7 +29,7 @@ export const GOAL_INFO: Record<Goal, { label: string; detail: string }> = {
   maintain: { label: "Maintain weight", detail: "Stay where you are" },
   gain_muscle: { label: "Gain muscle", detail: "Lean surplus with high protein" },
   recomp: { label: "Body recomposition", detail: "Lose fat, build muscle" },
-  performance: { label: "Athletic performance", detail: "Fuel training and recovery" },
+  performance: { label: "Athletic performance", detail: "Energy for training and recovery" },
   custom: { label: "Custom goals", detail: "Set your own targets" },
 };
 

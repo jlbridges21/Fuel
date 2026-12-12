@@ -5,7 +5,7 @@ import { Suspense, useEffect, useState } from "react";
 
 /**
  * Landing page after Strava's approval screen. If this browser is signed in to
- * Fuel it continues straight to the Strava settings page; otherwise (e.g. iOS
+ * Point & Eat it continues straight to the Strava settings page; otherwise (e.g. iOS
  * opened Safari instead of the Home Screen app) it explains how to get back.
  */
 export default function StravaReturn() {
@@ -34,10 +34,10 @@ function Inner() {
       {signedOut ? (
         <p className="max-w-xs text-sm text-fg-muted">
           {connected ? "Your workouts are being imported. " : "Nothing was changed. "}
-          Open <b>Fuel</b> from your Home Screen to continue. You can close this page.
+          Open <b>Point & Eat</b> from your Home Screen to continue. You can close this page.
         </p>
       ) : (
-        <p className="text-sm text-fg-muted">Returning to Fuel…</p>
+        <p className="text-sm text-fg-muted">Returning to Point & Eat…</p>
       )}
     </div>
   );

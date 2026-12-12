@@ -4,7 +4,7 @@ const securityHeaders = [
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
   { key: "X-Frame-Options", value: "DENY" },
-  // Camera & microphone are used by Fuel itself only.
+  // Camera & microphone are used by Point & Eat itself only.
   { key: "Permissions-Policy", value: "camera=(self), microphone=(self), geolocation=()" },
   { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains" },
 ];
@@ -18,6 +18,13 @@ const nextConfig: NextConfig = {
         as: "*.css",
       },
     },
+  },
+  async redirects() {
+    // Fuel Run was removed; old bookmarks and Home Screen shortcuts land on Home.
+    return [
+      { source: "/run", destination: "/", permanent: false },
+      { source: "/run/:path*", destination: "/", permanent: false },
+    ];
   },
   async headers() {
     return [

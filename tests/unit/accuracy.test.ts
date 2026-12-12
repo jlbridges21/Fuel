@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { trimTruncatedReply, TRUNCATION_NOTE } from "@/lib/ai/text";
 import { calorieRange, finalConfidence, nameSimilarity, personalAdjustment, scoreFromLabel, similarCount, type PastMeal } from "@/lib/nutrition/learning";
-import { runEnabledFor } from "@/lib/run/access";
 
 const bowl = (ai: number, final: number, name = "Chicken Burrito Bowl"): PastMeal => ({ name, aiCalories: ai, finalCalories: final });
 
@@ -72,16 +71,5 @@ describe("truncated coach replies", () => {
     const out = trimTruncatedReply("Eat more protein today. Greek yogurt is a good snack. If you tell me your planned workouts for tomorrow, I can ad");
     expect(out.startsWith("Eat more protein today. Greek yogurt is a good snack.")).toBe(true);
     expect(out).not.toContain("I can ad");
-  });
-});
-
-describe("Fuel Run access", () => {
-  it("is off for everyone, admins included, unless switched on", () => {
-    expect(runEnabledFor("super_admin")).toBe(false);
-    expect(runEnabledFor("user")).toBe(false);
-    process.env.FUEL_RUN_PUBLIC = "1";
-    expect(runEnabledFor("user")).toBe(true);
-    expect(runEnabledFor("super_admin")).toBe(true);
-    delete process.env.FUEL_RUN_PUBLIC;
   });
 });

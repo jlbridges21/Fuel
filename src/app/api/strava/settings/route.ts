@@ -17,7 +17,7 @@ export const PATCH = handler(async (req: Request) => {
   if (!integ || integ.status === "disconnected") throw new HttpError(400, "not_connected", "Strava isn't connected.");
   const caps = (integ.capabilities ?? {}) as StravaCapabilities;
   if (includePrivate && caps.scope !== "all") {
-    if (!stravaEnv.configured) throw new HttpError(503, "strava_unavailable", "Strava isn't available in Fuel yet.");
+    if (!stravaEnv.configured) throw new HttpError(503, "strava_unavailable", "Strava isn't available in Point & Eat yet.");
     return ok({ reauthorize: await createAuthorizeUrl(profile.id, { includePrivate: true, mobile }) });
   }
   if (!includePrivate) {

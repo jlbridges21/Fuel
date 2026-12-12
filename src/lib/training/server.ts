@@ -33,7 +33,7 @@ export function trainingPrefs(profile: Pick<Profile, "preferences">): TrainingPr
 
 const FEED_MESSAGES = {
   badUrl: "That doesn't look like a calendar link. Copy the whole link from Runna and paste it here.",
-  unreachable: "Fuel couldn't reach that calendar. Check the link and try again.",
+  unreachable: "Point & Eat couldn't reach that calendar. Check the link and try again.",
   gone: "That calendar link no longer works. In Runna, copy the calendar link again and paste it here.",
 };
 
@@ -142,7 +142,7 @@ export interface WorkoutLike {
 
 /**
  * Training per date for [start, end + 1] (tomorrow is needed for "long run
- * tomorrow"): calendar sessions, the weekly lifting schedule, and Fuel's own
+ * tomorrow"): calendar sessions, the weekly lifting schedule, and Point & Eat's own
  * planned or completed workouts.
  */
 export async function trainingDays(

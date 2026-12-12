@@ -20,7 +20,7 @@ export default function HealthScorePage() {
   const t = q.data?.today;
   return (
     <div className="mx-auto max-w-xl">
-      <PageHeader title="Fuel Health Score" back="/" />
+      <PageHeader title="Point & Eat Health Score" back="/" />
       <div className="space-y-4 px-4 pb-10">
         {q.isLoading || !q.data ? (
           <Skeleton className="h-64" />
@@ -61,7 +61,7 @@ export default function HealthScorePage() {
               ))}
             </Card>
 
-            <Link href={`/coach?q=${encodeURIComponent("Why is my Fuel Health Score what it is today, and what's one practical thing I could do to improve it?")}`} className="flex items-center justify-center gap-2 rounded-2xl border border-primary/40 py-3 text-sm font-semibold text-primary dark:text-primary-bright">
+            <Link href={`/coach?q=${encodeURIComponent("Why is my Point & Eat Health Score what it is today, and what's one practical thing I could do to improve it?")}`} className="flex items-center justify-center gap-2 rounded-2xl border border-primary/40 py-3 text-sm font-semibold text-primary dark:text-primary-bright">
               <Sparkles className="h-4 w-4" /> Ask Coach to explain
             </Link>
 

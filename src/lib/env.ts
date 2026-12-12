@@ -72,7 +72,7 @@ export const serverEnv = {
 };
 
 /**
- * Strava API application (created by the Fuel owner at strava.com/settings/api).
+ * Strava API application (created by the Point & Eat owner at strava.com/settings/api).
  * The integration stays dormant — shown as "not available yet" — until the
  * client id, client secret and webhook verify token are all set.
  */

@@ -221,7 +221,7 @@ export default function GoalsPage() {
               </div>
               <ToggleRow title="Weekly calorie budget" detail="See weekly totals on Progress. Daily targets are never redistributed automatically." checked={weekly} onChange={setWeekly} />
               <ToggleRow title="Add exercise calories" detail="Adds half of logged exercise calories to that day's target (estimates often run high, and your activity level already counts some exercise)." checked={exerciseAdj} onChange={setExerciseAdj} />
-              <ToggleRow title="Adaptive recommendations" detail="After several weeks of data, Fuel may suggest a modest target change. Nothing changes without your approval." checked={adaptive} onChange={setAdaptive} />
+              <ToggleRow title="Adaptive recommendations" detail="After several weeks of data, Point & Eat may suggest a modest target change. Nothing changes without your approval." checked={adaptive} onChange={setAdaptive} />
               <div>
                 <div className="mb-2 text-sm font-semibold">Optional limits</div>
                 <div className="grid grid-cols-2 gap-2">

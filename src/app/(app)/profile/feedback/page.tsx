@@ -11,7 +11,7 @@ type Category = "question" | "bug" | "idea";
 const CATEGORIES: Array<{ value: Category; label: string; icon: typeof Bug; placeholder: string }> = [
   { value: "question", label: "Question", icon: HelpCircle, placeholder: "What can we help with?" },
   { value: "bug", label: "Something's wrong", icon: Bug, placeholder: "What happened, and what did you expect? Which screen were you on?" },
-  { value: "idea", label: "Idea", icon: Lightbulb, placeholder: "What would make Fuel better for you?" },
+  { value: "idea", label: "Idea", icon: Lightbulb, placeholder: "What would make Point & Eat better for you?" },
 ];
 const STATUS: Record<string, { label: string; tone: "neutral" | "primary" | "success" }> = {
   unread: { label: "Sent", tone: "neutral" },
@@ -50,7 +50,7 @@ export default function FeedbackPage() {
           <Card className="space-y-3 p-5 text-center" data-testid="feedback-sent">
             <CheckCircle2 className="mx-auto h-10 w-10 text-success" />
             <div className="text-lg font-bold">Thanks — we got it</div>
-            <p className="text-sm text-fg-muted">The Fuel team reads every message. If you asked a question, we&apos;ll reply by email.</p>
+            <p className="text-sm text-fg-muted">The Point & Eat team reads every message. If you asked a question, we&apos;ll reply by email.</p>
             <Button variant="secondary" onClick={() => setSent(false)}>
               Send another
             </Button>
@@ -74,7 +74,7 @@ export default function FeedbackPage() {
             </div>
             <Textarea rows={6} value={body} onChange={(e) => setBody(e.target.value)} maxLength={4000} placeholder={cat.placeholder} aria-label="Message" />
             <Button size="lg" className="w-full" onClick={send} loading={busy} disabled={body.trim().length < 3}>
-              <Send className="h-4 w-4" /> Send to the Fuel team
+              <Send className="h-4 w-4" /> Send to the Point & Eat team
             </Button>
             <p className="text-center text-xs text-fg-subtle">
               We&apos;ll see your name and email so we can reply. You can also visit the{" "}

@@ -2,6 +2,7 @@ import "server-only";
 import { lookup } from "node:dns/promises";
 import { isIP } from "node:net";
 import { HttpError } from "../api";
+import { serverEnv } from "../env";
 
 /**
  * Fetch a user-supplied URL safely (training calendars, recipe pages): public
@@ -58,7 +59,7 @@ export async function fetchPublicText(input: string, opts: { accept: string; max
     const res = await fetch(url, {
       redirect: "manual",
       signal: AbortSignal.timeout(opts.timeoutMs ?? 10_000),
-      headers: { Accept: opts.accept, "User-Agent": "Mozilla/5.0 (compatible; FuelApp/1.0; +https://fuel-omega-ashy.vercel.app/support)" },
+      headers: { Accept: opts.accept, "User-Agent": `Mozilla/5.0 (compatible; PointAndEat/1.0; +${serverEnv.appUrl}/support)` },
     }).catch(() => {
       throw new HttpError(400, "unreachable", msg.unreachable);
     });

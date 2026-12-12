@@ -107,7 +107,7 @@ describe("activity adjustment engine", () => {
     expect(settingsForDate(versions, "2026-11-25").mode).toBe("manual");
     expect(settingsForDate([], "2026-11-25").mode).toBe("fixed");
   });
-  it("only suggests a baseline when Fuel calculated the goal", () => {
+  it("only suggests a baseline when Point & Eat calculated the goal", () => {
     expect(suggestBaseline("moderate", "calculated")).toBe(550);
     expect(suggestBaseline("moderate", "manual")).toBeNull();
   });

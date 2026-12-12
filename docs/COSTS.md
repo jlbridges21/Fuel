@@ -1,17 +1,17 @@
-# Fuel — Operating cost estimate
+# Point & Eat — Operating cost estimate
 
 Target: **≤ $2/month for two regular users.** Estimate: **about $0.25–$0.50/month in AI usage**, $0 infrastructure on free tiers.
 
 ## Prices used (verified November 2026)
 
-| Model | Use in Fuel | Input / 1M tokens | Output / 1M tokens |
+| Model | Use in Point & Eat | Input / 1M tokens | Output / 1M tokens |
 |---|---|---|---|
 | Claude Haiku 5.5 (`claude-haiku-5-5`) | Default for photos, labels, text, corrections, coach, summaries | $0.10 | $0.50 |
 | Claude Sonnet 5.5 (`claude-sonnet-5-5`) | Optional (Admin) — higher accuracy | $2.00 | $10.00 |
 | GPT-4o mini Transcribe | Voice fallback only (when the browser can't transcribe) | ≈ $0.003 / minute of audio | |
 | GPT-5 nano / mini | Optional alternatives | $0.05 / $0.25 | $0.40 / $2.00 |
 
-Anthropic prices are from Anthropic's model table (Nov 2026; Haiku price applies to prompts ≤100K tokens, which all Fuel requests are). OpenAI prices came from third-party trackers in Nov 2026 and are marked "verify" in the database. Check both against the providers' pricing pages and update them in **Admin → AI settings → Price table** if needed. Past requests keep the price recorded when they ran.
+Anthropic prices are from Anthropic's model table (Nov 2026; Haiku price applies to prompts ≤100K tokens, which all Point & Eat requests are). OpenAI prices came from third-party trackers in Nov 2026 and are marked "verify" in the database. Check both against the providers' pricing pages and update them in **Admin → AI settings → Price table** if needed. Past requests keep the price recorded when they ran.
 
 ## Per-request assumptions (Haiku 5.5, extended thinking disabled, low effort)
 

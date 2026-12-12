@@ -26,7 +26,7 @@ export function useWorkoutActions() {
     refresh();
   };
   /**
-   * Remove from Fuel. Imported workouts are excluded (a tombstone, so the next
+   * Remove from Point & Eat. Imported workouts are excluded (a tombstone, so the next
    * sync doesn't bring them back; nothing is deleted at Garmin/Apple Health).
    * Manual ones are hidden immediately and deleted once the Undo window passes.
    */
@@ -43,7 +43,7 @@ export function useWorkoutActions() {
         .then(refresh)
         .catch(() => undefined);
     };
-    toast(w.source === "manual" ? `${activityLabel(w.activity)} deleted` : `${activityLabel(w.activity)} removed from Fuel`, {
+    toast(w.source === "manual" ? `${activityLabel(w.activity)} deleted` : `${activityLabel(w.activity)} removed from Point & Eat`, {
       description: w.source === "manual" ? undefined : `Still in ${SOURCE_NAME[w.source]}. Restore it anytime from Manage.`,
       duration: 6000,
       action: {
@@ -199,7 +199,7 @@ export function WorkoutActionsSheet({ w, onClose, onDetails, onReviewDuplicate }
           {onReviewDuplicate && item("Review duplicate", <CopyCheck className="h-5 w-5 text-primary" />, () => onReviewDuplicate(w))}
           {w.excluded
             ? item("Restore", <Undo2 className="h-5 w-5 text-primary" />, () => restore(w))
-            : item(w.source === "manual" ? "Delete workout" : `Remove from Fuel (stays in ${SOURCE_NAME[w.source]})`, <Trash2 className="h-5 w-5" />, () => remove(w), true)}
+            : item(w.source === "manual" ? "Delete workout" : `Remove from Point & Eat (stays in ${SOURCE_NAME[w.source]})`, <Trash2 className="h-5 w-5" />, () => remove(w), true)}
         </div>
       )}
     </Sheet>
@@ -318,10 +318,10 @@ export function ActivityBonus({ a, onClose }: { a: Adjustment; onClose: () => vo
         </span>
         <div className="text-2xl font-extrabold leading-tight tracking-tight">Activity bonus expired</div>
         <p className="text-sm text-fg-muted">
-          This day&apos;s activity came from Strava. Strava only lets apps keep its data for 7 days, so Fuel can no longer show how much activity added to this day&apos;s goal.
+          This day&apos;s activity came from Strava. Strava only lets apps keep its data for 7 days, so Point & Eat can no longer show how much activity added to this day&apos;s goal.
         </p>
         <p className="text-sm text-fg-muted">
-          Because of that, Fuel doesn&apos;t mark this day as over your goal. Food you logged stays in your history. To keep activity history permanently, use a Garmin or Apple Watch as your activity source when you have one.
+          Because of that, Point & Eat doesn&apos;t mark this day as over your goal. Food you logged stays in your history. To keep activity history permanently, use a Garmin or Apple Watch as your activity source when you have one.
         </p>
         <div className="my-2 border-t border-line" />
         {row("Base goal", a.base.calories.toLocaleString())}

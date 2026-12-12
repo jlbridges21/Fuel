@@ -1,10 +1,10 @@
 @import "tailwindcss";
 
 /* ---------------------------------------------------------------------------
-   Fuel design tokens (semantic). Light is default; dark via .dark on <html>.
+   Point & Eat design tokens (semantic). Light is default; dark via .dark on <html>.
    --------------------------------------------------------------------------- */
 :root {
-  --bg: #f5f7fb;
+  --bg: #f7f9fc;
   --bg-elevated: #ffffff;
   --card: #ffffff;
   --card-muted: #f1f4f9;
@@ -13,16 +13,16 @@
   --text-muted: #64748b;
   --text-subtle: #94a3b8;
 
-  --primary: #2563eb;
-  --primary-bright: #3b82f6;
-  --primary-soft: #dbeafe;
-  --primary-deep: #1d4ed8;
+  --primary: #0066f5;
+  --primary-bright: #0a9bff;
+  --primary-soft: #d6e6fd;
+  --primary-deep: #0b2c96;
   --on-primary: #ffffff;
 
-  --cal: #2563eb;
-  --protein: #f05252;
-  --carbs: #f59e0b;
-  --fat: #14b8a6;
+  --cal: #0066f5;
+  --protein: #ff6b4a;
+  --carbs: #ffb020;
+  --fat: #17c29b;
   --water: #0ea5e9;
   --fiber: #22c55e;
 
@@ -46,16 +46,16 @@
   --text-muted: #94a3b8;
   --text-subtle: #64748b;
 
-  --primary: #3b82f6;
-  --primary-bright: #60a5fa;
-  --primary-soft: #1e3a6b;
-  --primary-deep: #2563eb;
+  --primary: #2f86ff;
+  --primary-bright: #3fb0ff;
+  --primary-soft: #0f2d66;
+  --primary-deep: #0066f5;
   --on-primary: #ffffff;
 
-  --cal: #4f8ff7;
-  --protein: #f87171;
-  --carbs: #fbbf24;
-  --fat: #2dd4bf;
+  --cal: #3f93ff;
+  --protein: #ff8a6e;
+  --carbs: #ffc247;
+  --fat: #34d6b0;
   --water: #38bdf8;
   --fiber: #4ade80;
 
@@ -65,52 +65,15 @@
   color-scheme: dark;
 }
 
-/* ---------------------------------------------------------------------------
-   Fuel Run: orange accent on the shared neutral tokens (html[data-exp="run"]).
-   Workout categories use icon + label + colour (never colour alone).
-   --------------------------------------------------------------------------- */
-:root {
-  --wk-easy: #16a34a;
-  --wk-recovery: #0d9488;
-  --wk-long: #2563eb;
-  --wk-tempo: #ea580c;
-  --wk-intervals: #7c3aed;
-  --wk-race-pace: #e11d48;
-  --wk-strength: #4f46e5;
-  --wk-mobility: #9333ea;
-  --wk-rest: #64748b;
-  --wk-race: #ca8a04;
-  --wk-cross: #0891b2;
-  --run-soft: #ffedd5;
-}
-.dark {
-  --wk-easy: #4ade80;
-  --wk-recovery: #2dd4bf;
-  --wk-long: #60a5fa;
-  --wk-tempo: #fb923c;
-  --wk-intervals: #a78bfa;
-  --wk-race-pace: #fb7185;
-  --wk-strength: #818cf8;
-  --wk-mobility: #c084fc;
-  --wk-rest: #94a3b8;
-  --wk-race: #facc15;
-  --wk-cross: #22d3ee;
-  --run-soft: #431407;
-}
-html[data-exp="run"] {
-  --primary: #ea580c;
-  --primary-bright: #f97316;
-  --primary-soft: #ffedd5;
-  --primary-deep: #c2410c;
-}
-html.dark[data-exp="run"] {
-  --primary: #f97316;
-  --primary-bright: #fb923c;
-  --primary-soft: #431a07;
-  --primary-deep: #ea580c;
-}
 
 @theme inline {
+  /* Point & Eat brand palette (brandkit/tokens). Fixed colours for marketing surfaces. */
+  --color-brand-sky: #0a9bff;
+  --color-brand-blue: #0066f5;
+  --color-brand-deep: #0b2c96;
+  --color-brand-navy: #0a1b4d;
+  --color-brand-plate: #d6e6fd;
+  --color-brand-mist: #eef4fe;
   --color-bg: var(--bg);
   --color-elevated: var(--bg-elevated);
   --color-card: var(--card);
@@ -133,17 +96,6 @@ html.dark[data-exp="run"] {
   --color-success: var(--success);
   --color-warning: var(--warning);
   --color-danger: var(--danger);
-  --color-wk-easy: var(--wk-easy);
-  --color-wk-recovery: var(--wk-recovery);
-  --color-wk-long: var(--wk-long);
-  --color-wk-tempo: var(--wk-tempo);
-  --color-wk-intervals: var(--wk-intervals);
-  --color-wk-race-pace: var(--wk-race-pace);
-  --color-wk-strength: var(--wk-strength);
-  --color-wk-mobility: var(--wk-mobility);
-  --color-wk-rest: var(--wk-rest);
-  --color-wk-race: var(--wk-race);
-  --color-wk-cross: var(--wk-cross);
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, -apple-system, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
   --radius-card: 1.25rem;

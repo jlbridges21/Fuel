@@ -1,13 +1,13 @@
 -- =============================================================================
--- Fuel scheduled jobs (run ONCE in the Supabase SQL Editor, AFTER deploying).
+-- Point & Eat scheduled jobs (run ONCE in the Supabase SQL Editor, AFTER deploying).
 --
--- Uses Supabase's free pg_cron + pg_net extensions to call Fuel's secured
+-- Uses Supabase's free pg_cron + pg_net extensions to call Point & Eat's secured
 -- endpoints:
 --   * every 5 minutes  → send due reminder notifications
 --   * daily            → delete meal photos older than 90 days & cleanup
 --
 -- BEFORE RUNNING: replace the two placeholders below
---   YOUR_APP_URL      e.g. https://fuel-yourname.vercel.app   (no trailing slash)
+--   YOUR_APP_URL      e.g. https://pointandeat.com   (no trailing slash)
 --   YOUR_CRON_SECRET  the exact value of CRON_SECRET in Vercel
 -- =============================================================================
 

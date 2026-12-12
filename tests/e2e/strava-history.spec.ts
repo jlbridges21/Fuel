@@ -2,7 +2,7 @@ import fs from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
 
 /**
- * Strava's API Policy lets Fuel keep Strava data (and the activity bonus derived
+ * Strava's API Policy lets Point & Eat keep Strava data (and the activity bonus derived
  * from it) for 7 days. Past that, a day whose activity source was Strava must
  * not flip to "over your goal": it's shown as not judged. Runs on the local stack.
  */
@@ -40,7 +40,7 @@ async function signIn(page: Page, email: string) {
   const skip = page.getByRole("button", { name: "Skip" });
   if (await skip.isVisible({ timeout: 3000 }).catch(() => false)) {
     await skip.click();
-    await page.getByRole("button", { name: "Start using Fuel" }).click();
+    await page.getByRole("button", { name: "Start using Point & Eat" }).click();
     await page.waitForURL((u) => !u.pathname.startsWith("/onboarding"));
   }
 }
@@ -67,7 +67,7 @@ test("past Strava days aren't judged as over the goal once their activity bonus 
   });
   expect(r.ok(), await r.text()).toBeTruthy();
 
-  // Way over the base goal on both days, with no activity Fuel can still see.
+  // Way over the base goal on both days, with no activity Point & Eat can still see.
   for (const d of [old, recent]) expect((await page.request.post("/api/entries", { data: meal(d, base + 900) })).ok()).toBeTruthy();
 
   const ach = (await (await page.request.get(`/api/achievements?from=${old}&to=${recent}`)).json()).days;

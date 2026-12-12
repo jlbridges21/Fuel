@@ -19,17 +19,17 @@ export default function PrivacyPolicyPage() {
       <article className="mx-auto max-w-2xl space-y-6 py-10 text-[15px] leading-relaxed">
         <header className="space-y-3">
           <Link href="/" className="inline-flex items-center gap-2 font-extrabold">
-            <Image src="/icons/flame-mark.png" alt="" width={28} height={28} /> Fuel
+            <Image src="/icons/mark.svg" alt="" width={28} height={28} /> Point & Eat
           </Link>
           <h1 className="text-3xl font-extrabold tracking-tight">Privacy policy</h1>
           <p className="text-sm text-fg-muted">Last updated {UPDATED}</p>
           <p>
-            Fuel is a nutrition and calorie tracking app. This policy explains what Fuel collects, why, who processes it, how long it is kept, and how you can download or delete it. Fuel
+            Point & Eat is a nutrition and calorie tracking app. This policy explains what Point & Eat collects, why, who processes it, how long it is kept, and how you can download or delete it. Point & Eat
             never sells your data and never shows ads.
           </p>
         </header>
 
-        <Section title="What Fuel collects">
+        <Section title="What Point & Eat collects">
           <ul className="list-disc space-y-1 pl-5">
             <li>Account details: your name, email address and sign-in information.</li>
             <li>Your profile and goals: date of birth, sex, height, weight, activity level, goal weight and nutrition targets.</li>
@@ -40,7 +40,7 @@ export default function PrivacyPolicyPage() {
           </ul>
         </Section>
 
-        <Section title="How Fuel uses it">
+        <Section title="How Point & Eat uses it">
           <ul className="list-disc space-y-1 pl-5">
             <li>To show your log, totals, trends, Health Score and targets, and to adjust daily targets for your activity.</li>
             <li>To estimate nutrition from photos, labels, text and voice, and to answer questions in Coach.</li>
@@ -58,14 +58,14 @@ export default function PrivacyPolicyPage() {
         </Section>
 
         <Section title="Strava">
-          <p>If you connect Strava, Fuel reads your activities&apos; type, start time, duration, distance, calories, device name and whether the activity is private. Fuel never reads titles, photos, routes, or other athletes&apos; data.</p>
+          <p>If you connect Strava, Point & Eat reads your activities&apos; type, start time, duration, distance, calories, device name and whether the activity is private. Point & Eat never reads titles, photos, routes, or other athletes&apos; data.</p>
           <ul className="list-disc space-y-1 pl-5">
             <li>Strava data is used only to show your workouts to you and to adjust your daily calorie targets.</li>
             <li>Strava data, and anything calculated from it, is never sent to an AI provider or any other third party, and is not used for analytics.</li>
-            <li>Strava workouts are kept in Fuel for at most 7 days, then deleted automatically.</li>
-            <li>Deleting an activity in Strava removes it from Fuel.</li>
+            <li>Strava workouts are kept in Point & Eat for at most 7 days, then deleted automatically.</li>
+            <li>Deleting an activity in Strava removes it from Point & Eat.</li>
             <li>
-              To withdraw consent, disconnect in Fuel (Profile → Integrations &amp; activity → Strava → Disconnect) or revoke Fuel in Strava&apos;s settings. Fuel then deletes all of your
+              To withdraw consent, disconnect in Point & Eat (Profile → Integrations &amp; activity → Strava → Disconnect) or revoke Point & Eat in Strava&apos;s settings. Point & Eat then deletes all of your
               Strava data right away.
             </li>
           </ul>
@@ -73,7 +73,7 @@ export default function PrivacyPolicyPage() {
 
         <Section title="Garmin and Apple Health">
           <p>
-            Fuel imports daily activity and workouts from the services you connect, only to show them to you and adjust your targets. You can disconnect at any time in Profile → Integrations
+            Point & Eat imports daily activity and workouts from the services you connect, only to show them to you and adjust your targets. You can disconnect at any time in Profile → Integrations
             &amp; activity, which stops further imports.
           </p>
         </Section>
@@ -119,7 +119,7 @@ export default function PrivacyPolicyPage() {
               .
             </p>
           ) : (
-            <p>Questions, data requests or support: contact the Fuel team through the person who invited you to Fuel.</p>
+            <p>Questions, data requests or support: contact the Point & Eat team through the person who invited you to Point & Eat.</p>
           )}
           <p>
             Help with Strava and other connections is on the{" "}

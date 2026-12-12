@@ -25,7 +25,7 @@ export interface FoodSearchResult {
 
 const USDA_BASE = "https://api.nal.usda.gov/fdc/v1";
 const OFF_BASE = "https://world.openfoodfacts.org/api/v2";
-const USER_AGENT = "Fuel/1.0 (private nutrition tracker)";
+const USER_AGENT = "PointAndEat/1.0 (private nutrition tracker)";
 const TIMEOUT_MS = 5000;
 
 async function cached<T>(key: string, source: "usda" | "off", ttlDays: number, fetcher: () => Promise<T | null>): Promise<T | null> {

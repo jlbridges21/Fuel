@@ -212,7 +212,7 @@ export default function ChangeGoalPage() {
                       </button>
                     ))}
                   </div>
-                  <p className="mt-2 text-xs text-fg-subtle">{goal === "lose" ? "Steady is the sweet spot for most people. Fuel never goes below a safe minimum." : "Slower gains keep extra fat to a minimum."}</p>
+                  <p className="mt-2 text-xs text-fg-subtle">{goal === "lose" ? "Steady is the sweet spot for most people. Point & Eat never goes below a safe minimum." : "Slower gains keep extra fat to a minimum."}</p>
                 </div>
               </>
             )}
@@ -286,7 +286,7 @@ export default function ChangeGoalPage() {
             {runDays > 0 && (
               <p className="flex gap-2 rounded-2xl bg-muted p-3 text-sm text-fg-muted">
                 <Info className="mt-0.5 h-4 w-4 shrink-0" />
-                <span>On a Runna plan? Add it in Profile → Training plan and Fuel will plan extra carbs around your long runs.</span>
+                <span>On a Runna plan? Add it in Profile → Training plan and Point & Eat will plan extra carbs around your long runs.</span>
               </p>
             )}
           </>

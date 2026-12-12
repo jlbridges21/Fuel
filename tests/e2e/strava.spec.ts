@@ -101,7 +101,7 @@ async function signIn(page: Page, email: string) {
   const skip = page.getByRole("button", { name: "Skip" });
   if (await skip.isVisible({ timeout: 3000 }).catch(() => false)) {
     await skip.click();
-    await page.getByRole("button", { name: "Start using Fuel" }).click();
+    await page.getByRole("button", { name: "Start using Point & Eat" }).click();
     await page.waitForURL((u) => !u.pathname.startsWith("/onboarding"));
   }
 }
@@ -182,7 +182,7 @@ test.describe.serial("Strava: connect, sync, webhooks, disconnect", () => {
     const good = await page.request.get("/api/strava/webhook?hub.mode=subscribe&hub.verify_token=e2e-verify-token&hub.challenge=15f7d1a91c1f40f8a748fd134752feb3");
     expect(await good.json()).toEqual({ "hub.challenge": "15f7d1a91c1f40f8a748fd134752feb3" });
 
-    // New strength workout without calories → Fuel estimate.
+    // New strength workout without calories → Point & Eat estimate.
     mock.extraActivity = true;
     expect((await webhook(page, { object_type: "activity", object_id: 9002, aspect_type: "create" })).ok()).toBeTruthy();
     await expect.poll(async () => (await stravaRows(page)).map((w) => w.external_id).sort(), { timeout: 15_000 }).toEqual(["9001", "9002"]);
@@ -193,7 +193,7 @@ test.describe.serial("Strava: connect, sync, webhooks, disconnect", () => {
     // Events for athletes who aren't connected are ignored.
     expect((await page.request.post("/api/strava/webhook", { data: { owner_id: 1, object_type: "activity", object_id: 5, aspect_type: "create", event_time: 1 } })).ok()).toBeTruthy();
 
-    // Deleted on Strava → removed from Fuel.
+    // Deleted on Strava → removed from Point & Eat.
     mock.deleted.add("9002");
     await webhook(page, { object_type: "activity", object_id: 9002, aspect_type: "delete" });
     await expect.poll(async () => (await stravaRows(page)).map((w) => w.external_id), { timeout: 15_000 }).toEqual(["9001"]);
@@ -216,7 +216,7 @@ test.describe.serial("Strava: connect, sync, webhooks, disconnect", () => {
     expect(st.settings.at(-1)).toMatchObject({ primary_source: "manual" });
   });
 
-  test("athlete revoking Fuel inside Strava deletes everything", async ({ page }) => {
+  test("athlete revoking Point & Eat inside Strava deletes everything", async ({ page }) => {
     await signIn(page, "dad@fuel.test");
     await page.goto("/profile/integrations/strava");
     await page.getByRole("button", { name: "Connect with Strava" }).click();
@@ -245,6 +245,6 @@ test("the privacy policy is public and covers Strava data, consent and deletion"
   await page.goto("/support");
   await expect(page).toHaveURL(/\/support$/);
   await expect(page.getByRole("heading", { name: "Support" })).toBeVisible();
-  await expect(page.getByText("Fuel then deletes all of your Strava data right away")).toBeVisible();
+  await expect(page.getByText("Point & Eat then deletes all of your Strava data right away")).toBeVisible();
   await ctx.close();
 });

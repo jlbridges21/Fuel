@@ -42,7 +42,7 @@ describe("Change goal recommendations", () => {
     expect(r.targets.calories).toBeLessThan(r.maintenance);
   });
 
-  it("doesn't count workouts twice when Fuel already adds them each day", () => {
+  it("doesn't count workouts twice when Point & Eat already adds them each day", () => {
     const withBonus = ok(recommendPlan({ ...base, runDaysPerWeek: 5, liftDays: [1, 3, 5] }, man, { workoutsAddedDaily: true }));
     const without = ok(recommendPlan({ ...base, runDaysPerWeek: 5, liftDays: [1, 3, 5] }, man, { workoutsAddedDaily: false }));
     expect(without.maintenance).toBeGreaterThan(withBonus.maintenance + 400);

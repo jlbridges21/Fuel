@@ -6,7 +6,7 @@ import { toast } from "sonner";
 import { Button, Card, cn, EmptyState, Field, Input, PageHeader, Segmented, Select, Skeleton, Switch, Tag } from "@/components/ui/primitives";
 import { ProgressBar } from "@/components/ui/rings";
 import { Sheet } from "@/components/ui/sheet";
-import { FEATURE_LABEL, RUN_FEATURES, type AppSettings, type UsageFeature } from "@/lib/ai/settings";
+import { FEATURE_LABEL, type AppSettings, type UsageFeature } from "@/lib/ai/settings";
 import { api, errorMessage } from "@/lib/client/api";
 import { useMe } from "@/lib/client/hooks";
 
@@ -16,7 +16,7 @@ const ms = (n: number | null) => (n === null ? "—" : n < 1000 ? `${Math.round(
 
 export default function AdminPage() {
   const me = useMe();
-  const [tab, setTab] = useState<"overview" | "usage" | "users" | "settings" | "health" | "run">("overview");
+  const [tab, setTab] = useState<"overview" | "usage" | "users" | "settings" | "health">("overview");
   if (me.data && me.data.profile.role !== "super_admin") return <EmptyState title="Administrator access required" />;
   return (
     <div className="mx-auto max-w-5xl">
@@ -34,7 +34,6 @@ export default function AdminPage() {
               { value: "users", label: "Users" },
               { value: "settings", label: "AI settings" },
               { value: "health", label: "Errors & storage" },
-              ...(me.data?.runEnabled ? [{ value: "run" as const, label: "Fuel Run" }] : []),
             ]}
           />
         </div>
@@ -43,7 +42,6 @@ export default function AdminPage() {
         {tab === "users" && <Users />}
         {tab === "settings" && <SettingsPanel />}
         {tab === "health" && <Health />}
-        {tab === "run" && me.data?.runEnabled && <RunAdmin />}
       </div>
     </div>
   );
@@ -453,7 +451,6 @@ interface SettingsResponse {
 
 function SettingsPanel() {
   const qc = useQueryClient();
-  const runOn = Boolean(useMe().data?.runEnabled);
   const q = useQuery({ queryKey: ["admin-settings"], queryFn: () => api<SettingsResponse>("/api/admin/settings") });
   const pricing = useQuery({ queryKey: ["admin-pricing"], queryFn: () => api<{ pricing: Array<{ id: number; provider: string; model: string; input_per_mtok: number; output_per_mtok: number; cached_input_per_mtok: number; audio_per_minute: number; effective_from: string; source_note: string | null }> }>("/api/admin/pricing") });
   const [s, setS] = useState<AppSettings | null>(null);
@@ -463,8 +460,7 @@ function SettingsPanel() {
   }, [q.data, s]);
   if (!q.data || !s) return <Skeleton className="h-96" />;
   const d = q.data;
-  // While Fuel Run is off, only its screenshot model is shown (Fuel's Log workout uses it).
-  const features = (Object.keys(s.models) as Array<keyof AppSettings["models"]>).filter((f) => runOn || f === "run_screenshot" || !(RUN_FEATURES as readonly string[]).includes(f));
+  const features = Object.keys(s.models) as Array<keyof AppSettings["models"]>;
 
   const save = async () => {
     setSaving(true);
@@ -696,7 +692,7 @@ function IntegrationsPanel() {
   );
 }
 
-/** Owner checklist for Fuel's Strava API application. Shows setup state only — never athlete data. */
+/** Owner checklist for Point & Eat's Strava API application. Shows setup state only — never athlete data. */
 function StravaSetupPanel() {
   const qc = useQueryClient();
   const q = useQuery({
@@ -847,50 +843,3 @@ function Health() {
   );
 }
 
-
-interface RunAdminData {
-  counts: { onboarded: number; activePlans: number; plans: number; completedWorkouts: number; evaluations: number; applied: number; proposedMajor: number };
-  month: { fuelCost: number; runCost: number; runRequests: number; avgRunCost: number | null };
-  runByFeature: Agg[];
-  runByModel: Agg[];
-  runByUser: Agg[];
-  errors: Array<{ message: string; created_at: string }>;
-}
-
-/** Fuel Run operations: counts and AI cost only — never injury notes, feedback or conversations. */
-function RunAdmin() {
-  const q = useQuery({ queryKey: ["admin", "run"], queryFn: () => api<RunAdminData>("/api/admin/run") });
-  if (!q.data) return <Skeleton className="h-64" />;
-  const d = q.data;
-  const usd = (v: number | null) => (v === null ? "—" : `$${v.toFixed(v < 0.1 ? 4 : 2)}`);
-  return (
-    <div className="space-y-4">
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-        <Metric label="Completed onboarding" value={String(d.counts.onboarded)} />
-        <Metric label="Active plans" value={String(d.counts.activePlans)} sub={`${d.counts.plans} generated`} />
-        <Metric label="Logged workouts" value={String(d.counts.completedWorkouts)} />
-        <Metric label="Adjustments" value={String(d.counts.evaluations)} sub={`${d.counts.applied} applied · ${d.counts.proposedMajor} awaiting approval`} />
-        <Metric label="Fuel AI this month" value={usd(d.month.fuelCost)} />
-        <Metric label="Fuel Run AI this month" value={usd(d.month.runCost)} sub={`${d.month.runRequests} requests · avg ${usd(d.month.avgRunCost)}`} />
-      </div>
-      <AggTable title="Fuel Run cost by feature" rows={d.runByFeature.map((r) => ({ ...r, label: FEATURE_LABEL[r.key as UsageFeature] ?? r.key }))} />
-      <AggTable title="Fuel Run cost by model" rows={d.runByModel.map((r) => ({ ...r, label: r.key.replace("|", " · ") }))} />
-      <AggTable title="Fuel Run cost by user" rows={d.runByUser.map((r) => ({ ...r, label: r.key === "deleted" ? "Deleted user" : r.key.slice(0, 8) }))} />
-      <Card className="p-4">
-        <div className="font-bold">Recent Fuel Run errors</div>
-        {d.errors.length ? (
-          <ul className="mt-2 space-y-1 text-sm">
-            {d.errors.map((e, i) => (
-              <li key={i} className="flex gap-2">
-                <span className="shrink-0 text-fg-muted">{new Date(e.created_at).toLocaleString()}</span> {e.message}
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p className="mt-1 text-sm text-fg-muted">No errors.</p>
-        )}
-      </Card>
-      <p className="text-xs text-fg-muted">Training safety rules are versioned in code and can&apos;t be changed here. Fuel Run AI models and on/off switches are under AI settings.</p>
-    </div>
-  );
-}

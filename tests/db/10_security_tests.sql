@@ -1,4 +1,4 @@
--- Fuel database security & integrity tests (run by scripts/test-db.sh).
+-- Point & Eat database security & integrity tests (run by scripts/test-db.sh).
 -- Each block raises an exception on failure; ON_ERROR_STOP aborts the run.
 \set ON_ERROR_STOP on
 \set QUIET on
@@ -339,7 +339,7 @@ do $$ begin
   insert into public.health_integrations (user_id, provider, method, status, encrypted_credentials, external_account_id) values ('11111111-1111-1111-1111-111111111111', 'strava', 'oauth', 'connected', 'v1.tokens', '134815');
   begin
     insert into public.health_integrations (user_id, provider, method, status, external_account_id) values ('33333333-3333-3333-3333-333333333333', 'strava', 'oauth', 'connected', '134815');
-    raise exception 'FAIL: one Strava athlete linked to two Fuel accounts';
+    raise exception 'FAIL: one Strava athlete linked to two Point & Eat accounts';
   exception when unique_violation then null;
   end;
   insert into public.oauth_states (user_id, provider, state_hash, expires_at) values ('11111111-1111-1111-1111-111111111111', 'strava', 'hash', now() + interval '15 minutes');
@@ -347,7 +347,7 @@ do $$ begin
   insert into public.exercise_entries (user_id, activity, status, logged_at, local_date, source, external_id, calories, calories_source, source_meta, retain_until)
     values ('11111111-1111-1111-1111-111111111111', 'running', 'completed', now(), current_date, 'strava', '1360128428', 500, 'imported', '{"provider":"strava"}', now() + interval '7 days');
   insert into public.activity_settings (user_id, effective_from, primary_source, mode) values ('11111111-1111-1111-1111-111111111111', '2026-11-30', 'strava', 'wearable');
-  raise notice 'PASS: Strava source, integration and queues accepted; one athlete per Fuel account';
+  raise notice 'PASS: Strava source, integration and queues accepted; one athlete per Point & Eat account';
 end $$;
 
 set role authenticated;

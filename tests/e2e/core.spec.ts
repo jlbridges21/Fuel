@@ -39,11 +39,11 @@ async function completeOnboarding(page: Page) {
   await expect(page.getByText("Your daily plan")).toBeVisible();
   await expect(page.getByLabel("Daily calories")).not.toHaveValue("");
   await page.screenshot({ path: `${SHOTS}/onboarding-plan.png` });
-  await page.getByRole("button", { name: "Start using Fuel" }).click();
+  await page.getByRole("button", { name: "Start using Point & Eat" }).click();
   await page.waitForURL((u) => u.pathname === "/");
 }
 
-test.describe.serial("Fuel core workflows", () => {
+test.describe.serial("Point & Eat core workflows", () => {
   let mealId = "";
 
   test("sign up, onboarding and dashboard", async ({ page }) => {

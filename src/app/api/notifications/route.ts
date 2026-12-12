@@ -1,14 +1,12 @@
 import { z } from "zod";
-import { check, handler, ok, parseJson, parseQuery, requireUser } from "@/lib/api";
-import { FUEL_NOTIFICATION_KINDS, NOTIFICATION_DEFAULTS, NOTIFICATION_KINDS, RUN_NOTIFICATION_KINDS } from "@/lib/notifications";
+import { check, handler, ok, parseJson, requireUser } from "@/lib/api";
+import { NOTIFICATION_DEFAULTS, NOTIFICATION_KINDS } from "@/lib/notifications";
 
-export const GET = handler(async (req: Request) => {
+export const GET = handler(async () => {
   const { supabase } = await requireUser();
-  const { scope } = parseQuery(req.url, z.object({ scope: z.enum(["fuel", "run"]).default("fuel") }));
-  const kinds = scope === "run" ? RUN_NOTIFICATION_KINDS : FUEL_NOTIFICATION_KINDS;
   const rows = check(await supabase.from("notification_preferences").select("*")) ?? [];
   const subs = check(await supabase.from("push_subscriptions").select("id")) ?? [];
-  const prefs = kinds.map((kind) => {
+  const prefs = NOTIFICATION_KINDS.map((kind) => {
     const r = rows.find((x: { kind: string }) => x.kind === kind);
     return r ? { kind, enabled: r.enabled, time_local: String(r.time_local).slice(0, 5), days: r.days } : { kind, enabled: false, time_local: NOTIFICATION_DEFAULTS[kind].time, days: NOTIFICATION_DEFAULTS[kind].days };
   });

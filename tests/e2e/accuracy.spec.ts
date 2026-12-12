@@ -3,7 +3,7 @@ import { expect, test, type Page } from "@playwright/test";
 /**
  * Accuracy features (mock AI): confidence score, low-confidence card and range,
  * learning from repeated corrections (with undo), and workout screenshots in
- * Fuel's own Log workout flow. Runs on the local stack.
+ * Point & Eat's own Log workout flow. Runs on the local stack.
  */
 const PASSWORD = "testpass123";
 const today = () => new Date().toLocaleDateString("en-CA", { timeZone: "America/Chicago" });
@@ -77,14 +77,11 @@ test("repeated corrections adjust the next similar meal, and the adjustment can 
   await page.request.patch("/api/me", { data: { preferences: { learnFromCorrections: true } } });
 });
 
-test("workout screenshots work in Fuel's Log workout for regular users", async ({ page }) => {
+test("workout screenshots work in Point & Eat's Log workout for regular users", async ({ page }) => {
   await signIn(page, "henry@fuel.test");
   const tiny = Buffer.from(new Uint8Array(200).fill(65)).toString("base64");
   const res = await page.request.post("/api/exercise/screenshot", { data: { images: [{ base64: tiny, mediaType: "image/jpeg" }] } });
   expect(res.ok()).toBeTruthy();
   const { extracted } = await res.json();
   expect(extracted.is_workout).toBe(true);
-  expect(extracted.moving_s).toBe(48 * 60 + 12);
-  // The Fuel Run endpoint stays closed to regular users.
-  expect((await page.request.post("/api/run/screenshot", { data: { images: [{ base64: tiny, mediaType: "image/jpeg" }] } })).status()).toBe(404);
-});
+  expect(extracted.moving_s).toBe(48 * 60 + 12);});

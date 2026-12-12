@@ -1,13 +1,13 @@
-/* Fuel service worker
+/* Point & Eat service worker
  * - Caches only static, non-personal assets (Next build assets, icons).
  * - Never caches API responses, authenticated pages, or photos.
  * - Network-first for navigations with an offline fallback page.
  * - Handles Web Push notifications.
  */
-const VERSION = "fuel-v1";
+const VERSION = "pointandeat-v2";
 const STATIC_CACHE = `${VERSION}-static`;
 const OFFLINE_URL = "/offline";
-const PRECACHE = [OFFLINE_URL, "/icons/flame-mark.png", "/icons/icon-192.png", "/apple-touch-icon.png"];
+const PRECACHE = [OFFLINE_URL, "/icons/mark.png", "/icons/icon-192.png", "/apple-touch-icon.png"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -66,7 +66,7 @@ self.addEventListener("fetch", (event) => {
 });
 
 self.addEventListener("push", (event) => {
-  let data = { title: "Fuel", body: "", url: "/" };
+  let data = { title: "Point & Eat", body: "", url: "/" };
   try {
     data = { ...data, ...event.data.json() };
   } catch (e) {
@@ -76,7 +76,7 @@ self.addEventListener("push", (event) => {
     self.registration.showNotification(data.title, {
       body: data.body,
       icon: "/icons/icon-192.png",
-      badge: "/icons/flame-mark.png",
+      badge: "/icons/mark-white.png",
       data: { url: data.url },
     }),
   );

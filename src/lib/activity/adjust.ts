@@ -85,7 +85,7 @@ export interface ImportedDay {
 export interface WorkoutForAdjust {
   id: string;
   status: "planned" | "completed" | "cancelled";
-  /** As stored: wearable-reported, Fuel estimate (net), or user-entered. */
+  /** As stored: wearable-reported, Point & Eat estimate (net), or user-entered. */
   calories: number | null;
   source: PrimarySource;
   calories_source?: "manual" | "estimate" | "imported";
@@ -107,7 +107,7 @@ export const CALORIE_BASIS_LABEL: Record<CalorieBasis, string> = {
   override: "Your override",
   wearable_gross: "Watch-reported, minus resting",
   wearable: "Watch-reported",
-  estimate: "Fuel estimate",
+  estimate: "Point & Eat estimate",
   manual: "Entered by you",
   unknown: "Calories unknown",
 };
@@ -118,7 +118,7 @@ const restingKcal = (bodyKg: number | null, minutes: number) => ((bodyKg ?? 80) 
 /**
  * Exercise energy a workout adds ABOVE resting (the energy you'd have burned anyway).
  * Garmin's per-activity "calories" are gross (they include resting energy during
- * the activity), so resting energy for the duration is subtracted. Fuel's own
+ * the activity), so resting energy for the duration is subtracted. Point & Eat's own
  * estimates are already net. A user override always wins.
  */
 export function workoutNetKcal(w: WorkoutForAdjust, bodyKg: number | null): { kcal: number | null; basis: CalorieBasis; reported: number | null } {
@@ -196,7 +196,7 @@ export interface CountedWorkout {
 export type AdjustmentBasis = "none" | "all_day" | "workouts" | "override";
 
 /**
- * Strava's API Policy (§5.5, §6.2) lets Fuel keep Strava data — and anything
+ * Strava's API Policy (§5.5, §6.2) lets Point & Eat keep Strava data — and anything
  * derived from it, like a day's activity bonus — for at most `retentionDays`.
  * Returns the latest date (yyyy-mm-dd, UTC) whose Strava activity is no longer
  * stored. Server and client use the same rule, so both agree on the cut-off.
@@ -205,7 +205,7 @@ export function stravaExpiredOnOrBefore(now: Date, retentionDays: number): strin
   return new Date(now.getTime() - retentionDays * 86_400_000).toISOString().slice(0, 10);
 }
 
-export const STRAVA_EXPIRED_NOTE = "This day's activity came from Strava, which Fuel can only keep for 7 days, so its activity bonus is no longer shown. The day isn't judged as over your goal.";
+export const STRAVA_EXPIRED_NOTE = "This day's activity came from Strava, which Point & Eat can only keep for 7 days, so its activity bonus is no longer shown. The day isn't judged as over your goal.";
 
 export interface Adjustment {
   mode: ActivityMode;
@@ -394,7 +394,7 @@ export function computeAdjustment(args: {
 /**
  * Suggested activity baseline for wearable mode, from how the base goal was set.
  * Activity-multiplier TDEE already includes typical daily movement. We only
- * suggest a number when the goal was calculated by Fuel; otherwise null.
+ * suggest a number when the goal was calculated by Point & Eat; otherwise null.
  */
 export function suggestBaseline(activityLevel: string | null, goalSource: string | undefined): number | null {
   if (goalSource !== "calculated" || !activityLevel) return null;
