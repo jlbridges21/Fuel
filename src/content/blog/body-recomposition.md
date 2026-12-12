@@ -3,8 +3,8 @@ title: Body Recomposition: How to Lose Fat and Build Muscle at Once
 description: Body recomposition means losing fat and building muscle at the same time. Learn who it works for, how to set calories and protein, and how to track progress.
 date: 2026-12-11
 category: Muscle & strength
-image: site/feature-history
-imageAlt: A phone showing weekly trend charts beside a cup of coffee
+image: library/home-gym
+imageAlt: A woman resting on a bench in her home gym, phone in hand
 keywords: body recomposition, lose fat and build muscle at the same time, recomp, body recomp diet, recomp calories, recomp protein
 ---
 

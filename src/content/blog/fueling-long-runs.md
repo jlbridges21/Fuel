@@ -3,8 +3,8 @@ title: Fueling Long Runs: How Many Carbs per Hour and What to Eat
 description: Fueling long runs made simple: how many carbs per hour to take, how to train your gut, real food vs gels, and a step-by-step plan for a 2-hour run.
 date: 2026-12-11
 category: Running & endurance
-image: blog/snacks
-imageAlt: Assorted portable snacks including dried fruit, pretzels and bars spread on a table
+image: blog/fueling-workouts
+imageAlt: A woman with a bagel, orange juice and a green smoothie, running shoes behind her
 keywords: fueling long runs, carbs per hour running, long run nutrition, what to eat during a long run, gut training for runners, running gels
 ---
 

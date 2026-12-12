@@ -3,8 +3,8 @@ title: Weight Loss Plateau: Why It Happens and What to Do Next
 description: Hit a weight loss plateau? Learn how to tell a real stall from water weight, the most common causes, and a step-by-step plan to get your trend moving again.
 date: 2026-12-11
 category: Weight loss
-image: site/feature-history
-imageAlt: A phone showing weekly calorie trends beside a cup of coffee
+image: library/salad-burger
+imageAlt: A side salad and a chicken burger at a cafe table
 keywords: weight loss plateau, why did my weight loss stop, how to break a weight loss plateau, stuck losing weight, weight loss stall
 ---
 

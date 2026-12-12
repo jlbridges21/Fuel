@@ -3,8 +3,8 @@ title: Calories in Coffee Drinks: From Black Coffee to Lattes and Mochas
 description: Calories in coffee drinks, from black coffee and espresso to lattes and mochas, plus how milk choice, syrup pumps, and toppings change the total.
 date: 2026-12-11
 category: Food guides
-image: site/feature-history
-imageAlt: A phone showing weekly nutrition trends next to a cup of coffee
+image: breakfast
+imageAlt: Avocado toast with a fried egg, a bowl of berries and a coffee
 keywords: calories in coffee drinks, latte calories, calories in black coffee, coffee creamer calories, syrup pump calories, low calorie coffee order
 ---
 

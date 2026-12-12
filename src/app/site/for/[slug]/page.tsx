@@ -5,7 +5,8 @@ import { PostCard } from "@/components/site/blog";
 import { Breadcrumbs, Btn, Check, Container, CtaBand, Eyebrow, Faq, GetAppButtons, H1, H2, JsonLd, Lead } from "@/components/site/ui";
 import { PRICING } from "@/lib/site/config";
 import { getPostsBySlug } from "@/lib/site/content";
-import { GOALS, getGoal } from "@/lib/site/goals";
+import { GOALS, GOAL_MEDIA, getGoal } from "@/lib/site/goals";
+import { PhonePanel, PhoneTrio } from "@/components/site/phone";
 import { appLd, breadcrumbLd, faqLd, pageMeta } from "@/lib/site/seo";
 
 export const dynamicParams = false;
@@ -28,6 +29,7 @@ export default async function GoalPage({ params }: { params: Promise<{ slug: str
     { href: "/for", label: "Goals" },
     { href: `/for/${g.slug}`, label: g.name },
   ];
+  const media = GOAL_MEDIA[g.slug];
   const total = g.sampleDay?.rows.reduce((a, r) => [a[0] + r[2], a[1] + r[3]], [0, 0]);
   return (
     <>
@@ -55,9 +57,13 @@ export default async function GoalPage({ params }: { params: Promise<{ slug: str
               </li>
             </ul>
           </div>
-          <div className="relative aspect-[4/3] overflow-hidden rounded-[32px] shadow-2xl shadow-[#0a1b4d]/15">
-            <Image src={g.image} alt={g.imageAlt} fill priority sizes="(max-width: 1024px) 100vw, 560px" className="object-cover" />
-          </div>
+          {"people" in media.hero ? (
+            <div className="relative aspect-[4/3] overflow-hidden rounded-[32px] shadow-2xl shadow-[#0a1b4d]/15">
+              <Image src={media.hero.people.src} alt={media.hero.people.alt} fill priority sizes="(max-width: 1024px) 100vw, 560px" className="object-cover" />
+            </div>
+          ) : (
+            <PhonePanel phones={media.hero.phones} priority className="shadow-2xl shadow-[#0a1b4d]/10" />
+          )}
         </Container>
       </section>
 
@@ -65,6 +71,14 @@ export default async function GoalPage({ params }: { params: Promise<{ slug: str
         <Container className="max-w-3xl text-center">
           <H2>{g.problem.title}</H2>
           <Lead className="mt-5">{g.problem.body}</Lead>
+        </Container>
+      </section>
+
+      <section className="overflow-hidden bg-[linear-gradient(180deg,#ffffff,#eef4fe)] pb-16 sm:pb-24">
+        <Container>
+          <p className="text-center text-[13px] font-semibold uppercase tracking-[0.14em] text-[#0066f5]">Inside the app</p>
+          <H2 className="mx-auto mt-3 max-w-3xl text-center text-[28px] sm:text-[38px]">{media.trioTitle}</H2>
+          <PhoneTrio phones={media.trio} className="mt-12" />
         </Container>
       </section>
 

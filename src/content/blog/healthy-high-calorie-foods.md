@@ -4,7 +4,7 @@ description: 25 healthy high-calorie foods for bulking, with calories and protei
 date: 2026-12-11
 category: Muscle & strength
 image: blog/snacks
-imageAlt: An assortment of healthy snacks including nuts, fruit and yogurt
+imageAlt: Friends sharing a snack board of fruit, vegetables, crackers and dips
 keywords: healthy high calorie foods, calorie dense foods for bulking, high calorie foods for weight gain, bulking foods, healthy weight gain foods, calorie dense snacks
 ---
 

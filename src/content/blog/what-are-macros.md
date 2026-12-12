@@ -3,8 +3,8 @@ title: What Are Macros? Protein, Carbs and Fat Explained
 description: What are macros? A plain guide to protein, carbs and fat, how many calories each gram holds, and how to think about a macro split that suits you.
 date: 2026-12-11
 category: Macros
-image: macros
-imageAlt: A balanced bowl with salmon, brown rice, avocado and leafy greens
+image: site/plate
+imageAlt: A salmon poke bowl with avocado, edamame, mango and cucumber
 keywords: what are macros, macronutrients explained, protein carbs fat, macro split, calories per gram of macros
 ---
 

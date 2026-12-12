@@ -4,7 +4,7 @@ description: Marathon training nutrition across a full block: daily carbs by tra
 date: 2026-12-11
 category: Running & endurance
 image: blog/macros
-imageAlt: A balanced bowl with salmon, brown rice, avocado and leafy greens
+imageAlt: Eggs, chicken, quinoa, tofu, sweet potato, avocado and nuts laid out on a board
 keywords: marathon training nutrition, marathon diet, carbs for marathon training, protein for runners, marathon taper nutrition, race week eating
 ---
 

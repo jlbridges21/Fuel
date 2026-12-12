@@ -3,8 +3,8 @@ title: Meal Prep for Easy Calorie Tracking, Made Simple
 description: Meal prep makes calorie tracking easier. Learn to batch cook, weigh the whole batch and divide it, repeat meals you like, and portion into containers.
 date: 2026-12-11
 category: Meal prep
-image: meal-prep
-imageAlt: Glass meal prep containers filled with chicken, brown rice, and roasted broccoli on a kitchen counter
+image: blog/meal-prep
+imageAlt: Meal-prep containers of chicken, rice and vegetables on a counter
 keywords: meal prep for calorie tracking, batch cooking calories, how to calculate calories in a batch recipe, meal prep containers, tracking macros with meal prep
 ---
 

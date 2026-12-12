@@ -3,8 +3,8 @@ title: How to Keep Weight Off: Moving From a Diet to Maintenance
 description: How to keep weight off after a diet: find your new maintenance calories, raise intake gradually, set a weight range and keep the habits that hold results.
 date: 2026-12-11
 category: Weight loss
-image: breakfast
-imageAlt: A breakfast spread laid out on a table
+image: library/family-dinner
+imageAlt: A family passing dishes of chicken and salad around the dinner table
 keywords: how to keep weight off, maintenance after weight loss, maintenance calories, transition to maintenance, avoid regaining weight
 ---
 

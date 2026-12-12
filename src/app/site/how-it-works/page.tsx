@@ -1,4 +1,6 @@
-import Image from "next/image";
+import Link from "next/link";
+import { PhonePanel, PhoneTrio, ScenePlayer } from "@/components/site/phone";
+import { RECORDING, SCAN_VIDEO, SCREEN } from "@/lib/site/app-media";
 import { Check, Container, CtaBand, Faq, GetAppButtons, H2, JsonLd, Lead, PageHero } from "@/components/site/ui";
 import { PRICING } from "@/lib/site/config";
 import { faqLd, pageMeta } from "@/lib/site/seo";
@@ -16,24 +18,21 @@ const STEPS = [
     title: "Aim at your plate, a label or a barcode",
     body: "Open Point & Eat and tap the camera. Fit the whole plate in the frame. For packaged food, point at the Nutrition Facts label or the barcode instead.",
     tips: ["Good light helps", "Add up to three angles for tricky portions", "No photo? Describe the meal instead"],
-    image: "/brand/photos/site/how-point.jpg",
-    alt: "A phone pointed at a plate of food on a table",
+    shots: [SCREEN.camera, SCREEN.labelCamera],
   },
   {
     word: "Snap.",
     title: "Get an itemized estimate",
     body: "Point & Eat identifies each food, estimates the portion and works out calories, protein, carbs and fat. Each item is listed on its own line so you can see where the numbers come from.",
     tips: ["Every result is labeled as an estimate", "See calories and macros per item", "Your usual brands and habits are remembered"],
-    image: "/brand/photos/site/how-snap.jpg",
-    alt: "Snapping a photo of a bowl of pasta",
+    shots: [SCREEN.analyzing, SCREEN.detail],
   },
   {
     word: "Eat.",
     title: "Adjust, log and enjoy",
     body: "Change a portion, add the dressing, remove what you didn't eat. Tap log and your day updates: calories left, macros, and progress toward your targets.",
     tips: ["Edit anything before or after logging", "Repeat a usual meal with one tap", "Daily totals update instantly"],
-    image: "/brand/photos/site/how-eat.jpg",
-    alt: "Friends enjoying a meal together",
+    shots: [RECORDING.snap],
   },
 ];
 
@@ -51,14 +50,20 @@ export default function HowItWorksPage() {
       <PageHero eyebrow="How it works" title="Point. Snap. Eat." lead="Logging a meal should take less time than eating it. Here's what happens in those few seconds.">
         <GetAppButtons />
       </PageHero>
+      <section className="pt-4">
+        <Container className="max-w-5xl">
+          <ScenePlayer {...SCAN_VIDEO} />
+          <p className="mt-4 text-center text-sm text-[#4a5878]">A real scan, start to finish: the screen shows the Point &amp; Eat app.</p>
+        </Container>
+      </section>
       <section className="py-16 sm:py-24">
         <Container className="space-y-20 sm:space-y-28">
           {STEPS.map((s, i) => (
             <div key={s.word} className="grid items-center gap-10 lg:grid-cols-2">
               <div className={i % 2 ? "lg:order-2" : ""}>
-                <div className="relative aspect-[4/3] overflow-hidden rounded-[32px] shadow-[0_30px_60px_-35px_rgb(10_27_77/0.5)]">
-                  <Image src={s.image} alt={s.alt} fill sizes="(max-width: 1024px) 100vw, 560px" className="object-cover" />
-                  <span className="brand-gradient font-display absolute left-5 top-5 flex h-12 w-12 items-center justify-center rounded-full text-xl font-bold text-white shadow-lg">{i + 1}</span>
+                <div className="relative">
+                  <PhonePanel phones={s.shots} />
+                  <span className="brand-gradient font-display absolute left-5 top-5 z-20 flex h-12 w-12 items-center justify-center rounded-full text-xl font-bold text-white shadow-lg">{i + 1}</span>
                 </div>
               </div>
               <div>
@@ -77,7 +82,21 @@ export default function HowItWorksPage() {
           ))}
         </Container>
       </section>
-      <section className="bg-[#f7f9fc] py-16">
+      <section className="overflow-hidden bg-[#f7f9fc] py-16 sm:py-24">
+        <Container>
+          <div className="mx-auto max-w-2xl text-center">
+            <H2>No photo? Three more ways in.</H2>
+            <Lead className="mt-4">Describe it in a sentence, scan the label, or pick it from a restaurant menu.</Lead>
+          </div>
+          <PhoneTrio phones={[SCREEN.labelResult, RECORDING.describe, RECORDING.restaurant]} className="mt-12" />
+          <div className="mt-10 flex flex-wrap justify-center gap-3 text-[15px] font-semibold">
+            <Link href="/features/voice" className="rounded-full bg-white px-4 py-2 ring-1 ring-[#d6e6fd] hover:text-[#0066f5]">Voice &amp; text →</Link>
+            <Link href="/features/label-scan" className="rounded-full bg-white px-4 py-2 ring-1 ring-[#d6e6fd] hover:text-[#0066f5]">Label &amp; barcode →</Link>
+            <Link href="/features/restaurants" className="rounded-full bg-white px-4 py-2 ring-1 ring-[#d6e6fd] hover:text-[#0066f5]">Restaurants →</Link>
+          </div>
+        </Container>
+      </section>
+      <section className="py-16">
         <Container className="max-w-3xl text-center">
           <p className="text-[15px] leading-relaxed text-[#4a5878]">
             Point &amp; Eat estimates calories and nutrients from photos. Results can be wrong. Check labels when accuracy matters. Point &amp; Eat is not medical advice and does not diagnose, treat or prevent any condition. Do not use it to check for allergens or to calculate insulin or other medication doses.

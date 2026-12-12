@@ -3,8 +3,8 @@ title: How Many Calories to Build Muscle? Surplus Math Explained
 description: How many calories do you need to build muscle? See how to estimate maintenance, pick a surplus, and calibrate it, with two fully worked examples.
 date: 2026-12-11
 category: Muscle & strength
-image: site/feature-goals
-imageAlt: A balanced meal next to a phone showing progress rings
+image: people/gym-goals
+imageAlt: A man at the gym showing his calorie and macro targets in Point & Eat
 keywords: how many calories to build muscle, calorie surplus for muscle gain, calories to gain muscle, bulking calories, maintenance calories, surplus calculator
 ---
 

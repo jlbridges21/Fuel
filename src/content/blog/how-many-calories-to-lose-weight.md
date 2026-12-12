@@ -3,8 +3,8 @@ title: How Many Calories a Day to Lose Weight? Worked Examples
 description: How many calories a day to lose weight? Learn the simple formula, see worked examples for three different people, and find a safe daily target for you.
 date: 2026-12-11
 category: Weight loss
-image: site/feature-goals
-imageAlt: A balanced meal next to a phone showing daily progress rings
+image: library/kitchen-phone
+imageAlt: A woman holding her phone over a grain bowl at the kitchen table
 keywords: how many calories to lose weight, calories per day to lose weight, how many calories should I eat, calorie target for weight loss, daily calorie needs
 ---
 

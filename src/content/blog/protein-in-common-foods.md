@@ -4,7 +4,7 @@ description: A protein in common foods chart covering meat, fish, dairy, eggs, l
 date: 2026-12-11
 category: Food guides
 image: blog/protein
-imageAlt: Chicken, eggs, Greek yogurt, and lentils arranged on a kitchen counter
+imageAlt: Boiled eggs, grilled chicken, Greek yogurt with berries and edamame
 keywords: protein in common foods, protein chart, how much protein in foods, protein content of foods, high protein foods list, protein per serving
 ---
 

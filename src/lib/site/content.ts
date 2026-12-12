@@ -58,9 +58,11 @@ export function headingId(text: string): string {
 }
 
 const PHOTOS_DIR = path.join(process.cwd(), "public/brand/photos");
-/** `image:` may be "protein" (a blog photo), "blog/protein", "site/sushi" or "breakfast". */
+/** `image:` may be "protein" (a blog photo), "blog/protein", "site/sushi", "breakfast", "library/pasta" or "people/runner". */
 function imagePath(key: string): string {
-  const k = key.replace(/\.jpg$/, "");
+  const k = key.replace(/\.(jpg|webp)$/, "");
+  if (k.startsWith("people/") && existsSync(path.join(process.cwd(), "public/brand", `${k}.webp`))) return `/brand/${k}.webp`;
+  if (existsSync(path.join(PHOTOS_DIR, `${k}.webp`))) return `/brand/photos/${k}.webp`;
   if (!k.includes("/") && existsSync(path.join(PHOTOS_DIR, "blog", `${k}.jpg`))) return `/brand/photos/blog/${k}.jpg`;
   if (existsSync(path.join(PHOTOS_DIR, `${k}.jpg`))) return `/brand/photos/${k}.jpg`;
   return "/brand/photos/blog/counting-basics.jpg";

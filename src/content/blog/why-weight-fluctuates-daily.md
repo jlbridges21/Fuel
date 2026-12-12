@@ -4,7 +4,7 @@ description: Why does weight fluctuate daily? Learn how water, sodium, carbs, di
 date: 2026-12-11
 category: Weight loss
 image: site/sushi
-imageAlt: A plate of sushi rolls served with soy sauce
+imageAlt: A board of nigiri and maki sushi with soy sauce
 keywords: why does my weight fluctuate, daily weight fluctuation, water weight, weight gain overnight, how to track weight trend, weekly average weight
 ---
 

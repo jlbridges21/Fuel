@@ -3,8 +3,8 @@ title: BMR vs TDEE: What's the Difference and Which to Eat At?
 description: BMR vs TDEE explained in plain terms. Learn what each number means, which one to base your calorie target on, and why eating at your BMR often backfires.
 date: 2026-12-11
 category: Nutrition basics
-image: blog/counting-basics
-imageAlt: A plate of food on a table beside a phone used for tracking meals
+image: library/desk-lunch
+imageAlt: A grain bowl lunch next to a laptop at a desk
 keywords: bmr vs tdee, basal metabolic rate, total daily energy expenditure, should i eat my bmr, maintenance calories, calorie target
 ---
 

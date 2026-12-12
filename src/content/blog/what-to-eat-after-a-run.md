@@ -3,8 +3,8 @@ title: What to Eat After a Run: Recovery Meals, Timing and Portions
 description: What to eat after a run: why carbs plus protein help recovery, how soon to eat, portion sizes for short and long runs, and a table of easy recovery meals.
 date: 2026-12-11
 category: Running & endurance
-image: blog/protein
-imageAlt: Chicken, eggs, Greek yogurt and lentils arranged on a kitchen counter
+image: library/parfait
+imageAlt: A yogurt and granola parfait on a table
 keywords: what to eat after a run, post run meal, recovery food for runners, protein after running, carbs after running, post run snack
 ---
 

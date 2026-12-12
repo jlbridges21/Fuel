@@ -3,8 +3,8 @@ title: How to Bulk Without Getting Fat: A Lean Bulk Guide
 description: Learn how to lean bulk: how big a calorie surplus to use, how fast to gain, how to set your macros, and a full example day of eating at 3,000 calories.
 date: 2026-12-11
 category: Muscle & strength
-image: blog/meal-prep
-imageAlt: Meal-prep containers filled with portioned meals lined up on a counter
+image: people/gym-protein
+imageAlt: A man at the gym holding a meal-prep box and showing his protein average in Point & Eat
 keywords: how to lean bulk, lean bulk, bulk without getting fat, calorie surplus for bulking, lean bulk macros, lean bulk meal plan
 ---
 

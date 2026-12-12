@@ -1,5 +1,7 @@
 import Link from "next/link";
+import { PhonePanel } from "@/components/site/phone";
 import { Container, CtaBand, PageHero } from "@/components/site/ui";
+import { RECORDING, SCREEN } from "@/lib/site/app-media";
 import { CHAINS, RETRIEVED } from "@/lib/site/restaurants";
 import { pageMeta } from "@/lib/site/seo";
 
@@ -29,6 +31,14 @@ export default function RestaurantsIndex() {
                 </Link>
               );
             })}
+          </div>
+          <div className="mt-16 grid items-center gap-10 lg:grid-cols-2">
+            <PhonePanel phones={[RECORDING.restaurant, SCREEN.restaurantItems]} />
+            <div>
+              <h2 className="font-display text-3xl font-bold sm:text-4xl">Log your order in a tap.</h2>
+              <p className="mt-4 text-lg leading-relaxed text-[#4a5878]">In Point &amp; Eat, pick the chain, pick the item and choose how many. It&apos;s logged from the chain&apos;s own published numbers. Eating somewhere else? Snap your plate instead.</p>
+              <Link href="/features/restaurants" className="mt-5 inline-block text-[15px] font-semibold text-[#0066f5] hover:underline">How restaurant logging works →</Link>
+            </div>
           </div>
           <p className="mx-auto mt-12 max-w-3xl text-center text-sm leading-relaxed text-[#4a5878]">
             Numbers come from each chain&apos;s published nutrition information, last checked {RETRIEVED}. Menus and recipes change, portions vary by location, and customizations change the totals. Check the restaurant&apos;s own information when accuracy matters. Do not use these figures to check for allergens.

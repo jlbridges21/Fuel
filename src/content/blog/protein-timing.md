@@ -3,8 +3,8 @@ title: Does Protein Timing Matter? Per-Meal Protein and Before Bed
 description: Does protein timing matter for muscle? Learn why daily total comes first, how much protein per meal is often suggested, and whether to eat protein before bed.
 date: 2026-12-11
 category: Muscle & strength
-image: blog/protein
-imageAlt: Grilled chicken, eggs, Greek yogurt and lentils arranged on a kitchen counter
+image: library/morning
+imageAlt: Fried eggs on toast with avocado and a coffee
 keywords: protein timing, how much protein per meal, protein before bed, anabolic window, protein distribution, when to eat protein
 ---
 

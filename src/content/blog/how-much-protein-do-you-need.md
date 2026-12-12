@@ -3,8 +3,8 @@ title: How Much Protein Do You Need a Day? A Clear Guide
 description: How much protein do you need? Learn the 0.8 g/kg RDA, the higher ranges often cited for active people, and how to work out your own daily number.
 date: 2026-12-11
 category: Protein
-image: protein
-imageAlt: Grilled chicken, eggs, Greek yogurt and lentils arranged on a kitchen counter
+image: blog/protein
+imageAlt: Boiled eggs, grilled chicken, Greek yogurt with berries and edamame
 keywords: how much protein do you need, protein per day, protein RDA, protein for muscle, grams of protein per kg
 ---
 

@@ -3,8 +3,8 @@ title: What to Eat on Rest Days as a Runner: Should You Eat Less?
 description: What to eat on rest days as a runner: whether to eat less, how to adjust carbs, why protein still matters and a sample rest-day menu with real numbers.
 date: 2026-12-11
 category: Running & endurance
-image: site/plate
-imageAlt: A plated home-cooked meal with a protein, a grain and vegetables
+image: library/family-dinner
+imageAlt: A family passing dishes of chicken and salad around the dinner table
 keywords: what to eat on rest days, rest day nutrition, should I eat less on rest days, rest day calories, protein on rest days, runner rest day meals
 ---
 

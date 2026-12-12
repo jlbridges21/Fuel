@@ -3,8 +3,8 @@ title: Weekend Overeating: Why It Stalls Weight Loss and How to Fix It
 description: Weekend overeating can erase a week of calorie deficit. See the math, why weekly averages matter, and practical ways to enjoy weekends and still lose weight.
 date: 2026-12-11
 category: Weight loss
-image: blog/eating-out
-imageAlt: A restaurant meal served at a table
+image: library/pizza
+imageAlt: Hands taking slices from a margherita pizza
 keywords: weekend overeating, weekend calories weight loss, why am I not losing weight weekends, weekly calorie average, weekend diet tips
 ---
 

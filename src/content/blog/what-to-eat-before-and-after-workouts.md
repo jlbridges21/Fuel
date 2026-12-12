@@ -3,8 +3,8 @@ title: What to Eat Before and After Workouts
 description: What to eat before and after workouts, from carbs for energy beforehand to protein plus carbs afterward, plus hydration and flexible timing.
 date: 2026-12-11
 category: Workouts
-image: fueling-workouts
-imageAlt: A banana with peanut butter toast beside a water bottle and a bowl of yogurt with oats
+image: blog/fueling-workouts
+imageAlt: A woman with a bagel, orange juice and a green smoothie, running shoes behind her
 keywords: what to eat before and after workouts, pre workout meal, post workout meal, protein after workout, workout nutrition timing
 ---
 

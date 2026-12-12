@@ -26,7 +26,7 @@ export default function GlossaryPage() {
       <PageHero eyebrow="Glossary" title="Nutrition terms, in plain language." lead={`${terms.length} terms you'll run into when you track food, from AMDR to water weight.`} />
       <section className="py-10 sm:py-14">
         <Container className="max-w-3xl">
-          <nav aria-label="Jump to letter" className="sticky top-16 z-10 -mx-2 flex flex-wrap gap-1 bg-white/90 px-2 py-3 backdrop-blur">
+          <nav aria-label="Jump to letter" className="-mx-2 flex lg:sticky lg:top-16 lg:z-10 flex-wrap gap-1 bg-white/90 px-2 py-3 backdrop-blur">
             {letters.map((l) => (
               <a key={l} href={`#letter-${l}`} className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#eef4fe] text-[14px] font-bold text-[#0a1b4d] hover:bg-[#0066f5] hover:text-white">
                 {l}

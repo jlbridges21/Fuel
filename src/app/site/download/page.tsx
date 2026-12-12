@@ -1,5 +1,7 @@
 import { Btn, Check, Container, Eyebrow, H1, Lead } from "@/components/site/ui";
 import { EarlyAccessForm } from "@/components/site/early-access-form";
+import { PhonePanel } from "@/components/site/phone";
+import { RECORDING, SCREEN } from "@/lib/site/app-media";
 import { APP_URL, LAUNCH, PRICING } from "@/lib/site/config";
 import { pageMeta } from "@/lib/site/seo";
 
@@ -62,6 +64,7 @@ export default function DownloadPage() {
               <Check /> For adults 18 and older
             </li>
           </ul>
+          <PhonePanel phones={[RECORDING.snap, SCREEN.result]} className="mt-10" />
         </div>
       </Container>
     </section>

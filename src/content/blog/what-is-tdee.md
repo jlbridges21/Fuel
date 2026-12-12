@@ -3,8 +3,8 @@ title: What Is TDEE? Total Daily Energy Expenditure Explained
 description: What is TDEE? Learn the four parts of total daily energy expenditure, how to estimate yours with Mifflin–St Jeor, and how to use the number wisely.
 date: 2026-12-11
 category: Nutrition basics
-image: site/feature-goals
-imageAlt: A balanced meal next to a phone showing colorful progress rings
+image: library/kitchen-phone
+imageAlt: A woman holding her phone over a grain bowl at the kitchen table
 keywords: what is tdee, total daily energy expenditure, how to calculate tdee, mifflin st jeor, activity multiplier, maintenance calories
 ---
 

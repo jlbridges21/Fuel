@@ -2,6 +2,8 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { PostCard } from "@/components/site/blog";
 import { Markdown } from "@/components/site/markdown";
+import { PhonePanel } from "@/components/site/phone";
+import { SCREEN } from "@/lib/site/app-media";
 import { Breadcrumbs, Container, CtaBand, Faq, H1, JsonLd, Lead } from "@/components/site/ui";
 import { SITE_URL } from "@/lib/site/config";
 import { getPostsBySlug } from "@/lib/site/content";
@@ -32,6 +34,16 @@ export function ToolPage({ path, name, title, lead, tool, body, faq, posts, cta 
       <section className="py-10">
         <Container className="max-w-3xl">
           <Markdown>{body}</Markdown>
+        </Container>
+      </section>
+      <section className="py-10">
+        <Container className="grid max-w-5xl items-center gap-10 lg:grid-cols-2">
+          <PhonePanel phones={[SCREEN.plan, SCREEN.home]} />
+          <div>
+            <h2 className="font-display text-3xl font-bold">Point &amp; Eat does this math for you.</h2>
+            <p className="mt-4 text-lg leading-relaxed text-[#4a5878]">Answer a few questions and the app sets your daily calorie and macro targets with the same formula. Then snap your meals and watch what&apos;s left for the day.</p>
+            <Link href="/features/goals" className="mt-5 inline-block text-[15px] font-semibold text-[#0066f5] hover:underline">How targets work →</Link>
+          </div>
         </Container>
       </section>
       <Faq items={faq} />

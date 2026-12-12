@@ -3,8 +3,8 @@ title: 15 Filling Snacks Under 200 Calories (With Protein)
 description: Looking for filling snacks under 200 calories? Here are easy ideas with approximate calories and protein, plus how to pair protein and fiber to stay full.
 date: 2026-12-11
 category: Snacks
-image: snacks
-imageAlt: A bowl of Greek yogurt with berries next to apple slices, almonds, and hard-boiled eggs
+image: blog/snacks
+imageAlt: Friends sharing a snack board of fruit, vegetables, crackers and dips
 keywords: filling snacks under 200 calories, high protein snacks, low calorie snacks, healthy snack ideas, snacks with protein and fiber
 ---
 

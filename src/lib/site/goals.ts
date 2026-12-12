@@ -3,6 +3,8 @@
  * with a specific goal. Copy follows the claims rules: estimates, no results
  * promises, no accuracy percentages, no competitor names.
  */
+import { PEOPLE, RECORDING, SCREEN, type Shot } from "./app-media";
+
 export interface GoalPage {
   slug: string;
   /** Short label for menus and cards. */
@@ -138,7 +140,7 @@ export const GOALS: GoalPage[] = [
     name: "Bulk",
     short: "A lean bulk with a real surplus, not guesswork and a closet of tight shirts.",
     metaTitle: "Bulking calorie tracker: lean bulk with less guesswork",
-    description: "Run a lean bulk with a real number. Point & Eat sets a modest calorie surplus and estimates calories and protein from a photo of each meal, so you gain at the pace you planned.",
+    description: "Run a lean bulk with a real number. Point & Eat sets a modest surplus and estimates calories and protein from a photo of each meal.",
     eyebrow: "For bulking",
     title: "Bulk on purpose, not by accident.",
     lead: "A good bulk is a controlled surplus. Too little and you spin your wheels. Too much and you spend months cutting it back off. Point & Eat shows exactly where your day lands.",
@@ -178,7 +180,7 @@ export const GOALS: GoalPage[] = [
     name: "Cut",
     short: "Lose fat, keep muscle. Protein and calories tracked without the busywork.",
     metaTitle: "Cutting diet tracker: lose fat and keep muscle",
-    description: "Cutting means eating less while keeping protein high. Point & Eat estimates calories and protein from a photo of every meal, against a deficit that doesn't wreck your training.",
+    description: "Cut while keeping protein high. Point & Eat estimates calories and protein from a photo of every meal, against a deficit that protects your training.",
     eyebrow: "For cutting",
     title: "Cut the fat. Keep the work you put in.",
     lead: "A cut is a calorie deficit with one extra rule: protect your muscle. That means a sensible deficit, plenty of protein and continued training. Point & Eat keeps all three in view.",
@@ -218,7 +220,7 @@ export const GOALS: GoalPage[] = [
     name: "Runners",
     short: "Fuel your training. Targets that move with your miles.",
     metaTitle: "Nutrition tracker for runners: fuel your training",
-    description: "Runners need different fuel on long-run days and rest days. Point & Eat estimates calories and carbs from a photo, and can use your Apple Health or Garmin activity to adjust the day's target.",
+    description: "Fuel long runs and rest days differently. Point & Eat estimates calories and carbs from a photo and adjusts targets with Apple Health or Garmin activity.",
     eyebrow: "For runners",
     title: "Fuel the miles. Recover for the next ones.",
     lead: "Whether you're training for your first 5K or your tenth marathon, what you eat shapes how you run. Point & Eat makes it simple to see whether you ate enough to support the training you did.",
@@ -258,7 +260,7 @@ export const GOALS: GoalPage[] = [
     name: "Beginners",
     short: "Never counted a calorie? Start here. No math, no jargon.",
     metaTitle: "Easiest calorie counter for beginners: just point and snap",
-    description: "New to calorie counting? Point & Eat is the beginner-friendly way to start: snap a photo of your meal and get calories and macros, with no databases or food scale required.",
+    description: "New to calorie counting? Snap a photo of your meal and Point & Eat estimates calories and macros. No database searching, no food scale required.",
     eyebrow: "For beginners",
     title: "The easiest way to start counting calories.",
     lead: "You don't need a food scale, a spreadsheet or a nutrition degree. Point your camera at what you're eating and Point & Eat estimates the calories, protein, carbs and fat. Learn as you go.",
@@ -338,7 +340,7 @@ export const GOALS: GoalPage[] = [
     name: "High protein",
     short: "Know your protein at every meal, and how much is left today.",
     metaTitle: "Protein tracker app: hit your protein goal every day",
-    description: "Track protein without weighing everything. Point & Eat estimates protein from a photo of your meal and shows how much is left for the day, so you hit your goal more often.",
+    description: "Track protein without weighing everything. Point & Eat estimates protein from a photo of your meal and shows how much is left for the day.",
     eyebrow: "For high-protein eating",
     title: "Hit your protein goal, every day.",
     lead: "Whether you're losing fat, building muscle or just want meals that keep you full, protein is the number most people care about. Point & Eat shows it for every meal, with what's left for the day.",
@@ -456,3 +458,17 @@ export const GOALS: GoalPage[] = [
 ];
 
 export const getGoal = (slug: string) => GOALS.find((g) => g.slug === slug) ?? null;
+
+/** Real app visuals per goal: a hero (a person using the app, or phones) and three screens. */
+export const GOAL_MEDIA: Record<string, { hero: { people: { src: string; alt: string } } | { phones: Shot[] }; trio: [Shot, Shot, Shot]; trioTitle: string }> = {
+  "weight-loss": { hero: { people: PEOPLE.weightLoss }, trio: [SCREEN.detail, RECORDING.snap, SCREEN.weight], trioTitle: "Meals logged in seconds, and the trend that matters." },
+  "muscle-gain": { hero: { people: PEOPLE.gymProtein }, trio: [SCREEN.progress, RECORDING.snap, SCREEN.coach], trioTitle: "Protein left today, and a coach that checks your week." },
+  bulking: { hero: { people: PEOPLE.scan }, trio: [SCREEN.plan, RECORDING.restaurant, SCREEN.progress], trioTitle: "A surplus you set, big meals logged fast, the average you hit." },
+  cutting: { hero: { people: PEOPLE.gymGoals }, trio: [SCREEN.detail, RECORDING.progress, SCREEN.weight], trioTitle: "Catch the hidden calories. Watch the trend, not the scale." },
+  runners: { hero: { people: PEOPLE.runner }, trio: [SCREEN.homeScrolled, RECORDING.progress, SCREEN.coach], trioTitle: "Training-day plans, weekly averages and a coach that checks your fuel." },
+  beginners: { hero: { people: PEOPLE.family }, trio: [SCREEN.goal, RECORDING.snap, SCREEN.plan], trioTitle: "Pick a goal, get a plan, snap your first meal." },
+  "busy-people": { hero: { phones: [RECORDING.snap, SCREEN.favorites] }, trio: [RECORDING.describe, SCREEN.favorites, RECORDING.restaurant], trioTitle: "Say it, repeat it, or pick it from the menu." },
+  "high-protein": { hero: { people: PEOPLE.breakfast }, trio: [SCREEN.home, SCREEN.coach, SCREEN.labelResult], trioTitle: "Protein for every meal, and how much is left." },
+  maintenance: { hero: { phones: [SCREEN.weight, SCREEN.goals] }, trio: [SCREEN.home, RECORDING.progress, SCREEN.reminders], trioTitle: "A light-touch check-in that spots drift early." },
+  "healthy-eating": { hero: { phones: [SCREEN.detail, SCREEN.labelResult] }, trio: [SCREEN.describe, RECORDING.home, SCREEN.progress], trioTitle: "See what's in your meals, and how your week adds up." },
+};

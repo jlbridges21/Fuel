@@ -3,8 +3,8 @@ title: 17 High-Protein Breakfast Ideas (With Protein and Calories)
 description: High-protein breakfast ideas with 20 to 37 grams of protein each, approximate calories, and simple ways to add protein to the breakfast you already eat.
 date: 2026-12-11
 category: Protein
-image: breakfast
-imageAlt: A breakfast spread on a table with several morning dishes
+image: people/breakfast
+imageAlt: A phone over avocado toast and berries, showing a breakfast logged in Point & Eat
 keywords: high protein breakfast ideas, high protein breakfast, protein breakfast recipes, breakfast with 30 grams of protein, easy protein breakfast, eggs and greek yogurt breakfast
 ---
 

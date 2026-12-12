@@ -3,8 +3,8 @@ title: How to Cut: A Cutting Diet Guide That Keeps Your Strength
 description: How to cut without losing muscle: how big a calorie deficit to use, how much protein to eat, how to keep your strength, and how long a cut should last.
 date: 2026-12-11
 category: Muscle & strength
-image: blog/macros
-imageAlt: A balanced bowl with salmon, brown rice, avocado and leafy greens
+image: blog/meal-prep
+imageAlt: Meal-prep containers of chicken, rice and vegetables on a counter
 keywords: how to cut, cutting diet, how to cut without losing muscle, cutting calories, cutting macros, how long to cut
 ---
 

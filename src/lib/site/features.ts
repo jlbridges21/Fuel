@@ -1,3 +1,5 @@
+import { RECORDING, SCREEN, type Shot } from "./app-media";
+
 /** Feature pages: /features/[slug]. Copy follows the claims rules (estimates, no accuracy %, no promises). */
 export interface Feature {
   slug: string;
@@ -10,6 +12,8 @@ export interface Feature {
   image: string;
   imageAlt: string;
   og: string;
+  /** Real app screens or recordings that show the feature, shown in phone mockups. */
+  phones: Shot[];
   points: Array<{ title: string; body: string }>;
   steps: string[];
   faq: Array<{ q: string; a: string }>;
@@ -27,6 +31,7 @@ export const FEATURES: Feature[] = [
     image: "/brand/photos/site/feature-photo-scan.jpg",
     imageAlt: "A phone held over a bowl of food, scanning it",
     og: "/og/photo-scan.png",
+    phones: [RECORDING.snap, SCREEN.result],
     points: [
       { title: "Every food on the plate", body: "Each item gets its own line with a portion and its calories and macros, so a mixed plate isn't one mystery number." },
       { title: "More angles, better estimates", body: "Add up to three photos of a meal. Different angles help with portions that are hard to judge from above." },
@@ -51,6 +56,7 @@ export const FEATURES: Feature[] = [
     image: "/brand/photos/site/feature-label-scan.jpg",
     imageAlt: "A phone scanning the nutrition label on a food package",
     og: "/og/label-scan.png",
+    phones: [SCREEN.labelCamera, SCREEN.labelResult],
     points: [
       { title: "Reads the Nutrition Facts panel", body: "Calories, protein, carbs, fat, fiber, sugar and sodium come straight from the label you scan." },
       { title: "Barcodes too", body: "Scan the barcode on a package to find the product, then confirm the serving." },
@@ -74,6 +80,7 @@ export const FEATURES: Feature[] = [
     image: "/brand/photos/site/feature-voice.jpg",
     imageAlt: "A person speaking into their phone at a kitchen counter",
     og: "/og/voice.png",
+    phones: [RECORDING.describe, SCREEN.describe],
     points: [
       { title: "Plain language", body: "\"A turkey sandwich and a small bag of chips\" works. So does \"same breakfast as yesterday but with oat milk\"." },
       { title: "Hands busy? Talk.", body: "Tap the microphone and say it. Handy when you're cooking, driving home or just ate something earlier." },
@@ -97,6 +104,7 @@ export const FEATURES: Feature[] = [
     image: "/brand/photos/site/feature-restaurant.jpg",
     imageAlt: "A restaurant meal on a table with a phone beside it",
     og: "/og/restaurants.png",
+    phones: [RECORDING.restaurant, SCREEN.restaurantItems],
     points: [
       { title: "Published numbers", body: "Items come from each chain's own nutrition information, with the date we last checked it." },
       { title: "Search by chain and item", body: "Find the restaurant, pick what you ordered, and choose how many." },
@@ -120,6 +128,7 @@ export const FEATURES: Feature[] = [
     image: "/brand/photos/site/feature-goals.jpg",
     imageAlt: "A balanced meal next to a phone showing daily progress rings",
     og: "/og/features.png",
+    phones: [SCREEN.goal, SCREEN.plan],
     points: [
       { title: "Lose, maintain or build", body: "Weight loss isn't the only goal. Pick maintenance, muscle gain or performance and the targets follow." },
       { title: "Moves with your day", body: "Connect activity from Apple Health or Garmin and the day's target can account for the training you did." },
@@ -143,6 +152,7 @@ export const FEATURES: Feature[] = [
     image: "/brand/photos/site/feature-history.jpg",
     imageAlt: "A phone showing weekly calorie trends beside a cup of coffee",
     og: "/og/features.png",
+    phones: [RECORDING.progress, SCREEN.coach],
     points: [
       { title: "Averages that mean something", body: "Days you didn't log are left out of averages, so a missed day doesn't skew the week." },
       { title: "Weight, smoothed", body: "Log weigh-ins and see the trend line instead of daily ups and downs." },

@@ -3,8 +3,8 @@ title: What to Eat Before a Run: Timing, Foods and Portions
 description: What to eat before a run, with a timing table for 3–4 hours, 1–2 hours and 30–60 minutes out, plus how to fuel easy runs, long runs and race day.
 date: 2026-12-11
 category: Running & endurance
-image: blog/fueling-workouts
-imageAlt: A banana, toast and a water bottle set out next to running gear before a run
+image: library/oatmeal
+imageAlt: Bowls of oatmeal with blueberries and cups of coffee on a wooden table
 keywords: what to eat before a run, pre run meal, pre run snack, eating before running, what to eat before a long run, race morning breakfast
 ---
 

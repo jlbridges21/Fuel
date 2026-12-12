@@ -3,8 +3,8 @@ title: Hidden Calories: Oils, Sauces, Drinks and Bites You Forget to Log
 description: Hidden calories in oils, dressings, sauces, drinks and small bites can add hundreds a day. See a reference table and simple ways to catch them in your log.
 date: 2026-12-11
 category: Nutrition basics
-image: site/burrito-bowl
-imageAlt: A burrito bowl with rice, beans, salsa, cheese and sour cream
+image: library/salad-burger
+imageAlt: A side salad and a chicken burger at a cafe table
 keywords: hidden calories, calories in cooking oil, calories in salad dressing, liquid calories, calories in sauces, forgotten calories
 ---
 

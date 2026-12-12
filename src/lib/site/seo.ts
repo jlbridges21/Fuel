@@ -5,7 +5,7 @@ import { BRAND, COMPANY, LAUNCH, PRICING, SITE_URL } from "./config";
 export function pageMeta({ title, description, path, image = "/og/home.png", noindex, type = "website", absoluteTitle }: { title: string; description: string; path: string; image?: string; noindex?: boolean; type?: "website" | "article"; absoluteTitle?: boolean }): Metadata {
   const url = `${SITE_URL}${path === "/" ? "" : path}`;
   return {
-    title: absoluteTitle || path === "/" ? { absolute: title } : title,
+    title: absoluteTitle || path === "/" || title.length + ` | ${BRAND.name}`.length > 65 ? { absolute: title } : title,
     description,
     alternates: { canonical: url },
     robots: noindex ? { index: false, follow: true } : { index: true, follow: true },

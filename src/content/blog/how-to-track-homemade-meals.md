@@ -3,8 +3,8 @@ title: How to Track Homemade Meals: Recipes, Batches and Servings
 description: How to track homemade meals accurately: log recipes once, weigh raw vs cooked, and work out per-serving calories for batch cooking with a simple worked example.
 date: 2026-12-11
 category: Meal planning
-image: blog/meal-prep
-imageAlt: Meal-prep containers filled with portions of protein, grains and vegetables
+image: library/friends-dinner
+imageAlt: Two friends laughing over a shared dinner
 keywords: how to track homemade meals, calories in homemade food, recipe calorie calculator, raw vs cooked weight, batch cooking calories, per serving calories
 ---
 

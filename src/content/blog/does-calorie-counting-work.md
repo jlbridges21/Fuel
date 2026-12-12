@@ -3,8 +3,8 @@ title: Does Calorie Counting Work? An Honest Look at the Pros and Limits
 description: Does calorie counting work? An honest look at why tracking helps many people, where the numbers fall short, and who may do better with a different approach.
 date: 2026-12-11
 category: Nutrition basics
-image: blog/food-labels
-imageAlt: Close-up of a nutrition facts label on a food package
+image: blog/counting-basics
+imageAlt: Roast chicken with potatoes and green beans on a plate
 keywords: does calorie counting work, is calorie counting accurate, calorie counting pros and cons, calorie tracking limitations, food label accuracy, energy balance
 ---
 

@@ -4,7 +4,7 @@ description: A list of high-volume, low-calorie foods with calories per serving,
 date: 2026-12-11
 category: Weight loss
 image: blog/macros
-imageAlt: A balanced bowl of salmon, brown rice, avocado and leafy greens
+imageAlt: Eggs, chicken, quinoa, tofu, sweet potato, avocado and nuts laid out on a board
 keywords: high volume low calorie foods, low calorie filling foods, volume eating, foods that fill you up, low energy density foods
 ---
 

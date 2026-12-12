@@ -3,8 +3,8 @@ title: How to Lose Weight by Counting Calories: A Step-by-Step Plan
 description: How to lose weight by counting calories: find your maintenance number, set a safe deficit, log food accurately and adjust from your weekly trend.
 date: 2026-12-11
 category: Weight loss
-image: blog/counting-basics
-imageAlt: A plate of food beside a phone used for tracking what was eaten
+image: people/weight-loss
+imageAlt: A woman at lunch checking her weight trend in Point & Eat
 keywords: how to lose weight counting calories, calorie counting for weight loss, calorie deficit plan, how to count calories, weight loss plan
 ---
 

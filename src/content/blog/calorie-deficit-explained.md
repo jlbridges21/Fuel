@@ -4,7 +4,7 @@ description: A calorie deficit explained simply: what it is, three ways to creat
 date: 2026-12-11
 category: Weight loss
 image: site/plate
-imageAlt: A plated home-cooked meal on a dinner table
+imageAlt: A salmon poke bowl with avocado, edamame, mango and cucumber
 keywords: calorie deficit, what is a calorie deficit, how to create a calorie deficit, how big should a calorie deficit be, calorie deficit for weight loss
 ---
 

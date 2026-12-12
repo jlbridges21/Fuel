@@ -3,8 +3,8 @@ title: Intermittent Fasting and Calories: Do Calories Still Count?
 description: Intermittent fasting and calories explained: why fasting works mainly by reducing intake, common schedules, and who should get medical advice first.
 date: 2026-12-11
 category: Healthy habits
-image: breakfast
-imageAlt: A breakfast spread with eggs, toast, fruit and coffee on a table
+image: library/morning
+imageAlt: Fried eggs on toast with avocado and a coffee
 keywords: intermittent fasting and calories, do calories count when fasting, 16 8 intermittent fasting, intermittent fasting weight loss, eating window, time restricted eating
 ---
 

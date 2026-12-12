@@ -4,10 +4,18 @@ import { notFound } from "next/navigation";
 import { Breadcrumbs, Container, CtaBand, Eyebrow, Faq, GetAppButtons, H1, H2, JsonLd, Lead } from "@/components/site/ui";
 import { PRICING } from "@/lib/site/config";
 import { PostList } from "@/components/site/blog";
+import { PhonePanel, PhoneTrio, ScenePlayer } from "@/components/site/phone";
+import { PEOPLE, RECORDING, SCAN_VIDEO, SCREEN, type Shot } from "@/lib/site/app-media";
 import { getPostsBySlug } from "@/lib/site/content";
 import { FEATURES, getFeature } from "@/lib/site/features";
 import { GOALS } from "@/lib/site/goals";
 import { breadcrumbLd, faqLd, pageMeta } from "@/lib/site/seo";
+
+const EXTRA: Record<string, { title: string; phones: Shot[] }> = {
+  "photo-scan": { title: "Every food, itemized and editable.", phones: [SCREEN.camera, SCREEN.detail, SCREEN.analyzing] },
+  goals: { title: "From your goal to your daily plan.", phones: [SCREEN.goal, SCREEN.plan, SCREEN.goals] },
+  progress: { title: "Trends you can actually read.", phones: [SCREEN.weight, SCREEN.progress, SCREEN.reminders] },
+};
 
 const FEATURE_POSTS: Record<string, string[]> = {
   "photo-scan": ["how-to-log-meals-with-photos", "portion-sizes-without-a-scale", "hidden-calories", "calorie-counting-for-beginners"],
@@ -50,9 +58,7 @@ export default async function FeaturePage({ params }: { params: Promise<{ slug: 
             <Lead className="mt-5">{f.lead}</Lead>
             <GetAppButtons className="mt-8" />
           </div>
-          <div className="relative aspect-[4/3] overflow-hidden rounded-[32px] shadow-2xl shadow-[#0a1b4d]/15">
-            <Image src={f.image} alt={f.imageAlt} fill priority sizes="(max-width: 1024px) 100vw, 560px" className="object-cover" />
-          </div>
+          <PhonePanel phones={f.phones} priority className="shadow-2xl shadow-[#0a1b4d]/10" />
         </Container>
       </section>
 
@@ -68,6 +74,41 @@ export default async function FeaturePage({ params }: { params: Promise<{ slug: 
           </div>
         </Container>
       </section>
+
+      {f.slug === "photo-scan" && (
+        <section className="pb-16 sm:pb-24">
+          <Container className="grid items-center gap-10 lg:grid-cols-[1.4fr_1fr]">
+            <ScenePlayer {...SCAN_VIDEO} />
+            <div>
+              <Eyebrow>Watch it work</Eyebrow>
+              <H2 className="mt-3 text-[30px] sm:text-[38px]">From plate to log in a few taps.</H2>
+              <Lead className="mt-4 text-[17px] sm:text-lg">Open the camera, snap the bowl, and Point &amp; Eat lists each food with its estimated calories and macros. Log it and your day updates.</Lead>
+            </div>
+          </Container>
+        </section>
+      )}
+      {EXTRA[f.slug] && (
+        <section className="overflow-hidden pb-16 sm:pb-24">
+          <Container>
+            <H2 className="text-center text-[30px] sm:text-[38px]">{EXTRA[f.slug].title}</H2>
+            <PhoneTrio phones={EXTRA[f.slug].phones} className="mt-12" />
+          </Container>
+        </section>
+      )}
+      {f.slug === "voice" && (
+        <section className="pb-16 sm:pb-24">
+          <Container className="grid items-center gap-10 lg:grid-cols-2">
+            <div className="relative aspect-[4/3] overflow-hidden rounded-[32px] shadow-[0_30px_60px_-35px_rgb(10_27_77/0.5)]">
+              <Image src={PEOPLE.breakfast.src} alt={PEOPLE.breakfast.alt} fill sizes="(max-width: 1024px) 100vw, 560px" className="object-cover" />
+            </div>
+            <div>
+              <Eyebrow>Real example</Eyebrow>
+              <H2 className="mt-3 text-[30px] sm:text-[38px]">&ldquo;Two eggs, toast with butter and a latte.&rdquo;</H2>
+              <Lead className="mt-4 text-[17px] sm:text-lg">That sentence became a logged breakfast with each item estimated separately: the eggs, the toast, the butter and the latte. Edit any line if your portions were different.</Lead>
+            </div>
+          </Container>
+        </section>
+      )}
 
       <section className="bg-[#f7f9fc] py-16 sm:py-24">
         <Container className="max-w-4xl">

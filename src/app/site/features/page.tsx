@@ -1,5 +1,5 @@
-import Image from "next/image";
 import Link from "next/link";
+import { PhonePanel } from "@/components/site/phone";
 import { Container, CtaBand, PageHero, GetAppButtons } from "@/components/site/ui";
 import { PRICING } from "@/lib/site/config";
 import { FEATURES } from "@/lib/site/features";
@@ -23,9 +23,7 @@ export default function FeaturesPage() {
           {FEATURES.map((f, i) => (
             <div key={f.slug} className="grid items-center gap-10 lg:grid-cols-2">
               <div className={i % 2 ? "lg:order-2" : ""}>
-                <div className="relative aspect-[4/3] overflow-hidden rounded-[32px] shadow-[0_30px_60px_-35px_rgb(10_27_77/0.5)]">
-                  <Image src={f.image} alt={f.imageAlt} fill sizes="(max-width: 1024px) 100vw, 560px" className="object-cover" />
-                </div>
+                <PhonePanel phones={f.phones} priority={i === 0} />
               </div>
               <div>
                 <p className="text-[13px] font-semibold uppercase tracking-[0.14em] text-[#0066f5]">{f.name}</p>

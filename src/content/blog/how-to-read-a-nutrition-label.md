@@ -3,8 +3,8 @@ title: How to Read a Nutrition Label, Step by Step
 description: Learn how to read a nutrition label, from serving size and calories to % Daily Value and added sugars, with a simple 5% low and 20% high rule.
 date: 2026-12-11
 category: Labels
-image: food-labels
-imageAlt: A hand holding a cereal box in a grocery aisle with the nutrition panel facing up
+image: blog/food-labels
+imageAlt: A hand holding a food box with the Nutrition Facts label facing out
 keywords: how to read a nutrition label, nutrition facts label, percent daily value, serving size on food labels, added sugars on labels
 ---
 

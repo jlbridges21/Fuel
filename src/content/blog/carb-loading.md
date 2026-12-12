@@ -3,8 +3,8 @@ title: Carb Loading for Runners: Who Needs It and How to Do It
 description: Carb loading explained: who benefits (events of about 90+ minutes), how many grams of carbs per kg to aim for, and a sample 2-day plan with real numbers.
 date: 2026-12-11
 category: Running & endurance
-image: blog/meal-prep
-imageAlt: Meal-prep containers filled with rice, pasta and vegetables lined up on a counter
+image: library/pasta
+imageAlt: A bowl of rigatoni with cherry tomatoes and basil
 keywords: carb loading, how to carb load, carb loading for marathon, carb loading plan, how many carbs before a race, glycogen loading
 ---
 

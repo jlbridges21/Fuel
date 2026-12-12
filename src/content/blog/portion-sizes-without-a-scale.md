@@ -3,8 +3,8 @@ title: Portion Sizes Without a Scale: The Hand Method and Easy Visuals
 description: Learn to estimate portion sizes without a scale using your hand and everyday objects, with a quick reference table and a worked example for a real plate.
 date: 2026-12-11
 category: Nutrition basics
-image: site/plate
-imageAlt: A plated home meal with a portion of protein, grains and vegetables
+image: library/steak
+imageAlt: Sliced steak with roasted potatoes and a green salad
 keywords: portion sizes without a scale, hand portion method, estimate portion sizes, portion size guide, serving size visuals, how to measure food without a scale
 ---
 

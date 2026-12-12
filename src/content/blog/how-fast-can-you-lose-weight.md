@@ -3,8 +3,8 @@ title: How Fast Can You Lose Weight? A Realistic, Safe Pace
 description: How fast can you lose weight safely? See the commonly cited 0.5–1% per week guideline, what it means for your weight, and how to plan a realistic timeline.
 date: 2026-12-11
 category: Weight loss
-image: blog/meal-prep
-imageAlt: Meal-prep containers filled with portioned meals on a kitchen counter
+image: library/muesli
+imageAlt: A breakfast table with muesli, berries, yogurt and coffee
 keywords: how fast can you lose weight, safe rate of weight loss, how much weight can you lose in a week, realistic weight loss, weight loss timeline
 ---
 

@@ -4,7 +4,7 @@ description: Calories in alcohol explained: 7 calories per gram, a chart of beer
 date: 2026-12-11
 category: Food guides
 image: blog/eating-out
-imageAlt: A restaurant meal served at a table
+imageAlt: A restaurant table with grilled fish, salads and roasted vegetables
 keywords: calories in alcohol, alcohol calories chart, calories in beer, calories in wine, calories in vodka, low calorie alcoholic drinks
 ---
 

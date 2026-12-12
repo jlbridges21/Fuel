@@ -3,8 +3,8 @@ title: Calorie Counting for Beginners — A Simple, Calm Guide
 description: New to calorie counting? Learn what calories are, how to find a starting target, and simple habits that make tracking easier and more consistent.
 date: 2026-12-11
 category: Basics
-image: counting-basics
-imageAlt: A colorful plate of grilled chicken, rice and roasted vegetables on a wooden table
+image: people/family
+imageAlt: A father showing the Point & Eat home screen while his son eats dinner
 keywords: calorie counting for beginners, how to count calories, calorie tracking tips, maintenance calories, calorie deficit basics
 ---
 

@@ -4,7 +4,7 @@ description: High-fiber foods listed with approximate grams of fiber and calorie
 date: 2026-12-11
 category: Food guides
 image: site/burrito-bowl
-imageAlt: A burrito bowl with rice, beans, and fresh vegetables
+imageAlt: A burrito bowl with chicken, black beans, corn, rice and salsa
 keywords: high fiber foods, foods high in fiber, how much fiber per day, fiber list, high fiber foods for weight loss, daily fiber intake
 ---
 

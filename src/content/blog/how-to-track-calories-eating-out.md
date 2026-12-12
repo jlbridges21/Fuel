@@ -3,8 +3,8 @@ title: How to Track Calories Eating Out at Any Restaurant
 description: Learn how to track calories eating out, from chain menus with posted nutrition to local spots where you estimate. Plus sauces, oils, drinks, and portions.
 date: 2026-12-11
 category: Eating out
-image: eating-out
-imageAlt: A restaurant table with a grilled chicken plate, a side salad, and a glass of iced water
+image: blog/eating-out
+imageAlt: A restaurant table with grilled fish, salads and roasted vegetables
 keywords: how to track calories eating out, restaurant calories, calorie counting at restaurants, estimating restaurant portions, eating out on a diet
 ---
 

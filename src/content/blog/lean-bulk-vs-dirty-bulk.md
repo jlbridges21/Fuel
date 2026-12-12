@@ -3,8 +3,8 @@ title: Lean Bulk vs Dirty Bulk: Which Is Better for Building Muscle?
 description: Lean bulk vs dirty bulk compared: calorie surplus, rate of gain, fat gain, cost and cutting time, plus who each approach actually suits and a middle path.
 date: 2026-12-11
 category: Muscle & strength
-image: site/burrito-bowl
-imageAlt: A burrito bowl with rice, beans, grilled meat and fresh toppings
+image: library/burger-fries
+imageAlt: A cheeseburger, fries and iced tea at a restaurant counter
 keywords: lean bulk vs dirty bulk, dirty bulk, lean bulk, clean bulk, bulking calorie surplus, how to bulk
 ---
 

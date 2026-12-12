@@ -1,6 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
-import { BrandMark, PlateRings } from "@/components/home/brand-header";
+import { PlateRings } from "@/components/home/brand-header";
+import { Phone, PhonePanel, ScenePlayer } from "@/components/site/phone";
+import { PEOPLE, RECORDING, SCAN_VIDEO, SCREEN } from "@/lib/site/app-media";
 import { Btn, Check, Container, CtaBand, Eyebrow, Faq, GetAppButtons, H1, H2, JsonLd, Lead } from "@/components/site/ui";
 import { PRICING } from "@/lib/site/config";
 import { getPosts } from "@/lib/site/content";
@@ -24,9 +26,9 @@ const FAQ = [
 ];
 
 const STEPS = [
-  { n: "1", word: "Point.", body: "Open the camera and point it at your plate, a label, or a barcode.", image: "/brand/photos/site/how-point.jpg", alt: "A phone pointed at a plate of food" },
-  { n: "2", word: "Snap.", body: "Point & Eat estimates every food, its portion, and the calories and macros.", image: "/brand/photos/site/how-snap.jpg", alt: "Taking a photo of a meal" },
-  { n: "3", word: "Eat.", body: "Check it, tweak anything, log it. Then enjoy your meal.", image: "/brand/photos/site/how-eat.jpg", alt: "Enjoying a meal at the table" },
+  { n: "1", word: "Point.", body: "Open the camera and point it at your plate, a label, or a barcode.", shot: SCREEN.camera },
+  { n: "2", word: "Snap.", body: "Point & Eat estimates every food, its portion, and the calories and macros.", shot: SCREEN.analyzing },
+  { n: "3", word: "Eat.", body: "Check it, tweak anything, log it. Then enjoy your meal.", shot: SCREEN.result },
 ];
 
 export default function HomePage() {
@@ -62,35 +64,12 @@ export default function HomePage() {
               </li>
             </ul>
           </div>
-          <div className="relative">
+          <div className="relative pb-10 lg:pb-0">
             <div className="relative aspect-[4/3] overflow-hidden rounded-[36px] shadow-[0_40px_80px_-30px_rgb(10_27_77/0.45)]">
-              <Image src="/brand/photos/site/home-hero-2400.jpg" alt="A phone held over a grain bowl, scanning it with Point & Eat" fill priority sizes="(max-width: 1024px) 100vw, 600px" className="object-cover" />
+              <Image src={PEOPLE.scan.src} alt={PEOPLE.scan.alt} fill priority sizes="(max-width: 1024px) 100vw, 600px" className="object-cover" />
             </div>
-            {/* Illustrative result card */}
-            <div className="absolute -bottom-8 left-4 w-[250px] rounded-3xl bg-white/95 p-4 shadow-2xl shadow-[#0a1b4d]/20 ring-1 ring-[#e2e8f2] backdrop-blur sm:-left-8">
-              <div className="flex items-center gap-2">
-                <BrandMark className="h-7 w-7 text-[#0066f5]" />
-                <div className="text-[13px] font-semibold text-[#0a1b4d]">Grain bowl</div>
-                <span className="ml-auto rounded-full bg-[#eef4fe] px-2 py-0.5 text-[11px] font-semibold text-[#0066f5]">Example</span>
-              </div>
-              <div className="mt-2 flex items-baseline gap-1.5">
-                <span className="font-display text-[34px] font-extrabold leading-none">540</span>
-                <span className="text-sm text-[#4a5878]">cal · estimate</span>
-              </div>
-              <div className="mt-3 grid grid-cols-3 gap-2 text-center text-[12px]">
-                {[
-                  ["Protein", "24g", "#ff6b4a"],
-                  ["Carbs", "68g", "#ffb020"],
-                  ["Fat", "19g", "#17c29b"],
-                ].map(([l, v, c]) => (
-                  <div key={l} className="rounded-xl py-1.5" style={{ background: `color-mix(in srgb, ${c} 12%, white)` }}>
-                    <div className="font-display text-[15px] font-bold" style={{ color: c }}>
-                      {v}
-                    </div>
-                    <div className="text-[#4a5878]">{l}</div>
-                  </div>
-                ))}
-              </div>
+            <div className="absolute -bottom-6 -left-2 w-[34%] max-w-[190px] sm:-left-8 lg:-bottom-12">
+              <Phone {...RECORDING.snap} priority sizes="190px" />
             </div>
           </div>
         </Container>
@@ -117,9 +96,9 @@ export default function HomePage() {
           <div className="mt-14 grid gap-6 md:grid-cols-3">
             {STEPS.map((s) => (
               <div key={s.n} className="group overflow-hidden rounded-[28px] border border-[#e2e8f2] bg-white shadow-[0_20px_40px_-30px_rgb(10_27_77/0.4)]">
-                <div className="relative aspect-[4/3] overflow-hidden">
-                  <Image src={s.image} alt={s.alt} fill sizes="(max-width: 768px) 100vw, 380px" className="object-cover transition duration-500 group-hover:scale-[1.03]" />
-                  <span className="brand-gradient font-display absolute left-4 top-4 flex h-10 w-10 items-center justify-center rounded-full text-lg font-bold text-white shadow-lg">{s.n}</span>
+                <div className="relative">
+                  <PhonePanel phones={[s.shot]} className="rounded-none ring-0" />
+                  <span className="brand-gradient font-display absolute left-4 top-4 z-20 flex h-10 w-10 items-center justify-center rounded-full text-lg font-bold text-white shadow-lg">{s.n}</span>
                 </div>
                 <div className="p-6">
                   <h3 className="font-display text-2xl font-bold">{s.word}</h3>
@@ -131,8 +110,32 @@ export default function HomePage() {
         </Container>
       </section>
 
+      {/* Watch it work */}
+      <section className="relative overflow-hidden bg-[#0a1b4d] py-20 text-white sm:py-28">
+        <PlateRings className="absolute -left-32 -top-32 h-[30rem] w-[30rem] text-white/[0.04]" />
+        <Container className="relative grid items-center gap-12 lg:grid-cols-[1.45fr_1fr]">
+          <ScenePlayer {...SCAN_VIDEO} />
+          <div>
+            <Eyebrow light>Watch it work</Eyebrow>
+            <H2 className="mt-3 text-white">A burrito bowl, logged in seconds.</H2>
+            <p className="mt-5 text-lg leading-relaxed text-white/75">Snap the bowl, review the estimate, tap log. Point &amp; Eat lists each food it found, from the chicken and rice to the beans and guac, and your calories and macros update right away.</p>
+            <ul className="mt-6 space-y-3 text-[16px] text-white/90">
+              {["Each food listed with its own estimate", "Fix anything with a tap before you log", "Your remaining calories update instantly"].map((t) => (
+                <li key={t} className="flex gap-3">
+                  <svg viewBox="0 0 20 20" className="h-5 w-5 shrink-0" fill="none" aria-hidden>
+                    <circle cx="10" cy="10" r="10" fill="rgb(255 255 255 / 0.15)" />
+                    <path d="M6 10.2l2.6 2.6L14 7.4" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                  {t}
+                </li>
+              ))}
+            </ul>
+          </div>
+        </Container>
+      </section>
+
       {/* Goals */}
-      <section className="pb-20 sm:pb-28">
+      <section className="py-20 sm:py-28">
         <Container>
           <div className="mx-auto max-w-2xl text-center">
             <Eyebrow>Built for your goal</Eyebrow>
@@ -165,9 +168,7 @@ export default function HomePage() {
           <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {FEATURES.map((f) => (
               <Link key={f.slug} href={`/features/${f.slug}`} className="group overflow-hidden rounded-[28px] bg-white ring-1 ring-[#e2e8f2] transition hover:-translate-y-0.5 hover:shadow-[0_30px_50px_-30px_rgb(10_27_77/0.45)]">
-                <div className="relative aspect-[16/10] overflow-hidden">
-                  <Image src={f.image} alt={f.imageAlt} fill sizes="(max-width: 640px) 100vw, 380px" className="object-cover transition duration-500 group-hover:scale-[1.03]" />
-                </div>
+                <PhonePanel phones={[f.phones.find((p) => !p.video) ?? f.phones[0]]} className="aspect-[16/10] rounded-none ring-0" />
                 <div className="p-6">
                   <h3 className="text-lg font-bold">{f.name}</h3>
                   <p className="mt-1.5 text-[15px] leading-relaxed text-[#4a5878]">{f.short}</p>
@@ -184,7 +185,10 @@ export default function HomePage() {
       {/* Honest estimates + privacy */}
       <section className="py-20 sm:py-28">
         <Container className="grid gap-6 lg:grid-cols-2">
-          <div className="rounded-[32px] bg-[#eef4fe] p-8 sm:p-12">
+          <div className="relative overflow-hidden rounded-[32px] bg-[#eef4fe] p-8 sm:p-12 sm:pr-[230px]">
+            <div className="absolute -bottom-24 right-8 hidden w-[190px] sm:block">
+              <Phone {...SCREEN.detail} sizes="190px" />
+            </div>
             <Eyebrow>Straight answers</Eyebrow>
             <h2 className="font-display mt-3 text-3xl font-bold sm:text-4xl">Estimates you can check.</h2>
             <p className="mt-4 text-[17px] leading-relaxed text-[#4a5878]">A photo can&apos;t see the oil in the pan. So every result is labeled as an estimate, every food is editable, and when accuracy matters the label scan uses the numbers printed on the package.</p>

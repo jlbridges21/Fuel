@@ -3,8 +3,8 @@ title: Cheap High-Protein Foods: How to Get More Protein for Less
 description: The cheapest high-protein foods and how to compare them by cost per gram of protein, with a simple formula, budget staples, and a low-cost example day.
 date: 2026-12-11
 category: Food guides
-image: blog/meal-prep
-imageAlt: Meal-prep containers filled with portioned meals lined up on a counter
+image: library/oatmeal
+imageAlt: Bowls of oatmeal with blueberries and cups of coffee on a wooden table
 keywords: cheap high protein foods, budget protein, cheap protein sources, high protein on a budget, cost per gram of protein, affordable protein foods
 ---
 

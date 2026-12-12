@@ -70,6 +70,6 @@ export async function proxy(request: NextRequest) {
 
 export const config = {
   matcher: [
-    "/((?!_next/static|_next/image|favicon.ico|icon.png|apple-touch-icon.png|icons/|sw.js|wasm/|manifest.webmanifest|.*\\.(?:png|jpg|jpeg|svg|webp|ico|wasm)$).*)",
+    "/((?!_next/static|_next/image|favicon.ico|icon.png|apple-touch-icon.png|icons/|sw.js|wasm/|manifest.webmanifest|.*\\.(?:png|jpg|jpeg|svg|webp|avif|gif|ico|wasm|mp4|webm|mov|woff2?)$).*)",
   ],
 };

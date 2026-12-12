@@ -3,8 +3,8 @@ title: Macros for Muscle Gain: How to Set Protein, Carbs and Fat
 description: How to set macros for muscle gain: pick calories, then protein, fat and carbs, with two fully worked examples, carb ranges by training load, and how to adjust.
 date: 2026-12-11
 category: Muscle & strength
-image: blog/fueling-workouts
-imageAlt: Healthy food laid out next to workout gear
+image: site/burrito-bowl
+imageAlt: A burrito bowl with chicken, black beans, corn, rice and salsa
 keywords: macros for muscle gain, bulking macros, macro split for building muscle, how to calculate macros, protein carbs fat for muscle, muscle gain macro ratio
 ---
 

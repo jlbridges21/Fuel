@@ -3,8 +3,8 @@ title: How to Log Meals With Photos: Tips for Better Food Estimates
 description: How to log meals with photos for better calorie estimates: lighting, angles, plate framing, adding hidden ingredients, and when to use a label instead.
 date: 2026-12-11
 category: Healthy habits
-image: blog/counting-basics
-imageAlt: A plate of food next to a phone ready to take a picture of the meal
+image: people/scan-burrito
+imageAlt: A hand holding a phone above a burrito bowl, showing the meal logged in Point & Eat
 keywords: how to log meals with photos, photo food logging, food photo calorie estimate, photo food diary, tips for food photos, tracking food with pictures
 ---
 

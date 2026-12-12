@@ -3,8 +3,8 @@ title: How Many Calories Do Runners Need? Training and Rest Days
 description: How many calories do runners need? Estimate what a run burns, add it to your baseline, and see training-day vs rest-day targets with a worked example.
 date: 2026-12-11
 category: Running & endurance
-image: blog/fueling-workouts
-imageAlt: Food laid out next to running shoes and a water bottle, ready for a training day
+image: people/runner
+imageAlt: A runner after a run checking her protein with the Point & Eat coach
 keywords: how many calories do runners need, calories burned running, calories per mile, runner calorie needs, training day calories, rest day calories
 ---
 

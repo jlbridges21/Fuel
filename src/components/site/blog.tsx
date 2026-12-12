@@ -3,6 +3,8 @@ import Link from "next/link";
 import { PlateRings } from "@/components/home/brand-header";
 import { PRICING } from "@/lib/site/config";
 import { CATEGORIES, categorySlug, type BlogPost } from "@/lib/site/content";
+import { SCREEN } from "@/lib/site/app-media";
+import { Phone } from "./phone";
 import { GetAppButtons } from "./ui";
 
 /* Blog building blocks: cards, category chips and in-article calls to action. */
@@ -79,8 +81,11 @@ export function InlineCta({ category }: { category: string }) {
   const goal = CATEGORY_GOAL[category];
   return (
     <aside className="not-prose my-12 overflow-hidden rounded-[28px] bg-[#0a1b4d] text-white">
-      <div className="relative p-7 sm:p-9">
+      <div className="relative p-7 sm:p-9 sm:pr-[200px]">
         <PlateRings className="absolute -bottom-24 -right-20 h-72 w-72 text-white/[0.07]" />
+        <div className="absolute -bottom-28 right-7 hidden w-[150px] rotate-[5deg] sm:block">
+          <Phone {...SCREEN.result} sizes="150px" />
+        </div>
         <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-white/60">Skip the math</p>
         <p className="font-display relative mt-2 text-2xl font-bold leading-tight sm:text-[28px]">Point your camera at your plate. Get the calories and macros.</p>
         <p className="relative mt-3 max-w-lg text-[16px] leading-relaxed text-white/75">Point &amp; Eat estimates every food on your plate in seconds. {PRICING.freeScans} free scans, no card needed.</p>

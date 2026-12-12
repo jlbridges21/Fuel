@@ -3,8 +3,8 @@ title: Running for Weight Loss: Calories, Appetite and Performance
 description: Running for weight loss works best with a modest calorie deficit. Learn how running and calories interact, how to manage appetite and keep your runs strong.
 date: 2026-12-11
 category: Running & endurance
-image: site/feature-goals
-imageAlt: A balanced meal next to a phone showing progress rings for daily goals
+image: library/home-gym
+imageAlt: A woman resting on a bench in her home gym, phone in hand
 keywords: running for weight loss, does running help you lose weight, running and calorie deficit, running appetite, how to lose weight running, eating for running and weight loss
 ---
 

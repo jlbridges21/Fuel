@@ -3,8 +3,8 @@ title: How to Hit Your Protein Goal Every Day (Without Overthinking It)
 description: How to hit your protein goal with simple per-meal anchors, easy swaps, and a worked example day that reaches about 140 grams from normal food.
 date: 2026-12-11
 category: Protein
-image: site/feature-goals
-imageAlt: A balanced meal next to a phone showing progress rings for daily goals
+image: people/gym-protein
+imageAlt: A man at the gym holding a meal-prep box and showing his protein average in Point & Eat
 keywords: how to hit your protein goal, how to eat more protein, protein per meal, high protein meal plan, 140 grams of protein a day, protein intake tips
 ---
 

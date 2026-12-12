@@ -3,8 +3,8 @@ title: How to Lose Weight Without Being Hungry All the Time
 description: How to lose weight without being hungry: use protein, fiber, high-volume foods, sleep and meal timing to stay full while eating in a calorie deficit.
 date: 2026-12-11
 category: Weight loss
-image: blog/protein
-imageAlt: Grilled chicken, eggs, Greek yogurt and lentils arranged on a kitchen counter
+image: library/steak
+imageAlt: Sliced steak with roasted potatoes and a green salad
 keywords: how to lose weight without being hungry, stay full on a diet, reduce hunger, filling foods for weight loss, appetite control
 ---
 

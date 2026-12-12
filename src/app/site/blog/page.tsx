@@ -8,7 +8,7 @@ import { GOALS } from "@/lib/site/goals";
 import { pageMeta } from "@/lib/site/seo";
 
 export const metadata = pageMeta({
-  title: "Nutrition blog: weight loss, muscle, running and calorie counting guides",
+  title: "Nutrition blog: weight loss, muscle and running guides",
   description: "Practical, plain-language guides to losing weight, building muscle, fueling runs, hitting your protein goal and counting calories, from the Point & Eat team.",
   path: "/blog",
 });

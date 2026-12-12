@@ -3,8 +3,8 @@ title: Healthy Eating on a Budget: Staples, Planning and Batch Cooking
 description: Healthy eating on a budget made practical: low-cost staples, a simple weekly planning routine, batch cooking tips, and a sample day built from affordable foods.
 date: 2026-12-11
 category: Meal planning
-image: blog/meal-prep
-imageAlt: Meal-prep containers with rice, beans, chicken and vegetables lined up on a counter
+image: library/pasta
+imageAlt: A bowl of rigatoni with cherry tomatoes and basil
 keywords: healthy eating on a budget, cheap healthy meals, budget meal planning, affordable healthy foods, batch cooking on a budget, cheap healthy groceries
 ---
 

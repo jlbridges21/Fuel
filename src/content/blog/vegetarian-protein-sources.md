@@ -3,8 +3,8 @@ title: Vegetarian Protein Sources: A Complete List With Amounts
 description: The best vegetarian protein sources with approximate protein and calories per serving, how to combine plant proteins, and a sample day with about 110 grams.
 date: 2026-12-11
 category: Protein
-image: blog/protein
-imageAlt: Chicken, eggs, Greek yogurt, and lentils arranged on a kitchen counter
+image: library/muesli
+imageAlt: A breakfast table with muesli, berries, yogurt and coffee
 keywords: vegetarian protein sources, plant based protein, high protein vegetarian foods, vegetarian protein list, complete protein vegetarian, how to get protein as a vegetarian
 ---
 

@@ -3,8 +3,8 @@ title: What to Eat to Build Muscle: A Food-First Guide and Sample Day
 description: What to eat to build muscle, food first: the protein, carbs and fats that matter, a muscle-building grocery list, a simple plate method, and a full sample day.
 date: 2026-12-11
 category: Muscle & strength
-image: site/plate
-imageAlt: A plated home-cooked meal with protein, a starch and vegetables
+image: blog/counting-basics
+imageAlt: Roast chicken with potatoes and green beans on a plate
 keywords: what to eat to build muscle, muscle building foods, diet to build muscle, muscle gain meal plan, foods for muscle growth, bodybuilding grocery list
 ---
 

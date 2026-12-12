@@ -3,8 +3,8 @@ title: High-Protein Snacks: 20 Options Ranked by Protein per Calorie
 description: High-protein snacks compared by protein, calories, and protein per 100 calories, so you can pick snacks that actually move you toward your daily goal.
 date: 2026-12-11
 category: Protein
-image: blog/snacks
-imageAlt: An assortment of healthy snacks including yogurt, nuts, fruit, and cheese
+image: library/parfait
+imageAlt: A yogurt and granola parfait on a table
 keywords: high protein snacks, healthy high protein snacks, protein snacks, low calorie high protein snacks, protein per calorie, snacks with 20 grams of protein
 ---
 

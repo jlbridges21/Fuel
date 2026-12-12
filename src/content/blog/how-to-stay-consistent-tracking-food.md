@@ -3,8 +3,8 @@ title: How to Stay Consistent Tracking Food (Without Burning Out)
 description: How to stay consistent tracking food: habit anchors, imperfect logging, kind streaks and logging ahead, so tracking fits your life instead of running it.
 date: 2026-12-11
 category: Healthy habits
-image: site/feature-history
-imageAlt: A phone showing weekly nutrition trends on a table beside a cup of coffee
+image: library/voice
+imageAlt: A woman talking into her phone at the kitchen counter by her breakfast
 keywords: how to stay consistent tracking food, food logging habits, consistent calorie tracking, food diary tips, logging streaks, tracking food motivation
 ---
 

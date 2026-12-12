@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { BrandMark } from "@/components/home/brand-header";
+import { PhoneTrio } from "@/components/site/phone";
+import { SCREEN } from "@/lib/site/app-media";
 import { Btn, Check, Container, CtaBand, Faq, JsonLd, PageHero } from "@/components/site/ui";
 import { LAUNCH, PRICING } from "@/lib/site/config";
 import { appLd, faqLd, pageMeta } from "@/lib/site/seo";
@@ -27,7 +29,7 @@ export default function PricingPage() {
     <>
       <JsonLd data={[appLd, faqLd(FAQ)]} />
       <PageHero eyebrow="Pricing" title="Simple pricing. Start free." lead={`Try ${PRICING.freeScans} scans free, no payment needed. Then pick the plan that suits you.`} />
-      <section className="-mt-6 pb-16 sm:pb-24">
+      <section className="pb-16 pt-2 sm:pb-24">
         <Container className="max-w-5xl">
           {LAUNCH.status === "beta" && (
             <p className="mx-auto mb-8 max-w-2xl rounded-2xl bg-[#eef4fe] px-5 py-3 text-center text-[15px] text-[#0b2c96]">
@@ -39,7 +41,11 @@ export default function PricingPage() {
             <Plan name="Annual" price={PRICING.annual.price} unit="/ year" note={`About ${PRICING.annual.perMonth} a month · best value`} highlight items={["Everything in Point & Eat", "Billed once a year", "Referral credits apply here"]} />
             <Plan name="Monthly" price={PRICING.monthly.price} unit="/ month" note="Billed monthly" items={["Everything in Point & Eat", "Cancel anytime", "Switch to annual whenever you like"]} />
           </div>
-          <div className="mt-12 rounded-[28px] border border-[#e2e8f2] p-8">
+          <div className="mt-16 overflow-hidden rounded-[32px] bg-[linear-gradient(180deg,#ffffff,#eef4fe)] px-4 pb-10 pt-10 ring-1 ring-[#d6e6fd]">
+            <h2 className="font-display text-center text-2xl font-bold sm:text-3xl">The whole app, in every plan.</h2>
+            <PhoneTrio phones={[SCREEN.result, SCREEN.home, SCREEN.progress]} className="mt-10" />
+          </div>
+          <div className="mt-6 rounded-[28px] border border-[#e2e8f2] p-8">
             <h2 className="font-display text-2xl font-bold">Every plan includes</h2>
             <ul className="mt-5 grid gap-3 sm:grid-cols-2">
               {INCLUDED.map((i) => (

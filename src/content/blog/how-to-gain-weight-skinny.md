@@ -4,7 +4,7 @@ description: How to gain weight when you're skinny with a small appetite: find y
 date: 2026-12-11
 category: Muscle & strength
 image: site/smoothie-bowl
-imageAlt: A smoothie bowl topped with sliced fruit
+imageAlt: A smoothie bowl topped with banana, berries and granola
 keywords: how to gain weight skinny, gain weight fast for skinny guys, hardgainer diet, how to eat more calories, gain weight small appetite, healthy weight gain
 ---
 

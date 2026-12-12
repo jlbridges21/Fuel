@@ -3,8 +3,8 @@ title: Hydration for Runners: How Much to Drink and When to Drink
 description: Hydration for runners: how much to drink before and during runs, how to measure your own sweat rate, electrolyte basics and why overdrinking is a risk.
 date: 2026-12-11
 category: Running & endurance
-image: blog/fueling-workouts
-imageAlt: A water bottle beside running shoes and a light snack, set out before a workout
+image: site/smoothie-bowl
+imageAlt: A smoothie bowl topped with banana, berries and granola
 keywords: hydration for runners, how much water should runners drink, sweat rate test, electrolytes for running, drinking during a run, hyponatremia runners
 ---
 

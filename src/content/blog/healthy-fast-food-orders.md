@@ -3,8 +3,8 @@ title: Healthy Fast Food Orders: How to Build a Better Meal Anywhere
 description: How to build healthy fast food orders with fewer calories and more protein at burger, chicken, Mexican, sub, and Asian chains, with a worked example.
 date: 2026-12-11
 category: Eating out
-image: blog/eating-out
-imageAlt: A restaurant meal served at a table
+image: library/burger-fries
+imageAlt: A cheeseburger, fries and iced tea at a restaurant counter
 keywords: healthy fast food orders, healthy fast food, low calorie fast food, high protein fast food, healthy options at fast food restaurants, fast food while dieting
 ---
 

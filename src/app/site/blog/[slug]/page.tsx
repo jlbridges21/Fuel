@@ -79,8 +79,8 @@ export default async function BlogPost({ params }: { params: Promise<{ slug: str
           </Container>
         </header>
 
-        <Container className="grid max-w-6xl gap-12 pb-10 lg:grid-cols-[minmax(0,1fr)_280px]">
-          <div className="mx-auto w-full max-w-3xl">
+        <Container className="grid max-w-6xl grid-cols-1 gap-12 pb-10 lg:grid-cols-[minmax(0,1fr)_280px]">
+          <div className="mx-auto w-full min-w-0 max-w-3xl">
             {post.toc.length >= 3 && (
               <details className="mb-10 rounded-[24px] border border-[#e2e8f2] bg-[#f7f9fc] px-6 py-5 lg:hidden" open>
                 <summary className="cursor-pointer text-[15px] font-semibold text-[#0a1b4d]">In this article</summary>
