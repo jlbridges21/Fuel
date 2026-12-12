@@ -22,7 +22,8 @@ async function signIn(page: Page, email: string) {
     await page.getByLabel("First name").fill(email.split("@")[0]);
     await page.getByLabel("Email").fill(email);
     await page.getByLabel("Password").fill(PASSWORD);
-    await page.getByRole("button", { name: "Create account" }).click();
+    await page.getByTestId("signup-agree").check();
+    await page.getByRole("button", { name: "Create free account" }).click();
     await page.waitForURL((u) => !u.pathname.startsWith("/signup"));
   }
   const skip = page.getByRole("button", { name: "Skip" });

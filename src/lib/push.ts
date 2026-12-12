@@ -70,3 +70,21 @@ export async function sendPush(subs: PushSubRow[], payload: { title: string; bod
   }
   return results;
 }
+
+/** Push a message to every active admin's devices (e.g. a new early-access request). Never throws. */
+export async function notifyAdmins(payload: { title: string; body: string; url: string }): Promise<{ admins: number; delivered: number }> {
+  try {
+    if (!serverEnv.vapidPublic || !serverEnv.vapidPrivate) return { admins: 0, delivered: 0 };
+    const admin = createAdminClient();
+    const { data: admins } = await admin.from("profiles").select("id").eq("role", "super_admin").eq("status", "active");
+    const ids = (admins ?? []).map((a) => a.id as string);
+    if (!ids.length) return { admins: 0, delivered: 0 };
+    const { data: subs } = await admin.from("push_subscriptions").select("*").in("user_id", ids);
+    if (!subs?.length) return { admins: ids.length, delivered: 0 };
+    const results = await sendPush(subs as PushSubRow[], payload, 86_400);
+    return { admins: ids.length, delivered: results.filter((r) => r.ok).length };
+  } catch (e) {
+    await logAppError("notification", "Admin notification failed", { detail: { error: (e as Error).message?.slice(0, 200) } });
+    return { admins: 0, delivered: 0 };
+  }
+}

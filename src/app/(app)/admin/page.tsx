@@ -5,6 +5,8 @@ import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Button, Card, cn, EmptyState, Field, Input, PageHeader, Segmented, Select, Skeleton, Switch, Tag } from "@/components/ui/primitives";
 import { ProgressBar } from "@/components/ui/rings";
+import { EarlyAccessPanel } from "@/components/admin/early-access";
+import { RemindersPanel } from "@/components/admin/reminders";
 import { Sheet } from "@/components/ui/sheet";
 import { FEATURE_LABEL, type AppSettings, type UsageFeature } from "@/lib/ai/settings";
 import { api, errorMessage } from "@/lib/client/api";
@@ -14,9 +16,29 @@ type Range = "today" | "7" | "30" | "month" | "prev_month" | "all";
 const usd = (n: number | null | undefined, digits = 2) => (n === null || n === undefined ? "—" : n < 0.01 && n > 0 ? `$${n.toFixed(4)}` : `$${n.toFixed(digits)}`);
 const ms = (n: number | null) => (n === null ? "—" : n < 1000 ? `${Math.round(n)} ms` : `${(n / 1000).toFixed(1)} s`);
 
+type Tab = "overview" | "usage" | "users" | "early-access" | "reminders" | "settings" | "health";
+const TABS: Array<{ value: Tab; label: string }> = [
+  { value: "overview", label: "Overview" },
+  { value: "users", label: "Users" },
+  { value: "early-access", label: "Early access" },
+  { value: "reminders", label: "Reminders" },
+  { value: "usage", label: "AI requests" },
+  { value: "settings", label: "AI settings" },
+  { value: "health", label: "Errors & storage" },
+];
+
+type Plan = "trial" | "monthly" | "annual" | "comp";
+const PLAN_OPTIONS: Plan[] = ["trial", "monthly", "annual", "comp"];
+const PLAN_NAME: Record<Plan, string> = { trial: "Free trial", monthly: "Monthly", annual: "Annual", comp: "Complimentary" };
+
 export default function AdminPage() {
   const me = useMe();
-  const [tab, setTab] = useState<"overview" | "usage" | "users" | "settings" | "health">("overview");
+  const [tab, setTab] = useState<Tab>("overview");
+  // Deep links such as /admin?tab=early-access (used by admin push notifications).
+  useEffect(() => {
+    const t = new URLSearchParams(window.location.search).get("tab") as Tab | null;
+    if (t && TABS.some((x) => x.value === t)) setTab(t);
+  }, []);
   if (me.data && me.data.profile.role !== "super_admin") return <EmptyState title="Administrator access required" />;
   return (
     <div className="mx-auto max-w-5xl">
@@ -24,22 +46,18 @@ export default function AdminPage() {
       <div className="space-y-4 px-4 pb-8">
         <div className="no-scrollbar -mx-4 overflow-x-auto px-4">
           <Segmented
-            className="min-w-[600px]"
+            className="min-w-[820px]"
             size="sm"
             value={tab}
             onChange={setTab}
-            options={[
-              { value: "overview", label: "Overview" },
-              { value: "usage", label: "AI requests" },
-              { value: "users", label: "Users" },
-              { value: "settings", label: "AI settings" },
-              { value: "health", label: "Errors & storage" },
-            ]}
+            options={TABS}
           />
         </div>
         {tab === "overview" && <Overview />}
         {tab === "usage" && <UsageHistory />}
         {tab === "users" && <Users />}
+        {tab === "early-access" && <EarlyAccessPanel />}
+        {tab === "reminders" && <RemindersPanel />}
         {tab === "settings" && <SettingsPanel />}
         {tab === "health" && <Health />}
       </div>
@@ -284,7 +302,7 @@ function Users() {
     queryKey: ["admin-users"],
     queryFn: () =>
       api<{
-        users: Array<{ id: string; email: string; display_name: string | null; role: string; status: string; created_at: string; last_sign_in_at: string | null; email_confirmed: boolean }>;
+        users: Array<{ id: string; email: string; display_name: string | null; role: string; status: string; created_at: string; last_sign_in_at: string | null; email_confirmed: boolean; plan: Plan; trial_scan_limit: number; scans_used: number }>;
         invitations: Array<{ email: string; status: string; grant_role: string; registered: boolean; created_at: string }>;
       }>("/api/admin/users"),
   });
@@ -294,7 +312,20 @@ function Users() {
   const [delUser, setDelUser] = useState<{ id: string; email: string } | null>(null);
   const [confirm, setConfirm] = useState("");
   const [roleUser, setRoleUser] = useState<{ id: string; email: string; makeAdmin: boolean } | null>(null);
+  const [search, setSearch] = useState("");
+  const [planFilter, setPlanFilter] = useState<"all" | Plan>("all");
   const refresh = () => qc.invalidateQueries({ queryKey: ["admin-users"] });
+  const allUsers = q.data?.users ?? [];
+  const shown = allUsers.filter((u) => (planFilter === "all" || u.plan === planFilter) && (!search || `${u.email} ${u.display_name ?? ""}`.toLowerCase().includes(search.toLowerCase())));
+  const setPlan = async (u: { id: string; email: string }, plan: Plan) => {
+    try {
+      await api("/api/admin/users", { method: "PATCH", json: { user_id: u.id, action: "set_plan", plan } });
+      toast.success(`${u.email} is now on ${PLAN_NAME[plan]}`);
+      refresh();
+    } catch (e) {
+      toast.error(errorMessage(e));
+    }
+  };
 
   const invite = async () => {
     setBusy(true);
@@ -325,6 +356,7 @@ function Users() {
     <div className="space-y-4">
       <Card className="space-y-3 p-4">
         <div className="font-bold">Invite someone</div>
+        <p className="text-xs text-fg-muted">Anyone can sign up for the free trial. Use this to send an invitation email, or to pre-approve an email before they sign up.</p>
         <Input type="email" placeholder="name@example.com" value={email} onChange={(e) => setEmail(e.target.value)} />
         <label className="flex items-center justify-between text-sm">
           <span>Also send an invitation email</span>
@@ -333,21 +365,50 @@ function Users() {
         <Button onClick={invite} loading={busy} disabled={!/\S+@\S+\.\S+/.test(email)}>
           <UserCheck className="h-4 w-4" /> Approve email
         </Button>
-        <p className="text-xs text-fg-muted">Approved people can create an account at /signup with that email.</p>
+
       </Card>
 
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+        <Metric label="Accounts" value={`${allUsers.length}`} />
+        <Metric label="On free trial" value={`${allUsers.filter((u) => u.plan === "trial").length}`} sub={`${allUsers.filter((u) => u.plan === "trial" && u.scans_used >= u.trial_scan_limit).length} out of scans`} />
+        <Metric label="Paying" value={`${allUsers.filter((u) => u.plan === "monthly" || u.plan === "annual").length}`} sub={`${allUsers.filter((u) => u.plan === "annual").length} annual · ${allUsers.filter((u) => u.plan === "monthly").length} monthly`} />
+        <Metric label="Complimentary" value={`${allUsers.filter((u) => u.plan === "comp").length}`} />
+      </div>
+
       <Card className="divide-y divide-line overflow-hidden">
-        <div className="px-4 py-3 font-bold">Users</div>
-        {q.data?.users.map((u) => (
-          <div key={u.id} className="flex flex-wrap items-center gap-2 px-4 py-3">
+        <div className="flex flex-wrap items-center gap-2 px-4 py-3">
+          <div className="flex-1 font-bold">Users</div>
+          <Input className="h-9 w-full text-sm sm:w-56" placeholder="Search name or email" value={search} onChange={(e) => setSearch(e.target.value)} aria-label="Search users" />
+          <Select className="h-9 w-full text-sm sm:w-40" value={planFilter} onChange={(e) => setPlanFilter(e.target.value as "all" | Plan)} aria-label="Filter by plan">
+            <option value="all">All plans</option>
+            {PLAN_OPTIONS.map((p) => (
+              <option key={p} value={p}>
+                {PLAN_NAME[p]}
+              </option>
+            ))}
+          </Select>
+        </div>
+        {shown.map((u) => (
+          <div key={u.id} className="flex flex-wrap items-center gap-2 px-4 py-3" data-testid="admin-user-row">
             <div className="min-w-0 basis-full sm:basis-0 sm:flex-1">
               <div className="font-medium">
                 {u.display_name ?? u.email} {u.role === "super_admin" && <Tag tone="primary">admin</Tag>} {u.status === "disabled" && <Tag tone="warning">disabled</Tag>}
               </div>
               <div className="text-xs text-fg-muted">
-                {u.email} · {u.email_confirmed ? "confirmed" : "unconfirmed"} · last sign-in {u.last_sign_in_at ? new Date(u.last_sign_in_at).toLocaleDateString() : "never"}
+                {u.email} · joined {new Date(u.created_at).toLocaleDateString()} · {u.email_confirmed ? "confirmed" : "unconfirmed"} · last sign-in {u.last_sign_in_at ? new Date(u.last_sign_in_at).toLocaleDateString() : "never"}
+              </div>
+              <div className="mt-0.5 text-xs text-fg-muted">
+                {u.scans_used} scan{u.scans_used === 1 ? "" : "s"} used{u.plan === "trial" ? ` of ${u.trial_scan_limit}` : ""}
+                {u.plan === "trial" && u.scans_used >= u.trial_scan_limit && <Tag tone="warning" className="ml-1.5">out of scans</Tag>}
               </div>
             </div>
+            <Select className="h-9 w-40 text-sm" value={u.plan} onChange={(e) => setPlan(u, e.target.value as Plan)} aria-label={`Plan for ${u.email}`}>
+              {PLAN_OPTIONS.map((p) => (
+                <option key={p} value={p}>
+                  {PLAN_NAME[p]}
+                </option>
+              ))}
+            </Select>
             {u.id !== me.data?.profile.id && (
               <div className="flex gap-1">
                 <Button size="sm" variant="secondary" onClick={() => setRoleUser({ id: u.id, email: u.email, makeAdmin: u.role !== "super_admin" })}>

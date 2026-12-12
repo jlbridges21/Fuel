@@ -13,7 +13,7 @@ export const metadata: Metadata = { title: "Privacy policy" };
 const UPDATED = "December 8, 2026";
 
 export default function PrivacyPolicyPage() {
-  const support = process.env.NEXT_PUBLIC_SUPPORT_EMAIL;
+  const support = process.env.NEXT_PUBLIC_SUPPORT_EMAIL || "support@pointandeat.com";
   return (
     <div className="pt-safe pb-safe min-h-dvh bg-bg px-5">
       <article className="mx-auto max-w-2xl space-y-6 py-10 text-[15px] leading-relaxed">

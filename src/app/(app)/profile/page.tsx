@@ -10,6 +10,8 @@ import { targetsForDate } from "@/lib/nutrition/goals";
 import { todayIn } from "@/lib/dates";
 import { GOAL_INFO, type Goal } from "@/lib/nutrition/targets";
 
+const PLAN_LABEL = { trial: "Free trial", monthly: "Monthly plan", annual: "Annual plan", comp: "Full access" } as const;
+
 const chev = <ChevronRight className="h-4 w-4 text-fg-subtle" />;
 
 export default function ProfilePage() {
@@ -30,7 +32,14 @@ export default function ProfilePage() {
           <div className="relative min-w-0">
             <div className="font-display truncate text-xl font-bold">{profile.display_name ?? "Point & Eat user"}</div>
             <div className="truncate text-sm text-white/75">{profile.email}</div>
-            {health?.goal && <div className="mt-1 inline-flex rounded-full bg-white/15 px-2.5 py-0.5 text-xs font-semibold">{GOAL_INFO[health.goal as Goal]?.label}</div>}
+            <div className="mt-1.5 flex flex-wrap gap-1.5">
+              {health?.goal && <span className="inline-flex rounded-full bg-white/15 px-2.5 py-0.5 text-xs font-semibold">{GOAL_INFO[health.goal as Goal]?.label}</span>}
+              {me.data.plan && (
+                <span className="inline-flex rounded-full bg-white/15 px-2.5 py-0.5 text-xs font-semibold" data-testid="plan-chip">
+                  {me.data.plan.remaining !== null ? `Free trial · ${me.data.plan.remaining} of ${me.data.plan.limit} scans left` : PLAN_LABEL[me.data.plan.plan]}
+                </span>
+              )}
+            </div>
           </div>
         </div>
 

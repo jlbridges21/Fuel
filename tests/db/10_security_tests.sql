@@ -15,15 +15,43 @@ do $$ begin
   raise notice 'PASS: profiles auto-created with roles from allowlist';
 end $$;
 
--- Unapproved signups are rejected by the database itself.
+-- Sign-up is open: anyone gets a regular account on the free trial.
+insert into auth.users (id, email) values ('99999999-9999-9999-9999-999999999999', 'mallory@example.com');
+do $$ begin
+  if (select role || '/' || plan || '/' || trial_scan_limit from public.profiles where id = '99999999-9999-9999-9999-999999999999') <> 'user/trial/50' then
+    raise exception 'FAIL: open sign-up should create a trial user with 50 scans';
+  end if;
+  raise notice 'PASS: open sign-up creates a trial user';
+end $$;
+
+-- A user can't upgrade their own plan or scan limit.
+set role authenticated;
+do $$ begin perform set_config('request.jwt.claims', '{"sub":"99999999-9999-9999-9999-999999999999","role":"authenticated"}', false); end $$;
 do $$ begin
   begin
-    insert into auth.users (email) values ('mallory@example.com');
-    raise exception 'FAIL: unapproved signup was allowed';
-  exception when insufficient_privilege then
-    raise notice 'PASS: unapproved email blocked at signup';
+    update public.profiles set plan = 'annual' where id = '99999999-9999-9999-9999-999999999999';
+    raise exception 'FAIL: user changed their own plan';
+  exception when insufficient_privilege then null;
   end;
+  begin
+    update public.profiles set trial_scan_limit = 9999 where id = '99999999-9999-9999-9999-999999999999';
+    raise exception 'FAIL: user changed their own scan limit';
+  exception when insufficient_privilege then null;
+  end;
+  raise notice 'PASS: plan and scan limit are protected';
 end $$;
+-- Early-access requests are server-only.
+do $$ begin
+  if (select count(*) from public.early_access_requests) <> 0 then raise exception 'FAIL: end user can read early access requests'; end if;
+  begin
+    insert into public.early_access_requests (first_name, email) values ('X', 'x@example.com');
+    raise exception 'FAIL: end user inserted an early access request';
+  exception when insufficient_privilege then null;
+  end;
+  raise notice 'PASS: early access requests are server-only';
+end $$;
+reset role;
+delete from auth.users where id = '99999999-9999-9999-9999-999999999999';
 
 -- ---------------------------------------------------------------- Alice logs food
 set role authenticated;

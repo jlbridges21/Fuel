@@ -3,15 +3,17 @@ import { aiAvailability } from "@/lib/ai/run";
 import { check, handler, ok, parseJson, requireUser } from "@/lib/api";
 import { isValidTimeZone } from "@/lib/dates";
 import { integrations, serverEnv, stravaEnv } from "@/lib/env";
+import { scanAllowance } from "@/lib/plans";
 import { createAdminClient } from "@/lib/supabase/server";
 
 export const GET = handler(async () => {
   const { profile, supabase } = await requireUser();
-  const [health, goals, ai, activitySettings] = await Promise.all([
+  const [health, goals, ai, activitySettings, plan] = await Promise.all([
     supabase.from("user_health_profiles").select("*").maybeSingle(),
     supabase.from("nutrition_goals").select("*").order("effective_from", { ascending: true }),
     aiAvailability().catch(() => null),
     supabase.from("activity_settings").select("*").order("effective_from"),
+    scanAllowance(profile.id).catch(() => null),
   ]);
   return ok({
     profile,
@@ -19,6 +21,8 @@ export const GET = handler(async () => {
     goals: check(goals),
     activitySettings: activitySettings.data ?? [],
     ai: ai ?? { features: {}, budgetBlocked: false, maxPhotos: 3, maxRecordingSeconds: 60 },
+    /** Plan and free-trial scans (remaining is null when unlimited). */
+    plan: plan ?? { plan: "trial", limit: null, used: 0, remaining: null },
     /** Admins: unread feedback/support messages (shown as badges). */
     supportUnread: profile.role === "super_admin" ? await supportUnread() : 0,
     /** Strava's retention limit, so Home applies the same cut-off as the server. */

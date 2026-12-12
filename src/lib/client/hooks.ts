@@ -11,6 +11,8 @@ import { api } from "./api";
 
 export interface MeResponse {
   stravaRetentionDays?: number;
+  /** Plan and free-trial scans; remaining is null when unlimited. */
+  plan?: { plan: "trial" | "monthly" | "annual" | "comp"; limit: number | null; used: number; remaining: number | null };
   /** Admins only: unread feedback/support messages. */
   supportUnread?: number;
   profile: {

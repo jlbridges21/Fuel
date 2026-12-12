@@ -2,6 +2,7 @@ import { z } from "zod";
 import { deleteUserCompletely } from "@/lib/account";
 import { handler, HttpError, logAppError, ok, parseJson, requireAdmin } from "@/lib/api";
 import { serverEnv } from "@/lib/env";
+import { PLANS, scansUsed } from "@/lib/plans";
 import { createAdminClient } from "@/lib/supabase/server";
 
 /** User & invitation management. Exposes account metadata only. */
@@ -9,15 +10,18 @@ export const GET = handler(async () => {
   await requireAdmin();
   const admin = createAdminClient();
   const [{ data: profiles }, { data: approved }, authList] = await Promise.all([
-    admin.from("profiles").select("id, email, display_name, role, status, created_at, onboarding_completed"),
+    admin.from("profiles").select("id, email, display_name, role, status, created_at, onboarding_completed, plan, trial_scan_limit, plan_updated_at"),
     admin.from("approved_emails").select("*").order("created_at", { ascending: false }),
     admin.auth.admin.listUsers({ perPage: 200 }),
   ]);
   const authById = new Map((authList.data?.users ?? []).map((u) => [u.id, u]));
-  const users = (profiles ?? []).map((p) => {
-    const a = authById.get(p.id);
-    return { ...p, last_sign_in_at: a?.last_sign_in_at ?? null, email_confirmed: Boolean(a?.email_confirmed_at) };
-  });
+  const used = await scansUsed((profiles ?? []).map((p) => p.id));
+  const users = (profiles ?? [])
+    .map((p) => {
+      const a = authById.get(p.id);
+      return { ...p, scans_used: used.get(p.id) ?? 0, last_sign_in_at: a?.last_sign_in_at ?? null, email_confirmed: Boolean(a?.email_confirmed_at) };
+    })
+    .sort((a, b) => (a.created_at < b.created_at ? 1 : -1));
   const registered = new Set(users.map((u) => u.email));
   return ok({
     users,
@@ -58,14 +62,25 @@ export const POST = handler(async (req: Request) => {
 
 const patchSchema = z.object({
   user_id: z.string().uuid(),
-  action: z.enum(["disable", "enable", "make_admin", "make_user"]),
+  action: z.enum(["disable", "enable", "make_admin", "make_user", "set_plan"]),
+  plan: z.enum(PLANS).optional(),
+  trial_scan_limit: z.number().int().min(0).max(10000).optional(),
 });
 
 export const PATCH = handler(async (req: Request) => {
   const { profile } = await requireAdmin();
   const body = await parseJson(req, patchSchema);
-  if (body.user_id === profile.id) throw new HttpError(400, "self", "You can't change your own account here.");
+  if (body.user_id === profile.id && body.action !== "set_plan") throw new HttpError(400, "self", "You can't change your own account here.");
   const admin = createAdminClient();
+  if (body.action === "set_plan") {
+    if (!body.plan && body.trial_scan_limit === undefined) throw new HttpError(400, "invalid", "Choose a plan or a scan limit.");
+    const update: Record<string, unknown> = { plan_updated_at: new Date().toISOString(), plan_updated_by: profile.id };
+    if (body.plan) update.plan = body.plan;
+    if (body.trial_scan_limit !== undefined) update.trial_scan_limit = body.trial_scan_limit;
+    const { error } = await admin.from("profiles").update(update).eq("id", body.user_id);
+    if (error) throw error;
+    return ok({ ok: true });
+  }
   if (body.action === "disable" || body.action === "enable") {
     const disable = body.action === "disable";
     await admin.from("profiles").update({ status: disable ? "disabled" : "active" }).eq("id", body.user_id);

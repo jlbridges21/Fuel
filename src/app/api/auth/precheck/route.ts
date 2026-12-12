@@ -4,9 +4,9 @@ import { serverEnv } from "@/lib/env";
 import { createAdminClient } from "@/lib/supabase/server";
 
 /**
- * Sign-up pre-check: friendly message for emails that aren't on the
- * allowlist. (The database trigger enforces the allowlist regardless.)
- * The configured SUPER_ADMIN_EMAIL is approved automatically on first use.
+ * Sign-up pre-check. Sign-up is open (every new account starts on the free
+ * trial), so this only rate-limits and bootstraps the configured
+ * SUPER_ADMIN_EMAIL as an admin on first use.
  */
 const attempts = new Map<string, { n: number; at: number }>();
 
@@ -23,6 +23,5 @@ export const POST = handler(async (req: Request) => {
     await admin.from("approved_emails").upsert({ email, grant_role: "super_admin", status: "approved", note: "Bootstrap super-admin" }, { onConflict: "email" });
     return ok({ approved: true });
   }
-  const { data } = await admin.from("approved_emails").select("status").eq("email", email).maybeSingle();
-  return ok({ approved: data?.status === "approved" });
+  return ok({ approved: true });
 });

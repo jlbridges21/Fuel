@@ -1,55 +1,67 @@
-import Image from "next/image";
 import { Btn, Check, Container, Eyebrow, H1, Lead } from "@/components/site/ui";
-import { APP_URL, COMPANY, LAUNCH, PRICING } from "@/lib/site/config";
+import { EarlyAccessForm } from "@/components/site/early-access-form";
+import { APP_URL, LAUNCH, PRICING } from "@/lib/site/config";
 import { pageMeta } from "@/lib/site/seo";
 
 export const metadata = pageMeta({
   title: LAUNCH.status === "live" ? "Download Point & Eat for iPhone" : "Get early access",
-  description: LAUNCH.status === "live" ? "Download Point & Eat on the App Store and start with free scans." : "Point & Eat is in early access. Request an invite, or sign in if you already have an account.",
+  description: LAUNCH.status === "live" ? "Download Point & Eat on the App Store and start with free scans." : "Request early access to the Point & Eat iPhone app, or start your 50 free scans today in your phone's browser.",
   path: "/download",
   image: "/og/download.png",
 });
 
 export default function DownloadPage() {
   const live = LAUNCH.status === "live" && LAUNCH.appStoreUrl;
-  const mail = `mailto:${COMPANY.supportEmail}?subject=${encodeURIComponent("Point & Eat early access")}&body=${encodeURIComponent("Hi! I'd like early access to Point & Eat.\n\nPhone (iPhone or Android): \n")}`;
   return (
     <section className="relative overflow-hidden bg-[linear-gradient(180deg,#eef4fe,#ffffff)]">
-      <Container className="grid items-center gap-12 py-14 sm:py-20 lg:grid-cols-2">
+      <Container className="grid items-start gap-x-12 gap-y-8 py-14 sm:py-20 lg:grid-cols-[1fr_1.05fr]">
         <div>
           <Eyebrow>{live ? "Download" : "Early access"}</Eyebrow>
-          <H1 className="mt-3 text-[#0a1b4d]">{live ? "Get Point & Eat on your iPhone." : "Point & Eat is coming to the App Store."}</H1>
+          <H1 className="mt-3 text-[#0a1b4d] lg:text-[52px]">{live ? "Get Point & Eat on your iPhone." : "Be first in line for the iPhone app."}</H1>
           <Lead className="mt-5">
             {live
               ? `Download it free and start with ${PRICING.freeScans} scans. No payment needed to start.`
-              : "We're opening Point & Eat to a small group first. Ask for an invite and we'll let you know when your spot is ready."}
+              : "Point & Eat is coming to the App Store. Request early access and we'll let you know when your spot is ready."}
           </Lead>
-          <div className="mt-8 flex flex-wrap gap-3">
-            {live ? (
-              <Btn href={LAUNCH.appStoreUrl!}>Download on the App Store</Btn>
-            ) : (
-              <>
-                <Btn href={mail}>Request early access</Btn>
-                <Btn href={`${APP_URL}/login`} variant="secondary">
-                  I have an invite: sign in
-                </Btn>
-              </>
-            )}
+        </div>
+        {live ? null : (
+          <div className="lg:col-start-2 lg:row-span-2 lg:row-start-1">
+            <EarlyAccessForm appUrl={APP_URL} />
           </div>
+        )}
+        <div>
+          {live ? (
+            <Btn href={LAUNCH.appStoreUrl!}>
+              Download on the App Store
+            </Btn>
+          ) : (
+            <div className="rounded-[24px] border border-[#d6e6fd] bg-white/70 p-5">
+              <p className="font-semibold">Can&apos;t wait? Use it today.</p>
+              <p className="mt-1 text-[15px] leading-relaxed text-[#4a5878]">Point &amp; Eat already works in your phone&apos;s browser. Create a free account, add it to your Home Screen, and get {PRICING.freeScans} free scans.</p>
+              <div className="mt-4 flex flex-wrap gap-2">
+                <Btn href={`${APP_URL}/signup`} className="h-11">
+                  Start free now
+                </Btn>
+                <Btn href={`${APP_URL}/login`} variant="secondary" className="h-11">
+                  Sign in
+                </Btn>
+              </div>
+            </div>
+          )}
           <ul className="mt-8 space-y-3 text-[16px]">
             <li className="flex gap-3">
-              <Check /> {PRICING.freeScans} free scans to start
+              <Check /> {PRICING.freeScans} free scans to start, no payment needed
             </li>
             <li className="flex gap-3">
-              <Check /> Works on iPhone, and in your phone&apos;s browser today
+              <Check /> Photo, label, barcode, voice and restaurant logging
+            </li>
+            <li className="flex gap-3">
+              <Check /> No ads, and we don&apos;t sell your data
             </li>
             <li className="flex gap-3">
               <Check /> For adults 18 and older
             </li>
           </ul>
-        </div>
-        <div className="relative mx-auto aspect-[4/5] w-full max-w-md overflow-hidden rounded-[36px] shadow-2xl shadow-[#0a1b4d]/20">
-          <Image src="/brand/photos/site/homescreen.jpg" alt="A phone showing the Point & Eat icon on its home screen" fill priority sizes="(max-width: 1024px) 100vw, 450px" className="object-cover" />
         </div>
       </Container>
     </section>

@@ -3,6 +3,7 @@ import { randomUUID } from "crypto";
 import type { z } from "zod";
 import { logAppError } from "../api";
 import { integrations, serverEnv } from "../env";
+import { scanAllowance, SCAN_FEATURES } from "../plans";
 import { createAdminClient } from "../supabase/server";
 import { mockGenerate } from "./mock";
 import { computeCost, estimateCost, priceFor, type PriceRow } from "./pricing";
@@ -13,7 +14,7 @@ import { trimTruncatedReply } from "./text";
 
 export class AiUnavailableError extends Error {
   constructor(
-    public reason: "disabled" | "not_configured" | "budget" | "essential_only" | "rate_limited" | "provider" | "invalid_output" | "refusal",
+    public reason: "disabled" | "not_configured" | "budget" | "essential_only" | "rate_limited" | "provider" | "invalid_output" | "refusal" | "trial_ended",
     message: string,
   ) {
     super(message);
@@ -98,6 +99,13 @@ interface Reservation {
 async function reserve(feature: AiFeature, userId: string, settings: AppSettings, est: { promptChars: number; images: number; audioSeconds?: number }): Promise<Reservation> {
   const ref = settings.models[feature];
   if (!settings.features[feature]) throw new AiUnavailableError("disabled", "This AI feature is turned off by the administrator.");
+  if (SCAN_FEATURES.includes(feature)) {
+    const allowance = await scanAllowance(userId);
+    if (allowance.remaining !== null && allowance.remaining <= 0) {
+      throw new AiUnavailableError("trial_ended", `You've used all ${allowance.limit} free scans. You can still log food by searching, scanning barcodes and picking favorites.`);
+    }
+  }
+
   if (!serverEnv.mockAi) {
     const configured = ref.provider === "anthropic" ? integrations.anthropic : integrations.openai;
     if (!configured) throw new AiUnavailableError("not_configured", "AI isn't configured yet. You can still log food manually.");

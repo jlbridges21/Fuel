@@ -7,7 +7,7 @@
 --   * daily            → delete meal photos older than 90 days & cleanup
 --
 -- BEFORE RUNNING: replace the two placeholders below
---   YOUR_APP_URL      e.g. https://pointandeat.com   (no trailing slash)
+--   YOUR_APP_URL      e.g. https://app.pointandeat.com   (no trailing slash)
 --   YOUR_CRON_SECRET  the exact value of CRON_SECRET in Vercel
 -- =============================================================================
 

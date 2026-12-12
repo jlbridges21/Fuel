@@ -16,7 +16,8 @@ async function signUpOrIn(page: Page, email: string, name: string) {
   await page.getByLabel("First name").fill(name);
   await page.getByLabel("Email").fill(email);
   await page.getByLabel("Password").fill(PASSWORD);
-  await page.getByRole("button", { name: "Create account" }).click();
+  await page.getByTestId("signup-agree").check();
+  await page.getByRole("button", { name: "Create free account" }).click();
   await page.waitForURL((u) => !u.pathname.startsWith("/signup"));
 }
 

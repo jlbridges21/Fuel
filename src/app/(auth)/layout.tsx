@@ -1,5 +1,6 @@
 import Image from "next/image";
 import { PlateRings } from "@/components/home/brand-header";
+import { InstallBanner } from "@/components/home/install-card";
 
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -14,7 +15,10 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
           <p className="mt-2 text-sm font-medium text-white/85">Point. Snap. Eat.</p>
         </div>
       </div>
-      <div className="pb-safe flex w-full max-w-sm flex-1 flex-col px-5 py-8">{children}</div>
+      <div className="pb-safe flex w-full max-w-sm flex-1 flex-col px-5 py-8">
+        <InstallBanner />
+        {children}
+      </div>
     </div>
   );
 }
