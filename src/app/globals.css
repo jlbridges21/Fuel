@@ -117,25 +117,28 @@
 .hero-surface {
   --hero-top: #0066f5;
   background:
-    linear-gradient(to bottom, var(--hero-top) 0, var(--hero-top) env(safe-area-inset-top), rgb(0 102 245 / 0) calc(env(safe-area-inset-top) + 140px)),
+    linear-gradient(to bottom, var(--hero-top) 0, var(--hero-top) max(env(safe-area-inset-top), 12px), rgb(0 102 245 / 0) calc(env(safe-area-inset-top) + 140px)),
     var(--brand-gradient);
 }
 .dark .hero-surface {
   --hero-top: #0b45c4;
   background:
-    linear-gradient(to bottom, var(--hero-top) 0, var(--hero-top) env(safe-area-inset-top), rgb(11 69 196 / 0) calc(env(safe-area-inset-top) + 140px)),
+    linear-gradient(to bottom, var(--hero-top) 0, var(--hero-top) max(env(safe-area-inset-top), 12px), rgb(11 69 196 / 0) calc(env(safe-area-inset-top) + 140px)),
     var(--brand-gradient);
 }
-/* iOS 26 ignores theme-color and tints the status bar from an opaque, fixed,
-   full-width element touching the top edge (falling back to the page
-   background, which painted a pale fade over the hero). This strip sits under
-   the status bar on Home only, in the hero's top colour, so iOS tints the bar
-   that blue too. It holds no content: the safe zone stays empty. */
+/* iOS 26 Home Screen apps ignore theme-color: with no qualifying element
+   they draw a pale blur under the status bar. They tint it instead from the
+   background-color of an opaque, fixed, full-width element at the top-centre
+   of the page that is more than 10px tall. With the "default" status-bar
+   style the status bar sits outside the page (safe-area-inset-top is 0), so
+   the strip needs its own height. On Home it matches the hero's top colour,
+   so it is invisible at rest and reads as part of the status bar when the
+   page scrolls. It holds no content. */
 .status-bar-band {
   position: fixed;
   inset: 0 0 auto 0;
   z-index: 30;
-  height: env(safe-area-inset-top);
+  height: max(env(safe-area-inset-top), 12px);
   background-color: #0066f5;
   pointer-events: none;
 }
