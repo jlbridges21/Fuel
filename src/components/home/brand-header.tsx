@@ -31,7 +31,7 @@ export function HomeHero({ title, eyebrow, right, children }: { title: ReactNode
   return (
     <header className="hero-surface pt-safe relative overflow-hidden rounded-b-[32px] text-white">
       <StatusBarBand />
-      <PlateRings className="absolute -right-16 -top-16 h-72 w-72 text-white/[0.09]" />
+      <PlateRings className="absolute -right-20 top-[calc(env(safe-area-inset-top)+20px)] h-72 w-72 text-white/[0.09]" />
       <div className="relative mx-auto max-w-xl px-4 pb-20">
         <div className="flex h-14 items-center">
           <Image src="/icons/logo-horizontal-white.svg" alt="Point & Eat" width={118} height={28} priority className="h-7 w-auto" />

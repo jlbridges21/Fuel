@@ -117,13 +117,13 @@
 .hero-surface {
   --hero-top: #0066f5;
   background:
-    linear-gradient(to bottom, var(--hero-top) 0, var(--hero-top) max(env(safe-area-inset-top), 12px), rgb(0 102 245 / 0) calc(env(safe-area-inset-top) + 140px)),
+    linear-gradient(to bottom, var(--hero-top) 0, var(--hero-top) calc(env(safe-area-inset-top) + 24px), rgb(0 102 245 / 0) calc(env(safe-area-inset-top) + 220px)),
     var(--brand-gradient);
 }
 .dark .hero-surface {
   --hero-top: #0b45c4;
   background:
-    linear-gradient(to bottom, var(--hero-top) 0, var(--hero-top) max(env(safe-area-inset-top), 12px), rgb(11 69 196 / 0) calc(env(safe-area-inset-top) + 140px)),
+    linear-gradient(to bottom, var(--hero-top) 0, var(--hero-top) calc(env(safe-area-inset-top) + 24px), rgb(11 69 196 / 0) calc(env(safe-area-inset-top) + 220px)),
     var(--brand-gradient);
 }
 /* iOS 26 Home Screen apps ignore theme-color: with no qualifying element
