@@ -108,8 +108,12 @@ test("owner: user 360 opens from search and shows no health data", async ({ page
   await page.goto(`${ADMIN}/users/${member.id}`);
   await page.waitForLoadState("networkidle");
   await expect(page.getByText(member.email).first()).toBeVisible();
-  const html = await page.content();
-  expect(html).not.toMatch(/calories|protein_g|weight_kg/i);
+  // Visible content only (the document head carries the app's own description).
+  for (const tab of ["Timeline", "Billing", "Messages", "Automations", "Support", "AI usage"]) {
+    await page.getByRole("tab", { name: tab }).click();
+    await page.waitForLoadState("networkidle");
+    expect(await page.locator("main").innerText(), `tab ${tab}`).not.toMatch(/\bcalories\b|protein|carbs|\bkcal\b|weight_kg|body fat/i);
+  }
 });
 
 test("staff: read access, owner-only pages and APIs are refused", async ({ page }) => {
@@ -150,4 +154,30 @@ test("owner: template test send without Resend shows Not configured", async ({ p
   const res = await page.request.post(`${ADMIN}/api/ops/templates/test-send`, { data: { template_id: id } });
   expect(res.ok()).toBe(false);
   expect((await res.json()).code).toBe("not_configured");
+});
+
+test("owner: flow builder renders the seeded flow, publishes a copy and dry-runs it", async ({ page }) => {
+  await signInAdmin(page, owner.email);
+  const list = await (await page.request.get(`${ADMIN}/api/ops/automations?range=30`)).json();
+  const nurture = list.flows.find((f: { name: string }) => f.name === "Trial nurture");
+  expect(nurture.status).toBe("paused");
+  // Every seeded flow ships paused.
+  expect(list.flows.every((f: { status: string }) => f.status !== "active")).toBe(true);
+
+  await page.goto(`${ADMIN}/automations/${nurture.id}`);
+  await expect(page.getByRole("heading", { name: "Trial nurture" })).toBeVisible();
+  await expect.poll(async () => page.locator(".react-flow__node").count()).toBeGreaterThan(5);
+  const canvas = await page.locator(".react-flow").boundingBox();
+  expect(canvas?.height ?? 0).toBeGreaterThan(300);
+
+  // Duplicate → publish (validated) → dry run for a brand-new trial user (0 scans).
+  const dup = await (await page.request.post(`${ADMIN}/api/ops/automations/${nurture.id}/duplicate`)).json();
+  const copyId = dup.flow?.id ?? dup.id;
+  expect(copyId).toBeTruthy();
+  const pub = await page.request.post(`${ADMIN}/api/ops/automations/${copyId}/publish`);
+  expect(pub.ok(), await pub.text()).toBe(true);
+  const dry = await (await page.request.post(`${ADMIN}/api/ops/automations/${copyId}/dry-run`, { data: { user_id: member.id } })).json();
+  const steps = (dry.steps as Array<Record<string, unknown>>).map((s) => JSON.stringify(s)).join(" ");
+  expect(steps).toMatch(/first scan/i);
+  expect(steps).not.toMatch(/on a roll/i);
 });

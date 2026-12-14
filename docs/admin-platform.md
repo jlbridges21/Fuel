@@ -130,6 +130,15 @@ Open `http://admin.localhost:3100` and sign in as `owner@demo.test` or `staff@de
 
 Tests: `npm test` (unit), `npm run test:db` (migrations, RLS, segment SQL), `npm run test:e2e` (includes `tests/e2e/admin.spec.ts`).
 
+The seven starter flows are defined in `src/lib/ops/automations/seeds.ts`. After changing them, run `node scripts/gen-automation-seeds.mjs` to rewrite the seed block in the migration (a unit test fails if they drift).
+
+## Digests, alerts and reports
+
+- `GET /api/cron/admin-digests` runs hourly. Each Owner/Staff member gets their own digest at their chosen hour in their time zone (Settings → My notifications); the default is a monthly summary on the 1st at 8:00 and everything else off.
+- Alerts (AI spend over budget, error spike, refund spike, webhook failures, new paying subscriber) are each sent at most once per 24 hours per person, by the same channel as the digest. Thresholds are in Settings → Sending & billing defaults.
+- `/reports/YYYY-MM` is a printable monthly business report ("Print / Save as PDF"), with CSV download for owners. The monthly digest links to it.
+- Digest and admin emails are logged with category `admin` and never count in customer email stats.
+
 ## Decisions to review
 
 - Marketing email is opt-out (everyone starts subscribed, every email has one-click unsubscribe), which is the US norm under CAN-SPAM. Change the `email_preferences.marketing_opt_in` default to `false` if you'd rather ask first.
