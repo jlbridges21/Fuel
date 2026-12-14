@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { AttributionCapture } from "@/components/site/attribution";
 import { JsonLd, SiteFooter, SiteHeader } from "@/components/site/ui";
 import { MobileCtaBar } from "@/components/site/site-nav";
 import { BRAND, LAUNCH, PRICING, SITE_URL } from "@/lib/site/config";
@@ -21,6 +22,7 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
   return (
     <div className="min-h-dvh bg-white text-[#0a1b4d] [color-scheme:light]">
       <JsonLd data={[organizationLd, websiteLd]} />
+      <AttributionCapture />
       <SiteHeader />
       <main>{children}</main>
       <SiteFooter />

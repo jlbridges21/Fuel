@@ -12,6 +12,7 @@ import { Button, cn } from "@/components/ui/primitives";
 import { useMe, useOnline } from "@/lib/client/hooks";
 import { api, haptic } from "@/lib/client/api";
 import { flushOutbox, useOutbox } from "@/lib/client/outbox";
+import { useAppOpened } from "@/lib/client/track";
 import { toast } from "sonner";
 
 const TABS = [
@@ -36,6 +37,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const qc = useQueryClient();
   const online = useOnline();
   const [logOpen, setLogOpen] = useState(false);
+  useAppOpened(Boolean(me.data));
   useEffect(() => {
     const onVisible = () => {
       if (document.visibilityState === "visible") {

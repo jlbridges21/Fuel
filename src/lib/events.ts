@@ -15,8 +15,8 @@ export const EVENT_CATALOG = {
   app_opened: { label: "Opened the app", group: "Engagement", client: true },
   scan_completed: { label: "Completed a scan", group: "Engagement", client: false },
   meal_logged: { label: "Logged a meal", group: "Engagement", client: false },
-  push_enabled: { label: "Turned on push", group: "Engagement", client: true },
-  push_disabled: { label: "Turned off push", group: "Engagement", client: true },
+  push_enabled: { label: "Turned on push", group: "Engagement", client: false },
+  push_disabled: { label: "Turned off push", group: "Engagement", client: false },
   // Trial + paywall
   trial_limit_warning: { label: "Trial: 10 scans left", group: "Trial", client: false },
   trial_limit_reached: { label: "Trial: used all scans", group: "Trial", client: false },
