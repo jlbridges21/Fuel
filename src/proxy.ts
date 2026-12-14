@@ -2,7 +2,7 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { MARKETING_APEX, adminOrigin, isAdminHost, isMarketingHost } from "@/lib/site/hosts";
 
-const PUBLIC_PATHS = ["/robots.txt", "/login", "/signup", "/forgot-password", "/auth", "/offline", "/privacy", "/support", "/unsubscribe"];
+const PUBLIC_PATHS = ["/robots.txt", "/login", "/signup", "/forgot-password", "/auth", "/offline", "/privacy", "/support", "/unsubscribe", "/cancel-survey"];
 /** Admin-host paths reachable without a session (after the /ops rewrite they are /ops/...). */
 const ADMIN_PUBLIC_PATHS = ["/login", "/forgot-password", "/robots.txt", "/auth"];
 
