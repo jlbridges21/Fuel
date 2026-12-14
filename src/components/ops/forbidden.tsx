@@ -18,6 +18,8 @@ export function Forbidden({ email }: { email: string }) {
           variant="outline"
           onClick={async () => {
             await supabaseBrowser().auth.signOut();
+            // Hard navigation on purpose: clears in-memory state after signing out.
+            // eslint-disable-next-line @next/next/no-location-assign-relative-destination
             window.location.href = "/login";
           }}
         >

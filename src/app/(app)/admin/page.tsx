@@ -1,6 +1,6 @@
 "use client";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { AlertTriangle, CheckCircle2, Mail, ShieldCheck, ShieldOff, Trash2, UserCheck } from "lucide-react";
+import { AlertTriangle, CheckCircle2, ExternalLink, Mail, ShieldCheck, ShieldOff, Trash2, UserCheck } from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Button, Card, cn, EmptyState, Field, Input, PageHeader, Segmented, Select, Skeleton, Switch, Tag } from "@/components/ui/primitives";
@@ -11,6 +11,12 @@ import { Sheet } from "@/components/ui/sheet";
 import { FEATURE_LABEL, type AppSettings, type UsageFeature } from "@/lib/ai/settings";
 import { api, errorMessage } from "@/lib/client/api";
 import { useMe } from "@/lib/client/hooks";
+import { adminOrigin } from "@/lib/site/hosts";
+
+/** The desktop admin platform (admin.pointandeat.com; admin.localhost in development). */
+function adminUrl() {
+  return adminOrigin(window.location.host, process.env.NEXT_PUBLIC_ADMIN_URL);
+}
 
 type Range = "today" | "7" | "30" | "month" | "prev_month" | "all";
 const usd = (n: number | null | undefined, digits = 2) => (n === null || n === undefined ? "—" : n < 0.01 && n > 0 ? `$${n.toFixed(4)}` : `$${n.toFixed(digits)}`);
@@ -42,7 +48,22 @@ export default function AdminPage() {
   if (me.data && me.data.profile.role !== "super_admin") return <EmptyState title="Administrator access required" />;
   return (
     <div className="mx-auto max-w-5xl">
-      <PageHeader title="Administration" back="/profile" />
+      <PageHeader
+        title="Administration"
+        back="/profile"
+        action={
+          <a
+            href="https://admin.pointandeat.com"
+            onClick={(e) => {
+              e.preventDefault();
+              window.location.href = adminUrl();
+            }}
+            className="inline-flex h-9 items-center gap-1 rounded-xl px-3 text-sm font-semibold text-primary hover:bg-muted">
+            Open full admin
+            <ExternalLink className="h-4 w-4" aria-hidden />
+          </a>
+        }
+      />
       <div className="space-y-4 px-4 pb-8">
         <div className="no-scrollbar -mx-4 overflow-x-auto px-4">
           <Segmented
