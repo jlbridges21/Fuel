@@ -1,6 +1,6 @@
 /**
  * Pure revenue math shared by metrics.ts, the Revenue page and tests. The SQL
- * in supabase/migrations/20261214000003_ops_billing.sql implements the same
+ * in supabase/migrations/20261214000001_admin_platform.sql implements the same
  * rules over the whole table; keep the two in step.
  */
 import type { BillingPeriod } from "./types";

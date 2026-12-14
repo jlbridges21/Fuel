@@ -60,7 +60,7 @@ const uuid = () => crypto.randomUUID();
 async function rest(method, table, body, query = "") {
   const res = await fetch(`${URL_BASE}/rest/v1/${table}${query}`, {
     method,
-    headers: { apikey: SERVICE, Authorization: `Bearer ${SERVICE}`, "Content-Type": "application/json", Prefer: "return=representation,resolution=ignore-duplicates" },
+    headers: { apikey: SERVICE, Authorization: `Bearer ${SERVICE}`, "Content-Type": "application/json", Prefer: "return=minimal,resolution=ignore-duplicates,missing=default" },
     body: body === undefined ? undefined : JSON.stringify(body),
   });
   const text = await res.text();
@@ -68,7 +68,9 @@ async function rest(method, table, body, query = "") {
   return text ? JSON.parse(text) : null;
 }
 async function insertMany(table, rows, chunk = 500) {
-  for (let i = 0; i < rows.length; i += chunk) await rest("POST", table, rows.slice(i, i + chunk));
+  // PostgREST bulk inserts need one column list; missing keys then take the column default.
+  const cols = [...new Set(rows.flatMap((r) => Object.keys(r)))].join(",");
+  for (let i = 0; i < rows.length; i += chunk) await rest("POST", table, rows.slice(i, i + chunk), `?columns=${cols}`);
 }
 async function rpc(fn, args = {}) {
   const res = await fetch(`${URL_BASE}/rest/v1/rpc/${fn}`, {
@@ -168,7 +170,6 @@ async function main() {
     const lastActiveDays = Math.max(0, Math.floor(ageDays * (1 - engagement)));
     let plan = "trial";
 
-    if (onboarded) events.push({ user_id: id, name: "onboarding_completed", source: "server", occurred_at: iso(signup + 10 * 60_000), dedupe_key: `onboarding_completed:${id}` });
 
     // App opens: a decaying daily habit.
     for (let d = 0; d <= ageDays - lastActiveDays; d++) {
@@ -313,7 +314,11 @@ async function main() {
   console.log("[seed] writing profiles, attribution, usage, events…");
   for (const p of profilePatches) await rest("PATCH", "profiles", { created_at: p.created_at, onboarding_completed: p.onboarding_completed, plan: p.plan, timezone: p.timezone }, `?id=eq.${p.id}`);
   // signed_up events were written at insert time; move them to the back-dated sign-up time.
-  for (const p of profilePatches) await rest("PATCH", "events", { occurred_at: p.created_at }, `?user_id=eq.${p.id}&name=eq.signed_up`);
+  for (const p of profilePatches) {
+    await rest("PATCH", "events", { occurred_at: p.created_at }, `?user_id=eq.${p.id}&name=eq.signed_up`);
+    // onboarding_completed is written by a trigger when the flag flips; move it to just after sign-up.
+    if (p.onboarding_completed) await rest("PATCH", "events", { occurred_at: new Date(Date.parse(p.created_at) + 10 * 60_000).toISOString() }, `?user_id=eq.${p.id}&name=eq.onboarding_completed`);
+  }
   await insertMany("user_attribution", attribution);
   await insertMany("ai_usage_logs", usage);
   await insertMany("events", events.map((e) => ({ props: {}, ...e })));

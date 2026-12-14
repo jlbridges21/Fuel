@@ -157,7 +157,7 @@ describe("users list query", () => {
 });
 
 describe("seeded segments", () => {
-  const sql = readFileSync(path.resolve(__dirname, "../../supabase/migrations/20261214000004_ops_customers.sql"), "utf8");
+  const sql = readFileSync(path.resolve(__dirname, "../../supabase/migrations/20261214000001_admin_platform.sql"), "utf8");
   const seeds = [...sql.matchAll(/'(\{"type":"group".*?\})',\s*\n\s*'([a-z0-9_]+)'\)/g)].map((m) => ({ rules: JSON.parse(m[1]), key: m[2] }));
   it("seeds all eight starter segments", () => {
     expect(seeds.map((s) => s.key).sort()).toEqual(["billing_issue", "churned_30d", "inactive_7d", "paying_annual", "paying_monthly", "trial_10_plus", "trial_hit_limit", "trial_zero_scans"]);

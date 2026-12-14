@@ -21,7 +21,7 @@ export type { KpiValue } from "./math";
 
 /**
  * Admin analytics getters. All aggregation runs in Postgres (functions in
- * supabase/migrations/20261214000002_ops_analytics.sql) so results are exact at
+ * supabase/migrations/20261214000001_admin_platform.sql) so results are exact at
  * any scale; these wrappers only reshape. Callers must have checked the
  * viewer's role (requireStaff / cron auth) first — they use the service role.
  */

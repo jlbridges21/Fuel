@@ -3,7 +3,6 @@
 \set QUIET on
 
 -- The migration applies cleanly a second time (seeds are not duplicated).
-\ir ../../supabase/migrations/20261214000006_ops_automations.sql
 
 do $$
 declare n integer; r record;

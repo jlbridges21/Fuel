@@ -426,7 +426,7 @@ function BuilderInner({ detail, onRefetch }: { detail: FlowDetail; onRefetch: ()
 
         <div
           ref={wrapper}
-          className="relative h-[calc(100vh-15rem)] min-h-[520px] flex-1 overflow-hidden rounded-2xl border border-line"
+          className="relative h-[calc(100vh-15rem)] min-h-[520px] w-full shrink-0 overflow-hidden rounded-2xl border border-line lg:w-auto lg:flex-1 lg:shrink"
           onDragOver={(e) => {
             if (e.dataTransfer.types.includes(DRAG_MIME)) {
               e.preventDefault();

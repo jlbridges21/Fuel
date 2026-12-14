@@ -3,7 +3,6 @@
 \set QUIET on
 
 -- Applies cleanly a second time.
-\ir ../../supabase/migrations/20261214000003_ops_billing.sql
 
 insert into auth.users (id, email, email_confirmed_at) values
   ('bbbbbbbb-0000-0000-0000-000000000001', 'monthly@example.com', now()),

@@ -3,7 +3,6 @@
 \set QUIET on
 
 -- Idempotent: the migration applies cleanly a second time and doesn't duplicate seeds.
-\ir ../../supabase/migrations/20261214000004_ops_customers.sql
 
 do $$ begin
   if (select count(*) from public.saved_segments where seed_key in ('trial_zero_scans', 'trial_10_plus', 'trial_hit_limit', 'paying_monthly', 'paying_annual', 'billing_issue', 'churned_30d', 'inactive_7d')) <> 8 then

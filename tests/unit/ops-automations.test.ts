@@ -302,7 +302,7 @@ describe("seed flows", () => {
   });
 
   it("the migration seeds exactly these graphs", () => {
-    const sql = readFileSync(path.resolve(__dirname, "../../supabase/migrations/20261214000006_ops_automations.sql"), "utf8");
+    const sql = readFileSync(path.resolve(__dirname, "../../supabase/migrations/20261214000001_admin_platform.sql"), "utf8");
     const graphs = [...sql.matchAll(/\$graph\$([\s\S]*?)\$graph\$/g)].map((m) => JSON.parse(m[1]));
     const settings = [...sql.matchAll(/\$settings\$([\s\S]*?)\$settings\$/g)].map((m) => JSON.parse(m[1]));
     expect(graphs).toEqual(SEED_FLOWS.map((f) => f.graph));

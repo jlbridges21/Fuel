@@ -7,7 +7,7 @@ import { LTV_FORMULA, computeLtv, grossMargin, monthlyChurnRate } from "./math";
 /**
  * Billing metrics (PRODUCTION RevenueCat data only). Imported by the Revenue
  * page API and by reports/digests. All math runs in Postgres
- * (supabase/migrations/20261214000003_ops_billing.sql); this file only adds
+ * (supabase/migrations/20261214000001_admin_platform.sql); this file only adds
  * ratios.
  */
 

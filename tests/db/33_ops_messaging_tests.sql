@@ -3,7 +3,6 @@
 \set QUIET on
 
 -- The migration applies cleanly a second time (seeds don't duplicate).
-\ir ../../supabase/migrations/20261214000005_ops_messaging.sql
 
 do $$
 declare k text;

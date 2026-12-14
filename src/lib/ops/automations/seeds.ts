@@ -3,7 +3,7 @@ import type { FlowSettings } from "./settings";
 
 /**
  * The seven starter flows. Source of truth for the SQL seed in
- * supabase/migrations/20261214000006_ops_automations.sql (a unit test checks
+ * supabase/migrations/20261214000001_admin_platform.sql (a unit test checks
  * they match). Email nodes reference templates as "seed:<email_templates.seed_key>";
  * the migration swaps those for real ids.
  */
