@@ -20,4 +20,6 @@ for f in supabase/migrations/*.sql; do
   echo "Applying $f"
   "${PSQL[@]}" -f "$f" >/dev/null
 done
-"${PSQL[@]}" -f tests/db/10_security_tests.sql 2>&1 | sed 's/^psql:[^ ]* NOTICE:  /  /'
+for t in tests/db/[1-9]*.sql; do
+  "${PSQL[@]}" -f "$t" 2>&1 | sed 's/^psql:[^ ]* NOTICE:  /  /'
+done

@@ -3,6 +3,7 @@ import { randomUUID } from "crypto";
 import type { z } from "zod";
 import { logAppError } from "../api";
 import { integrations, serverEnv } from "../env";
+import { trackPaywallViewed, trackScanCompleted } from "../events";
 import { scanAllowance, SCAN_FEATURES } from "../plans";
 import { createAdminClient } from "../supabase/server";
 import { mockGenerate } from "./mock";
@@ -92,6 +93,8 @@ interface RunArgs {
 interface Reservation {
   logId: string;
   requestId: string;
+  feature: AiFeature;
+  userId: string;
   price: PriceRow | null;
   started: number;
 }
@@ -102,6 +105,7 @@ async function reserve(feature: AiFeature, userId: string, settings: AppSettings
   if (SCAN_FEATURES.includes(feature)) {
     const allowance = await scanAllowance(userId);
     if (allowance.remaining !== null && allowance.remaining <= 0) {
+      await trackPaywallViewed(userId, "trial_ended");
       throw new AiUnavailableError("trial_ended", `You've used all ${allowance.limit} free scans. You can still log food by searching, scanning barcodes and picking favorites.`);
     }
   }
@@ -144,7 +148,7 @@ async function reserve(feature: AiFeature, userId: string, settings: AppSettings
     if (r.reason === "rate_limited") throw new AiUnavailableError("rate_limited", "You're going a bit fast. Please wait a minute and try again.");
     throw new AiUnavailableError("budget", "The monthly AI budget has been reached. AI features resume next month — manual logging, favorites and search still work.");
   }
-  return { logId: r.id!, requestId, price, started: Date.now() };
+  return { logId: r.id!, requestId, price, started: Date.now(), feature, userId };
 }
 
 async function finalize(res: Reservation, status: "success" | "error", usage: ProviderUsage | null, extra: { images?: number; errorCategory?: string } = {}) {
@@ -174,6 +178,7 @@ async function finalize(res: Reservation, status: "success" | "error", usage: Pr
       completed_at: new Date().toISOString(),
     })
     .eq("id", res.logId);
+  if (status === "success" && SCAN_FEATURES.includes(res.feature)) await trackScanCompleted(res.userId, res.feature, res.requestId);
 }
 
 /**

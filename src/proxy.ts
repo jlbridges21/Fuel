@@ -1,8 +1,10 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
-import { MARKETING_APEX, isMarketingHost } from "@/lib/site/hosts";
+import { MARKETING_APEX, adminOrigin, isAdminHost, isMarketingHost } from "@/lib/site/hosts";
 
-const PUBLIC_PATHS = ["/robots.txt", "/login", "/signup", "/forgot-password", "/auth", "/offline", "/privacy", "/support"];
+const PUBLIC_PATHS = ["/robots.txt", "/login", "/signup", "/forgot-password", "/auth", "/offline", "/privacy", "/support", "/unsubscribe"];
+/** Admin-host paths reachable without a session (after the /ops rewrite they are /ops/...). */
+const ADMIN_PUBLIC_PATHS = ["/login", "/forgot-password", "/robots.txt", "/auth"];
 
 /**
  * Refreshes the Supabase session cookie and performs an optimistic redirect
@@ -25,6 +27,26 @@ export async function proxy(request: NextRequest) {
     return NextResponse.redirect(`https://${MARKETING_APEX}${pathname.slice(5) || "/"}`, 308);
   }
 
+  // admin.pointandeat.com: the founder/staff platform, served from src/app/ops.
+  // API routes and the shared auth callback are not rewritten.
+  const adminHost = isAdminHost(host);
+  if (!adminHost && (pathname === "/ops" || pathname.startsWith("/ops/"))) {
+    return NextResponse.redirect(`${adminOrigin(host, process.env.NEXT_PUBLIC_ADMIN_URL)}${pathname.slice(4) || "/"}${request.nextUrl.search}`, 307);
+  }
+  const adminRewrite = adminHost && !pathname.startsWith("/api/") && !pathname.startsWith("/auth/") && !pathname.startsWith("/ops");
+  const makeResponse = () => {
+    let res: NextResponse;
+    if (adminRewrite) {
+      const target = request.nextUrl.clone();
+      target.pathname = pathname === "/" ? "/ops" : `/ops${pathname}`;
+      res = NextResponse.rewrite(target, { request });
+    } else {
+      res = NextResponse.next({ request });
+    }
+    if (adminHost) res.headers.set("X-Robots-Tag", "noindex, nofollow");
+    return res;
+  };
+
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
   if (!url || !key) {
@@ -35,7 +57,7 @@ export async function proxy(request: NextRequest) {
     return NextResponse.next();
   }
 
-  let response = NextResponse.next({ request });
+  let response = makeResponse();
   const supabase = createServerClient(url, key, {
     cookies: {
       getAll() {
@@ -43,7 +65,7 @@ export async function proxy(request: NextRequest) {
       },
       setAll(cookiesToSet) {
         cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value));
-        response = NextResponse.next({ request });
+        response = makeResponse();
         cookiesToSet.forEach(({ name, value, options }) => response.cookies.set(name, value, options));
       },
     },
@@ -54,6 +76,17 @@ export async function proxy(request: NextRequest) {
   } = await supabase.auth.getUser();
 
   const path = request.nextUrl.pathname;
+  if (adminHost) {
+    const opsPath = path.startsWith("/ops") ? path.slice(4) || "/" : path;
+    const isAdminPublic = ADMIN_PUBLIC_PATHS.some((p) => opsPath === p || opsPath.startsWith(p + "/"));
+    if (!user && !isAdminPublic && !path.startsWith("/api")) {
+      const login = new URL("/login", request.url);
+      if (opsPath !== "/") login.searchParams.set("next", opsPath);
+      return NextResponse.redirect(login);
+    }
+    if (user && opsPath === "/login") return NextResponse.redirect(new URL("/", request.url));
+    return response;
+  }
   const isPublic = PUBLIC_PATHS.some((p) => path === p || path.startsWith(p + "/")) || path === "/setup";
   const isApi = path.startsWith("/api");
 

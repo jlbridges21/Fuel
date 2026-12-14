@@ -131,3 +131,68 @@ export const integrations = {
     return Boolean(serverEnv.vapidPublic && serverEnv.vapidPrivate);
   },
 };
+
+/**
+ * Admin platform (admin.pointandeat.com) integrations. Every value is optional:
+ * a missing key shows as "Not configured" in Settings → Integrations instead of
+ * breaking a page.
+ */
+export const opsEnv = {
+  get adminUrl() {
+    return (read("NEXT_PUBLIC_ADMIN_URL") ?? "https://admin.pointandeat.com").replace(/\/$/, "");
+  },
+  get resendApiKey() {
+    return read("RESEND_API_KEY");
+  },
+  get resendWebhookSecret() {
+    return read("RESEND_WEBHOOK_SECRET");
+  },
+  get emailFrom() {
+    return read("EMAIL_FROM");
+  },
+  get emailReplyTo() {
+    return read("EMAIL_REPLY_TO");
+  },
+  /** Signs unsubscribe links. Falls back to a key derived from CRON_SECRET so links still work if unset. */
+  get unsubscribeSecret() {
+    return read("EMAIL_UNSUBSCRIBE_SECRET");
+  },
+  get companyPostalAddress() {
+    return read("COMPANY_POSTAL_ADDRESS");
+  },
+  get revenuecatWebhookAuth() {
+    return read("REVENUECAT_WEBHOOK_AUTH");
+  },
+  get revenuecatApiKey() {
+    return read("REVENUECAT_API_KEY");
+  },
+  /** Overridable only for tests against a local mock. */
+  get resendApiBase() {
+    return (process.env.NODE_ENV !== "production" && read("RESEND_API_BASE_URL")) || "https://api.resend.com";
+  },
+  get revenuecatApiBase() {
+    return (process.env.NODE_ENV !== "production" && read("REVENUECAT_API_BASE_URL")) || "https://api.revenuecat.com";
+  },
+};
+
+export const opsIntegrations = {
+  /** Email can be sent: API key, sender and a postal address for marketing footers. */
+  get email() {
+    return Boolean(opsEnv.resendApiKey && opsEnv.emailFrom);
+  },
+  get emailWebhook() {
+    return Boolean(opsEnv.resendWebhookSecret);
+  },
+  get revenuecat() {
+    return Boolean(opsEnv.revenuecatWebhookAuth);
+  },
+  get revenuecatApi() {
+    return Boolean(opsEnv.revenuecatApiKey);
+  },
+  get push() {
+    return integrations.push;
+  },
+  get cron() {
+    return Boolean(serverEnv.cronSecret);
+  },
+};

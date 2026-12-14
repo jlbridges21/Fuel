@@ -19,7 +19,7 @@ export interface Profile {
   id: string;
   email: string;
   display_name: string | null;
-  role: "user" | "super_admin";
+  role: "user" | "staff" | "super_admin";
   status: "active" | "disabled";
   units: "imperial" | "metric";
   theme: "system" | "light" | "dark";
