@@ -1,0 +1,42 @@
+{
+  "api_version": "1.0",
+  "event": {
+    "id": "E2-TRIAL",
+    "type": "INITIAL_PURCHASE",
+    "app_user_id": "5b0f1c1e-7a6d-4b8e-9c2a-1d3e4f5a6b7c",
+    "original_app_user_id": "5b0f1c1e-7a6d-4b8e-9c2a-1d3e4f5a6b7c",
+    "aliases": [
+      "5b0f1c1e-7a6d-4b8e-9c2a-1d3e4f5a6b7c",
+      "$RCAnonymousID:2f6c1a0e9b8d4c7a"
+    ],
+    "event_timestamp_ms": 1796137200000,
+    "product_id": "pe_annual",
+    "period_type": "TRIAL",
+    "purchased_at_ms": 1796137200000,
+    "expiration_at_ms": 1796742000000,
+    "environment": "PRODUCTION",
+    "entitlement_id": null,
+    "entitlement_ids": [
+      "pro"
+    ],
+    "presented_offering_id": "default",
+    "transaction_id": "2000000899990001",
+    "original_transaction_id": "2000000899990001",
+    "is_family_share": false,
+    "country_code": "US",
+    "store": "APP_STORE",
+    "currency": "USD",
+    "price": 0,
+    "price_in_purchased_currency": 0,
+    "tax_percentage": 0.0,
+    "commission_percentage": 0.15,
+    "offer_code": null,
+    "subscriber_attributes": {
+      "$email": {
+        "value": "tester@example.com",
+        "updated_at_ms": 1796137200000
+      }
+    },
+    "app_id": "app1a2b3c4d5e"
+  }
+}

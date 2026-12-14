@@ -1,0 +1,11 @@
+{
+  "api_version": "1.0",
+  "event": {
+    "id": "E16-TEST",
+    "type": "TEST",
+    "app_user_id": "$RCAnonymousID:test",
+    "event_timestamp_ms": 1796137200000,
+    "environment": "SANDBOX",
+    "store": "APP_STORE"
+  }
+}

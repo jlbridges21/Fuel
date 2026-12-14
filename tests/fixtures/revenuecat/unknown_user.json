@@ -1,0 +1,41 @@
+{
+  "api_version": "1.0",
+  "event": {
+    "id": "E20-UNKNOWN",
+    "type": "INITIAL_PURCHASE",
+    "app_user_id": "$RCAnonymousID:9f8e7d6c5b4a",
+    "original_app_user_id": "$RCAnonymousID:9f8e7d6c5b4a",
+    "aliases": [
+      "$RCAnonymousID:9f8e7d6c5b4a"
+    ],
+    "event_timestamp_ms": 1796137200000,
+    "product_id": "pe_monthly",
+    "period_type": "NORMAL",
+    "purchased_at_ms": 1796137200000,
+    "expiration_at_ms": 1798729200000,
+    "environment": "PRODUCTION",
+    "entitlement_id": null,
+    "entitlement_ids": [
+      "pro"
+    ],
+    "presented_offering_id": "default",
+    "transaction_id": "2000000855550001",
+    "original_transaction_id": "2000000855550001",
+    "is_family_share": false,
+    "country_code": "US",
+    "store": "APP_STORE",
+    "currency": "USD",
+    "price": 9.99,
+    "price_in_purchased_currency": 9.99,
+    "tax_percentage": 0.0,
+    "commission_percentage": 0.15,
+    "offer_code": null,
+    "subscriber_attributes": {
+      "$email": {
+        "value": "tester@example.com",
+        "updated_at_ms": 1796137200000
+      }
+    },
+    "app_id": "app1a2b3c4d5e"
+  }
+}

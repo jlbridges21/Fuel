@@ -1,0 +1,18 @@
+{
+  "api_version": "1.0",
+  "event": {
+    "id": "E14-TRANSFER",
+    "type": "TRANSFER",
+    "event_timestamp_ms": 1799593200000,
+    "environment": "PRODUCTION",
+    "store": "APP_STORE",
+    "transferred_from": [
+      "5b0f1c1e-7a6d-4b8e-9c2a-1d3e4f5a6b7c"
+    ],
+    "transferred_to": [
+      "8d2e3f4a-1b2c-4d5e-8f9a-0b1c2d3e4f5a",
+      "$RCAnonymousID:77aa88bb99cc"
+    ],
+    "app_id": "app1a2b3c4d5e"
+  }
+}
