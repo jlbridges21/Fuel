@@ -118,7 +118,7 @@ Our guide on [how to track calories eating out](/blog/how-to-track-calories-eati
 
 ## Making it easier to track
 
-Fast food is one of the few places where real published nutrition is available, which makes logging more precise. Point & Eat includes items from 25 major US chains based on their published nutrition, and you can describe custom orders for an estimate. See how [restaurant logging](/features/restaurants) works.
+Fast food is one of the few places where real published nutrition is available, which makes logging more precise. Point & Eat includes items from 50+ major US chains based on their published nutrition, and you can describe custom orders for an estimate. See how [restaurant logging](/features/restaurants) works.
 
 ## FAQ
 

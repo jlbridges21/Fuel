@@ -3,7 +3,7 @@ import { CATEGORIES, getPosts } from "@/lib/site/content";
 import { GOALS } from "@/lib/site/goals";
 import { TOOLS } from "@/lib/site/tools";
 import { FEATURES } from "@/lib/site/features";
-import { CHAINS } from "@/lib/site/restaurants";
+import { CHAINS, allItems } from "@/lib/site/restaurants";
 
 // pointandeat.com/sitemap.xml (the proxy rewrites it here).
 export function GET() {
@@ -20,7 +20,10 @@ export function GET() {
     ["/pricing", 0.8],
     ["/calorie-calculator", 0.8],
     ["/restaurants", 0.7],
+    ["/restaurants/high-protein", 0.7],
+    ["/restaurants/low-calorie", 0.7],
     ...CHAINS.map((c): [string, number] => [`/restaurants/${c.id}`, 0.6]),
+    ...allItems().map((r): [string, number] => [r.href, 0.5]),
     ["/blog", 0.8],
     ...CATEGORIES.filter((c) => getPosts().some((p) => p.category === c.name)).map((c): [string, number] => [`/blog/category/${c.slug}`, 0.6]),
     ...getPosts().map((p): [string, number, string] => [`/blog/${p.slug}`, 0.7, p.date]),

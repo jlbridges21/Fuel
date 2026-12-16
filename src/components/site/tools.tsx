@@ -1,5 +1,6 @@
 "use client";
 import { useMemo, useState } from "react";
+import { ResultCta } from "@/components/site/result-cta";
 import { ACTIVITY_INFO, ACTIVITY_MULTIPLIER, mifflinStJeor, type ActivityLevel, type Sex } from "@/lib/nutrition/targets";
 
 /* Free calculators for /tools. All run in the browser; nothing is sent anywhere. */
@@ -152,6 +153,7 @@ export function TdeeCalculator() {
                 ))}
               </tbody>
             </table>
+            <ResultCta headline={`See how close you eat to ${fmt(bmr * ACTIVITY_MULTIPLIER[activity])} calories, from a photo.`} campaign="tdee-calculator" />
           </>
         ) : (
           <Invalid under18={b.ageInvalid} />
@@ -243,6 +245,7 @@ export function ProteinCalculator() {
                 <p className="text-sm text-white/75">g per kg body weight</p>
               </div>
             </div>
+            <ResultCta headline={`Hit ${fmt(lo)}–${fmt(hi)} g of protein a day without the math.`} campaign="protein-calculator" />
           </>
         ) : (
           <Invalid under18={false} />
@@ -343,6 +346,7 @@ export function DeficitCalculator() {
             {out.toLose <= 0 && <p className="mt-4 rounded-2xl bg-white/12 px-4 py-3 text-sm">Your goal weight is at or above your current weight. Try the maintenance or muscle-building calculators instead.</p>}
             {out.capped && <p className="mt-4 rounded-2xl bg-white/12 px-4 py-3 text-sm">We capped the pace at about 1% of your body weight per week, a commonly cited upper limit.</p>}
             {out.floored && <p className="mt-4 rounded-2xl bg-white/12 px-4 py-3 text-sm">We won&apos;t suggest less than {out.floor.toLocaleString()} calories a day. Going lower should be supervised by a professional.</p>}
+            <ResultCta headline={`Stay near ${fmt(out.calories)} calories a day without the math.`} campaign="calorie-deficit-calculator" />
           </>
         ) : (
           <Invalid under18={b.ageInvalid} />

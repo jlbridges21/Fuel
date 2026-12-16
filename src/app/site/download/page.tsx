@@ -19,11 +19,11 @@ export default function DownloadPage() {
       <Container className="grid items-start gap-x-12 gap-y-8 py-14 sm:py-20 lg:grid-cols-[1fr_1.05fr]">
         <div>
           <Eyebrow>{live ? "Download" : "Early access"}</Eyebrow>
-          <H1 className="mt-3 text-[#0a1b4d] lg:text-[52px]">{live ? "Get Point & Eat on your iPhone." : "Be first in line for the iPhone app."}</H1>
+          <H1 className="mt-3 text-[#0a1b4d] lg:text-[52px]">{live ? "Get Point & Eat on your iPhone." : "Start free today. The iPhone app is next."}</H1>
           <Lead className="mt-5">
             {live
               ? `Download it free and start with ${PRICING.freeScans} scans. No payment needed to start.`
-              : "Point & Eat is coming to the App Store. Request early access and we'll let you know when your spot is ready."}
+              : `Point & Eat already works in your phone's browser: create a free account and get ${PRICING.freeScans} free scans now. Want the native iPhone app? Request early access and we'll let you know when it's ready.`}
           </Lead>
         </div>
         {live ? null : (
@@ -38,7 +38,7 @@ export default function DownloadPage() {
             </Btn>
           ) : (
             <div className="rounded-[24px] border border-[#d6e6fd] bg-white/70 p-5">
-              <p className="font-semibold">Can&apos;t wait? Use it today.</p>
+              <p className="font-semibold">Use it today, free.</p>
               <p className="mt-1 text-[15px] leading-relaxed text-[#4a5878]">Point &amp; Eat already works in your phone&apos;s browser. Create a free account, add it to your Home Screen, and get {PRICING.freeScans} free scans.</p>
               <div className="mt-4 flex flex-wrap gap-2">
                 <Btn href={`${APP_URL}/signup`} className="h-11">

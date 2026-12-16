@@ -1,7 +1,9 @@
 import "server-only";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
+import { autolink, chainAnchors } from "./autolink";
 import { COMPANY, LEGAL } from "./config";
+import { CHAINS } from "./restaurants";
 
 const BLOG_DIR = path.join(process.cwd(), "src/content/blog");
 const LEGAL_DIR = path.join(process.cwd(), "src/content/legal");
@@ -99,10 +101,12 @@ function splitFaq(body: string): { body: string; faq: Array<{ q: string; a: stri
 
 function loadPost(file: string): BlogPost {
   const { meta, body } = parseFrontmatter(readFileSync(path.join(BLOG_DIR, file), "utf8"));
-  const { body: main, faq } = splitFaq(body);
+  const { body: raw, faq } = splitFaq(body);
+  const slug = file.replace(/\.md$/, "");
+  const main = raw;
   const words = body.split(/\s+/).length;
   return {
-    slug: file.replace(/\.md$/, ""),
+    slug,
     title: meta.title ?? file,
     description: meta.description ?? "",
     date: meta.date ?? "2026-12-11",
@@ -126,7 +130,12 @@ export function getPosts(): BlogPost[] {
   } catch {
     return [];
   }
-  cache = files.map(loadPost).sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : a.title.localeCompare(b.title)));
+  const loaded = files.map(loadPost);
+  // Contextual internal links need every post's category, so they are added once all posts are loaded.
+  const categoryOf = new Map(loaded.map((p) => [`/blog/${p.slug}`, p.category]));
+  const chains = chainAnchors(CHAINS);
+  for (const p of loaded) p.body = autolink(p.body, `/blog/${p.slug}`, chains, { category: p.category, categoryOf: (href) => categoryOf.get(href) });
+  cache = loaded.sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : a.title.localeCompare(b.title)));
   return cache;
 }
 

@@ -1,5 +1,5 @@
 /**
- * Restaurant mode: published nutrition for popular items at ~25 US chains,
+ * Restaurant mode: published nutrition for popular items at ~50 US chains,
  * bundled with the app (no AI, no network). Values come from each chain's own
  * published nutrition information; customizations change them.
  */

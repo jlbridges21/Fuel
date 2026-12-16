@@ -13,12 +13,15 @@ import { TOOLS } from "@/lib/site/tools";
 import { appLd, faqLd, pageMeta } from "@/lib/site/seo";
 
 export const metadata = pageMeta({
-  title: "Point & Eat — Calories and macros from a photo",
-  description: "Point your camera at a meal and Point & Eat estimates calories, protein, carbs and fat in seconds. Scan labels, log by voice, and track without the typing.",
+  title: "AI Calorie Tracker: Count Calories From a Photo | Point & Eat",
+  description: `Point & Eat is an AI calorie counter app: snap a photo of your meal and get estimated calories, protein, carbs and fat in seconds. Scan labels, log by voice. ${PRICING.freeScans} free scans.`,
+  absoluteTitle: true,
   path: "/",
 });
 
 const FAQ = [
+  { q: "What is an AI calorie tracker?", a: "An AI calorie tracker estimates the calories and macros in a meal from a photo, a voice note or a short description, instead of making you search a food database and type in every ingredient. Point & Eat identifies the foods on your plate, estimates portions, and shows calories, protein, carbs and fat for you to check and log." },
+  { q: "Can an app count calories from a picture?", a: "Yes, as an estimate. Point & Eat looks at a photo of your meal, identifies the foods and portions, and estimates the calories and macros in seconds. Photos can miss hidden oils, sauces and portions that are hard to see, so every item is editable. For packaged food, scanning the nutrition label uses the exact printed numbers." },
   { q: "How does Point & Eat work?", a: "Take a photo of your meal and Point & Eat estimates the foods, portions, calories and macros. You can also scan a nutrition label or barcode, describe a meal by voice or text, or pick a restaurant item. Review it, adjust anything, and log it." },
   { q: "Are the calorie estimates accurate?", a: "They're estimates, and they can be wrong, especially for hidden oils, sauces and portions that are hard to see. Every item is editable, and for packaged food the label scan uses the exact printed numbers." },
   { q: "How much does it cost?", a: `Start with ${PRICING.freeScans} free scans, no payment needed. After that it's ${PRICING.annual.price} a year or ${PRICING.monthly.price} a month.` },
@@ -45,7 +48,7 @@ export default function HomePage() {
         <PlateRings className="absolute -right-40 -top-40 h-[36rem] w-[36rem] text-[#0066f5]/[0.06]" />
         <Container className="relative grid items-center gap-12 py-14 sm:py-20 lg:grid-cols-[1.15fr_1fr] lg:py-24">
           <div>
-            <Eyebrow>Calorie & macro tracking, minus the typing</Eyebrow>
+            <Eyebrow>AI calorie tracker &amp; macro counter</Eyebrow>
             <H1 className="mt-4 text-[#0a1b4d] lg:text-[50px] xl:text-[58px]">
               <span className="lg:whitespace-nowrap">Point at your plate.</span>
               <br />
@@ -80,7 +83,7 @@ export default function HomePage() {
       <section className="border-y border-[#e2e8f2] bg-white">
         <Container className="flex flex-wrap items-center justify-center gap-x-10 gap-y-3 py-6 text-[15px] font-semibold text-[#4a5878]">
           <span className="text-[13px] font-semibold uppercase tracking-[0.14em] text-[#0066f5]">Log it your way</span>
-          {["Photo", "Nutrition label", "Barcode", "Voice", "Text", "25 restaurant chains", "One-tap repeats"].map((w) => (
+          {["Photo", "Nutrition label", "Barcode", "Voice", "Text", "50+ restaurant chains", "One-tap repeats"].map((w) => (
             <span key={w}>{w}</span>
           ))}
         </Container>
@@ -107,6 +110,28 @@ export default function HomePage() {
                 </div>
               </div>
             ))}
+          </div>
+        </Container>
+      </section>
+
+      {/* What it is, in the words people search with */}
+      <section className="border-t border-[#e2e8f2] bg-[#f7f9fc] py-20 sm:py-24">
+        <Container className="grid gap-12 lg:grid-cols-2">
+          <div>
+            <Eyebrow>Calorie counter app</Eyebrow>
+            <H2 className="mt-3">An AI calorie tracker that counts calories from a photo.</H2>
+            <Lead className="mt-4">Most calorie counter apps make you search a database and type in every ingredient. Point &amp; Eat does the typing for you.</Lead>
+          </div>
+          <div className="space-y-5 text-[17px] leading-relaxed text-[#4a5878]">
+            <p>
+              Take a picture of your plate and Point &amp; Eat estimates each food, its portion, and the calories, protein, carbs and fat. It works as a <Link href="/features/photo-scan" className="font-semibold text-[#0066f5] hover:underline">photo calorie counter</Link>, a <Link href="/features/label-scan" className="font-semibold text-[#0066f5] hover:underline">nutrition label and barcode scanner</Link>, and a <Link href="/features/voice" className="font-semibold text-[#0066f5] hover:underline">voice food log</Link>, so every meal takes seconds.
+            </p>
+            <p>
+              As a macro tracker it keeps a running total against <Link href="/features/goals" className="font-semibold text-[#0066f5] hover:underline">your own calorie and macro targets</Link>, whether you want to <Link href="/for/weight-loss" className="font-semibold text-[#0066f5] hover:underline">lose weight</Link>, <Link href="/for/muscle-gain" className="font-semibold text-[#0066f5] hover:underline">build muscle</Link> or <Link href="/for/high-protein" className="font-semibold text-[#0066f5] hover:underline">hit a protein goal</Link>. Eating out? Pick your order from <Link href="/restaurants" className="font-semibold text-[#0066f5] hover:underline">popular restaurant menus</Link>.
+            </p>
+            <p>
+              Not sure what your target should be? Start with the free <Link href="/calorie-calculator" className="font-semibold text-[#0066f5] hover:underline">calorie calculator</Link>, then track it with a photo.
+            </p>
           </div>
         </Container>
       </section>

@@ -83,7 +83,7 @@ const T = {
   tdee: { href: "/tools/tdee-calculator", label: "TDEE calculator", kind: "Free tool" },
   protein: { href: "/tools/protein-calculator", label: "Protein calculator", kind: "Free tool" },
   deficit: { href: "/tools/calorie-deficit-calculator", label: "Calorie deficit calculator", kind: "Free tool" },
-  restaurants: { href: "/restaurants", label: "Restaurant calories, 25 chains", kind: "Free tool" },
+  restaurants: { href: "/restaurants", label: "Restaurant calories, 50+ chains", kind: "Free tool" },
   glossary: { href: "/glossary", label: "Nutrition glossary", kind: "Reference" },
 };
 const F = {
@@ -110,8 +110,15 @@ export const CATEGORY_LINKS: Record<string, Array<{ href: string; label: string;
 
 /** A row of next steps after an article: goal page, tool and feature for its topic. */
 export function TopicLinks({ category }: { category: string }) {
-  const links = CATEGORY_LINKS[category];
-  if (!links) return null;
+  const base = CATEGORY_LINKS[category];
+  if (!base) return null;
+  // Every article also points at the calorie calculator, and food topics at the restaurant rankings.
+  const extra = [
+    ...(base.some((l) => l.href === T.calories.href) ? [] : [T.calories]),
+    ...(["Protein", "Muscle & strength"].includes(category) ? [{ href: "/restaurants/high-protein", label: "High-protein fast food, ranked", kind: "Restaurants" }] : []),
+    ...(["Eating out", "Weight loss", "Food guides"].includes(category) ? [{ href: "/restaurants/low-calorie", label: "Low-calorie fast food that fills you up", kind: "Restaurants" }] : []),
+  ];
+  const links = [...base, ...extra].slice(0, 6);
   return (
     <nav aria-label="Keep going" className="mt-12 rounded-[24px] bg-[#f7f9fc] p-6 ring-1 ring-[#e2e8f2]">
       <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-[#4a5878]">Keep going</p>

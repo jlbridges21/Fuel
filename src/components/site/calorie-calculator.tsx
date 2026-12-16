@@ -1,5 +1,6 @@
 "use client";
 import { useMemo, useState } from "react";
+import { ResultCta } from "@/components/site/result-cta";
 import { ACTIVITY_INFO, calculateTargets, type ActivityLevel, type Goal, type Sex } from "@/lib/nutrition/targets";
 
 const GOALS: Array<{ value: Goal; label: string }> = [
@@ -121,6 +122,7 @@ export function CalorieCalculator() {
                 {n}
               </p>
             ))}
+            <ResultCta headline={`Hit ${result.targets.calories.toLocaleString()} calories a day without the math.`} campaign="calorie-calculator" />
           </>
         ) : (
           <div className="flex h-full flex-col justify-center">

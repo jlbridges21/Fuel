@@ -3,7 +3,8 @@
  * prices, launch status, links, company details and legal placeholders.
  */
 
-export const SITE_URL = "https://pointandeat.com";
+/** The canonical origin. Vercel redirects the bare domain to www, so every canonical, sitemap and schema URL must use www. */
+export const SITE_URL = "https://www.pointandeat.com";
 /** Where "Open the app" links go. Set NEXT_PUBLIC_APP_URL to https://app.pointandeat.com once that domain is live. */
 export const APP_URL = (process.env.NEXT_PUBLIC_APP_URL ?? "https://app.pointandeat.com").replace(/\/$/, "");
 
@@ -22,6 +23,15 @@ export const LAUNCH: { status: "beta" | "live"; appStoreUrl: string | null } = {
   status: "beta",
   appStoreUrl: null,
 };
+
+/** Free web signup: the app already works in the browser, so this is the main call to action until the App Store launch. */
+export const SIGNUP_URL = `${APP_URL}/signup?utm_source=pointandeat.com&utm_medium=site`;
+
+/** The one primary call to action used by header, mobile bar and buttons. */
+export const PRIMARY_CTA: { href: string; label: string; short: string } =
+  LAUNCH.status === "live" && LAUNCH.appStoreUrl
+    ? { href: LAUNCH.appStoreUrl, label: "Download on the App Store", short: "Download" }
+    : { href: SIGNUP_URL, label: "Start free: 50 scans", short: "Start free" };
 
 /** Chosen plan (pricing options doc, Dec 11 2026). Prices are shown exactly as written here. */
 export const PRICING = {
@@ -95,7 +105,7 @@ export const NAV: NavItem[] = [
           { href: "/features/photo-scan", label: "Photo scan", detail: "Calories and macros from a picture" },
           { href: "/features/label-scan", label: "Label & barcode scan", detail: "Packaged food from its own numbers" },
           { href: "/features/voice", label: "Voice & text logging", detail: "Say what you ate" },
-          { href: "/features/restaurants", label: "Restaurant nutrition", detail: "Menus from 25 US chains" },
+          { href: "/features/restaurants", label: "Restaurant nutrition", detail: "Menus from 50+ US chains" },
         ],
       },
       {

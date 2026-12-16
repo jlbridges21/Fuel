@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import { twMerge } from "tailwind-merge";
 import { PlateRings } from "@/components/home/brand-header";
 import { DesktopNav, MobileNav } from "./site-nav";
-import { APP_URL, COMPANY, DISCLAIMER_SHORT, FOOTER, LAUNCH, NAV } from "@/lib/site/config";
+import { APP_URL, COMPANY, DISCLAIMER_SHORT, FOOTER, LAUNCH, NAV, PRIMARY_CTA } from "@/lib/site/config";
 
 /* Marketing site building blocks. Server components only, light theme only. */
 
@@ -67,11 +67,11 @@ export function GetAppButtons({ light, className }: { light?: boolean; className
   }
   return (
     <div className={join("flex flex-wrap items-center gap-3", className)}>
-      <Btn href="/download" variant={light ? "white" : "primary"}>
-        Get early access
+      <Btn href={PRIMARY_CTA.href} variant={light ? "white" : "primary"}>
+        {PRIMARY_CTA.label}
       </Btn>
-      <Btn href="/how-it-works" variant={light ? "ghost-white" : "secondary"}>
-        See how it works
+      <Btn href="/download" variant={light ? "ghost-white" : "secondary"}>
+        Get the iPhone app
       </Btn>
     </div>
   );
@@ -97,14 +97,14 @@ export function SiteHeader() {
           <a href={`${APP_URL}/login`} className="rounded-xl px-3 py-2 text-[15px] font-semibold text-[#0a1b4d] hover:bg-[#eef4fe]">
             Sign in
           </a>
-          <Btn href={LAUNCH.status === "live" && LAUNCH.appStoreUrl ? LAUNCH.appStoreUrl : "/download"} className="h-10 rounded-xl px-4 text-sm">
-            {LAUNCH.status === "live" ? "Download" : "Get early access"}
+          <Btn href={PRIMARY_CTA.href} className="h-10 rounded-xl px-4 text-sm">
+            {PRIMARY_CTA.short}
           </Btn>
         </div>
         <MobileNav
           items={NAV}
           signInHref={`${APP_URL}/login`}
-          cta={LAUNCH.status === "live" && LAUNCH.appStoreUrl ? { href: LAUNCH.appStoreUrl, label: "Download" } : { href: "/download", label: "Get early access" }}
+          cta={{ href: PRIMARY_CTA.href, label: PRIMARY_CTA.short }}
         />
       </Container>
     </header>

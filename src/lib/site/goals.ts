@@ -332,7 +332,7 @@ export const GOALS: GoalPage[] = [
     faq: [
       { q: "How long does it take to log a meal?", a: "Usually a few seconds to take the photo and a few more to review the estimate. Repeat meals take a single tap." },
       { q: "Can I log a meal later?", a: "Yes. Pick the day and meal, then photograph, describe or select it." },
-      { q: "Does it work for takeout?", a: "Yes. Snap the food, describe it, or pick it from one of the 25 chains with published nutrition." },
+      { q: "Does it work for takeout?", a: "Yes. Snap the food, describe it, or pick it from one of the 50+ chains with published nutrition." },
     ],
   },
   {

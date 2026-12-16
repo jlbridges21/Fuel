@@ -93,7 +93,7 @@ Restaurant meals are harder to estimate because portions and cooking fats vary. 
 
 ## Making it easier with Point & Eat
 
-The biggest reason people stop counting is friction. Point & Eat is built to cut that down, especially [for beginners](/for/beginners): [point your camera at your plate](/blog/how-to-log-meals-with-photos) and it estimates the calories and macros for you. Photo estimates are estimates, so you can review and adjust portions before saving. You can also scan a barcode or nutrition label, describe a meal by text or voice, or pick items from 25 US restaurant chains' published nutrition. Set a goal to lose, maintain or build muscle, and your targets are there each day.
+The biggest reason people stop counting is friction. Point & Eat is built to cut that down, especially [for beginners](/for/beginners): [point your camera at your plate](/blog/how-to-log-meals-with-photos) and it estimates the calories and macros for you. Photo estimates are estimates, so you can review and adjust portions before saving. You can also scan a barcode or nutrition label, describe a meal by text or voice, or pick items from 50+ US restaurant chains' published nutrition. Set a goal to lose, maintain or build muscle, and your targets are there each day.
 
 ## The bottom line
 

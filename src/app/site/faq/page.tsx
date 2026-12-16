@@ -15,7 +15,7 @@ const GROUPS: Array<{ title: string; items: Array<{ q: string; a: string }> }> =
     title: "Using Point & Eat",
     items: [
       { q: "How does photo logging work?", a: "Take a photo of your meal. Point & Eat identifies the foods, estimates each portion and calculates calories, protein, carbs and fat. You review the result, adjust anything, and log it." },
-      { q: "What else can I log with?", a: "Nutrition labels, barcodes, voice, typed descriptions, restaurant menus from 25 US chains, recipes imported from a web page, and one-tap repeats of meals you eat often." },
+      { q: "What else can I log with?", a: "Nutrition labels, barcodes, voice, typed descriptions, restaurant menus from 50+ US chains, recipes imported from a web page, and one-tap repeats of meals you eat often." },
       { q: "Can I set my own calorie and macro targets?", a: "Yes. Point & Eat suggests targets from your details and goal, and you can change them or enter your own at any time." },
       { q: "Does it connect to Apple Health or Garmin?", a: "Yes. Connect your activity so the day's target can account for workouts you did." },
     ],

@@ -6,7 +6,8 @@ import { CHAINS, RETRIEVED } from "@/lib/site/restaurants";
 import { pageMeta } from "@/lib/site/seo";
 
 export const metadata = pageMeta({
-  title: "Restaurant calories and macros",
+  title: `Fast Food Nutrition: Calories & Macros at ${CHAINS.length} Restaurant Chains`,
+  absoluteTitle: true,
   description: `Calories, protein, carbs and fat for popular menu items at ${CHAINS.length} US restaurant chains, from each chain's published nutrition information.`,
   path: "/restaurants",
   image: "/og/restaurants.png",
@@ -18,6 +19,16 @@ export default function RestaurantsIndex() {
       <PageHero eyebrow="Restaurant nutrition" title="Calories and macros at popular chains." lead={`Popular items from ${CHAINS.length} US restaurant chains, from the nutrition information each chain publishes. Log any of them in Point & Eat in a tap.`} />
       <section className="py-12 sm:py-20">
         <Container>
+          <div className="mb-10 grid gap-4 sm:grid-cols-2">
+            <Link href="/restaurants/high-protein" className="brand-gradient rounded-[24px] p-6 text-white">
+              <p className="text-xl font-bold">High-protein fast food, ranked →</p>
+              <p className="mt-1 text-[15px] text-white/80">The most protein per calorie across every chain.</p>
+            </Link>
+            <Link href="/restaurants/low-calorie" className="rounded-[24px] bg-[#eef4fe] p-6 hover:bg-[#d6e6fd]">
+              <p className="text-xl font-bold">Low-calorie fast food that fills you up →</p>
+              <p className="mt-1 text-[15px] text-[#4a5878]">Meals under 500 calories with at least 15 g protein.</p>
+            </Link>
+          </div>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {CHAINS.map((c) => {
               const cals = c.items.map((i) => i.calories);

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { AttributionCapture } from "@/components/site/attribution";
 import { JsonLd, SiteFooter, SiteHeader } from "@/components/site/ui";
 import { MobileCtaBar } from "@/components/site/site-nav";
-import { BRAND, LAUNCH, PRICING, SITE_URL } from "@/lib/site/config";
+import { BRAND, PRICING, PRIMARY_CTA, SITE_URL } from "@/lib/site/config";
 import { organizationLd, websiteLd } from "@/lib/site/seo";
 
 /**
@@ -27,7 +27,7 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
       <main>{children}</main>
       <SiteFooter />
       <MobileCtaBar
-        cta={LAUNCH.status === "live" && LAUNCH.appStoreUrl ? { href: LAUNCH.appStoreUrl, label: "Download" } : { href: "/download", label: "Get early access" }}
+        cta={{ href: PRIMARY_CTA.href, label: PRIMARY_CTA.short }}
         note={`Calories and macros from a photo. ${PRICING.freeScans} free scans.`}
       />
     </div>

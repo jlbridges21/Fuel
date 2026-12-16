@@ -24,7 +24,7 @@ export async function proxy(request: NextRequest) {
   }
   // The app host never serves the marketing pages directly.
   if (pathname === "/site" || pathname.startsWith("/site/")) {
-    return NextResponse.redirect(`https://${MARKETING_APEX}${pathname.slice(5) || "/"}`, 308);
+    return NextResponse.redirect(`https://www.${MARKETING_APEX}${pathname.slice(5) || "/"}`, 308);
   }
 
   // admin.pointandeat.com: the founder/staff platform, served from src/app/ops.

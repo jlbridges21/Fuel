@@ -1,6 +1,6 @@
 # pointandeat.com editorial brief
 
-Point & Eat is an iPhone food tracker: point the camera at a meal and it **estimates** calories, protein, carbs and fat. Also: nutrition label and barcode scan (uses the printed numbers), voice/text logging ("two eggs, toast and a latte"), restaurant items from 25 US chains' published nutrition, personal calorie and macro targets (Mifflin–St Jeor + activity + goal: lose, maintain, build), activity from Apple Health or Garmin can adjust the day's target, weight trend line, weekly averages, an AI coach that answers questions about your own log (general info, not medical advice), CSV export, no ads, data not sold. Pricing: 50 free scans, then $39.99/year or $6.99/month. Currently in early access (beta), not in the App Store yet.
+Point & Eat is an iPhone food tracker: point the camera at a meal and it **estimates** calories, protein, carbs and fat. Also: nutrition label and barcode scan (uses the printed numbers), voice/text logging ("two eggs, toast and a latte"), restaurant items from 50+ US chains' published nutrition, personal calorie and macro targets (Mifflin–St Jeor + activity + goal: lose, maintain, build), activity from Apple Health or Garmin can adjust the day's target, weight trend line, weekly averages, an AI coach that answers questions about your own log (general info, not medical advice), CSV export, no ads, data not sold. Pricing: 50 free scans, then $39.99/year or $6.99/month. Currently in early access (beta), not in the App Store yet.
 
 Audience: people searching Google to lose weight, bulk, build muscle, cut, run, eat healthier, or track calories with less effort.
 
@@ -73,6 +73,8 @@ New articles (being written now, link freely):
 - Running & endurance: `/blog/how-many-calories-do-runners-need`, `/blog/what-to-eat-before-a-run`, `/blog/carb-loading`, `/blog/fueling-long-runs`, `/blog/running-for-weight-loss`, `/blog/marathon-training-nutrition`, `/blog/what-to-eat-after-a-run`, `/blog/hydration-for-runners`, `/blog/what-to-eat-on-rest-days`
 - Protein & food guides: `/blog/high-protein-breakfast-ideas`, `/blog/high-protein-snacks`, `/blog/vegetarian-protein-sources`, `/blog/how-to-hit-your-protein-goal`, `/blog/protein-in-common-foods`, `/blog/cheap-high-protein-foods`, `/blog/high-fiber-foods`, `/blog/calories-in-alcohol`, `/blog/calories-in-coffee-drinks`, `/blog/healthy-fast-food-orders`
 - Basics & habits: `/blog/what-is-tdee`, `/blog/bmr-vs-tdee`, `/blog/portion-sizes-without-a-scale`, `/blog/how-to-stay-consistent-tracking-food`, `/blog/does-calorie-counting-work`, `/blog/hidden-calories`, `/blog/how-to-log-meals-with-photos`, `/blog/how-to-track-homemade-meals`, `/blog/intermittent-fasting-and-calories`, `/blog/healthy-eating-on-a-budget`
+
+High-intent (added 2026-12-16): `/blog/how-many-calories-should-i-eat`, `/blog/count-calories-from-a-picture`, `/blog/ai-calorie-tracker`, `/blog/calorie-counter-vs-macro-tracker`, `/blog/how-to-choose-a-calorie-counter-app`. Restaurant rankings: `/restaurants/high-protein`, `/restaurants/low-calorie`. Contextual links are also added automatically by `src/lib/site/autolink.ts`.
 
 Goal pages: `/for/weight-loss`, `/for/muscle-gain`, `/for/bulking`, `/for/cutting`, `/for/runners`, `/for/beginners`, `/for/busy-people`, `/for/high-protein`, `/for/maintenance`, `/for/healthy-eating`
 

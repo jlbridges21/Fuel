@@ -3,7 +3,7 @@ import { BrandMark } from "@/components/home/brand-header";
 import { PhoneTrio } from "@/components/site/phone";
 import { SCREEN } from "@/lib/site/app-media";
 import { Btn, Check, Container, CtaBand, Faq, JsonLd, PageHero } from "@/components/site/ui";
-import { LAUNCH, PRICING } from "@/lib/site/config";
+import { LAUNCH, PRICING, SIGNUP_URL } from "@/lib/site/config";
 import { appLd, faqLd, pageMeta } from "@/lib/site/seo";
 
 export const metadata = pageMeta({
@@ -13,7 +13,7 @@ export const metadata = pageMeta({
   image: "/og/pricing.png",
 });
 
-const INCLUDED = ["Unlimited meal logging", "Photo, label and barcode scans", "Voice and text logging", "Restaurant nutrition from 25 chains", "Personal calorie and macro targets", "Trends, weight progress and the coach", "Export your data anytime"];
+const INCLUDED = ["Unlimited meal logging", "Photo, label and barcode scans", "Voice and text logging", "Restaurant nutrition from 50+ chains", "Personal calorie and macro targets", "Trends, weight progress and the coach", "Export your data anytime"];
 
 const FAQ = [
   { q: "What counts as a scan?", a: "One meal is one scan, however many photos or label shots you add to it." },
@@ -99,7 +99,7 @@ function Plan({ name, price, unit, note, items, highlight }: { name: string; pri
           </li>
         ))}
       </ul>
-      <Btn href="/download" variant={highlight ? "white" : "secondary"} className="mt-8 w-full">
+      <Btn href={`${SIGNUP_URL.replace("medium=site", "medium=pricing")}`} variant={highlight ? "white" : "secondary"} className="mt-8 w-full">
         {name === "Free trial" ? "Start free" : `Choose ${name.toLowerCase()}`}
       </Btn>
     </div>

@@ -93,7 +93,7 @@ If you have a medical condition, are pregnant, or take medication, talk to a doc
 
 ## How Point & Eat helps when you eat out
 
-Point & Eat includes [published nutrition from 25 US restaurant chains](/features/restaurants), so you can log those items directly instead of searching around. At independent spots, you can snap a photo of your plate or describe the meal in text or voice, like "salmon, a cup of rice, and roasted vegetables," and get an estimate of calories and macros. Photo and text logging give estimates, so it's worth adjusting for extra sauce or a bigger portion when you know about it.
+Point & Eat includes [published nutrition from 50+ US restaurant chains](/features/restaurants), so you can log those items directly instead of searching around. At independent spots, you can snap a photo of your plate or describe the meal in text or voice, like "salmon, a cup of rice, and roasted vegetables," and get an estimate of calories and macros. Photo and text logging give estimates, so it's worth adjusting for extra sauce or a bigger portion when you know about it.
 
 ## FAQ
 
