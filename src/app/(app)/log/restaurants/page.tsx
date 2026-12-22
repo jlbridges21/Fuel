@@ -1,4 +1,5 @@
 "use client";
+import { mealHref } from "@/lib/native/flag";
 import { ArrowLeft, ChevronRight, ExternalLink, Search, Store } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
@@ -46,7 +47,7 @@ export default function RestaurantsPage() {
       const res = await postOrQueue<{ entry: FoodEntry }>(
         "/api/entries",
         { client_request_id: newRequestId(), name: `${item.name} · ${c.name}`.slice(0, 200), local_date: localDate, method: "search", ingredients: [ing] },
-        { label: `${item.name} · ${Math.round(item.calories * amount)} cal`, idempotent: true },
+        { label: `${item.name} · ${Math.round(item.calories * amount)} cal` },
       );
       haptic("success");
       if (res.queued) {
@@ -57,7 +58,7 @@ export default function RestaurantsPage() {
         return;
       }
       refresh();
-      router.replace(`/meal/${res.data.entry.id}?new=1`);
+      router.replace(mealHref(res.data.entry.id, { isNew: true }));
     } catch (e) {
       toast.error(errorMessage(e));
       setBusy(false);

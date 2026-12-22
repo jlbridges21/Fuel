@@ -2,9 +2,10 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Button, Card, Field, Input } from "@/components/ui/primitives";
+import { NATIVE } from "@/lib/native/flag";
 import { supabaseBrowser } from "@/lib/supabase/client";
 
-/** Set a new password (after a reset or invitation link). */
+/** Set a new password (after a reset code, or an older reset or invitation link). */
 export default function ResetPasswordPage() {
   const router = useRouter();
   const [password, setPassword] = useState("");
@@ -20,9 +21,9 @@ export default function ResetPasswordPage() {
     setLoading(true);
     const { error } = await supabaseBrowser().auth.updateUser({ password });
     setLoading(false);
-    if (error) return setError(/session/i.test(error.message) ? "This link has expired. Request a new one from the sign-in page." : error.message);
+    if (error) return setError(/session/i.test(error.message) ? "This has expired. Go back to sign-in and choose Forgot password again." : error.message);
     router.replace("/");
-    router.refresh();
+    if (!NATIVE) router.refresh();
   };
 
   return (

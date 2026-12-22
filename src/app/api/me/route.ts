@@ -2,18 +2,22 @@ import { z } from "zod";
 import { aiAvailability } from "@/lib/ai/run";
 import { check, handler, ok, parseJson, requireUser } from "@/lib/api";
 import { isValidTimeZone } from "@/lib/dates";
-import { integrations, serverEnv, stravaEnv } from "@/lib/env";
+import { appleSubject, hasPassword } from "@/lib/apple";
+import { hasAcceptedTerms } from "@/lib/consent";
+import { apnsEnv, integrations, serverEnv, stravaEnv } from "@/lib/env";
 import { scanAllowance } from "@/lib/plans";
 import { createAdminClient } from "@/lib/supabase/server";
 
 export const GET = handler(async () => {
-  const { profile, supabase } = await requireUser();
-  const [health, goals, ai, activitySettings, plan] = await Promise.all([
+  const { user, profile, supabase } = await requireUser();
+  const [health, goals, ai, activitySettings, plan, termsNeeded] = await Promise.all([
     supabase.from("user_health_profiles").select("*").maybeSingle(),
     supabase.from("nutrition_goals").select("*").order("effective_from", { ascending: true }),
     aiAvailability(profile.id).catch(() => null),
     supabase.from("activity_settings").select("*").order("effective_from"),
     scanAllowance(profile.id).catch(() => null),
+    // Password sign-up has the 18+ and Terms checkbox; Apple's sheet doesn't, so those people are asked in the app.
+    user.app_metadata?.provider === "apple" && !user.user_metadata?.terms_accepted_at ? hasAcceptedTerms(profile.id).then((v) => !v).catch(() => false) : false,
   ]);
   return ok({
     profile,
@@ -27,8 +31,16 @@ export const GET = handler(async () => {
     supportUnread: profile.role === "super_admin" ? await supportUnread() : 0,
     /** Strava's retention limit, so Home applies the same cut-off as the server. */
     stravaRetentionDays: stravaEnv.retentionDays,
+    auth: {
+      hasPassword: hasPassword(user),
+      apple: Boolean(appleSubject(user)),
+      /** Apple's Hide My Email address. */
+      privateEmail: /@privaterelay\.appleid\.com$/i.test(user.email ?? ""),
+      termsNeeded,
+    },
     integrations: {
-      push: integrations.push,
+      push: integrations.webPush,
+      nativePush: apnsEnv.configured,
       vapidPublicKey: serverEnv.vapidPublic ?? null,
       transcription: integrations.openai || serverEnv.mockAi,
     },

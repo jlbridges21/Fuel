@@ -1,4 +1,5 @@
 "use client";
+import { mealHref } from "@/lib/native/flag";
 import { ChevronDown } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
@@ -55,7 +56,7 @@ export default function ManualPage() {
           notes: f.notes.trim() || null,
           ingredients: [{ name: f.name.trim(), quantity: qty, unit: f.unit.trim() || "serving", grams: null, calories: cal, ...vals, source: "user" }],
         },
-        { label: `${f.name.trim()}${cal !== null ? ` · ${Math.round(cal)} cal` : ""}`, idempotent: true },
+        { label: `${f.name.trim()}${cal !== null ? ` · ${Math.round(cal)} cal` : ""}` },
       );
       haptic("success");
       if (res.queued) {
@@ -67,7 +68,7 @@ export default function ManualPage() {
         return;
       }
       refresh();
-      router.replace(`/meal/${res.data.entry.id}?new=1`);
+      router.replace(mealHref(res.data.entry.id, { isNew: true }));
     } catch (e) {
       toast.error(errorMessage(e));
       setSaving(false);

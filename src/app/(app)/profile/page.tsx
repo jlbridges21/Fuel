@@ -1,11 +1,10 @@
 "use client";
-import { useQueryClient } from "@tanstack/react-query";
 import { Bell, Brain, Dumbbell, Inbox, MessageSquare, Watch, ChevronRight, HelpCircle, LogOut, Settings2, Shield, ShieldCheck, Target, UserRound } from "lucide-react";
-import { useRouter } from "next/navigation";
 import { PlateRings } from "@/components/home/brand-header";
 import { Card, ListRow, PageHeader, Section, Skeleton } from "@/components/ui/primitives";
 import { useMe } from "@/lib/client/hooks";
-import { supabaseBrowser } from "@/lib/supabase/client";
+import { useSignOut } from "@/lib/client/sign-out";
+import { NATIVE } from "@/lib/native/flag";
 import { targetsForDate } from "@/lib/nutrition/goals";
 import { todayIn } from "@/lib/dates";
 import { GOAL_INFO, type Goal } from "@/lib/nutrition/targets";
@@ -16,8 +15,7 @@ const chev = <ChevronRight className="h-4 w-4 text-fg-subtle" />;
 
 export default function ProfilePage() {
   const me = useMe();
-  const router = useRouter();
-  const qc = useQueryClient();
+  const signOut = useSignOut();
   if (!me.data) return <Skeleton className="m-4 h-64" />;
   const { profile, health, goals } = me.data;
   const t = targetsForDate(goals, todayIn(profile.timezone));
@@ -56,7 +54,7 @@ export default function ProfilePage() {
           <Card className="divide-y divide-line overflow-hidden">
             <ListRow href="/profile/preferences" icon={<Settings2 className="h-5 w-5" />} title="Preferences" subtitle="Theme, units, time zone, display" right={chev} />
             <ListRow href="/profile/notifications" icon={<Bell className="h-5 w-5" />} title="Reminders" right={chev} />
-            <ListRow href="/profile/privacy" icon={<Shield className="h-5 w-5" />} title="Privacy & data" subtitle="Export, photos, history" right={chev} />
+            <ListRow href="/profile/privacy" icon={<Shield className="h-5 w-5" />} title="Privacy & data" subtitle="AI permission, export, photos" right={chev} />
             <ListRow href="/profile/help" icon={<HelpCircle className="h-5 w-5" />} title="Help & about" right={chev} />
             <ListRow href="/profile/feedback" icon={<MessageSquare className="h-5 w-5" />} title="Send feedback" subtitle="Questions, bugs and ideas — straight to the Point & Eat team" right={chev} />
           </Card>
@@ -64,8 +62,8 @@ export default function ProfilePage() {
 
         <Section title="Account">
           <Card className="divide-y divide-line overflow-hidden">
-            <ListRow href="/profile/account" icon={<UserRound className="h-5 w-5" />} title="Account" subtitle="Name, password, delete account" right={chev} />
-            {profile.role === "super_admin" && (
+            <ListRow href="/profile/account" icon={<UserRound className="h-5 w-5" />} title="Account" subtitle="Name, sign-in, delete account" right={chev} />
+            {!NATIVE && profile.role === "super_admin" && (
               <ListRow
                 href="/profile/support"
                 icon={<Inbox className="h-5 w-5" />}
@@ -83,22 +81,12 @@ export default function ProfilePage() {
                 }
               />
             )}
-            {profile.role === "super_admin" && <ListRow href="/admin" icon={<ShieldCheck className="h-5 w-5" />} title="Administration" subtitle="Users, AI costs, settings" right={chev} />}
+            {!NATIVE && profile.role === "super_admin" && <ListRow href="/admin" icon={<ShieldCheck className="h-5 w-5" />} title="Administration" subtitle="Users, AI costs, settings" right={chev} />}
             <ListRow
               icon={<LogOut className="h-5 w-5" />}
               title="Sign out"
               danger
-              onClick={async () => {
-                await supabaseBrowser().auth.signOut();
-                qc.clear();
-                try {
-                  sessionStorage.clear();
-                } catch {
-                  /* ignore */
-                }
-                router.replace("/login");
-                router.refresh();
-              }}
+              onClick={() => void signOut()}
             />
           </Card>
         </Section>

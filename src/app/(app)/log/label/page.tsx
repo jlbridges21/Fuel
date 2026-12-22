@@ -1,4 +1,6 @@
 "use client";
+import { AiGate } from "@/components/ai-consent";
+import { mealHref } from "@/lib/native/flag";
 import { AlertTriangle, Star } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useMemo, useRef, useState } from "react";
@@ -17,7 +19,7 @@ import { NUTRIENT_META, type FoodEntry, type NutrientKey } from "@/lib/nutrition
 
 const FIELDS: NutrientKey[] = ["calories", "protein_g", "carbs_g", "fat_g", "fiber_g", "sugar_g", "sat_fat_g", "sodium_mg", "cholesterol_mg"];
 
-export default function LabelPage() {
+function LabelScreen() {
   const router = useRouter();
   const { localDate } = useLogContext();
   const refresh = useRefreshNutrition();
@@ -106,7 +108,7 @@ export default function LabelPage() {
       }
       haptic("success");
       refresh();
-      router.replace(`/meal/${res.entry.id}?new=1`);
+      router.replace(mealHref(res.entry.id, { isNew: true }));
     } catch (e) {
       toast.error(errorMessage(e));
       setSaving(false);
@@ -186,5 +188,13 @@ export default function LabelPage() {
         </div>
       )}
     </div>
+  );
+}
+
+export default function LabelPage() {
+  return (
+    <AiGate>
+      <LabelScreen />
+    </AiGate>
   );
 }

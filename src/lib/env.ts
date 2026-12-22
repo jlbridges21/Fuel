@@ -107,6 +107,55 @@ export const stravaEnv = {
   },
 };
 
+/** The iPhone app's bundle ID: Sign in with Apple audience and push notification topic. */
+export const APP_BUNDLE_ID = "com.pointandeat.app";
+
+/** Apple private keys (.p8). Accepts real line breaks or \\n typed into a one-line field. */
+function pem(name: string): string | undefined {
+  return read(name)?.replace(/\\n/g, "\n");
+}
+
+/** Sign in with Apple: only needed to revoke access when an account is deleted. */
+export const appleEnv = {
+  get teamId() {
+    return read("APPLE_TEAM_ID");
+  },
+  get signInKeyId() {
+    return read("APPLE_SIGNIN_KEY_ID");
+  },
+  get signInPrivateKey() {
+    return pem("APPLE_SIGNIN_PRIVATE_KEY");
+  },
+  get configured() {
+    return Boolean(this.teamId && this.signInKeyId && this.signInPrivateKey);
+  },
+  /** Overridable only for tests against a local mock. */
+  get base() {
+    return (process.env.NODE_ENV !== "production" && read("APPLE_ID_BASE_URL")) || "https://appleid.apple.com";
+  },
+};
+
+/** Apple push notifications for the iPhone app. */
+export const apnsEnv = {
+  get teamId() {
+    return read("APPLE_TEAM_ID");
+  },
+  get keyId() {
+    return read("APNS_KEY_ID");
+  },
+  get privateKey() {
+    return pem("APNS_PRIVATE_KEY");
+  },
+  get configured() {
+    return Boolean(this.teamId && this.keyId && this.privateKey);
+  },
+  host(environment: "sandbox" | "production") {
+    const test = process.env.NODE_ENV !== "production" && read("APNS_BASE_URL");
+    if (test) return `${test}/${environment}`;
+    return environment === "sandbox" ? "https://api.sandbox.push.apple.com" : "https://api.push.apple.com";
+  },
+};
+
 /** Apple Health Shortcut is retired for new connections once the owner sets this (after Strava is verified). */
 export const appleHealthRetired = () => read("FUEL_RETIRE_APPLE_HEALTH_SHORTCUT") === "1";
 
@@ -123,8 +172,13 @@ export const integrations = {
   get usda() {
     return true; // USDA works with DEMO_KEY (very low limits) when no key is set
   },
-  get push() {
+  /** Push to installed web apps (VAPID keys). */
+  get webPush() {
     return Boolean(serverEnv.vapidPublic && serverEnv.vapidPrivate);
+  },
+  /** Push can reach at least one kind of device: web or iPhone app. */
+  get push() {
+    return this.webPush || apnsEnv.configured;
   },
 };
 

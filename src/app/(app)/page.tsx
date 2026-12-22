@@ -91,7 +91,7 @@ export default function HomePage() {
               <Skeleton className="h-36 rounded-[var(--radius-card)]" />
             </div>
           </>
-        ) : day.isError ? (
+        ) : day.isError && !day.data ? (
           <Card className="p-6 text-center text-sm text-fg-muted">
             {errorMessage(day.error)}
             <button className="mt-2 block w-full font-semibold text-primary" onClick={() => day.refetch()}>

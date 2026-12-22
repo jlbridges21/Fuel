@@ -1,4 +1,5 @@
 "use client";
+import { AiGate } from "@/components/ai-consent";
 import { aiLimitMessage } from "@/lib/ai-limit-text";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowUp, History, MessageSquarePlus, Sparkles, Trash2 } from "lucide-react";
@@ -26,7 +27,7 @@ const SUGGESTIONS = [
   "What are my most frequently logged meals?",
 ];
 
-export default function CoachPage() {
+function CoachScreen() {
   const me = useMe();
   const qc = useQueryClient();
   const [conversationId, setConversationId] = useState<string | null>(null);
@@ -216,5 +217,13 @@ export default function CoachPage() {
         )}
       </Sheet>
     </div>
+  );
+}
+
+export default function CoachPage() {
+  return (
+    <AiGate>
+      <CoachScreen />
+    </AiGate>
   );
 }

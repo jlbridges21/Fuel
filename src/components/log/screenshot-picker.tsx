@@ -1,4 +1,5 @@
 "use client";
+import { useAiConsent } from "@/lib/client/ai-consent";
 import { Camera, ImagePlus, Loader2, X } from "lucide-react";
 import Image from "next/image";
 import { useRef, useState } from "react";
@@ -34,7 +35,9 @@ export function ScreenshotPicker({ endpoint, onExtracted, maxPhotos, available }
     }
     setFiles(next);
   };
+  const consent = useAiConsent();
   const analyze = async () => {
+    if (!(await consent.ensure())) return;
     setBusy(true);
     try {
       const images = await Promise.all(files.map(async (f) => ({ base64: await blobToBase64(f.blob), mediaType: "image/jpeg" as const })));

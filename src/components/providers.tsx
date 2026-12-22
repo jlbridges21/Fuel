@@ -1,4 +1,6 @@
 "use client";
+import { NativeApp } from "@/components/native/native-app";
+import { NATIVE } from "@/lib/native/flag";
 import { isAdminHost, isMarketingHost } from "@/lib/site/hosts";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useEffect, useState, type ReactNode } from "react";
@@ -17,7 +19,7 @@ export function applyTheme(theme: "system" | "light" | "dark") {
 
 function useServiceWorker() {
   useEffect(() => {
-    if (!("serviceWorker" in navigator) || process.env.NODE_ENV !== "production") return;
+    if (NATIVE || !("serviceWorker" in navigator) || process.env.NODE_ENV !== "production") return;
     // The marketing site (pointandeat.com) is not the app: no service worker or offline shell there.
     if (isMarketingHost(location.host) || isAdminHost(location.host)) return;
     let reloading = false;
@@ -57,8 +59,10 @@ export function Providers({ children }: { children: ReactNode }) {
       new QueryClient({
         defaultOptions: {
           queries: {
-            retry: (count, err) => !(err instanceof ApiError && err.status >= 400 && err.status < 500) && count < 2,
+            retry: (count, err) => !(err instanceof ApiError && ((err.status >= 400 && err.status < 500) || (NATIVE && err.status === 0))) && count < 2,
             refetchOnWindowFocus: true,
+            // The iPhone app always tries (failing fast offline) and keeps saved screens in memory for the session.
+            ...(NATIVE ? { networkMode: "always" as const, gcTime: Infinity } : {}),
           },
         },
       }),
@@ -80,7 +84,7 @@ export function Providers({ children }: { children: ReactNode }) {
   }, []);
   return (
     <QueryClientProvider client={client}>
-      {children}
+      {NATIVE ? <NativeApp>{children}</NativeApp> : children}
       <Toaster position="top-center" richColors closeButton offset="calc(env(safe-area-inset-top) + 12px)" toastOptions={{ className: "!rounded-2xl" }} />
     </QueryClientProvider>
   );

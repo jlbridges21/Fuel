@@ -64,7 +64,7 @@ export function GoalHistorySheet({
           <Skeleton className="h-28" />
           <Skeleton className="h-28" />
         </div>
-      ) : q.isError ? (
+      ) : q.isError && !q.data ? (
         <p className="text-sm text-danger">{errorMessage(q.error)}</p>
       ) : history.length === 0 ? (
         <EmptyState icon={<History className="h-6 w-6" />} title="No history yet" body="Each time you save your targets, the version is kept here so you can restore it." />

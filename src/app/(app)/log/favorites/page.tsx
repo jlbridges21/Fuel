@@ -1,4 +1,5 @@
 "use client";
+import { mealHref } from "@/lib/native/flag";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Check, ListPlus, Pencil, Plus, Search, Star, Trash2, Utensils, Zap } from "lucide-react";
 import Link from "next/link";
@@ -63,7 +64,7 @@ function FavoritesList({ filter }: { filter: "all" | "foods" | "meals" }) {
     setPortionFor(null);
     setPending((p) => ({ ...p, [f.id]: true }));
     try {
-      const res = await postOrQueue<{ entry: FoodEntry }>(`/api/favorites/${f.id}/log`, { client_request_id: newRequestId(), local_date: localDate, serving_multiplier: multiplier }, { label: f.name, idempotent: true });
+      const res = await postOrQueue<{ entry: FoodEntry }>(`/api/favorites/${f.id}/log`, { client_request_id: newRequestId(), local_date: localDate, serving_multiplier: multiplier }, { label: f.name });
       haptic("success");
       if (res.queued) {
         setLogged((l) => ({ ...l, [f.id]: (l[f.id] ?? 0) + 1 }));
@@ -297,7 +298,7 @@ function RecentList() {
     const t = entryTotals(e);
     return (
       <Card className="flex items-center gap-3 p-2.5">
-        <Link href={`/meal/${e.id}`} className="flex min-w-0 flex-1 items-center gap-3">
+        <Link href={mealHref(e.id)} className="flex min-w-0 flex-1 items-center gap-3">
           <MealThumb url={e.photo_url} size={48} />
           <div className="min-w-0">
             <div className="truncate font-semibold">{e.name}</div>

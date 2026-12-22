@@ -1,9 +1,9 @@
 import "server-only";
-import type { SupabaseClient, User } from "@supabase/supabase-js";
+import { isAuthRetryableFetchError, type SupabaseClient, type User } from "@supabase/supabase-js";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { serverEnv } from "./env";
-import { createAdminClient, createClient } from "./supabase/server";
+import { createAdminClient, createClient, requestToken } from "./supabase/server";
 
 export class HttpError extends Error {
   constructor(
@@ -37,9 +37,14 @@ export interface AuthContext {
 /** Authenticate the request and load the profile. Rejects disabled accounts. */
 export async function requireUser(): Promise<AuthContext> {
   const supabase = await createClient();
+  const token = await requestToken();
+  // Checked with the auth server either way: signature, expiry, and that the user still exists.
   const {
     data: { user },
-  } = await supabase.auth.getUser();
+    error: authError,
+  } = await (token ? supabase.auth.getUser(token) : supabase.auth.getUser());
+  // The auth server being unreachable is not a sign-out.
+  if (!user && authError && isAuthRetryableFetchError(authError)) throw new HttpError(503, "auth_unavailable", "Couldn't check your sign-in. Please try again.");
   if (!user) throw new HttpError(401, "unauthenticated", "Please sign in again.");
 
   let { data: profile } = await supabase.from("profiles").select("*").eq("id", user.id).maybeSingle<Profile>();

@@ -14,7 +14,8 @@ import { IngredientEditor } from "@/components/meal/ingredient-editor";
 import { MealThumb } from "@/components/meal/meal-thumb";
 import { Button, Card, cn, Field, Input, Segmented, Skeleton, Tag, Textarea } from "@/components/ui/primitives";
 import { Sheet } from "@/components/ui/sheet";
-import { api, errorMessage, haptic } from "@/lib/client/api";
+import { useAiConsent } from "@/lib/client/ai-consent";
+import { api, ApiError, errorMessage, haptic } from "@/lib/client/api";
 import { compressImage, removeUploads, uploadImage } from "@/lib/client/image";
 import { useMe, useRefreshNutrition } from "@/lib/client/hooks";
 import { formatTime, prettyDate } from "@/lib/dates";
@@ -23,8 +24,10 @@ import { calorieRange, LOW_CONFIDENCE, scoreFromLabel } from "@/lib/nutrition/le
 import { MEAL_TYPES, NUTRIENT_META, SECONDARY_KEYS, SOURCE_LABEL, type FoodEntry, type Ingredient } from "@/lib/nutrition/types";
 
 function MealInner() {
-  const { id } = useParams<{ id: string }>();
+  const route = useParams<{ id?: string }>();
   const params = useSearchParams();
+  // /meal/<id> on the web, /meal?id=<id> in the iPhone app (see mealHref).
+  const id = route.id ?? params.get("id") ?? "";
   const isNew = params.get("new") === "1";
   const router = useRouter();
   const qc = useQueryClient();
@@ -56,7 +59,7 @@ function MealInner() {
   const lowConfidence = Boolean(entry && score !== null && score < LOW_CONFIDENCE && !entry.ai_meta.confirmed);
   const range = lowConfidence && totals?.calories ? calorieRange(totals.calories, score!) : null;
 
-  if (q.isError)
+  if (q.isError && !entry)
     return (
       <div className="flex min-h-dvh flex-col items-center justify-center gap-3 p-8 text-center">
         <p className="text-fg-muted">{errorMessage(q.error)}</p>
@@ -355,6 +358,13 @@ function MealInner() {
           </Card>
         )}
 
+        <p className="px-1 text-xs text-fg-subtle">
+          Calories and nutrients are estimates, not medical advice.{" "}
+          <Link href="/profile/how-we-calculate" className="font-semibold text-primary underline">
+            How we calculate
+          </Link>
+        </p>
+
         <NotesCard entry={entry} onSaved={setEntry} />
 
         {isNew && (
@@ -491,6 +501,7 @@ function MealInner() {
 type FixResponse = { entry: FoodEntry; summary: string; changed?: boolean };
 
 function FixResults({ entry, onFixed, voiceAvailable, initialText = "" }: { entry: FoodEntry; onFixed: (r: FixResponse) => void; voiceAvailable: boolean; initialText?: string }) {
+  const consent = useAiConsent();
   const [text, setText] = useState(initialText);
   const [busy, setBusy] = useState(false);
   const [photos, setPhotos] = useState<Array<{ file: Blob; url: string }>>([]);
@@ -530,6 +541,11 @@ function FixResults({ entry, onFixed, voiceAvailable, initialText = "" }: { entr
     } catch (e) {
       // The server removes attached photos itself; this covers uploads that never reached it.
       await removeUploads(paths);
+      if (e instanceof ApiError && e.code === "ai_consent") {
+        setBusy(false);
+        if (await consent.ensure()) return submit();
+        return;
+      }
       toast.error(errorMessage(e));
     }
     setBusy(false);

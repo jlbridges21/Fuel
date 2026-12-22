@@ -1,11 +1,27 @@
 import "server-only";
 import { createServerClient } from "@supabase/ssr";
 import { createClient as createSupabaseClient, type SupabaseClient } from "@supabase/supabase-js";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
+import { bearerToken } from "../app-origin";
 import { serverEnv } from "../env";
 
-/** Per-request client acting as the signed-in user (RLS enforced). */
+/** The access token the iPhone app sent, if any. */
+export async function requestToken(): Promise<string | null> {
+  return bearerToken((await headers()).get("authorization"));
+}
+
+/**
+ * Per-request client acting as the signed-in user (RLS enforced). A token in
+ * the Authorization header wins over cookies, and never falls back to them.
+ */
 export async function createClient(): Promise<SupabaseClient> {
+  const token = await requestToken();
+  if (token) {
+    return createSupabaseClient(serverEnv.supabaseUrl, serverEnv.supabasePublishableKey, {
+      auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+      global: { headers: { Authorization: `Bearer ${token}` } },
+    });
+  }
   const cookieStore = await cookies();
   return createServerClient(serverEnv.supabaseUrl, serverEnv.supabasePublishableKey, {
     cookies: {

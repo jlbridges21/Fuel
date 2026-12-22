@@ -1,4 +1,8 @@
 "use client";
+import { useEraseDevice } from "@/lib/client/sign-out";
+import { AppleCanceled, askApple } from "@/lib/native/apple";
+import { NATIVE } from "@/lib/native/flag";
+import { COMPANY } from "@/lib/site/config";
 import { useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -9,10 +13,14 @@ import { api, errorMessage } from "@/lib/client/api";
 import { useMe } from "@/lib/client/hooks";
 import { supabaseBrowser } from "@/lib/supabase/client";
 
+/** Apple's page for managing subscriptions; opens the App Store on an iPhone. */
+const APPLE_SUBSCRIPTIONS_URL = "https://apps.apple.com/account/subscriptions";
+
 export default function AccountPage() {
   const me = useMe();
   const qc = useQueryClient();
   const router = useRouter();
+  const erase = useEraseDevice();
   const [name, setName] = useState<string | null>(null);
   const [pw, setPw] = useState({ current: "", next: "", confirm: "" });
   const [busy, setBusy] = useState<string | null>(null);
@@ -52,15 +60,25 @@ export default function AccountPage() {
     toast.success("Password changed");
   };
 
-  const deleteAccount = async () => {
+  const auth = me.data.auth;
+  const useApple = NATIVE && auth.apple;
+
+  const deleteAccount = async (proof: { password: string } | "apple") => {
     setBusy("del");
     try {
-      await api("/api/account", { method: "DELETE", json: del });
-      await supabaseBrowser().auth.signOut().catch(() => undefined);
-      qc.clear();
+      let body: Record<string, unknown> = { confirm: "DELETE" };
+      if (proof === "apple") {
+        const { credential, nonce } = await askApple();
+        body = { ...body, apple: { identityToken: credential.identityToken, nonce, authorizationCode: credential.authorizationCode ?? undefined } };
+      } else body = { ...body, ...proof };
+      const r = await api<{ appleAccess: string }>("/api/account", { method: "DELETE", json: body });
+      if (!NATIVE) await supabaseBrowser().auth.signOut().catch(() => undefined);
+      await erase();
       router.replace("/login");
+      toast.success("Your account was deleted.");
+      if (r.appleAccess === "failed") toast.message("To finish on Apple's side, open Settings → your name → Sign in with Apple, choose Point & Eat, then Delete.", { duration: 15000 });
     } catch (e) {
-      toast.error(errorMessage(e));
+      if (!(e instanceof AppleCanceled)) toast.error(errorMessage(e));
     }
     setBusy(null);
   };
@@ -84,6 +102,12 @@ export default function AccountPage() {
             </Field>
           </Card>
         </Section>
+        {auth.apple && (
+          <Section title="Sign-in">
+            <Card className="p-4 text-sm text-fg-muted">You sign in with Apple{auth.privateEmail ? ", and your email address is hidden from us" : ""}.</Card>
+          </Section>
+        )}
+        {auth.hasPassword && (
         <Section title="Change password">
           <Card className="space-y-3 p-4">
             <Input type="password" autoComplete="current-password" placeholder="Current password" value={pw.current} onChange={(e) => setPw({ ...pw, current: e.target.value })} aria-label="Current password" />
@@ -94,7 +118,8 @@ export default function AccountPage() {
             </Button>
           </Card>
         </Section>
-        <Section title="Danger zone">
+        )}
+        <Section title="Delete account">
           <Card className="space-y-2 p-4">
             <p className="text-sm text-fg-muted">Permanently delete your account, meals, photos, progress data and conversations. This cannot be undone.</p>
             <Button variant="danger" onClick={() => setDelOpen(true)} disabled={p.role === "super_admin"}>
@@ -106,11 +131,34 @@ export default function AccountPage() {
       </div>
       <Sheet open={delOpen} onOpenChange={setDelOpen} title="Delete account?" description="Everything will be permanently erased.">
         <div className="space-y-3">
-          <Input type="password" placeholder="Your password" value={del.password} onChange={(e) => setDel({ ...del, password: e.target.value })} aria-label="Password" />
-          <Input placeholder='Type "DELETE" to confirm' value={del.confirm} onChange={(e) => setDel({ ...del, confirm: e.target.value })} aria-label="Confirmation" autoCapitalize="characters" />
-          <Button variant="danger" className="w-full" disabled={del.confirm !== "DELETE" || !del.password} loading={busy === "del"} onClick={deleteAccount}>
-            Permanently delete
-          </Button>
+          <p className="rounded-2xl bg-warning/10 p-3 text-sm">
+            <b>Have a subscription?</b> Deleting your account doesn&apos;t cancel a subscription bought through Apple. Cancel it first at{" "}
+            <a href={APPLE_SUBSCRIPTIONS_URL} target="_blank" rel="noopener noreferrer" className="font-semibold text-primary underline">
+              Apple subscriptions
+            </a>
+            , or in Settings → your name → Subscriptions.
+          </p>
+          <Input placeholder='Type "DELETE" to confirm' value={del.confirm} onChange={(e) => setDel({ ...del, confirm: e.target.value })} aria-label="Confirmation" autoCapitalize="characters" autoComplete="off" autoCorrect="off" />
+          {auth.hasPassword && <Input type="password" autoComplete="current-password" placeholder="Your password" value={del.password} onChange={(e) => setDel({ ...del, password: e.target.value })} aria-label="Password" />}
+          {auth.hasPassword && (
+            <Button variant="danger" className="w-full" disabled={del.confirm.trim().toUpperCase() !== "DELETE" || !del.password} loading={busy === "del"} onClick={() => deleteAccount({ password: del.password })}>
+              Permanently delete
+            </Button>
+          )}
+          {useApple && (
+            <Button variant={auth.hasPassword ? "secondary" : "danger"} className="w-full" disabled={del.confirm.trim().toUpperCase() !== "DELETE"} loading={busy === "del"} onClick={() => deleteAccount("apple")}>
+              {auth.hasPassword ? "Confirm with Apple instead" : "Confirm with Apple and delete"}
+            </Button>
+          )}
+          {!auth.hasPassword && !NATIVE && (
+            <p className="text-sm text-fg-muted">
+              You sign in with Apple. Open the Point &amp; Eat app on your iPhone to delete your account, or email us at{" "}
+              <a href={`mailto:${COMPANY.supportEmail}`} className="font-semibold text-primary underline">
+                {COMPANY.supportEmail}
+              </a>
+              .
+            </p>
+          )}
         </div>
       </Sheet>
     </div>

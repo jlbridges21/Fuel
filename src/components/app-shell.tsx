@@ -1,4 +1,7 @@
 "use client";
+import { AiConsentSheet } from "@/components/ai-consent";
+import { TermsGate } from "@/components/auth/terms-gate";
+import { NATIVE } from "@/lib/native/flag";
 import { useQueryClient } from "@tanstack/react-query";
 import { BarChart3, Home, Plus, Sparkles, User, WifiOff } from "lucide-react";
 import Image from "next/image";
@@ -11,7 +14,7 @@ import { applyTheme } from "@/components/providers";
 import { Button, cn } from "@/components/ui/primitives";
 import { useMe, useOnline } from "@/lib/client/hooks";
 import { api, haptic } from "@/lib/client/api";
-import { flushOutbox, useOutbox } from "@/lib/client/outbox";
+import { flushOutbox, setOutboxOwner, useOutbox } from "@/lib/client/outbox";
 import { useAppOpened } from "@/lib/client/track";
 import { toast } from "sonner";
 
@@ -51,6 +54,10 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   // Offline outbox: send anything logged without a connection once it's back.
   const outbox = useOutbox();
+  const userId = me.data?.profile.id;
+  useEffect(() => {
+    if (!NATIVE && userId) void setOutboxOwner(userId); // the iPhone app does this before the first screen
+  }, [userId]);
   useEffect(() => {
     const run = async () => {
       const r = await flushOutbox();
@@ -94,10 +101,10 @@ export function AppShell({ children }: { children: ReactNode }) {
   }, [me.data?.profile.theme]);
 
   useEffect(() => {
-    if (me.data && !me.data.profile.onboarding_completed && pathname !== "/onboarding") router.replace("/onboarding");
+    if (me.data && !me.data.auth?.termsNeeded && !me.data.profile.onboarding_completed && pathname !== "/onboarding") router.replace("/onboarding");
   }, [me.data, pathname, router]);
 
-  if (me.isError) {
+  if (me.isError && !me.data) {
     return (
       <div className="flex min-h-dvh flex-col items-center justify-center gap-4 p-8 text-center">
         <Image src="/icons/mark.svg" alt="" width={56} height={56} />
@@ -107,7 +114,9 @@ export function AppShell({ children }: { children: ReactNode }) {
     );
   }
 
-  const hideNav = pathname === "/onboarding" || pathname === "/profile/goals/change" || pathname.startsWith("/log/") || pathname.startsWith("/meal/");
+  if (me.data?.auth?.termsNeeded) return <TermsGate me={me.data} />;
+
+  const hideNav = pathname === "/onboarding" || pathname === "/profile/goals/change" || pathname.startsWith("/log/") || pathname === "/meal" || pathname.startsWith("/meal/");
   const onLogPress = () => {
     haptic();
     if (me.data?.profile.preferences?.logButtonAction === "camera" && me.data.ai.features.photo) router.push("/log/scan");
@@ -143,13 +152,14 @@ export function AppShell({ children }: { children: ReactNode }) {
               </button>
             </div>
             {TABS.slice(2).map((t) => (
-              <NavTab key={t.href} {...t} active={pathname.startsWith(t.href)} dot={t.href === "/profile" && (me.data?.supportUnread ?? 0) > 0} />
+              <NavTab key={t.href} {...t} active={pathname.startsWith(t.href)} dot={!NATIVE && t.href === "/profile" && (me.data?.supportUnread ?? 0) > 0} />
             ))}
           </div>
         </nav>
       )}
       <LogSheet open={logOpen} onOpenChange={setLogOpen} />
       <GlobalSheets />
+      <AiConsentSheet />
     </div>
   );
 }

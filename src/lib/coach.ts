@@ -101,7 +101,6 @@ export async function buildCoachContext(supabase: SupabaseClient, profile: Profi
     },
     weight_last_30_days: w30.days ? { change: w30.change === null ? null : `${r(toW(w30.change), 1)} ${unitsW}`, weekly_trend: w30.weeklyRate === null ? "insufficient data" : `${r(toW(w30.weeklyRate), 2)} ${unitsW}/week`, weigh_ins: w30.count } : "no weigh-ins",
     health_score: { today: todayScore?.overall ?? null, today_status: todayScore?.status ?? null, week_average: weekScore.score, week_days_scored: weekScore.days, today_components: todayScore?.components.map((c) => `${c.key}: ${c.score ?? c.status} — ${c.text}`) ?? [], note: "A behavioral consistency score vs. the user's own goals, not a medical assessment." },
-    name: profile.display_name,
     units: profile.units,
     goal: healthRes.data?.goal ?? "not set",
     dietary_preferences: healthRes.data?.dietary_preferences ?? [],

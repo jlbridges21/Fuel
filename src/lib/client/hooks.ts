@@ -58,7 +58,8 @@ export interface MeResponse {
   goals: GoalRow[];
   activitySettings: ActivitySettings[];
   ai: { features: Partial<Record<keyof AppSettings["features"], boolean>>; budgetBlocked: boolean; budgetResetsAt: string | null; consent: AiConsentState; maxPhotos: number; maxRecordingSeconds: number };
-  integrations: { push: boolean; vapidPublicKey: string | null; transcription: boolean };
+  auth: { hasPassword: boolean; apple: boolean; privateEmail: boolean; termsNeeded: boolean };
+  integrations: { push: boolean; nativePush: boolean; vapidPublicKey: string | null; transcription: boolean };
 }
 
 export function useMe() {

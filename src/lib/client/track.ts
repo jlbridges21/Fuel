@@ -1,5 +1,6 @@
 "use client";
 import { useEffect } from "react";
+import { apiFetch } from "./http";
 
 const KEY = "pe-app-opened";
 
@@ -15,11 +16,10 @@ export function trackAppOpened(): void {
     const today = localDate();
     if (localStorage.getItem(KEY) === today) return;
     localStorage.setItem(KEY, today);
-    void fetch("/api/events", {
+    void apiFetch("/api/events", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ name: "app_opened", local_date: today }),
-      credentials: "same-origin",
       keepalive: true,
     }).catch(() => undefined);
   } catch {

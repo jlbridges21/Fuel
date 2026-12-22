@@ -83,7 +83,7 @@ function ProgressInner() {
             {d?.recommendation && <RecommendationCard rec={d.recommendation} onDone={() => qc.invalidateQueries({ queryKey: ["progress"] })} />}
             {p.isLoading ? (
               <Skeleton className="h-64" />
-            ) : p.isError ? (
+            ) : p.isError && !d ? (
               <Card className="p-4 text-sm text-fg-muted">{errorMessage(p.error)}</Card>
             ) : d ? (
               <>

@@ -1,4 +1,7 @@
 "use client";
+import { useAiConsent } from "@/lib/client/ai-consent";
+import { NATIVE } from "@/lib/native/flag";
+import { apiFetch } from "@/lib/client/http";
 import { Loader2, Mic, Square, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
@@ -55,10 +58,12 @@ export function VoiceInput({
   const media = useRef<{ recorder: MediaRecorder; stream: MediaStream; chunks: Blob[]; canceled: boolean } | null>(null);
   const timer = useRef<ReturnType<typeof setInterval> | null>(null);
   const started = useRef(false);
+  const consent = useAiConsent();
 
   useEffect(() => {
     const SR = getSpeechRecognition();
-    const iosStandalone = isStandalone() && /iphone|ipad|ipod/i.test(navigator.userAgent);
+    // iOS offers speech recognition only in Safari itself, not in installed or bundled apps.
+    const iosStandalone = (NATIVE || isStandalone()) && /iphone|ipad|ipod/i.test(navigator.userAgent);
     const canRecord = serverAvailable && typeof MediaRecorder !== "undefined" && Boolean(navigator.mediaDevices?.getUserMedia);
     if (SR && !iosStandalone) setSupported("speech");
     else if (canRecord) setSupported("recorder");
@@ -138,6 +143,7 @@ export function VoiceInput({
       return;
     }
     if (supported === "recorder") {
+      if (!(await consent.ensure())) return;
       try {
         const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
         const mime = pickMime();
@@ -161,7 +167,7 @@ export function VoiceInput({
             const fd = new FormData();
             fd.append("audio", blob, "voice");
             fd.append("duration", String(Math.round(duration)));
-            const res = await fetch("/api/ai/transcribe", { method: "POST", body: fd });
+            const res = await apiFetch("/api/ai/transcribe", { method: "POST", body: fd });
             const data = await res.json().catch(() => ({}));
             if (!res.ok) throw new ApiError(res.status, data.code ?? "error", data.error ?? "Transcription failed.");
             onText(String(data.text ?? ""), "append");

@@ -1,4 +1,5 @@
 "use client";
+import { mealHref } from "@/lib/native/flag";
 import { Copy, MoreHorizontal, Pencil, Star, Trash2, Utensils } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
@@ -25,7 +26,7 @@ export function FoodFeed({ entries, timeZone, date, today }: { entries: FoodEntr
         const t = entryTotals(e);
         return (
           <Card key={e.id} className="fade-up flex items-center gap-3 p-2.5 pr-1">
-            <Link href={`/meal/${e.id}`} className="flex min-w-0 flex-1 items-center gap-3" data-testid="feed-entry">
+            <Link href={mealHref(e.id)} className="flex min-w-0 flex-1 items-center gap-3" data-testid="feed-entry">
               <MealThumb url={e.photo_url} size={64} />
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-1.5">
@@ -64,7 +65,7 @@ export function FoodFeed({ entries, timeZone, date, today }: { entries: FoodEntr
               options={MEAL_TYPES.map((m) => ({ value: m, label: MEAL_LABEL[m] }))}
             />
             <div className="divide-y divide-line overflow-hidden rounded-2xl border border-line">
-              <MenuItem href={`/meal/${menu.id}`} icon={<Pencil className="h-5 w-5" />} label="View & edit" />
+              <MenuItem href={mealHref(menu.id)} icon={<Pencil className="h-5 w-5" />} label="View & edit" />
               <MenuItem
                 icon={<Copy className="h-5 w-5" />}
                 label={date === today ? "Log again today" : "Log again on this day"}

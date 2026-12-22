@@ -1,4 +1,5 @@
 "use client";
+import { exportCsv } from "@/lib/native/share";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Download, EyeOff, Plus, Scale, Trash2 } from "lucide-react";
 import dynamic from "next/dynamic";
@@ -160,9 +161,9 @@ export function WeightAnalytics() {
       <Card className="overflow-hidden">
         <div className="flex items-center justify-between px-4 py-3">
           <span className="font-bold">History</span>
-          <a href={`/api/export?type=weight&from=${start}&to=${end}`} className="flex items-center gap-1 text-sm font-semibold text-primary" download>
+          <button onClick={() => exportCsv(`/api/export?type=weight&from=${start}&to=${end}`, "weight.csv").catch((e) => toast.error(errorMessage(e)))} className="flex items-center gap-1 text-sm font-semibold text-primary">
             <Download className="h-4 w-4" /> Export
-          </a>
+          </button>
         </div>
         <div className="max-h-96 divide-y divide-line overflow-y-auto border-t border-line">
           {[...all].reverse().filter((w) => w.local_date >= start && w.local_date <= end).map((w, i, arr) => {

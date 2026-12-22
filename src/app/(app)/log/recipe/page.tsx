@@ -1,4 +1,5 @@
 "use client";
+import { mealHref } from "@/lib/native/flag";
 import { ChevronDown, ClipboardPaste, Link2, Minus, Plus, Utensils } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
@@ -78,7 +79,7 @@ export default function RecipePage() {
       const res = await postOrQueue<{ entry: FoodEntry }>(
         "/api/entries",
         { client_request_id: rid.current, name: recipe.title.slice(0, 200), local_date: localDate, method: "manual", notes: `Recipe: ${recipe.sourceUrl}`.slice(0, 2000), ingredients: [ingredient(servings)] },
-        { label: `${recipe.title}${scaled("calories") !== null ? ` · ${Math.round(scaled("calories")!)} cal` : ""}`, idempotent: true },
+        { label: `${recipe.title}${scaled("calories") !== null ? ` · ${Math.round(scaled("calories")!)} cal` : ""}` },
       );
       haptic("success");
       if (res.queued) {
@@ -90,7 +91,7 @@ export default function RecipePage() {
       }
       refresh();
       if (save) toast.success("Saved to My meals");
-      router.replace(`/meal/${res.data.entry.id}?new=1`);
+      router.replace(mealHref(res.data.entry.id, { isNew: true }));
     } catch (e) {
       toast.error(errorMessage(e));
       setBusy(false);

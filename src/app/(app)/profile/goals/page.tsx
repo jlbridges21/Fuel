@@ -250,7 +250,7 @@ export default function GoalsPage() {
           </span>
           <Switch checked={retro} onChange={setRetro} label="Apply to past days" />
         </label>
-        <p className="px-1 text-xs text-fg-subtle">Targets are estimates, not medical advice.</p>
+        <p className="px-1 text-xs text-fg-subtle">Targets are estimates, not medical advice. <Link href="/profile/how-we-calculate" className="font-semibold text-primary underline">How we calculate</Link></p>
         <SaveBar onSave={save} loading={saving} label="Save targets" />
       </div>
     </div>

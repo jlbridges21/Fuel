@@ -1,4 +1,7 @@
 "use client";
+import { AI_CONSENT_NEEDED_EVENT } from "../consent-info";
+import { NATIVE } from "../native/flag";
+import { apiFetch } from "./http";
 
 export class ApiError extends Error {
   constructor(
@@ -19,11 +22,10 @@ export async function api<T = unknown>(path: string, init?: RequestInit & { json
   const { json, ...rest } = init ?? {};
   let res: Response;
   try {
-    res = await fetch(path, {
+    res = await apiFetch(path, {
       ...rest,
       headers: { ...(json !== undefined ? { "Content-Type": "application/json" } : {}), ...(rest.headers ?? {}) },
       body: json !== undefined ? JSON.stringify(json) : rest.body,
-      credentials: "same-origin",
       cache: "no-store",
     });
   } catch {
@@ -31,7 +33,9 @@ export async function api<T = unknown>(path: string, init?: RequestInit & { json
   }
   const data = (await res.json().catch(() => ({}))) as Record<string, unknown>;
   if (!res.ok) {
-    if (res.status === 401 && typeof window !== "undefined") {
+    if (data.code === "ai_consent") window.dispatchEvent(new Event(AI_CONSENT_NEEDED_EVENT));
+    // The iPhone app returns to sign-in by itself, and only when the session is really over.
+    if (res.status === 401 && !NATIVE && typeof window !== "undefined") {
       // Hard navigation on purpose: clears in-memory state after the session expired.
       // eslint-disable-next-line @next/next/no-location-assign-relative-destination
       window.location.href = `/login?next=${encodeURIComponent(window.location.pathname)}`;

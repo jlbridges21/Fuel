@@ -1,4 +1,6 @@
 "use client";
+import { NATIVE } from "@/lib/native/flag";
+import { useNativePush } from "@/lib/native/push";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { BellRing, Info, Send } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -39,22 +41,28 @@ interface TestResult {
   thisDevice: boolean;
 }
 
-export default function NotificationsPage() {
+/** How this device receives reminders. The website and the iPhone app each provide one. */
+interface DevicePush {
+  configured: boolean;
+  support: "ok" | "needs-install" | "unsupported" | "denied";
+  /** undefined while checking, null when reminders are off here. */
+  endpoint: string | null | undefined;
+  enable: () => Promise<void>;
+  disable: () => Promise<void>;
+}
+
+function useAppPush(): DevicePush {
+  const me = useMe();
+  const p = useNativePush();
+  return { configured: me.data?.integrations.nativePush ?? true, support: p.state === "denied" ? "denied" : "ok", endpoint: p.state === "loading" ? undefined : p.endpoint, enable: p.enable, disable: p.disable };
+}
+
+function useWebPush(): DevicePush {
   const me = useMe();
   const qc = useQueryClient();
-  const q = useQuery({ queryKey: ["notif"], queryFn: () => api<{ prefs: Pref[]; subscribed: boolean }>("/api/notifications") });
-  const [prefs, setPrefs] = useState<Pref[] | null>(null);
-  const [support, setSupport] = useState<"ok" | "needs-install" | "unsupported" | "denied">("ok");
-  const [busy, setBusy] = useState(false);
-  const [testing, setTesting] = useState(false);
-  const [testResults, setTestResults] = useState<TestResult[] | null>(null);
-  // This device's push endpoint: undefined = still checking, null = not subscribed here.
-  const [deviceEndpoint, setDeviceEndpoint] = useState<string | null | undefined>(undefined);
+  const [support, setSupport] = useState<DevicePush["support"]>("ok");
+  const [endpoint, setEndpoint] = useState<string | null | undefined>(undefined);
   const vapid = me.data?.integrations.vapidPublicKey;
-
-  useEffect(() => {
-    if (q.data && !prefs) setPrefs(q.data.prefs);
-  }, [q.data, prefs]);
 
   useEffect(() => {
     const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
@@ -65,7 +73,7 @@ export default function NotificationsPage() {
   // Check this device's own subscription and re-send it to the server. iOS can
   // silently rotate push endpoints; re-syncing keeps reminders reaching the phone.
   useEffect(() => {
-    if (!("serviceWorker" in navigator) || !("PushManager" in window)) return setDeviceEndpoint(null);
+    if (!("serviceWorker" in navigator) || !("PushManager" in window)) return setEndpoint(null);
     let cancelled = false;
     (async () => {
       try {
@@ -75,9 +83,9 @@ export default function NotificationsPage() {
           await api("/api/push", { method: "POST", json: sub.toJSON() });
           qc.invalidateQueries({ queryKey: ["notif"] });
         }
-        if (!cancelled) setDeviceEndpoint(sub?.endpoint ?? null);
+        if (!cancelled) setEndpoint(sub?.endpoint ?? null);
       } catch {
-        if (!cancelled) setDeviceEndpoint(null);
+        if (!cancelled) setEndpoint(null);
       }
     })();
     return () => {
@@ -87,39 +95,57 @@ export default function NotificationsPage() {
 
   const enable = async () => {
     if (!vapid) return;
+    const perm = await Notification.requestPermission();
+    if (perm !== "granted") {
+      setSupport(perm === "denied" ? "denied" : "ok");
+      throw new Error("Notifications weren't allowed.");
+    }
+    const reg = await swReady();
+    const sub = (await reg.pushManager.getSubscription()) ?? (await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: urlBase64ToUint8Array(vapid) }));
+    await api("/api/push", { method: "POST", json: sub.toJSON() });
+    setEndpoint(sub.endpoint);
+  };
+
+  const disable = async () => {
+    const reg = await swReady();
+    const sub = await reg.pushManager.getSubscription();
+    if (!sub) return;
+    await api("/api/push", { method: "DELETE", json: { endpoint: sub.endpoint } });
+    await sub.unsubscribe();
+    setEndpoint(null);
+  };
+
+  return { configured: me.data?.integrations.push ?? true, support, endpoint, enable, disable };
+}
+
+const useDevicePush = NATIVE ? useAppPush : useWebPush;
+
+export default function NotificationsPage() {
+  const me = useMe();
+  const qc = useQueryClient();
+  const q = useQuery({ queryKey: ["notif"], queryFn: () => api<{ prefs: Pref[]; subscribed: boolean }>("/api/notifications") });
+  const [prefs, setPrefs] = useState<Pref[] | null>(null);
+  const device = useDevicePush();
+  const { support, endpoint: deviceEndpoint } = device;
+  const [busy, setBusy] = useState(false);
+  const [testing, setTesting] = useState(false);
+  const [testResults, setTestResults] = useState<TestResult[] | null>(null);
+
+  useEffect(() => {
+    if (q.data && !prefs) setPrefs(q.data.prefs);
+  }, [q.data, prefs]);
+
+  const turn = (on: boolean) => async () => {
     setBusy(true);
     try {
-      const perm = await Notification.requestPermission();
-      if (perm !== "granted") {
-        setSupport(perm === "denied" ? "denied" : "ok");
-        throw new Error("Notifications weren't allowed.");
-      }
-      const reg = await swReady();
-      const sub = (await reg.pushManager.getSubscription()) ?? (await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: urlBase64ToUint8Array(vapid) }));
-      await api("/api/push", { method: "POST", json: sub.toJSON() });
-      setDeviceEndpoint(sub.endpoint);
+      await (on ? device.enable() : device.disable());
       setTestResults(null);
       qc.invalidateQueries({ queryKey: ["notif"] });
-      toast.success("Reminders enabled on this device");
+      if (on) toast.success(`Reminders enabled on this ${NATIVE ? "iPhone" : "device"}`);
     } catch (e) {
       toast.error(errorMessage(e));
     }
     setBusy(false);
-  };
-
-  const disable = async () => {
-    try {
-      const reg = await swReady();
-      const sub = await reg.pushManager.getSubscription();
-      if (!sub) return;
-      await api("/api/push", { method: "DELETE", json: { endpoint: sub.endpoint } });
-      await sub.unsubscribe();
-      setDeviceEndpoint(null);
-      setTestResults(null);
-      qc.invalidateQueries({ queryKey: ["notif"] });
-    } catch (e) {
-      toast.error(errorMessage(e));
-    }
   };
 
   const sendTest = async () => {
@@ -156,9 +182,9 @@ export default function NotificationsPage() {
     <div className="mx-auto max-w-xl">
       <PageHeader title="Reminders" back="/profile" />
       <div className="space-y-5 px-4">
-        {!me.data?.integrations.push ? (
+        {me.data && !device.configured ? (
           <Card className="flex gap-3 p-4 text-sm text-fg-muted">
-            <Info className="h-5 w-5 shrink-0" /> Push notifications aren&apos;t configured on this server yet. The administrator can enable them (see README → Push notifications).
+            <Info className="h-5 w-5 shrink-0" /> Reminders aren&apos;t available yet. Please check back soon.
           </Card>
         ) : support === "needs-install" ? (
           <Card className="space-y-3 p-4">
@@ -168,7 +194,7 @@ export default function NotificationsPage() {
         ) : support === "unsupported" ? (
           <Card className="p-4 text-sm text-fg-muted">This browser doesn&apos;t support push notifications.</Card>
         ) : support === "denied" ? (
-          <Card className="p-4 text-sm text-fg-muted">Notifications are blocked. Enable them in Settings → Notifications → Point & Eat, then return here.</Card>
+          <Card className="p-4 text-sm text-fg-muted">Notifications are off for Point &amp; Eat. Turn them on in Settings → Notifications → Point &amp; Eat, then come back here.</Card>
         ) : (
           <Card className="p-4">
             <div className="flex items-center gap-3">
@@ -178,11 +204,11 @@ export default function NotificationsPage() {
                 <div className="text-xs text-fg-muted">Notifications never show your nutrition numbers.</div>
               </div>
               {onHere ? (
-                <Button size="sm" variant="secondary" onClick={disable}>
+                <Button size="sm" variant="secondary" onClick={turn(false)} loading={busy}>
                   Turn off
                 </Button>
               ) : (
-                <Button size="sm" onClick={enable} loading={busy}>
+                <Button size="sm" onClick={turn(true)} loading={busy}>
                   {elsewhereOnly ? "Enable here" : "Enable"}
                 </Button>
               )}

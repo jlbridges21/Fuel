@@ -1,4 +1,5 @@
 "use client";
+import { mealHref } from "@/lib/native/flag";
 import { useRouter } from "next/navigation";
 import { useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
@@ -69,7 +70,7 @@ export function FoodQuantityLogger({
       const res = await postOrQueue<{ entry: FoodEntry }>(
         "/api/entries",
         { client_request_id: rid.current, name: food.name, local_date: localDate, method, ingredients: [ing] },
-        { label: `${food.name}${ing.calories !== null && ing.calories !== undefined ? ` · ${Math.round(ing.calories)} cal` : ""}`, idempotent: true },
+        { label: `${food.name}${ing.calories !== null && ing.calories !== undefined ? ` · ${Math.round(ing.calories)} cal` : ""}` },
       );
       haptic("success");
       if (res.queued) {
@@ -80,7 +81,7 @@ export function FoodQuantityLogger({
         return;
       }
       refresh();
-      router.replace(`/meal/${res.data.entry.id}?new=1`);
+      router.replace(mealHref(res.data.entry.id, { isNew: true }));
     } catch (e) {
       toast.error(errorMessage(e));
       setSaving(false);

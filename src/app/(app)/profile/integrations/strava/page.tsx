@@ -1,4 +1,6 @@
 "use client";
+import Link from "next/link";
+import { openWebsite } from "@/lib/native/open";
 import { useQueryClient } from "@tanstack/react-query";
 import { formatDistanceToNowStrict } from "date-fns";
 import { CheckCircle2, ChevronDown, ExternalLink, Lock, RefreshCw, ShieldCheck, Watch } from "lucide-react";
@@ -86,13 +88,16 @@ function StravaInner() {
 }
 
 function Connect({ status }: { status: HealthStatus }) {
+  const qc = useQueryClient();
   const [includePrivate, setIncludePrivate] = useState(false);
   const [busy, setBusy] = useState(false);
   const start = async () => {
     setBusy(true);
     try {
       const { url } = await api<{ url: string }>("/api/strava/connect", { method: "POST", json: { includePrivate, mobile: isIos() } });
-      window.location.href = url;
+      await openWebsite(url);
+      setBusy(false);
+      void qc.invalidateQueries({ queryKey: ["health-status"] });
     } catch (e) {
       toast.error(errorMessage(e));
       setBusy(false);
@@ -168,7 +173,8 @@ function Connected({ status, integ, waiting }: { status: HealthStatus; integ: He
     try {
       const r = await api<{ reauthorize?: string }>("/api/strava/settings", { method: "PATCH", json: { includePrivate, mobile: isIos() } });
       if (r.reauthorize) {
-        window.location.href = r.reauthorize; // Strava asks once for the extra permission
+        await openWebsite(r.reauthorize); // Strava asks once for the extra permission
+        void qc.invalidateQueries({ queryKey: ["health-status"] });
         return;
       }
       toast.success(includePrivate ? "Private activities will be imported" : "Private activities removed from Point & Eat");
@@ -336,9 +342,9 @@ function DataUse({ retentionDays }: { retentionDays: number }) {
         ))}
         <p className="pt-1 text-xs text-fg-muted">
           More in Point & Eat&apos;s{" "}
-          <a href="/privacy" className="font-semibold text-primary underline">
+          <Link href="/privacy" className="font-semibold text-primary underline">
             privacy policy
-          </a>
+          </Link>
           .
         </p>
       </Card>

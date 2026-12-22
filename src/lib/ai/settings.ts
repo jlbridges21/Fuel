@@ -46,6 +46,8 @@ const modelRef = z.object({
 });
 export type ModelRef = z.infer<typeof modelRef>;
 
+const versionOrBlank = z.string().trim().regex(/^(\d{1,4}(\.\d{1,4}){0,2})?$/, "Use a version like 1.2.0, or leave it blank.");
+
 export const appSettingsSchema = z.object({
   models: z.object({
     photo: modelRef,
@@ -73,6 +75,8 @@ export const appSettingsSchema = z.object({
     /** Warning only: admins are alerted when everyone's AI use together passes this. Never blocks anyone. */
     totalAlertUsd: z.number().min(1).max(100_000),
   }),
+  /** iPhone app versions, e.g. "1.2.0". Blank = no requirement. */
+  app: z.object({ minVersion: versionOrBlank, recommendedVersion: versionOrBlank }),
   limits: z.object({
     perMinute: z.number().int().min(1).max(100),
     perHour: z.number().int().min(1).max(1000),
@@ -136,6 +140,7 @@ export function defaultSettings(): AppSettings {
       perUserMonthlyUsd: envUsd("AI_BUDGET_PER_USER_USD", 2, 100),
       totalAlertUsd: envUsd("AI_SPEND_ALERT_USD", 25, 100_000),
     },
+    app: { minVersion: "", recommendedVersion: "" },
     limits: {
       perMinute: 8,
       perHour: 60,
@@ -172,6 +177,7 @@ export function mergeSettings(stored: unknown): AppSettings {
     models: { ...base.models, ...(s.models ?? {}) },
     features: { ...base.features, ...(s.features ?? {}) },
     budget: mergeBudget(base.budget, s.budget),
+    app: { ...base.app, ...(s.app ?? {}) },
     limits: { ...base.limits, ...(s.limits ?? {}) },
   };
   const parsed = appSettingsSchema.safeParse(merged);

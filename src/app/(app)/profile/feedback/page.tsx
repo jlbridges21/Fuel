@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { formatDistanceToNow } from "date-fns";
 import { Bug, CheckCircle2, HelpCircle, Lightbulb, Send } from "lucide-react";
@@ -78,9 +79,9 @@ export default function FeedbackPage() {
             </Button>
             <p className="text-center text-xs text-fg-subtle">
               We&apos;ll see your name and email so we can reply. You can also visit the{" "}
-              <a href="/support" className="underline">
+              <Link href="/support" className="underline">
                 support page
-              </a>
+              </Link>
               .
             </p>
           </Card>

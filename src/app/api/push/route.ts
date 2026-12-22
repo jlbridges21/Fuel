@@ -7,9 +7,27 @@ const sub = z.object({
   keys: z.object({ p256dh: z.string().min(10).max(200), auth: z.string().min(8).max(100) }),
 });
 
+/** The iPhone app. `previous` is this phone's old token when Apple has issued a new one. */
+const iosDevice = z.object({
+  platform: z.literal("ios"),
+  token: z.string().regex(/^[0-9a-f]{32,200}$/i).transform((t) => t.toLowerCase()),
+  environment: z.enum(["sandbox", "production"]),
+  previous: z.string().max(200).optional(),
+});
+
 export const POST = handler(async (req: Request) => {
   const { profile, supabase } = await requireUser();
-  const body = await parseJson(req, sub);
+  const body = await parseJson(req, z.union([iosDevice, sub]));
+  if ("token" in body) {
+    const endpoint = `apns:${body.token}`;
+    const row = { user_id: profile.id, endpoint, platform: "ios", environment: body.environment, user_agent: "iPhone app", failure_count: 0 };
+    // One row per phone, owned by whoever is signed in on it now.
+    const { data: existing } = await createAdminClient().from("push_subscriptions").select("user_id").eq("endpoint", endpoint).maybeSingle();
+    if (existing && existing.user_id !== profile.id) await createAdminClient().from("push_subscriptions").delete().eq("endpoint", endpoint);
+    check(await createAdminClient().from("push_subscriptions").upsert(row, { onConflict: "endpoint" }));
+    if (body.previous && body.previous !== body.token) await supabase.from("push_subscriptions").delete().eq("endpoint", `apns:${body.previous}`);
+    return ok({ subscribed: true });
+  }
   // A push endpoint identifies one device/browser; whoever subscribes last owns it.
   await createAdminClient().from("push_subscriptions").delete().eq("endpoint", body.endpoint);
   check(

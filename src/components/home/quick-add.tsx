@@ -43,7 +43,7 @@ export function QuickAdd({ today, entryCount }: { today: string; entryCount: num
     let queued = false;
     try {
       for (const id of s.entryIds) {
-        const r = await postOrQueue<{ entry: { id: string } }>(`/api/entries/${id}/duplicate`, { client_request_id: newRequestId(), local_date: today, meal_type: s.mealType }, { label: s.entryIds.length > 1 ? `${s.label} (part)` : s.detail, idempotent: true });
+        const r = await postOrQueue<{ entry: { id: string } }>(`/api/entries/${id}/duplicate`, { client_request_id: newRequestId(), local_date: today, meal_type: s.mealType }, { label: s.entryIds.length > 1 ? `${s.label} (part)` : s.detail });
         if (r.queued) queued = true;
         else created.push(r.data.entry.id);
       }

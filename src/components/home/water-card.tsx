@@ -6,7 +6,7 @@ import { toast } from "sonner";
 import { Button, Card, Input } from "@/components/ui/primitives";
 import { ProgressBar } from "@/components/ui/rings";
 import { Sheet } from "@/components/ui/sheet";
-import { api, errorMessage, haptic } from "@/lib/client/api";
+import { api, errorMessage, haptic, newRequestId } from "@/lib/client/api";
 import { postOrQueue } from "@/lib/client/outbox";
 import { useMe, useRefreshNutrition, type DayResponse } from "@/lib/client/hooks";
 import { formatTime } from "@/lib/dates";
@@ -38,7 +38,7 @@ export function useAddWater() {
     const tempId = `temp-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
     haptic("success");
     edit(local_date, (w) => [...w, { id: tempId, amount_ml, logged_at: new Date().toISOString() }]);
-    const saving = postOrQueue<{ water: WaterEntry }>("/api/water", { amount_ml, local_date }, { label: `Water · ${amount_ml} ml`, idempotent: false }).then(
+    const saving = postOrQueue<{ water: WaterEntry }>("/api/water", { client_request_id: newRequestId(), amount_ml, local_date }, { label: `Water · ${amount_ml} ml` }).then(
       (r) => {
         // Offline: keep the optimistic glass; it syncs (and is replaced) when the connection returns.
         if (r.queued) return null;

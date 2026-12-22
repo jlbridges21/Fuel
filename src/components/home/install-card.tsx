@@ -1,4 +1,5 @@
 "use client";
+import { NATIVE } from "@/lib/native/flag";
 import { Copy, EllipsisVertical, MoreHorizontal, Plus, Share, SquarePlus, X } from "lucide-react";
 import Image from "next/image";
 import { useEffect, useState, type ReactNode } from "react";
@@ -213,6 +214,10 @@ const hideFor = (days: number) => {
 
 /** Home: the full guide, shown on phones until the app is installed. "Later" hides it for 3 days. */
 export function InstallCard() {
+  return NATIVE ? null : <WebInstallCard />;
+}
+
+function WebInstallCard() {
   const platform = useInstallPlatform();
   const [hidden, setHidden] = useState(true);
   useEffect(() => setHidden(hiddenNow()), []);
@@ -243,6 +248,10 @@ export function InstallCard() {
 
 /** Sign-in and sign-up pages: a short banner that opens the guide. On iPhone the Home Screen app has its own sign-in, so installing first saves signing in twice. */
 export function InstallBanner() {
+  return NATIVE ? null : <WebInstallBanner />;
+}
+
+function WebInstallBanner() {
   const platform = useInstallPlatform();
   const [open, setOpen] = useState(false);
   if (!platform) return null;

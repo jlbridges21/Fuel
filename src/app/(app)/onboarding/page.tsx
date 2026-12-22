@@ -1,4 +1,6 @@
 "use client";
+import { HowWeCalculate } from "@/components/how-we-calculate";
+import { Sheet } from "@/components/ui/sheet";
 import { useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, Check } from "lucide-react";
 import Image from "next/image";
@@ -16,6 +18,7 @@ type Step = "welcome" | "goal" | "body" | "activity" | "extras" | "plan";
 const ORDER: Step[] = ["welcome", "goal", "body", "activity", "extras", "plan"];
 
 export default function OnboardingPage() {
+  const [showHow, setShowHow] = useState(false);
   const me = useMe();
   const router = useRouter();
   const qc = useQueryClient();
@@ -254,7 +257,10 @@ export default function OnboardingPage() {
               ))}
             </div>
             <TargetsEditor value={targets} onChange={setTargets} units={units} onRecalcMacros={() => setTargets(fitMacros(targets))} />
-            <p className="text-xs text-fg-subtle">These targets are estimates to guide you — not medical advice.</p>
+            <div className="text-xs text-fg-subtle">These targets are estimates to guide you, not medical advice. <button type="button" onClick={() => setShowHow(true)} className="font-semibold text-primary underline">How we calculate</button>
+              <Sheet open={showHow} onOpenChange={setShowHow} title="How we calculate">
+                <HowWeCalculate />
+              </Sheet></div>
           </div>
         )}
       </div>

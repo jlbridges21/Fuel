@@ -1,4 +1,6 @@
 "use client";
+import { AiGate } from "@/components/ai-consent";
+import { mealHref } from "@/lib/native/flag";
 import { Camera, Keyboard, PenLine, Plus, X } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useRef, useState } from "react";
@@ -64,7 +66,7 @@ function ScanFlow() {
       if (res.status === "logged") {
         haptic("success");
         refresh();
-        router.replace(`/meal/${res.entry.id}?new=1`);
+        router.replace(mealHref(res.entry.id, { isNew: true }));
       } else {
         setNoFood({ message: res.message, questions: res.questions });
         setStage("review");
@@ -174,7 +176,9 @@ function ScanFlow() {
 export default function ScanPage() {
   return (
     <Suspense>
-      <ScanFlow />
+      <AiGate>
+        <ScanFlow />
+      </AiGate>
     </Suspense>
   );
 }

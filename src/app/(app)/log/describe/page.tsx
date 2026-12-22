@@ -1,4 +1,6 @@
 "use client";
+import { AiGate } from "@/components/ai-consent";
+import { mealHref } from "@/lib/native/flag";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useRef, useState } from "react";
 import { toast } from "sonner";
@@ -41,7 +43,7 @@ function DescribeFlow() {
       if (res.status === "logged") {
         haptic("success");
         refresh();
-        router.replace(`/meal/${res.entry.id}?new=1`);
+        router.replace(mealHref(res.entry.id, { isNew: true }));
         return;
       }
       setQuestions(res.questions.length ? res.questions : [res.message]);
@@ -112,7 +114,9 @@ function DescribeFlow() {
 export default function DescribePage() {
   return (
     <Suspense>
-      <DescribeFlow />
+      <AiGate>
+        <DescribeFlow />
+      </AiGate>
     </Suspense>
   );
 }

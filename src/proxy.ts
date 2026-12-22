@@ -1,5 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { bearerToken, corsHeaders, isAppOrigin } from "@/lib/app-origin";
 import { MARKETING_APEX, adminOrigin, isAdminHost, isMarketingHost } from "@/lib/site/hosts";
 
 const PUBLIC_PATHS = ["/robots.txt", "/login", "/signup", "/forgot-password", "/auth", "/offline", "/privacy", "/support", "/unsubscribe", "/cancel-survey"];
@@ -13,6 +14,16 @@ const ADMIN_PUBLIC_PATHS = ["/login", "/forgot-password", "/robots.txt", "/auth"
 export async function proxy(request: NextRequest) {
   const host = request.headers.get("host");
   const pathname = request.nextUrl.pathname;
+
+  // The iPhone app calls /api from its own origin with an access token. No other
+  // origin gets CORS headers, so browsers block every other site.
+  if (pathname.startsWith("/api/")) {
+    const origin = request.headers.get("origin");
+    const cors = isAppOrigin(origin) ? corsHeaders(origin!) : null;
+    if (request.method === "OPTIONS") return new NextResponse(null, { status: 204, headers: cors ?? {} });
+    // Token requests don't use the cookie session, so there is nothing to refresh.
+    if (cors || bearerToken(request.headers.get("authorization"))) return NextResponse.next({ headers: cors ?? {} });
+  }
 
   // pointandeat.com: the public marketing site. No auth; served from src/app/site.
   // www vs. bare domain is chosen in Vercel's domain settings (redirecting here too caused a loop).
