@@ -1,16 +1,19 @@
 /**
  * Camera access for the camera screens (food photos, labels, barcodes).
  *
- * iOS home-screen web apps ask for camera permission on every getUserMedia
- * call that isn't backed by a stream the page already holds. So once access is
- * granted we keep that one stream for the rest of the visit: when the last
- * camera screen closes its tracks are disabled (the camera goes idle) rather
- * than stopped, and the next camera screen just re-enables them, with no new
- * prompt. The stream is really stopped when the app goes to the background,
- * or after a long idle spell, so the camera is never held open needlessly.
+ * The camera is turned fully off as soon as the last camera screen closes.
+ *
+ * One exception: web apps installed on an iPhone's Home Screen ask for camera
+ * permission on every getUserMedia call that isn't backed by a stream the page
+ * already holds. There, the stream is kept but disabled (the camera goes idle)
+ * so the next camera screen opens without a new prompt. It is really stopped
+ * when the app goes to the background, or after a long idle spell.
  * Overlapping requests share one getUserMedia call so a quick re-render never
  * triggers two permission prompts.
  */
+import { NATIVE } from "../native/flag";
+import { isStandalone } from "./hooks";
+
 const CONSTRAINTS: MediaStreamConstraints = {
   video: { facingMode: { ideal: "environment" }, width: { ideal: 1920 }, height: { ideal: 1440 } },
   audio: false,
@@ -88,16 +91,18 @@ export async function acquireCamera(): Promise<MediaStream> {
   }
 }
 
-/** A screen is done with the camera; idle it once no screen is using it. */
+/** A screen is done with the camera; turn it off once no screen is using it. */
 export function releaseCamera() {
   users = Math.max(0, users - 1);
   if (users === 0) idle();
 }
 
-/** Disable the tracks (camera idle) but keep the grant for the next camera screen. */
+const keepsGrant = () => !NATIVE && isStandalone() && /iPhone|iPad|iPod/.test(navigator.userAgent);
+
+/** Turn the camera off, or on an installed iPhone web app only disable it to keep the permission. */
 function idle() {
   if (!shared) return;
-  if (typeof document !== "undefined" && document.visibilityState === "hidden") return stopCamera();
+  if (!keepsGrant() || document.visibilityState === "hidden") return stopCamera();
   setEnabled(shared, false);
   clearIdle();
   idleTimer = setTimeout(() => {

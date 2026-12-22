@@ -11,6 +11,7 @@ import { spawn, execFileSync } from "node:child_process";
 import crypto from "node:crypto";
 import fs from "node:fs";
 import http from "node:http";
+import http2 from "node:http2";
 import os from "node:os";
 import path from "node:path";
 import pg from "pg";
@@ -121,6 +122,105 @@ async function userRow(id) {
   const { rows } = await db.query("select id, email, raw_user_meta_data, email_confirmed_at, banned_until, last_sign_in_at, created_at from auth.users where id = $1", [id]);
   return rows[0];
 }
+// Sign in with Apple: user id → the Apple identity's sub. Everyone else has an email identity.
+const appleSubs = new Map();
+const appleOnly = new Set();
+function identitiesOf(u) {
+  const list = appleOnly.has(u.id) ? [] : [{ id: u.id, identity_id: u.id, user_id: u.id, provider: "email", identity_data: { sub: u.id, email: u.email } }];
+  const sub = appleSubs.get(u.id);
+  if (sub) list.push({ id: sub, identity_id: sub, user_id: u.id, provider: "apple", identity_data: { sub, email: u.email } });
+  return list;
+}
+
+/**
+ * Emailed 6-digit codes. Addresses at @codes.test must confirm with one, like
+ * production; other test addresses are signed in at once. Tests read codes
+ * from /test/mailbox (there is no email).
+ */
+const codes = new Map(); // `${kind}:${email}` → { code, at }
+const CODE_TTL_MS = 3_600_000;
+function sendCode(kind, email) {
+  codes.set(`${kind}:${email.toLowerCase()}`, { code: String(crypto.randomInt(0, 1_000_000)).padStart(6, "0"), at: Date.now() });
+}
+/** Test people have already allowed AI, except @codes.test ones, who are asked like anyone new. */
+async function allowAi(id, email) {
+  if (!email.endsWith("@codes.test")) await db.query("insert into public.user_consents (user_id, kind, version, granted, source) values ($1, 'ai_processing', '2026-12-14', true, 'web'), ($1, 'terms', '2026-12-14', true, 'web')", [id]);
+}
+
+// ---- Apple's servers (sign-in keys, tokens, revocation, push) ------------------------------
+const appleKey = crypto.generateKeyPairSync("rsa", { modulusLength: 2048 });
+const appleLog = { revoked: [], pushes: [] };
+const deadTokens = new Set();
+function appleIdentity({ sub, email, nonce, isPrivate }) {
+  const now = Math.floor(Date.now() / 1000);
+  const data = `${b64u(JSON.stringify({ alg: "RS256", kid: "test" }))}.${b64u(JSON.stringify({ iss: "https://appleid.apple.com", aud: "com.pointandeat.app", iat: now, exp: now + 600, sub, email, nonce, is_private_email: isPrivate, email_verified: true }))}`;
+  return `${data}.${crypto.sign("sha256", Buffer.from(data), appleKey.privateKey).toString("base64url")}`;
+}
+function readAppleIdentity(token) {
+  const [h, p, s] = String(token).split(".");
+  if (!s || !crypto.verify("sha256", Buffer.from(`${h}.${p}`), appleKey.publicKey, Buffer.from(s, "base64url"))) return null;
+  return JSON.parse(Buffer.from(p, "base64url").toString());
+}
+async function handleApple(req, res, url) {
+  const p = url.pathname.replace("/apple", "");
+  if (p === "/auth/keys") return send(res, 200, { keys: [{ ...appleKey.publicKey.export({ format: "jwk" }), kid: "test", alg: "RS256", use: "sig" }] });
+  const form = new URLSearchParams((await body(req)).toString());
+  if (p === "/auth/token") return form.get("code")?.startsWith("code-") ? send(res, 200, { refresh_token: `refresh-${form.get("code")}` }) : send(res, 400, { error: "invalid_grant" });
+  if (p === "/auth/revoke") {
+    appleLog.revoked.push(form.get("token"));
+    return send(res, 200, {});
+  }
+  return send(res, 404, {});
+}
+const apns = http2.createServer();
+apns.on("stream", (stream, headers) => {
+  let text = "";
+  stream.setEncoding("utf8");
+  stream.on("data", (d) => (text += d));
+  stream.on("end", () => {
+    const m = /^\/(sandbox|production)\/3\/device\/([0-9a-f]+)$/.exec(headers[":path"]);
+    const reply = (status, reason) => {
+      stream.respond({ ":status": status });
+      stream.end(reason ? JSON.stringify({ reason }) : "");
+    };
+    if (!m || !String(headers.authorization).startsWith("bearer ")) return reply(400, "BadPath");
+    if (deadTokens.has(m[2])) return reply(410, "Unregistered");
+    if (m[1] !== "sandbox") return reply(400, "BadDeviceToken"); // test devices are development builds
+    appleLog.pushes.push({ token: m[2], topic: headers["apns-topic"], payload: JSON.parse(text) });
+    reply(200);
+  });
+});
+apns.listen(Number(process.env.FUEL_STACK_APNS_PORT ?? 54322), "127.0.0.1");
+
+/** Controls for automated tests only. */
+async function handleTest(req, res, url) {
+  const p = url.pathname.replace("/test", "");
+  const q = Object.fromEntries(url.searchParams);
+  if (p === "/mailbox") {
+    const entry = codes.get(`${q.kind}:${String(q.email).toLowerCase()}`);
+    return entry ? send(res, 200, { code: entry.code }) : send(res, 404, {});
+  }
+  if (p === "/expire-code") {
+    const entry = codes.get(`${q.kind}:${String(q.email).toLowerCase()}`);
+    if (entry) entry.at = 0;
+    return send(res, 200, {});
+  }
+  if (p === "/apple-identity") return send(res, 200, { identityToken: appleIdentity({ sub: q.sub, email: q.email, nonce: q.nonce, isPrivate: q.private === "1" }) });
+  if (p === "/apple-log") return send(res, 200, appleLog);
+  if (p === "/kill-token") {
+    deadTokens.add(q.token);
+    return send(res, 200, {});
+  }
+  if (p === "/expire-sessions") {
+    // Access tokens issued before now stop working, as after an hour.
+    accessNotBefore = Math.floor(Date.now() / 1000) + 1;
+    await new Promise((r) => setTimeout(r, 1100));
+    return send(res, 200, {});
+  }
+  return send(res, 404, {});
+}
+let accessNotBefore = 0;
+
 function userJson(u) {
   return {
     id: u.id,
@@ -129,11 +229,11 @@ function userJson(u) {
     email: u.email,
     email_confirmed_at: u.email_confirmed_at,
     user_metadata: u.raw_user_meta_data ?? {},
-    app_metadata: { provider: "email", providers: ["email"] },
+    app_metadata: { provider: identitiesOf(u)[0].provider, providers: identitiesOf(u).map((i) => i.provider) },
     created_at: u.created_at,
     last_sign_in_at: u.last_sign_in_at,
     banned_until: u.banned_until,
-    identities: [],
+    identities: identitiesOf(u),
   };
 }
 function session(u) {
@@ -161,6 +261,7 @@ const authErr = (res, status, code, msg) => send(res, status, { code: status, er
 async function handleAuth(req, res, url) {
   const p = url.pathname.replace("/auth/v1", "");
   const claims = bearer(req);
+  if (claims?.sub && claims.iat < accessNotBefore) return authErr(res, 401, "bad_jwt", "token is expired");
   if (req.method === "POST" && p === "/token") {
     const b = JSON.parse((await body(req)).toString() || "{}");
     const grant = url.searchParams.get("grant_type");
@@ -168,6 +269,7 @@ async function handleAuth(req, res, url) {
       const { rows } = await db.query("select * from auth.users where lower(email) = lower($1) and encrypted_password = crypt($2, encrypted_password)", [b.email, b.password ?? ""]);
       const u = rows[0];
       if (!u) return authErr(res, 400, "invalid_credentials", "Invalid login credentials");
+      if (!u.email_confirmed_at) return authErr(res, 400, "email_not_confirmed", "Email not confirmed");
       if (u.banned_until && new Date(u.banned_until) > new Date()) return authErr(res, 400, "user_banned", "User is banned");
       await db.query("update auth.users set last_sign_in_at = now() where id = $1", [u.id]);
       return send(res, 200, session(await userRow(u.id)));
@@ -180,15 +282,41 @@ async function handleAuth(req, res, url) {
       if (!u) return authErr(res, 400, "user_not_found", "User not found");
       return send(res, 200, session(u));
     }
+    if (grant === "id_token") {
+      const c = b.provider === "apple" ? readAppleIdentity(b.id_token) : null;
+      if (!c) return authErr(res, 400, "bad_jwt", "Bad ID token");
+      if (!b.nonce || crypto.createHash("sha256").update(b.nonce).digest("hex") !== c.nonce) return authErr(res, 400, "bad_jwt", "Nonces mismatch");
+      let id = [...appleSubs].find(([, sub]) => sub === c.sub)?.[0];
+      if (!id) {
+        // Same verified email: the Apple identity is linked to the existing account.
+        const found = (await db.query("select id from auth.users where lower(email) = lower($1)", [c.email])).rows[0];
+        id = found?.id;
+        if (!id) {
+          id = (await db.query("insert into auth.users (email, raw_user_meta_data, email_confirmed_at) values ($1, '{}', now()) returning id", [c.email])).rows[0].id;
+          appleOnly.add(id);
+        }
+        appleSubs.set(id, c.sub);
+      }
+      return send(res, 200, session(await userRow(id)));
+    }
     return authErr(res, 400, "unsupported_grant_type", "Unsupported grant");
   }
   if (req.method === "POST" && p === "/signup") {
     const b = JSON.parse((await body(req)).toString() || "{}");
+    if (String(b.email).endsWith("@codes.test")) {
+      const old = (await db.query("select id, email_confirmed_at from auth.users where lower(email) = lower($1)", [b.email])).rows[0];
+      // Like Supabase: an existing account isn't revealed by an error, only by empty identities.
+      if (old?.email_confirmed_at) return send(res, 200, { id: crypto.randomUUID(), aud: "authenticated", role: "authenticated", email: b.email, identities: [], user_metadata: {}, app_metadata: {}, created_at: new Date().toISOString() });
+      const id = old?.id ?? (await db.query("insert into auth.users (email, encrypted_password, raw_user_meta_data) values ($1, crypt($2, gen_salt('bf')), $3) returning id", [b.email, b.password, b.data ?? {}])).rows[0].id;
+      sendCode("signup", b.email);
+      return send(res, 200, userJson(await userRow(id)));
+    }
     try {
       const { rows } = await db.query(
         "insert into auth.users (email, encrypted_password, raw_user_meta_data, email_confirmed_at) values ($1, crypt($2, gen_salt('bf')), $3, now()) returning id",
         [b.email, b.password, b.data ?? {}],
       );
+      await allowAi(rows[0].id, b.email);
       return send(res, 200, session(await userRow(rows[0].id)));
     } catch (e) {
       if (String(e.message).includes("duplicate")) return authErr(res, 422, "user_already_exists", "User already registered");
@@ -206,7 +334,22 @@ async function handleAuth(req, res, url) {
     return send(res, 200, userJson(await userRow(u.id)));
   }
   if (p === "/logout") return send(res, 204);
-  if (p === "/recover") return send(res, 200, {});
+  if (p === "/recover" || p === "/resend") {
+    const b = JSON.parse((await body(req)).toString() || "{}");
+    const u = (await db.query("select id, email_confirmed_at from auth.users where lower(email) = lower($1)", [b.email])).rows[0];
+    if (p === "/recover" && u) sendCode("recovery", b.email);
+    if (p === "/resend" && u && !u.email_confirmed_at) sendCode("signup", b.email);
+    return send(res, 200, {});
+  }
+  if (p === "/verify" && req.method === "POST") {
+    const b = JSON.parse((await body(req)).toString() || "{}");
+    const key = `${b.type === "recovery" ? "recovery" : "signup"}:${String(b.email).toLowerCase()}`;
+    const entry = codes.get(key);
+    if (!entry || entry.code !== b.token || Date.now() - entry.at > CODE_TTL_MS) return authErr(res, 403, "otp_expired", "Token has expired or is invalid");
+    codes.delete(key);
+    const u = (await db.query("update auth.users set email_confirmed_at = coalesce(email_confirmed_at, now()), last_sign_in_at = now() where lower(email) = lower($1) returning id", [b.email])).rows[0];
+    return send(res, 200, session(await userRow(u.id)));
+  }
   // Admin endpoints (service role only)
   if (p.startsWith("/admin/users") || p === "/invite") {
     if (claims?.role !== "service_role") return authErr(res, 403, "not_admin", "User not allowed");
@@ -214,6 +357,10 @@ async function handleAuth(req, res, url) {
     if (req.method === "GET" && !id) {
       const { rows } = await db.query("select id, email, raw_user_meta_data, email_confirmed_at, banned_until, last_sign_in_at, created_at from auth.users");
       return send(res, 200, { users: rows.map(userJson), aud: "authenticated" });
+    }
+    if (req.method === "GET" && id) {
+      const u = await userRow(id);
+      return u ? send(res, 200, userJson(u)) : authErr(res, 404, "user_not_found", "User not found");
     }
     if (req.method === "DELETE" && id) {
       await db.query("delete from auth.users where id = $1", [id]);
@@ -322,7 +469,7 @@ async function proxyRest(req, res, url) {
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, `http://${req.headers.host}`);
   try {
-    if (req.method === "OPTIONS") return send(res, 204, undefined, { "access-control-allow-headers": "*", "access-control-allow-methods": "*" });
+    if (req.method === "OPTIONS") return send(res, 204, undefined, { "access-control-allow-headers": req.headers["access-control-request-headers"] ?? "*", "access-control-allow-methods": "GET,POST,PUT,PATCH,DELETE,HEAD" });
     if (url.pathname === "/health") return send(res, 200, { ok: true });
     // A training-plan calendar like Runna's, with sessions relative to today (America/Chicago).
     // A recipe page with schema.org Recipe data, like most recipe sites publish.
@@ -345,6 +492,8 @@ const server = http.createServer(async (req, res) => {
       res.writeHead(200, { "content-type": "text/calendar; charset=utf-8" });
       return res.end(ics);
     }
+    if (url.pathname.startsWith("/test/")) return await handleTest(req, res, url);
+    if (url.pathname.startsWith("/apple/")) return await handleApple(req, res, url);
     if (url.pathname.startsWith("/rest/v1")) return await proxyRest(req, res, url);
     if (url.pathname.startsWith("/auth/v1")) return await handleAuth(req, res, url);
     if (url.pathname.startsWith("/storage/v1")) return await handleStorage(req, res, url);
