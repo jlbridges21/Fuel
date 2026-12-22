@@ -3,7 +3,7 @@ import Security
 
 /**
  The sign-in session's only home on the device. Readable after the first
- unlock (so a widget can refresh in the background), never leaves this iPhone,
+ unlock (so a widget can use it in the background), never leaves this iPhone,
  and isn't in backups. A widget with the same access group can read the item
  `service: com.pointandeat.session, account: session`.
  */

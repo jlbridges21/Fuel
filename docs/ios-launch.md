@@ -40,7 +40,19 @@ The browser tests expect a freshly started local stack. Addresses ending in `@co
 
 ## What was checked
 
-@@RESULTS@@
+On December 22, 2026:
+
+| Check | Result |
+|---|---|
+| Typecheck and lint | No errors (lint has 31 older-style warnings) |
+| Unit tests | 444 of 444 pass |
+| Database tests | All pass, including parallel requests against one person's AI limit and running the new migration twice |
+| Browser tests | 73 of 73 pass. They cover emailed codes, token access, other-origin blocking, disabled accounts, AI permission, the per-person limit, Apple push, both kinds of deletion, and the app's real pages with stand-ins for the native parts (`tests/e2e/ios-app.spec.ts`) |
+| Website build, admin included | Builds. No secrets in the browser files |
+| iPhone app, Debug | Builds and runs in the Simulator |
+| iPhone app, Release | Builds for iPhone unsigned with placeholder Supabase values, and stops with a clear message when they are blank |
+
+The "camera turns fully off" failure was a real bug: the camera was kept on standby for ten minutes everywhere, when only the installed web app needs that. It now switches off.
 
 **By hand in the Simulator (iPhone 18 Pro, local stack), looking at screenshots:** sign-up with a code including a wrong one; onboarding; AI permission, "Not now"; logging food; closing and relaunching; opening offline with everything still there; logging offline, which later synced exactly once; turning on notifications and tapping one with the app closed (opened Progress); CSV export through the share sheet; password reset with a code; sign-out; account deletion (wrong password refused, the right one removed the account and all local files); the "Please update" and softer reminder screens; dark mode. No sign-in tokens were found in the app's files.
 
@@ -52,6 +64,7 @@ The browser tests expect a freshly started local stack. Addresses ending in `@co
 | Real Sign in with Apple | Needs the Apple Developer setup and a signed-in Apple Account. The app reaches Apple's own prompt; the rest was tested with a stand-in for Apple's servers |
 | Push delivered by Apple | Needs the APNs key. Tested against a local stand-in and with the Simulator's own notifications |
 | Real emails and Supabase's production settings | Production was not touched |
+| Scanning a real barcode or photographing a meal in the app | The Simulator has no camera. Prompt 2 replaces this screen with a native camera |
 | Sentry receiving a report | Needs the DSN |
 | Real AI answers and costs | Tests use fake AI so they cost nothing |
 
