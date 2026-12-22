@@ -38,16 +38,24 @@ export function priceFor(rows: PriceRow[], provider: string, model: string, at: 
   return candidates[0] ?? null;
 }
 
-/** Rough pre-call estimate used for budget reservations (overestimates slightly). */
+/**
+ * Used when a model has no price row yet. Deliberately expensive (the priciest
+ * supported model), so a missing price can never make AI use look free.
+ */
+export const FALLBACK_PRICE: PriceRow = { provider: "", model: "", input_per_mtok: 5, output_per_mtok: 25, cached_input_per_mtok: 5, audio_per_minute: 0.02, effective_from: "2026-01-01" };
+
+/**
+ * Most a request can cost, reserved before it runs so a user's monthly budget
+ * can't be exceeded: the full output limit, and every image at its largest.
+ */
 export function estimateCost(
-  price: PriceRow | null,
+  price: PriceRow,
   args: { promptChars: number; images: number; maxOutputTokens: number; audioSeconds?: number },
 ): number {
-  if (!price) return 0.01; // unknown model → reserve a cent
-  const inputTokens = Math.ceil(args.promptChars / 3.5) + args.images * 1600;
+  const inputTokens = Math.ceil(args.promptChars / 2.5) + args.images * 5000;
   return computeCost(price, {
     inputTokens,
-    outputTokens: Math.min(args.maxOutputTokens, 2500),
+    outputTokens: args.maxOutputTokens,
     audioSeconds: args.audioSeconds,
   });
 }

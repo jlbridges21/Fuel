@@ -1,5 +1,5 @@
 import "server-only";
-import { serverEnv } from "../../env";
+import { loadSettings } from "../../ai/run";
 import { createAdminClient } from "../../supabase/server";
 import type { ResolvedRange } from "../range";
 import { getOpsSettings } from "../state";
@@ -59,7 +59,7 @@ async function rpc<T>(fn: string, args: Json): Promise<T> {
  * - dau / wau / mau: distinct users active (app opened, meal logged or scan) in the 1 / 7 / 30 days before the period end.
  * - stickiness: dau ÷ mau.
  * - scans: successful photo/label/text scans in the period.
- * - aiSpendUsd: AI cost in the period. aiSpendMonthToDateUsd + aiBudgetMonthlyUsd: this calendar month vs the monthly budget.
+ * - aiSpendUsd: AI cost in the period. aiSpendMonthToDateUsd + aiAlertUsd: everyone's spend this calendar month vs the warning level (never a limit).
  * - grossMargin: (net revenue − AI spend) ÷ net revenue in the period; null without revenue.
  * - emailsSent / emailOpenRate: emails sent in the period (not tests) and opened ÷ delivered (or ÷ sent if no delivery data).
  * - openSupportTickets: support messages not resolved, right now (previous = null).
@@ -85,7 +85,7 @@ export interface KpiSummary {
   scans: KpiValue;
   aiSpendUsd: KpiValue;
   aiSpendMonthToDateUsd: number;
-  aiBudgetMonthlyUsd: number;
+  aiAlertUsd: number;
   grossMargin: KpiValue;
   emailsSent: KpiValue;
   emailOpenRate: KpiValue;
@@ -144,15 +144,15 @@ function derive(r: KpiRow) {
 }
 
 export async function getKpiSummary(range: ResolvedRange): Promise<KpiSummary> {
-  const [cur, prev, now] = await Promise.all([
+  const [cur, prev, now, settings] = await Promise.all([
     rpc<KpiRow>("ops_kpis", { p_start: range.start, p_end: range.end }),
     range.prevStart && range.prevEnd ? rpc<KpiRow>("ops_kpis", { p_start: range.prevStart, p_end: range.prevEnd }) : Promise.resolve(null),
-    rpc<{ active_trials: number; open_support_tickets: number; ai_spend_mtd_usd: number; ai_budget_usd: number | null }>("ops_kpis_now", {}),
+    rpc<{ active_trials: number; open_support_tickets: number; ai_spend_mtd_usd: number }>("ops_kpis_now", {}),
+    loadSettings(),
   ]);
   const c = derive(cur);
   const p = prev ? derive(prev) : null;
   const pair = <K extends keyof typeof c>(k: K): KpiValue => kpi(c[k] as number | null, p ? (p[k] as number | null) : null);
-  const budget = now.ai_budget_usd !== null && num(now.ai_budget_usd) > 0 ? num(now.ai_budget_usd) : serverEnv.monthlyBudgetDefault;
   return {
     range,
     totalUsers: pair("totalUsers"),
@@ -173,7 +173,7 @@ export async function getKpiSummary(range: ResolvedRange): Promise<KpiSummary> {
     scans: pair("scans"),
     aiSpendUsd: pair("aiSpendUsd"),
     aiSpendMonthToDateUsd: num(now.ai_spend_mtd_usd),
-    aiBudgetMonthlyUsd: budget,
+    aiAlertUsd: settings.budget.totalAlertUsd,
     grossMargin: pair("grossMargin"),
     emailsSent: pair("emailsSent"),
     emailOpenRate: pair("emailOpenRate"),

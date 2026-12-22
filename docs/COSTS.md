@@ -49,9 +49,9 @@ Newer Claude tokenizers count about 30% more tokens than older ones; these numbe
 - Many multi-photo scans (each extra angle ≈ +20%).
 
 ## Safeguards in place
-- Monthly budget (default $2) with a **hard limit** that blocks new AI requests once reached (manual logging, favorites, search, water, progress keep working).
-- At 90% of budget, non-essential AI (coach, summaries) pauses; food logging AI continues.
-- Every request reserves its estimated cost before calling the provider, so simultaneous requests can't overshoot.
+- **$2 per person per calendar month (UTC)**, covering every AI feature. It is a hard limit for that person only; everyone else is unaffected, and manual logging, favorites, search and barcode keep working.
+- There is **no app-wide cutoff**. Admins are warned when total spend passes the alert level (default $25). With many active users the total can reach (users × $2), so keep a provider spend limit too.
+- Every request reserves its highest likely cost before calling the provider, one request at a time per person, so simultaneous requests can't overshoot.
 - Per-user throttle (default 8/minute, 60/hour) stops runaway loops.
 - **Also set a spending limit in the provider console** (Anthropic Console → Billing → Spend limits; OpenAI → Settings → Limits). Provider budgets may be alerts rather than hard caps depending on the provider — check the wording in your console.
 

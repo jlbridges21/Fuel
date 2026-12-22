@@ -1,4 +1,5 @@
 "use client";
+import { aiLimitMessage } from "@/lib/ai-limit-text";
 import { Barcode, Camera, Droplets, Dumbbell, Image as ImageIcon, Keyboard, Link2, Mic, PenLine, Scale, ScanText, Search, Star, Store, Utensils } from "lucide-react";
 import { openSheet } from "@/components/health/sheet-bus";
 import { useRouter } from "next/navigation";
@@ -114,8 +115,8 @@ export function LogSheet({ open, onOpenChange }: { open: boolean; onOpenChange: 
               Log Water
             </button>
           </div>
-          {me.data?.ai.budgetBlocked && (
-            <p className="text-center text-xs text-fg-muted">The monthly AI budget has been reached. Search, favorites and manual entry still work.</p>
+          {me.data?.ai.budgetBlocked && me.data.ai.budgetResetsAt && (
+            <p className="text-center text-xs text-fg-muted">{aiLimitMessage(me.data.ai.budgetResetsAt)}</p>
           )}
         </div>
       )}

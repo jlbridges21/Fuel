@@ -1,4 +1,5 @@
 "use client";
+import type { AiConsentState } from "../consent-info";
 import type { TrainingDay } from "@/lib/nutrition/fueling";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
@@ -56,7 +57,7 @@ export interface MeResponse {
   } | null;
   goals: GoalRow[];
   activitySettings: ActivitySettings[];
-  ai: { features: Partial<Record<keyof AppSettings["features"], boolean>>; budgetBlocked: boolean; maxPhotos: number; maxRecordingSeconds: number };
+  ai: { features: Partial<Record<keyof AppSettings["features"], boolean>>; budgetBlocked: boolean; budgetResetsAt: string | null; consent: AiConsentState; maxPhotos: number; maxRecordingSeconds: number };
   integrations: { push: boolean; vapidPublicKey: string | null; transcription: boolean };
 }
 

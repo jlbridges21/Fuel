@@ -141,7 +141,7 @@ Everything here is free and uses no AI.
 Notification text never includes your nutrition numbers.
 
 ## Choosing AI models & budget
-**Profile → Administration → AI settings**: monthly budget (default $2, hard limit on), warning levels, per-feature model, feature on/off, rate limits, and the price table. Defaults are the cheapest capable models. Larger models cost ~20–40× more per request.
+**Profile → Administration → AI settings**: monthly limit per person (default $2, resets on the 1st, UTC), a total-spend alert level that warns admins but never blocks, per-feature model, feature on/off, rate limits, and the price table. Defaults are the cheapest capable models. Larger models cost ~20–40× more per request.
 
 ---
 
@@ -183,7 +183,7 @@ The AI test double (`FUEL_MOCK_AI=1`) is refused in production builds.
 - **"This email hasn't been invited yet"** → approve it in Admin → Users (or check `SUPER_ADMIN_EMAIL` spelling).
 - **Confirmation/reset link goes to localhost or fails** → set Supabase Site URL and Redirect URLs (setup step 1.5).
 - **"AI isn't configured yet"** → add `ANTHROPIC_API_KEY` (or OpenAI) in Vercel and redeploy; check Admin → AI settings shows "Configured".
-- **"The monthly AI budget has been reached"** → raise it in Admin → AI settings, or wait for next month. Non-AI logging still works.
+- **"You've reached this month's AI limit"** → that person used their own monthly allowance. It resets on the 1st (UTC), or raise the per-person limit in Admin → AI settings. Non-AI logging still works.
 - **Camera doesn't open** → iPhone Settings → Safari → Camera → Allow. Point & Eat falls back to the regular photo picker.
 - **Reminders don't arrive** → app must be installed to Home Screen (iOS 16.4+), VAPID keys set, scheduled jobs created; check Admin → Errors & storage.
 - **Food search says unavailable** → add a `USDA_API_KEY` (the shared demo key is heavily rate-limited).

@@ -100,8 +100,8 @@ export default function OverviewPage() {
         </Panel>
 
         <div className="flex flex-col gap-4">
-          <Panel title="AI spend this month" description="Against the monthly AI budget.">
-            {loading || !k ? <Skeleton className="h-16 w-full" /> : <BudgetBar spent={k.aiSpendMonthToDateUsd} budget={k.aiBudgetMonthlyUsd} />}
+          <Panel title="AI spend this month" description="Everyone together. Passing the alert level warns you; it never pauses AI.">
+            {loading || !k ? <Skeleton className="h-16 w-full" /> : <SpendBar spent={k.aiSpendMonthToDateUsd} alertAt={k.aiAlertUsd} />}
           </Panel>
           <Panel title="Top sources" description="First touch of this period's sign-ups.">
             {loading ? (
@@ -144,26 +144,26 @@ export default function OverviewPage() {
   );
 }
 
-function BudgetBar({ spent, budget }: { spent: number; budget: number }) {
-  const pct = budget > 0 ? spent / budget : 0;
-  const tone = pct >= 1 ? "bg-danger" : pct >= 0.8 ? "bg-warning" : "bg-primary";
+function SpendBar({ spent, alertAt }: { spent: number; alertAt: number }) {
+  const pct = alertAt > 0 ? spent / alertAt : 0;
+  const tone = pct >= 1 ? "bg-warning" : "bg-primary";
   return (
     <div>
       <div className="flex items-baseline justify-between text-sm">
         <span className="text-2xl font-semibold tabular-nums">{fmtUsd(spent)}</span>
-        <span className="text-fg-muted">of {fmtUsd(budget)}</span>
+        <span className="text-fg-muted">alert at {fmtUsd(alertAt)}</span>
       </div>
       <div
         className="mt-2 h-2.5 overflow-hidden rounded-full bg-muted"
         role="progressbar"
-        aria-label="AI spend vs budget"
+        aria-label="AI spend vs alert level"
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuenow={Math.round(Math.min(pct, 1) * 100)}
       >
         <div className={cn("h-full rounded-full", tone)} style={{ width: `${Math.min(pct, 1) * 100}%` }} />
       </div>
-      <div className="mt-1 text-xs text-fg-muted">{fmtPct(pct)} of the monthly budget used</div>
+      <div className="mt-1 text-xs text-fg-muted">{fmtPct(pct)} of the alert level</div>
     </div>
   );
 }

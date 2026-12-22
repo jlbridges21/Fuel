@@ -17,21 +17,19 @@ export const GET = handler(async (req: Request) => {
   if (end) usageQ = usageQ.lt("created_at", end);
 
   const now = new Date();
-  const monthStart = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1)).toISOString();
-  const todayStart = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate())).toISOString();
   const thirtyAgo = new Date(Date.now() - 30 * 86_400_000).toISOString().slice(0, 10);
 
-  const [usageRes, monthRes, profilesRes, mealsRes, activeRes] = await Promise.all([
+  const [usageRes, spendRes, profilesRes, mealsRes, activeRes] = await Promise.all([
     usageQ,
-    admin.from("ai_usage_logs").select("estimated_cost_usd, created_at, status").gte("created_at", monthStart).limit(50000),
+    admin.rpc("ai_spend_totals", { p_user_budget: settings.budget.perUserMonthlyUsd }),
     admin.from("profiles").select("id, email, display_name, status"),
     admin.from("food_entries").select("id", { count: "exact", head: true }).is("deleted_at", null),
     admin.from("food_entries").select("user_id").gte("local_date", thirtyAgo).limit(20000),
   ]);
   const rows = (usageRes.data ?? []) as UsageRow[];
-  const month = monthRes.data ?? [];
-  const monthSpend = month.filter((r) => r.status !== "blocked").reduce((s, r) => s + Number(r.estimated_cost_usd), 0);
-  const todaySpend = month.filter((r) => r.created_at >= todayStart).reduce((s, r) => s + Number(r.estimated_cost_usd), 0);
+  if (spendRes.error) throw spendRes.error;
+  const spend = spendRes.data as { spent_month: number; spent_today: number; users_near_limit: number; users_blocked: number };
+  const monthSpend = Number(spend.spent_month);
   const proj = projectMonthEnd(monthSpend, now);
   const completed = rows.filter((r) => r.status === "success" || r.status === "error");
   const success = completed.filter((r) => r.status === "success");
@@ -54,16 +52,14 @@ export const GET = handler(async (req: Request) => {
   return ok({
     range: { start, end },
     budget: {
-      monthlyUsd: settings.budget.monthlyUsd,
+      perUserMonthlyUsd: settings.budget.perUserMonthlyUsd,
+      totalAlertUsd: settings.budget.totalAlertUsd,
       spentMonth: monthSpend,
-      spentToday: todaySpend,
-      remaining: Math.max(0, settings.budget.monthlyUsd - monthSpend),
-      pctUsed: settings.budget.monthlyUsd > 0 ? monthSpend / settings.budget.monthlyUsd : 0,
+      spentToday: Number(spend.spent_today),
       projected: proj.projected,
       projectionReliable: proj.reliable,
-      warnPct1: settings.budget.warnPct1,
-      warnPct2: settings.budget.warnPct2,
-      hardLimit: settings.budget.hardLimit,
+      usersNearLimit: Number(spend.users_near_limit),
+      usersBlocked: Number(spend.users_blocked),
     },
     totals: {
       users: profiles.length,

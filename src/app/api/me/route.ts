@@ -11,7 +11,7 @@ export const GET = handler(async () => {
   const [health, goals, ai, activitySettings, plan] = await Promise.all([
     supabase.from("user_health_profiles").select("*").maybeSingle(),
     supabase.from("nutrition_goals").select("*").order("effective_from", { ascending: true }),
-    aiAvailability().catch(() => null),
+    aiAvailability(profile.id).catch(() => null),
     supabase.from("activity_settings").select("*").order("effective_from"),
     scanAllowance(profile.id).catch(() => null),
   ]);
@@ -20,7 +20,7 @@ export const GET = handler(async () => {
     health: health.data ?? null,
     goals: check(goals),
     activitySettings: activitySettings.data ?? [],
-    ai: ai ?? { features: {}, budgetBlocked: false, maxPhotos: 3, maxRecordingSeconds: 60 },
+    ai: ai ?? { features: {}, budgetBlocked: false, budgetResetsAt: null, consent: "unasked", maxPhotos: 3, maxRecordingSeconds: 60 },
     /** Plan and free-trial scans (remaining is null when unlimited). */
     plan: plan ?? { plan: "trial", limit: null, used: 0, remaining: null },
     /** Admins: unread feedback/support messages (shown as badges). */

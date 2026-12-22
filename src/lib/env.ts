@@ -58,10 +58,6 @@ export const serverEnv = {
     if (/^(mailto:|https:\/\/)/i.test(v)) return v;
     return v.includes("@") ? `mailto:${v}` : "mailto:admin@example.com";
   },
-  get monthlyBudgetDefault() {
-    const n = Number(read("MONTHLY_AI_BUDGET_USD") ?? "2");
-    return Number.isFinite(n) && n > 0 ? n : 2;
-  },
   modelEnv(name: string) {
     return read(name);
   },

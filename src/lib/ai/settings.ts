@@ -68,12 +68,10 @@ export const appSettingsSchema = z.object({
     run_screenshot: z.boolean(),
   }),
   budget: z.object({
-    monthlyUsd: z.number().min(0).max(1000),
-    warnPct1: z.number().min(1).max(100),
-    warnPct2: z.number().min(1).max(100),
-    hardLimit: z.boolean(),
-    /** Above this share of budget, non-essential AI (coach, summaries) pauses. */
-    essentialOnlyPct: z.number().min(1).max(100),
+    /** Hard limit: what each person's AI use may cost per UTC calendar month. */
+    perUserMonthlyUsd: z.number().min(0).max(100),
+    /** Warning only: admins are alerted when everyone's AI use together passes this. Never blocks anyone. */
+    totalAlertUsd: z.number().min(1).max(100_000),
   }),
   limits: z.object({
     perMinute: z.number().int().min(1).max(100),
@@ -94,6 +92,11 @@ function envModel(name: string, fallback: string): string {
   return v && v.trim() ? v.trim() : fallback;
 }
 
+function envUsd(name: string, fallback: number, max: number): number {
+  const n = Number(process.env[name]?.trim() || NaN);
+  return Number.isFinite(n) && n > 0 && n <= max ? n : fallback;
+}
+
 function providerFor(model: string): Provider {
   return SUPPORTED_MODELS.find((m) => m.model === model)?.provider ?? (model.startsWith("gpt") ? "openai" : "anthropic");
 }
@@ -108,7 +111,6 @@ export function defaultSettings(): AppSettings {
     const model = envModel(envName, fallback);
     return { provider: providerFor(model), model, maxOutputTokens };
   };
-  const budget = Number(process.env.MONTHLY_AI_BUDGET_USD ?? 2);
   return {
     models: {
       photo: mk("AI_FOOD_ANALYSIS_MODEL", cheapVision, 3000),
@@ -131,11 +133,8 @@ export function defaultSettings(): AppSettings {
       run_screenshot: true,
     },
     budget: {
-      monthlyUsd: Number.isFinite(budget) && budget > 0 ? budget : 2,
-      warnPct1: 75,
-      warnPct2: 90,
-      hardLimit: true,
-      essentialOnlyPct: 90,
+      perUserMonthlyUsd: envUsd("AI_BUDGET_PER_USER_USD", 2, 100),
+      totalAlertUsd: envUsd("AI_SPEND_ALERT_USD", 25, 100_000),
     },
     limits: {
       perMinute: 8,
@@ -149,6 +148,21 @@ export function defaultSettings(): AppSettings {
   };
 }
 
+/**
+ * Budgets saved before December 2026 had one app-wide number (`monthlyUsd`).
+ * It must never be read as a per-person limit, so it only carries over as the
+ * app-wide warning level, and only when it's higher than the default (the old
+ * $2 would warn as soon as two people used the app).
+ */
+function mergeBudget(base: AppSettings["budget"], stored: Record<string, unknown> | undefined): Record<string, unknown> {
+  const s = stored ?? {};
+  const legacy = typeof s.monthlyUsd === "number" && Number.isFinite(s.monthlyUsd) ? s.monthlyUsd : 0;
+  return {
+    perUserMonthlyUsd: s.perUserMonthlyUsd ?? base.perUserMonthlyUsd,
+    totalAlertUsd: s.totalAlertUsd ?? Math.max(legacy, base.totalAlertUsd),
+  };
+}
+
 /** Deep-merge stored overrides onto defaults, then validate. */
 export function mergeSettings(stored: unknown): AppSettings {
   const base = defaultSettings();
@@ -157,7 +171,7 @@ export function mergeSettings(stored: unknown): AppSettings {
   const merged = {
     models: { ...base.models, ...(s.models ?? {}) },
     features: { ...base.features, ...(s.features ?? {}) },
-    budget: { ...base.budget, ...(s.budget ?? {}) },
+    budget: mergeBudget(base.budget, s.budget),
     limits: { ...base.limits, ...(s.limits ?? {}) },
   };
   const parsed = appSettingsSchema.safeParse(merged);

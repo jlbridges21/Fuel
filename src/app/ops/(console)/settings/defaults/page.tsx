@@ -97,9 +97,8 @@ export default function DefaultsPage() {
               ))}
             </div>
           </Panel>
-          <Panel title="Alert thresholds" description="Used by the alerts each person can turn on in My notifications.">
+          <Panel title="Alert thresholds" description="Used by the alerts each person can turn on in My notifications. The AI spend alert level is in the app, under Administration → AI settings.">
             <div className="grid gap-4 sm:grid-cols-3">
-              <NumberField id="al-ai" label="AI spend" value={s.alerts.aiBudgetPct} min={1} max={200} onChange={(n) => setS({ ...s, alerts: { ...s.alerts, aiBudgetPct: n } })} suffix="% of budget" />
               <NumberField id="al-err" label="Errors" value={s.alerts.errorsPerHour} min={1} max={100000} onChange={(n) => setS({ ...s, alerts: { ...s.alerts, errorsPerHour: n } })} suffix="per hour" />
               <NumberField id="al-ref" label="Refunds" value={s.alerts.refundsPerDay} min={1} max={1000} onChange={(n) => setS({ ...s, alerts: { ...s.alerts, refundsPerDay: n } })} suffix="per day" />
             </div>

@@ -1,4 +1,5 @@
 "use client";
+import { aiLimitMessage } from "@/lib/ai-limit-text";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowUp, History, MessageSquarePlus, Sparkles, Trash2 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
@@ -111,7 +112,7 @@ export default function CoachPage() {
               <h2 className="mt-3 text-lg font-bold">Ask your nutrition coach</h2>
               <p className="mt-1 max-w-xs text-sm text-fg-muted">I can see your logged meals, goals and trends. I can&apos;t change your data or give medical advice.</p>
             </div>
-            {!available && <p className="mt-4 rounded-2xl bg-warning/10 p-3 text-center text-sm text-warning">The coach is paused right now (AI not configured or monthly budget reached).</p>}
+            {!available && <p className="mt-4 rounded-2xl bg-warning/10 p-3 text-center text-sm text-warning">{me.data?.ai.budgetBlocked && me.data.ai.budgetResetsAt ? aiLimitMessage(me.data.ai.budgetResetsAt) : "The coach isn't available right now."}</p>}
             <div className="mt-6 grid gap-2">
               {SUGGESTIONS.map((s) => (
                 <button key={s} disabled={!available} onClick={() => send(s)} className="rounded-2xl border border-line bg-card px-4 py-3 text-left text-sm font-medium transition active:scale-[0.99] disabled:opacity-50">

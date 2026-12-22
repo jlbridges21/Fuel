@@ -3,7 +3,7 @@ export const ALERT_KEYS = ["ai_budget", "error_spike", "refund_spike", "webhook_
 export type AlertKey = (typeof ALERT_KEYS)[number];
 
 export const ALERT_LABEL: Record<AlertKey, { label: string; hint: string }> = {
-  ai_budget: { label: "AI spend over budget threshold", hint: "When this month's AI spend passes the alert % of the monthly budget." },
+  ai_budget: { label: "AI spend over the alert level", hint: "When everyone's AI spend this month passes the total alert level. Nothing is paused." },
   error_spike: { label: "Error spike", hint: "When app errors in the last hour pass the threshold in Settings." },
   refund_spike: { label: "Refund spike", hint: "When refunds in the last 24 hours pass the threshold." },
   webhook_failures: { label: "Webhook failures", hint: "When RevenueCat or Resend webhooks fail or stop arriving." },

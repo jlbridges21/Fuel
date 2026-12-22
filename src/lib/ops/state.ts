@@ -49,7 +49,6 @@ export const opsSettingsSchema = z.object({
   alerts: z.object({
     refundsPerDay: z.number().int().min(1).max(1000),
     errorsPerHour: z.number().int().min(1).max(100000),
-    aiBudgetPct: z.number().int().min(1).max(200),
   }),
 });
 export type OpsSettings = z.infer<typeof opsSettingsSchema>;
@@ -59,7 +58,7 @@ export const DEFAULT_OPS_SETTINGS: OpsSettings = {
   quietHours: { startHour: 9, endHour: 20 },
   conversionWindowDays: 7,
   storeFees: { app_store: 0.15, play_store: 0.15, stripe: 0.03, other: 0 },
-  alerts: { refundsPerDay: 3, errorsPerHour: 20, aiBudgetPct: 80 },
+  alerts: { refundsPerDay: 3, errorsPerHour: 20 },
 };
 
 export async function getOpsSettings(): Promise<OpsSettings> {

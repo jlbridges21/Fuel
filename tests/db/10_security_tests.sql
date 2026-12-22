@@ -152,6 +152,18 @@ do $$ begin
   exception when insufficient_privilege then
     raise notice 'PASS: budget function not callable by users';
   end;
+  begin
+    perform public.reserve_user_ai_budget(auth.uid(), gen_random_uuid(), 'photo', 'anthropic', 'x', 0, 1000, 100, 100);
+    raise exception 'FAIL: user could call reserve_user_ai_budget';
+  exception when insufficient_privilege then
+    raise notice 'PASS: per-user budget function not callable by users';
+  end;
+  begin
+    insert into public.user_consents (user_id, kind, version, granted) values (auth.uid(), 'ai_processing', 'x', true);
+    raise exception 'FAIL: user wrote a consent record directly';
+  exception when insufficient_privilege then
+    raise notice 'PASS: consent records are written only by the server';
+  end;
 end $$;
 
 -- ---------------------------------------------------------------- Bob tries to access Alice's data
@@ -266,6 +278,83 @@ begin
   r := public.reserve_ai_budget('22222222-2222-2222-2222-222222222222', gen_random_uuid(), 'coach', 'anthropic', 'x', 0, 100, true, 3, 100);
   if r->>'reason' <> 'rate_limited' then raise exception 'FAIL: throttle not applied: %', r; end if;
   raise notice 'PASS: per-user request throttling';
+end $$;
+
+-- ---------------------------------------------------------------- per-user monthly AI budget
+do $$
+declare
+  r jsonb; i int; ok_count int := 0;
+  a uuid := '11111111-1111-1111-1111-111111111111';
+  b uuid := '22222222-2222-2222-2222-222222222222';
+begin
+  delete from public.ai_usage_logs where user_id = a;
+  -- $2 limit, $0.75 each: two fit, the third is blocked while the others are in flight.
+  for i in 1..3 loop
+    r := public.reserve_user_ai_budget(a, gen_random_uuid(), 'photo', 'anthropic', 'x', 0.75, 2, 100, 100);
+    if (r->>'ok')::boolean then ok_count := ok_count + 1; end if;
+  end loop;
+  if ok_count <> 2 or r->>'reason' <> 'budget' then raise exception 'FAIL: per-user budget let % through: %', ok_count, r; end if;
+  if public.user_ai_month_spend(a) <> 1.5 then raise exception 'FAIL: month spend %', public.user_ai_month_spend(a); end if;
+  raise notice 'PASS: per-user budget counts requests in flight';
+
+  r := public.reserve_user_ai_budget(b, gen_random_uuid(), 'photo', 'anthropic', 'x', 0.75, 2, 100, 100);
+  if not (r->>'ok')::boolean then raise exception 'FAIL: one user at the limit blocked another: %', r; end if;
+  raise notice 'PASS: one user reaching the limit does not affect another';
+
+  -- A finished request frees the difference between its reserved and real cost.
+  update public.ai_usage_logs set status = 'success', estimated_cost_usd = 0.01 where user_id = a and status = 'pending';
+  r := public.reserve_user_ai_budget(a, gen_random_uuid(), 'coach', 'anthropic', 'x', 0.75, 2, 100, 100);
+  if not (r->>'ok')::boolean then raise exception 'FAIL: settled cost not used: %', r; end if;
+
+  -- Last month's spending does not count.
+  update public.ai_usage_logs set status = 'success', estimated_cost_usd = 5,
+    created_at = (date_trunc('month', now() at time zone 'utc') at time zone 'utc') - interval '1 second' where user_id = a;
+  if public.user_ai_month_spend(a) <> 0 then raise exception 'FAIL: last month counted'; end if;
+  raise notice 'PASS: per-user budget resets at the start of the UTC month';
+
+  -- An abandoned request keeps its reserved cost.
+  delete from public.ai_usage_logs where user_id = a;
+  insert into public.ai_usage_logs (user_id, request_id, feature, provider, model, status, reserved_cost_usd, created_at)
+    values (a, gen_random_uuid(), 'photo', 'anthropic', 'x', 'pending', 0.5, now() - interval '16 minutes');
+  perform public.expire_stale_ai_reservations();
+  if (select estimated_cost_usd from public.ai_usage_logs where user_id = a) <> 0.5 then raise exception 'FAIL: abandoned request became free'; end if;
+  raise notice 'PASS: abandoned requests are charged what they reserved';
+end $$;
+
+-- ---------------------------------------------------------------- offline retries and push tokens
+do $$
+declare k uuid := gen_random_uuid();
+begin
+  insert into public.water_entries (user_id, amount_ml, local_date, client_request_id) values ('11111111-1111-1111-1111-111111111111', 250, current_date, k);
+  begin
+    insert into public.water_entries (user_id, amount_ml, local_date, client_request_id) values ('11111111-1111-1111-1111-111111111111', 250, current_date, k);
+    raise exception 'FAIL: the same water entry saved twice';
+  exception when unique_violation then raise notice 'PASS: a retried water entry is saved once';
+  end;
+  insert into public.push_subscriptions (user_id, endpoint, platform, environment) values ('11111111-1111-1111-1111-111111111111', 'apns:' || repeat('ab', 32), 'ios', 'sandbox');
+  begin
+    insert into public.push_subscriptions (user_id, endpoint) values ('11111111-1111-1111-1111-111111111111', 'https://push.example/x');
+    raise exception 'FAIL: web push subscription saved without keys';
+  exception when check_violation then raise notice 'PASS: push subscriptions are complete for their platform';
+  end;
+end $$;
+
+-- ---------------------------------------------------------------- erasing traces before deletion
+do $$
+declare b uuid := '22222222-2222-2222-2222-222222222222'; v_email text;
+begin
+  select email into v_email from public.profiles where id = b;
+  insert into public.message_log (user_id, to_email, channel, subject) values (b, v_email, 'email', 'Hi Bob');
+  insert into public.revenuecat_events (id, type, app_user_id, user_id, payload) values ('evt-b', 'INITIAL_PURCHASE', b::text, b, '{"name":"Bob"}');
+  insert into public.admin_audit_log (action, target_type, target_id, after) values ('user.update', 'user', b::text, '{"email":"x"}');
+  perform public.erase_user_traces(b, v_email);
+  if exists (select 1 from public.message_log where to_email = v_email or subject = 'Hi Bob')
+     or exists (select 1 from public.revenuecat_events where payload::text like '%Bob%' or app_user_id is not null)
+     or exists (select 1 from public.admin_audit_log where target_id = b::text) then
+    raise exception 'FAIL: personal details left after erase_user_traces';
+  end if;
+  delete from public.message_log; delete from public.revenuecat_events; delete from public.admin_audit_log;
+  raise notice 'PASS: kept bookkeeping rows no longer identify the person';
 end $$;
 
 -- ---------------------------------------------------------------- account deletion cascades

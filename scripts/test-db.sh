@@ -23,3 +23,22 @@ done
 for t in tests/db/[1-9]*.sql; do
   "${PSQL[@]}" -f "$t" 2>&1 | sed 's/^psql:[^ ]* NOTICE:  /  /'
 done
+
+# Every migration from the admin platform on must be safe to run twice.
+"${PSQL[@]}" -f supabase/migrations/20261222000001_ios_foundation.sql >/dev/null 2>&1 && echo "  PASS: the iPhone foundation migration can be run twice"
+
+# Real parallel connections: 12 simultaneous $0.50 requests against a $2 limit let exactly 4 through.
+"${PSQL[@]}" <<'SQL'
+insert into auth.users (id, email, email_confirmed_at) values
+  ('77777777-7777-7777-7777-777777777777', 'parallel-a@example.com', now()),
+  ('88888888-8888-8888-8888-888888888888', 'parallel-b@example.com', now());
+SQL
+reserve() { "${PSQL[@]}" -At -c "begin; select public.reserve_user_ai_budget('$1', gen_random_uuid(), 'photo', 'anthropic', 'x', 0.5, 2, 1000, 1000); select pg_sleep(0.1); commit;" >/dev/null; }
+pids=()
+for _ in $(seq 1 12); do reserve 77777777-7777-7777-7777-777777777777 & pids+=($!); done
+reserve 88888888-8888-8888-8888-888888888888 & pids+=($!)
+for p in "${pids[@]}"; do wait "$p"; done
+allowed=$("${PSQL[@]}" -At -c "select count(*) from public.ai_usage_logs where user_id = '77777777-7777-7777-7777-777777777777' and status = 'pending'")
+other=$("${PSQL[@]}" -At -c "select count(*) from public.ai_usage_logs where user_id = '88888888-8888-8888-8888-888888888888' and status = 'pending'")
+if [ "$allowed" != 4 ] || [ "$other" != 1 ]; then echo "FAIL: parallel requests: $allowed allowed (expected 4), other user $other (expected 1)"; exit 1; fi
+echo "  PASS: parallel requests can't exceed one user's budget, and don't affect another user"

@@ -3,7 +3,7 @@
  * per-person 24-hour cooldown bookkeeping kept in
  * admin_notification_settings.last_alerts ({ <alert key>: ISO, new_paid_cursor: ISO }).
  */
-import { fmtNum, fmtPct, fmtUsd } from "../format";
+import { fmtNum, fmtUsd } from "../format";
 import type { AlertKey } from "../notify-config";
 
 export const ALERT_COOLDOWN_MS = 24 * 60 * 60 * 1000;
@@ -37,17 +37,16 @@ export function markAlertSent(last: LastAlerts | null | undefined, key: AlertKey
 
 // ---------------------------------------------------------------- evaluators
 
-export function evaluateAiBudget(input: { monthToDateUsd: number; budgetUsd: number; thresholdPct: number }): AlertMessage | null {
-  const { monthToDateUsd: spent, budgetUsd: budget, thresholdPct } = input;
-  if (!(budget > 0) || !(thresholdPct > 0)) return null;
-  const used = spent / budget;
-  if (used * 100 < thresholdPct) return null;
+/** Everyone's AI spend this month passed the warning level. Information only: nobody's AI is paused by it. */
+export function evaluateAiBudget(input: { monthToDateUsd: number; alertUsd: number }): AlertMessage | null {
+  const { monthToDateUsd: spent, alertUsd } = input;
+  if (!(alertUsd > 0) || spent < alertUsd) return null;
   return {
     key: "ai_budget",
-    title: `AI spend is at ${fmtPct(used, 0)} of the monthly budget`,
-    body: `${fmtUsd(spent, { cents: true })} of ${fmtUsd(budget)} spent this month (alert at ${thresholdPct}%).`,
+    title: `AI spend this month has reached ${fmtUsd(spent, { cents: true })}`,
+    body: `That's past the ${fmtUsd(alertUsd)} alert level. Nothing is paused: each person has their own monthly limit.`,
     path: "/unit-economics",
-    lines: [`Month-to-date AI spend: ${fmtUsd(spent, { cents: true })}`, `Monthly budget: ${fmtUsd(budget)}`, `Alert threshold: ${thresholdPct}%`],
+    lines: [`Month-to-date AI spend: ${fmtUsd(spent, { cents: true })}`, `Alert level: ${fmtUsd(alertUsd)}`, "Each person's own monthly limit still applies."],
   };
 }
 

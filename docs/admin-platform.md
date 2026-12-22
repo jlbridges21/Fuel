@@ -135,7 +135,7 @@ The seven starter flows are defined in `src/lib/ops/automations/seeds.ts`. After
 ## Digests, alerts and reports
 
 - `GET /api/cron/admin-digests` runs hourly. Each Owner/Staff member gets their own digest at their chosen hour in their time zone (Settings → My notifications); the default is a monthly summary on the 1st at 8:00 and everything else off.
-- Alerts (AI spend over budget, error spike, refund spike, webhook failures, new paying subscriber) are each sent at most once per 24 hours per person, by the same channel as the digest. Thresholds are in Settings → Sending & billing defaults.
+- Alerts (AI spend over the alert level, error spike, refund spike, webhook failures, new paying subscriber) are each sent at most once per 24 hours per person, by the same channel as the digest. Thresholds are in Settings → Sending & billing defaults.
 - `/reports/YYYY-MM` is a printable monthly business report ("Print / Save as PDF"), with CSV download for owners. The monthly digest links to it.
 - Digest and admin emails are logged with category `admin` and never count in customer email stats.
 

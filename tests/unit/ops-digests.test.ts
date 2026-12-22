@@ -148,12 +148,12 @@ describe("alerts", () => {
     expect(isCoolingDown({ ai_budget: "garbage" }, "ai_budget", now)).toBe(false);
   });
 
-  it("ai_budget triggers at the threshold % of the budget", () => {
-    expect(evaluateAiBudget({ monthToDateUsd: 79.9, budgetUsd: 100, thresholdPct: 80 })).toBeNull();
-    const a = evaluateAiBudget({ monthToDateUsd: 80, budgetUsd: 100, thresholdPct: 80 });
+  it("ai_budget warns once total spend reaches the alert level", () => {
+    expect(evaluateAiBudget({ monthToDateUsd: 24.99, alertUsd: 25 })).toBeNull();
+    const a = evaluateAiBudget({ monthToDateUsd: 25, alertUsd: 25 });
     expect(a?.key).toBe("ai_budget");
-    expect(a?.title).toContain("80%");
-    expect(evaluateAiBudget({ monthToDateUsd: 500, budgetUsd: 0, thresholdPct: 80 })).toBeNull();
+    expect(a?.body).toContain("Nothing is paused");
+    expect(evaluateAiBudget({ monthToDateUsd: 500, alertUsd: 0 })).toBeNull();
   });
 
   it("error_spike and refund_spike compare to thresholds", () => {

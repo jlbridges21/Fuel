@@ -2,12 +2,14 @@ import "server-only";
 import { randomUUID } from "crypto";
 import type { z } from "zod";
 import { logAppError } from "../api";
+import { aiLimitMessage } from "../ai-limit-text";
+import { AI_CONSENT_REQUIRED_MESSAGE, aiConsent } from "../consent";
 import { integrations, serverEnv } from "../env";
 import { trackPaywallViewed, trackScanCompleted } from "../events";
 import { scanAllowance, SCAN_FEATURES } from "../plans";
 import { createAdminClient } from "../supabase/server";
 import { mockGenerate } from "./mock";
-import { computeCost, estimateCost, priceFor, type PriceRow } from "./pricing";
+import { computeCost, estimateCost, FALLBACK_PRICE, priceFor, type PriceRow } from "./pricing";
 import { AiProviderError, generate, transcribe, type ChatTurn, type ImageInput, type ProviderUsage } from "./providers";
 import { mergeSettings, type AiFeature, type AppSettings } from "./settings";
 import { toProviderJsonSchema } from "./schemas";
@@ -15,14 +17,12 @@ import { trimTruncatedReply } from "./text";
 
 export class AiUnavailableError extends Error {
   constructor(
-    public reason: "disabled" | "not_configured" | "budget" | "essential_only" | "rate_limited" | "provider" | "invalid_output" | "refusal" | "trial_ended",
+    public reason: "disabled" | "not_configured" | "budget" | "consent" | "rate_limited" | "provider" | "invalid_output" | "refusal" | "trial_ended",
     message: string,
   ) {
     super(message);
   }
 }
-
-const ESSENTIAL: AiFeature[] = ["photo", "label", "text", "correction", "transcription"];
 
 let settingsCache: { at: number; value: AppSettings } | null = null;
 let pricingCache: { at: number; rows: PriceRow[] } | null = null;
@@ -54,31 +54,36 @@ export async function loadPricing(): Promise<PriceRow[]> {
   return rows;
 }
 
-export async function monthSpend(): Promise<number> {
-  const now = new Date();
-  const start = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1)).toISOString();
-  const { data } = await createAdminClient()
-    .from("ai_usage_logs")
-    .select("estimated_cost_usd")
-    .gte("created_at", start)
-    .in("status", ["success", "error"]);
-  return (data ?? []).reduce((s, r) => s + Number(r.estimated_cost_usd), 0);
+/** What this person's AI use has cost this UTC calendar month, including requests in flight. */
+async function userMonthSpend(userId: string): Promise<number> {
+  const { data, error } = await createAdminClient().rpc("user_ai_month_spend", { p_user_id: userId });
+  if (error) throw new Error(`user_ai_month_spend: ${error.message}`);
+  return Number(data ?? 0);
 }
 
-/** What AI features are currently usable (for the UI to hide/disable gracefully). */
-export async function aiAvailability() {
-  const settings = await loadSettings();
-  const spent = await monthSpend();
-  const pct = settings.budget.monthlyUsd > 0 ? (spent / settings.budget.monthlyUsd) * 100 : 0;
-  const blockedByBudget = settings.budget.hardLimit && pct >= 100;
+/** When everyone's monthly AI allowance starts over: 00:00 UTC on the 1st. */
+export function budgetResetsAt(now = new Date()): Date {
+  return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 1));
+}
+
+/** What AI features this person can use right now (for the UI to hide/disable gracefully). */
+export async function aiAvailability(userId: string) {
+  const [settings, spent, consent] = await Promise.all([loadSettings(), userMonthSpend(userId), aiConsent(userId)]);
+  const blockedByBudget = spent >= settings.budget.perUserMonthlyUsd;
   const out: Record<AiFeature, boolean> = {} as Record<AiFeature, boolean>;
   for (const f of Object.keys(settings.features) as AiFeature[]) {
     const ref = settings.models[f];
     const configured = serverEnv.mockAi || (ref.provider === "anthropic" ? integrations.anthropic : integrations.openai);
-    const essentialOk = ESSENTIAL.includes(f) || pct < settings.budget.essentialOnlyPct;
-    out[f] = settings.features[f] && configured && !blockedByBudget && essentialOk;
+    out[f] = settings.features[f] && configured && !blockedByBudget;
   }
-  return { features: out, budgetBlocked: blockedByBudget, maxPhotos: settings.limits.maxPhotos, maxRecordingSeconds: settings.limits.maxRecordingSeconds };
+  return {
+    features: out,
+    budgetBlocked: blockedByBudget,
+    budgetResetsAt: budgetResetsAt().toISOString(),
+    consent,
+    maxPhotos: settings.limits.maxPhotos,
+    maxRecordingSeconds: settings.limits.maxRecordingSeconds,
+  };
 }
 
 interface RunArgs {
@@ -95,13 +100,16 @@ interface Reservation {
   requestId: string;
   feature: AiFeature;
   userId: string;
-  price: PriceRow | null;
+  price: PriceRow;
+  estimated: number;
   started: number;
 }
 
 async function reserve(feature: AiFeature, userId: string, settings: AppSettings, est: { promptChars: number; images: number; audioSeconds?: number }): Promise<Reservation> {
   const ref = settings.models[feature];
   if (!settings.features[feature]) throw new AiUnavailableError("disabled", "This AI feature is turned off by the administrator.");
+  // Nothing is sent to an AI provider without this person's recorded permission.
+  if ((await aiConsent(userId)) !== "granted") throw new AiUnavailableError("consent", AI_CONSENT_REQUIRED_MESSAGE);
   if (SCAN_FEATURES.includes(feature)) {
     const allowance = await scanAllowance(userId);
     if (allowance.remaining !== null && allowance.remaining <= 0) {
@@ -116,26 +124,18 @@ async function reserve(feature: AiFeature, userId: string, settings: AppSettings
   }
 
   const pricing = await loadPricing();
-  const price = priceFor(pricing, ref.provider, ref.model);
+  const price = priceFor(pricing, ref.provider, ref.model) ?? FALLBACK_PRICE;
   const estimated = estimateCost(price, { ...est, maxOutputTokens: ref.maxOutputTokens });
 
-  if (!ESSENTIAL.includes(feature)) {
-    const spent = await monthSpend();
-    if (settings.budget.monthlyUsd > 0 && (spent / settings.budget.monthlyUsd) * 100 >= settings.budget.essentialOnlyPct) {
-      throw new AiUnavailableError("essential_only", "To stay within the monthly AI budget, this feature is paused until next month. Food logging still works.");
-    }
-  }
-
   const requestId = randomUUID();
-  const { data, error } = await createAdminClient().rpc("reserve_ai_budget", {
+  const { data, error } = await createAdminClient().rpc("reserve_user_ai_budget", {
     p_user_id: userId,
     p_request_id: requestId,
     p_feature: feature,
     p_provider: serverEnv.mockAi ? "mock" : ref.provider,
     p_model: serverEnv.mockAi ? "mock" : ref.model,
     p_estimated_cost: serverEnv.mockAi ? 0 : estimated,
-    p_monthly_budget: settings.budget.monthlyUsd,
-    p_hard_limit: settings.budget.hardLimit,
+    p_user_monthly_budget: settings.budget.perUserMonthlyUsd,
     p_per_minute_limit: settings.limits.perMinute,
     p_per_hour_limit: settings.limits.perHour,
   });
@@ -146,13 +146,14 @@ async function reserve(feature: AiFeature, userId: string, settings: AppSettings
   const r = data as { ok: boolean; reason?: string; id?: string };
   if (!r.ok) {
     if (r.reason === "rate_limited") throw new AiUnavailableError("rate_limited", "You're going a bit fast. Please wait a minute and try again.");
-    throw new AiUnavailableError("budget", "The monthly AI budget has been reached. AI features resume next month — manual logging, favorites and search still work.");
+    throw new AiUnavailableError("budget", aiLimitMessage(budgetResetsAt()));
   }
-  return { logId: r.id!, requestId, price, started: Date.now(), feature, userId };
+  return { logId: r.id!, requestId, price, estimated, started: Date.now(), feature, userId };
 }
 
 async function finalize(res: Reservation, status: "success" | "error", usage: ProviderUsage | null, extra: { images?: number; errorCategory?: string } = {}) {
-  const cost = usage && res.price ? computeCost(res.price, usage) : 0;
+  // A timed-out request may have been billed even though we never saw its usage.
+  const cost = usage ? computeCost(res.price, usage) : extra.errorCategory === "timeout" ? res.estimated : 0;
   await createAdminClient()
     .from("ai_usage_logs")
     .update({
@@ -163,16 +164,14 @@ async function finalize(res: Reservation, status: "success" | "error", usage: Pr
       audio_seconds: usage?.audioSeconds ?? null,
       image_count: extra.images ?? null,
       estimated_cost_usd: cost,
-      pricing_id: res.price?.id ?? null,
-      pricing_snapshot: res.price
-        ? {
-            input_per_mtok: res.price.input_per_mtok,
-            output_per_mtok: res.price.output_per_mtok,
-            cached_input_per_mtok: res.price.cached_input_per_mtok,
-            audio_per_minute: res.price.audio_per_minute,
-            effective_from: res.price.effective_from,
-          }
-        : null,
+      pricing_id: res.price.id ?? null,
+      pricing_snapshot: {
+        input_per_mtok: res.price.input_per_mtok,
+        output_per_mtok: res.price.output_per_mtok,
+        cached_input_per_mtok: res.price.cached_input_per_mtok,
+        audio_per_minute: res.price.audio_per_minute,
+        effective_from: res.price.effective_from,
+      },
       duration_ms: Date.now() - res.started,
       error_category: extra.errorCategory ?? null,
       completed_at: new Date().toISOString(),

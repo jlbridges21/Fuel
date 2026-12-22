@@ -1,5 +1,6 @@
 import "server-only";
-import { opsEnv, serverEnv } from "../../env";
+import { loadSettings } from "../../ai/run";
+import { opsEnv } from "../../env";
 import { createAdminClient } from "../../supabase/server";
 import { getRevenueSummary, type RevenueSummary } from "../billing/metrics";
 import { sendPush, sendRawEmail, type SendResult } from "../messaging/send";
@@ -107,9 +108,8 @@ function signalLoader(now: Date) {
       once("ai", async () => {
         const { data, error } = await admin.rpc("ops_kpis_now", {});
         if (error) throw new Error(`ops_kpis_now: ${error.message}`);
-        const r = (data ?? {}) as { ai_spend_mtd_usd?: number; ai_budget_usd?: number | null };
-        const budget = Number(r.ai_budget_usd) > 0 ? Number(r.ai_budget_usd) : serverEnv.monthlyBudgetDefault;
-        return { monthToDateUsd: Number(r.ai_spend_mtd_usd) || 0, budgetUsd: budget };
+        const r = (data ?? {}) as { ai_spend_mtd_usd?: number };
+        return { monthToDateUsd: Number(r.ai_spend_mtd_usd) || 0, alertUsd: (await loadSettings()).budget.totalAlertUsd };
       }),
     errors: () =>
       once("errors", async () => {
@@ -182,7 +182,7 @@ async function evaluate(key: AlertKey, s: Signals, now: Date, last: LastAlerts, 
   const settings = await s.settings();
   switch (key) {
     case "ai_budget":
-      return { alert: evaluateAiBudget({ ...(await s.aiBudget()), thresholdPct: settings.alerts.aiBudgetPct }) };
+      return { alert: evaluateAiBudget(await s.aiBudget()) };
     case "error_spike":
       return { alert: evaluateErrorSpike({ ...(await s.errors()), threshold: settings.alerts.errorsPerHour }) };
     case "refund_spike":

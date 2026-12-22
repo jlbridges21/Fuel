@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 import { aggregate, resolveRange, type UsageRow } from "@/lib/admin";
 import { computeCost, estimateCost, priceFor, projectMonthEnd, type PriceRow } from "@/lib/ai/pricing";
@@ -117,15 +117,26 @@ describe("AI response validation", () => {
 });
 
 describe("settings", () => {
-  it("defaults to the low-cost model and $2 budget with a hard limit", () => {
+  it("defaults to the low-cost model and $2 per person", () => {
     const d = defaultSettings();
-    expect(d.budget.monthlyUsd).toBe(2);
-    expect(d.budget.hardLimit).toBe(true);
+    expect(d.budget).toEqual({ perUserMonthlyUsd: 2, totalAlertUsd: 25 });
     expect(d.models.photo.model).toMatch(/haiku|gpt-5/);
   });
+  it("never reads the old app-wide budget as a per-person limit", () => {
+    const old = { warnPct1: 75, warnPct2: 90, hardLimit: true, essentialOnlyPct: 90 };
+    expect(mergeSettings({ budget: { monthlyUsd: 50, ...old } }).budget).toEqual({ perUserMonthlyUsd: 2, totalAlertUsd: 50 });
+    expect(mergeSettings({ budget: { monthlyUsd: 2, ...old } }).budget).toEqual({ perUserMonthlyUsd: 2, totalAlertUsd: 25 });
+    expect(mergeSettings({ budget: { monthlyUsd: 50, perUserMonthlyUsd: 3, totalAlertUsd: 10 } }).budget).toEqual({ perUserMonthlyUsd: 3, totalAlertUsd: 10 });
+  });
+  it("ignores the retired MONTHLY_AI_BUDGET_USD variable", () => {
+    vi.stubEnv("MONTHLY_AI_BUDGET_USD", "500");
+    vi.stubEnv("AI_BUDGET_PER_USER_USD", "1.5");
+    expect(defaultSettings().budget).toEqual({ perUserMonthlyUsd: 1.5, totalAlertUsd: 25 });
+    vi.unstubAllEnvs();
+  });
   it("merges stored overrides and falls back on invalid data", () => {
-    expect(mergeSettings({ budget: { monthlyUsd: 5 } }).budget.monthlyUsd).toBe(5);
-    expect(mergeSettings({ budget: { monthlyUsd: "lots" } }).budget.monthlyUsd).toBe(2);
+    expect(mergeSettings({ budget: { perUserMonthlyUsd: 5 } }).budget.perUserMonthlyUsd).toBe(5);
+    expect(mergeSettings({ budget: { perUserMonthlyUsd: "lots" } }).budget.perUserMonthlyUsd).toBe(2);
     expect(mergeSettings(null).features.photo).toBe(true);
   });
 });

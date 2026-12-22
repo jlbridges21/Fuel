@@ -113,7 +113,7 @@ function Overview() {
     queryKey: ["admin-overview", range],
     queryFn: () =>
       api<{
-        budget: { monthlyUsd: number; spentMonth: number; spentToday: number; remaining: number; pctUsed: number; projected: number | null; projectionReliable: boolean; warnPct1: number; warnPct2: number; hardLimit: boolean };
+        budget: { perUserMonthlyUsd: number; totalAlertUsd: number; spentMonth: number; spentToday: number; projected: number | null; projectionReliable: boolean; usersNearLimit: number; usersBlocked: number };
         totals: { users: number; activeUsers: number; meals: number; scans: number; aiRequests: number; blocked: number; rangeCost: number; successRate: number | null; avgDurationMs: number | null; avgScanCost: number | null };
         byFeature: Agg[];
         byModel: Array<Agg & { provider: string; model: string }>;
@@ -126,15 +126,15 @@ function Overview() {
       {d && (
         <Card className="space-y-2 p-5">
           <div className="flex items-center justify-between">
-            <span className="text-sm font-semibold text-fg-muted">Monthly AI budget</span>
-            {d.budget.hardLimit ? <Tag tone="primary">Hard limit on</Tag> : <Tag tone="warning">Hard limit off</Tag>}
+            <span className="text-sm font-semibold text-fg-muted">AI spend this month</span>
+            <Tag tone="primary">{usd(d.budget.perUserMonthlyUsd)} per person</Tag>
           </div>
           <div className="font-display text-3xl font-extrabold tabular">
-            {usd(d.budget.spentMonth)} <span className="text-lg font-medium text-fg-muted">/ {usd(d.budget.monthlyUsd)}</span>
+            {usd(d.budget.spentMonth)} <span className="text-lg font-medium text-fg-muted">across everyone</span>
           </div>
-          <ProgressBar value={d.budget.pctUsed} color={d.budget.pctUsed * 100 >= d.budget.warnPct2 ? "var(--danger)" : d.budget.pctUsed * 100 >= d.budget.warnPct1 ? "var(--warning)" : "var(--primary)"} height={10} />
+          <ProgressBar value={Math.min(1, d.budget.spentMonth / d.budget.totalAlertUsd)} color={d.budget.spentMonth >= d.budget.totalAlertUsd ? "var(--warning)" : "var(--primary)"} height={10} />
           <div className="flex flex-wrap justify-between gap-2 text-sm text-fg-muted">
-            <span>{Math.round(d.budget.pctUsed * 100)}% used · {usd(d.budget.remaining)} left</span>
+            <span>Alert level {usd(d.budget.totalAlertUsd)} (warns only, never blocks)</span>
             <span>Today {usd(d.budget.spentToday, 4)}</span>
           </div>
           <div className="text-sm">
@@ -148,11 +148,14 @@ function Overview() {
               </b>
             )}
           </div>
-          {d.budget.pctUsed * 100 >= d.budget.warnPct1 && (
+          {d.budget.spentMonth >= d.budget.totalAlertUsd && (
             <p className="flex items-center gap-1.5 text-sm text-warning">
-              <AlertTriangle className="h-4 w-4" /> Spending has passed {d.budget.pctUsed * 100 >= d.budget.warnPct2 ? d.budget.warnPct2 : d.budget.warnPct1}% of the budget.
+              <AlertTriangle className="h-4 w-4" /> Total spend has passed the alert level. AI keeps working for everyone.
             </p>
           )}
+          <p className="text-sm text-fg-muted">
+            {d.budget.usersBlocked} {d.budget.usersBlocked === 1 ? "person has" : "people have"} reached their own limit this month · {d.budget.usersNearLimit} at 80% or more
+          </p>
           <p className="text-[11px] text-fg-subtle">Estimated from provider-reported token usage × the stored price table. Not an invoice — check your provider dashboard for billed amounts.</p>
         </Card>
       )}
@@ -580,26 +583,13 @@ function SettingsPanel() {
       <Card className="space-y-3 p-4">
         <div className="font-bold">Budget & safeguards</div>
         <div className="grid grid-cols-2 gap-2 md:grid-cols-4">
-          <Field label="Monthly budget ($)" htmlFor="b-m">
-            <Input id="b-m" inputMode="decimal" value={s.budget.monthlyUsd} onChange={(e) => setS({ ...s, budget: { ...s.budget, monthlyUsd: Number(e.target.value) || 0 } })} />
+          <Field label="Per person / month ($)" htmlFor="b-u" hint="Hard limit, resets on the 1st (UTC)">
+            <Input id="b-u" inputMode="decimal" value={s.budget.perUserMonthlyUsd} onChange={(e) => setS({ ...s, budget: { ...s.budget, perUserMonthlyUsd: Number(e.target.value) || 0 } })} />
           </Field>
-          <Field label="Warning 1 (%)" htmlFor="b-w1">
-            <Input id="b-w1" inputMode="numeric" value={s.budget.warnPct1} onChange={(e) => setS({ ...s, budget: { ...s.budget, warnPct1: Number(e.target.value) || 1 } })} />
-          </Field>
-          <Field label="Warning 2 (%)" htmlFor="b-w2">
-            <Input id="b-w2" inputMode="numeric" value={s.budget.warnPct2} onChange={(e) => setS({ ...s, budget: { ...s.budget, warnPct2: Number(e.target.value) || 1 } })} />
-          </Field>
-          <Field label="Essentials-only at (%)" htmlFor="b-e" hint="Pauses coach & summaries">
-            <Input id="b-e" inputMode="numeric" value={s.budget.essentialOnlyPct} onChange={(e) => setS({ ...s, budget: { ...s.budget, essentialOnlyPct: Number(e.target.value) || 1 } })} />
+          <Field label="Total alert level ($)" htmlFor="b-t" hint="Warns admins, never blocks">
+            <Input id="b-t" inputMode="decimal" value={s.budget.totalAlertUsd} onChange={(e) => setS({ ...s, budget: { ...s.budget, totalAlertUsd: Number(e.target.value) || 1 } })} />
           </Field>
         </div>
-        <label className="flex items-center justify-between gap-3 text-sm">
-          <span>
-            <span className="block font-medium">Hard monthly limit</span>
-            <span className="block text-xs text-fg-muted">Blocks new AI requests once the budget is reached. Off = spending can exceed the budget.</span>
-          </span>
-          <Switch checked={s.budget.hardLimit} onChange={(v) => setS({ ...s, budget: { ...s.budget, hardLimit: v } })} label="Hard limit" />
-        </label>
         <div className="grid grid-cols-2 gap-2 md:grid-cols-4">
           <Field label="Per-user / minute" htmlFor="l-m">
             <Input id="l-m" inputMode="numeric" value={s.limits.perMinute} onChange={(e) => setS({ ...s, limits: { ...s.limits, perMinute: Number(e.target.value) || 1 } })} />

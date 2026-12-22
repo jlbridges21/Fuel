@@ -264,7 +264,7 @@ test.describe.serial("Point & Eat core workflows", () => {
     await signUpOrIn(page, "admin@fuel.test", "Admin");
     await completeOnboarding(page);
     await page.goto("/admin");
-    await expect(page.getByText("Monthly AI budget")).toBeVisible();
+    await expect(page.getByText("AI spend this month")).toBeVisible();
     await expect(page.getByText("Cost by feature")).toBeVisible();
     await page.screenshot({ path: `${SHOTS}/admin.png`, fullPage: true });
     await page.getByRole("radio", { name: "Users" }).click();
