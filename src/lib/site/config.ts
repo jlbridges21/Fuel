@@ -38,40 +38,22 @@ export const PRICING = {
   annual: { price: "$39.99", period: "year", perMonth: "$3.33" },
   monthly: { price: "$6.99", period: "month" },
   freeScans: 50,
-  referralScans: 10,
-  referral: {
-    friendAnnual: "$5 off the first year",
-    friendMonthly: "$1 off each of the first 5 months",
-    referrerCredit: "$5",
-    creditsForFreeYear: 8,
-  },
 };
 
-/**
- * Company and contact details. Values in [BRACKETS] are not decided yet; the
- * legal pages highlight them and stay marked as drafts until LEGAL.status is "final".
- */
+/** Company and contact details shown on the site and in the legal pages. */
 export const COMPANY = {
-  legalName: "[COMPANY]",
-  state: "Mississippi",
-  address: "[ADDRESS]",
+  legalName: "Point & Eat, LLC",
+  /** Set the mailing address here once there is one to publish; it is left out everywhere while null. */
+  address: null as string | null,
   supportEmail: "support@pointandeat.com",
   privacyEmail: "privacy@pointandeat.com",
 };
 
+/** Raise `version` and `effectiveDate` when a policy changes in substance (and AI_CONSENT_VERSION / TERMS_VERSION if people must agree again). */
 export const LEGAL = {
-  /** "draft" shows a review banner and keeps the legal pages out of search engines. */
-  status: "draft" as "draft" | "final",
-  effectiveDate: "[EFFECTIVE DATE]",
+  effectiveDate: "December 14, 2026",
   version: "1.0",
   minimumAge: 18,
-  aiVendors: "[AI VENDOR]",
-  hosting: "[HOSTING]",
-  subscriptionTool: "[SUBSCRIPTION TOOL]",
-  analytics: "[ANALYTICS]",
-  emailTool: "[EMAIL AND SUPPORT TOOL]",
-  dailyScanCap: "[15 to 20]",
-  eatingDisorderHelpline: "[current helpline details from the National Alliance for Eating Disorders]",
 };
 
 export const DISCLAIMER_SHORT =

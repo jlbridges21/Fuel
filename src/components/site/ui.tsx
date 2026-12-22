@@ -147,7 +147,7 @@ export function SiteFooter() {
         <div className="mt-14 space-y-3 border-t border-white/10 pt-8 text-[13px] leading-relaxed text-white/55">
           <p>{DISCLAIMER_SHORT}</p>
           <p>
-            © {new Date().getFullYear()} {COMPANY.legalName}, a {COMPANY.state} limited liability company · {COMPANY.address}
+            © {new Date().getFullYear()} {COMPANY.legalName}{COMPANY.address ? ` · ${COMPANY.address}` : ""}
           </p>
           <p>Apple and the Apple logo are trademarks of Apple Inc. App Store is a service mark of Apple Inc.</p>
         </div>

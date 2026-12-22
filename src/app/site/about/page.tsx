@@ -31,7 +31,7 @@ export default function AboutPage() {
             <H2 className="text-[#0a1b4d]">Tracking food shouldn&apos;t feel like data entry.</H2>
             <p>Most food trackers ask you to search a database, guess a serving size and type it all in, every meal, every day. It works, until life gets busy and the log goes quiet.</p>
             <p>We started Point &amp; Eat as a father-and-son project with a simple idea: point your phone at your plate and get a useful answer in seconds. Then make it easy to fix that answer when the camera can&apos;t see the butter.</p>
-            <p>Point &amp; Eat is made by {COMPANY.legalName}, a small, independent company based in {COMPANY.state}.</p>
+            <p>Point &amp; Eat is made by {COMPANY.legalName}, a small, independent company.</p>
           </div>
         </Container>
       </section>

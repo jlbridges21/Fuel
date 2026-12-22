@@ -1,4 +1,4 @@
-import { LEGAL, SITE_URL } from "@/lib/site/config";
+import { SITE_URL } from "@/lib/site/config";
 import { CATEGORIES, getPosts } from "@/lib/site/content";
 import { GOALS } from "@/lib/site/goals";
 import { TOOLS } from "@/lib/site/tools";
@@ -33,7 +33,7 @@ export function GET() {
     ["/support", 0.5],
     ["/delete-my-data", 0.3],
     // Legal drafts are noindex until final, so they stay out of the sitemap until then.
-    ...(LEGAL.status === "final" ? ["/privacy", "/consumer-health-data-privacy", "/terms", "/subscription-terms", "/disclaimer"].map((p): [string, number] => [p, 0.3]) : []),
+    ...["/privacy", "/consumer-health-data-privacy", "/terms", "/subscription-terms", "/disclaimer"].map((p): [string, number] => [p, 0.3]),
   ];
   const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pages
     .map(([p, pri, mod]) => `  <url><loc>${SITE_URL}${p === "/" ? "" : p}</loc>${mod ? `<lastmod>${mod}</lastmod>` : ""}<priority>${pri.toFixed(1)}</priority></url>`)

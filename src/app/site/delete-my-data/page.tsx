@@ -21,10 +21,10 @@ export default function DeleteMyDataPage() {
             <h2 className="text-xl font-bold text-[#0a1b4d]">In the app (fastest)</h2>
             <ol className="mt-3 list-decimal space-y-1.5 pl-5">
               <li>Open Point &amp; Eat and go to Profile.</li>
-              <li>Tap Privacy &amp; data.</li>
-              <li>Tap Delete account and all data, then confirm.</li>
+              <li>Tap Account.</li>
+              <li>Tap Delete account, then confirm with your password or Apple.</li>
             </ol>
-            <p className="mt-3">Want a copy first? On the same screen, export your data as a spreadsheet.</p>
+            <p className="mt-3">Want a copy first? Export your data as a spreadsheet in Profile → Privacy &amp; data.</p>
           </div>
           <div className="rounded-[24px] border border-[#e2e8f2] p-7">
             <h2 className="text-xl font-bold text-[#0a1b4d]">By email</h2>

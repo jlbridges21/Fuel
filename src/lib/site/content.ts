@@ -172,30 +172,16 @@ export function getPost(slug: string): BlogPost | null {
  * [BRACKETS] is left for the page to highlight.
  */
 export function getLegal(name: string): string {
-  const raw = readFileSync(path.join(LEGAL_DIR, `${name}.md`), "utf8");
+  let text = readFileSync(path.join(LEGAL_DIR, `${name}.md`), "utf8");
   const fill: Record<string, string> = {
     "[COMPANY]": COMPANY.legalName,
-    "[ADDRESS]": COMPANY.address,
     "[PRIVACY EMAIL]": COMPANY.privacyEmail,
     "[SUPPORT EMAIL]": COMPANY.supportEmail,
     "[EFFECTIVE DATE]": LEGAL.effectiveDate,
-    "[1.0]": LEGAL.version,
-    "[AI VENDOR]": LEGAL.aiVendors,
-    "[HOSTING]": LEGAL.hosting,
-    "[SUBSCRIPTION TOOL]": LEGAL.subscriptionTool,
-    "[ANALYTICS]": LEGAL.analytics,
-    "[EMAIL AND SUPPORT TOOL]": LEGAL.emailTool,
-    "[15 to 20]": LEGAL.dailyScanCap,
+    "[VERSION]": LEGAL.version,
   };
-  let text = raw
-    .replace(/&#91;/g, "\\[")
-    // Attorney notes, including ones with nested brackets or links, up to the closing "]" at line end or before a sentence.
-    .replace(/\\?\[ATTORNEY[^\n]*?\\?\](?=\s*$|\s)/gm, "")
-    .replace(/\\\[/g, "[")
-    .replace(/\\\]/g, "]")
-    .replace(/&#91;/g, "[");
   for (const [k, v] of Object.entries(fill)) text = text.split(k).join(v);
-  return text.replace(/[ \t]+\n/g, "\n").replace(/\n{3,}/g, "\n\n");
+  return text;
 }
 
 /** The nutrition glossary: `### Term` entries in src/content/glossary.md. */

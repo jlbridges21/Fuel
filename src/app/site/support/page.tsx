@@ -79,7 +79,7 @@ export default function SupportPage() {
           ))}
         </Container>
         <Container className="mt-10 text-center text-[15px] text-[#4a5878]">
-          More answers in the <Link href="/faq" className="font-semibold text-[#0066f5]">FAQ</Link>. {COMPANY.legalName}, {COMPANY.address}.
+          More answers in the <Link href="/faq" className="font-semibold text-[#0066f5]">FAQ</Link>. {COMPANY.legalName}{COMPANY.address ? `, ${COMPANY.address}` : ""}.
         </Container>
       </section>
     </>

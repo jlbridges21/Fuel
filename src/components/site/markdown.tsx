@@ -5,9 +5,7 @@ import remarkGfm from "remark-gfm";
 import { headingId } from "@/lib/site/content";
 
 /** Long-form content (blog posts, legal pages) in the site's prose style. */
-export function Markdown({ children, highlightPlaceholders }: { children: string; highlightPlaceholders?: boolean }) {
-  // Unfilled [PLACEHOLDERS] become inline code, which the prose style shows as a yellow highlight.
-  const text = highlightPlaceholders ? children.replace(/\[([A-Z0-9$][^\]\n[]{0,80})\](?!\()/g, "`[$1]`") : children;
+export function Markdown({ children }: { children: string }) {
   return (
     <div className="prose-site">
       <ReactMarkdown
@@ -29,7 +27,7 @@ export function Markdown({ children, highlightPlaceholders }: { children: string
           ),
         }}
       >
-        {text}
+        {children}
       </ReactMarkdown>
     </div>
   );

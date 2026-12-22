@@ -21,7 +21,6 @@ const FAQ = [
   { q: "How do I cancel?", a: "Subscriptions are managed by Apple. Turn off auto-renewal in your Apple account settings at least 24 hours before the period ends. You keep access until the end of the period you paid for." },
   { q: "How do refunds work?", a: "Refunds for App Store purchases are handled by Apple under its policies, at reportaproblem.apple.com. We can't issue them ourselves, but we're happy to help." },
   { q: "Is there a daily limit?", a: "To keep the service fast and fair, everyone has a daily scan limit that resets each day. It's well above what a normal day of meals needs." },
-  { q: "How does the referral reward work?", a: `Share your code. Your friend gets ${PRICING.referral.friendAnnual} (or ${PRICING.referral.friendMonthly} on monthly) and ${PRICING.referralScans} extra free scans. You get a ${PRICING.referral.referrerCredit} credit toward your next annual renewal once their payment clears Apple's refund window. ${PRICING.referral.creditsForFreeYear} credits cover a full year.` },
 ];
 
 export default function PricingPage() {
@@ -37,8 +36,8 @@ export default function PricingPage() {
             </p>
           )}
           <div className="grid gap-6 md:grid-cols-3">
-            <Plan name="Free trial" price={`${PRICING.freeScans}`} unit="scans" note="No payment needed" items={["Every feature included", "One meal = one scan", `+${PRICING.referralScans} scans with a friend's code`]} />
-            <Plan name="Annual" price={PRICING.annual.price} unit="/ year" note={`About ${PRICING.annual.perMonth} a month · best value`} highlight items={["Everything in Point & Eat", "Billed once a year", "Referral credits apply here"]} />
+            <Plan name="Free trial" price={`${PRICING.freeScans}`} unit="scans" note="No payment needed" items={["Every feature included", "One meal = one scan"]} />
+            <Plan name="Annual" price={PRICING.annual.price} unit="/ year" note={`About ${PRICING.annual.perMonth} a month · best value`} highlight items={["Everything in Point & Eat", "Billed once a year"]} />
             <Plan name="Monthly" price={PRICING.monthly.price} unit="/ month" note="Billed monthly" items={["Everything in Point & Eat", "Cancel anytime", "Switch to annual whenever you like"]} />
           </div>
           <div className="mt-16 overflow-hidden rounded-[32px] bg-[linear-gradient(180deg,#ffffff,#eef4fe)] px-4 pb-10 pt-10 ring-1 ring-[#d6e6fd]">
@@ -55,19 +54,10 @@ export default function PricingPage() {
               ))}
             </ul>
           </div>
-          <div className="brand-gradient relative mt-6 overflow-hidden rounded-[28px] p-8 text-white">
-            <h2 className="font-display text-2xl font-bold">Share it, save on it</h2>
-            <p className="mt-3 max-w-3xl text-[16px] leading-relaxed text-white/85">
-              Your friend gets {PRICING.referral.friendAnnual} (or {PRICING.referral.friendMonthly} on monthly) plus {PRICING.referralScans} extra free scans. You get a {PRICING.referral.referrerCredit} credit toward your next annual renewal for each friend who subscribes. {PRICING.referral.creditsForFreeYear} credits cover a whole year. Credits are earned after your friend&apos;s payment clears Apple&apos;s refund window.
-            </p>
-            <Link href="/subscription-terms" className="mt-4 inline-block text-[15px] font-semibold underline underline-offset-4">
-              Referral program terms
-            </Link>
-          </div>
           <p className="mt-8 text-[14px] leading-relaxed text-[#4a5878]">
             Prices in U.S. dollars, plus any applicable tax. Payment is charged to your Apple Account when you confirm the purchase. Subscriptions renew automatically at the same price and length unless auto-renewal is turned off at least 24 hours before the end of the current period. Manage or cancel in your Apple Account settings. Deleting the app or your account does not cancel a subscription. See our <Link href="/terms" className="text-[#0066f5] underline">Terms of Service</Link>,{" "}
             <Link href="/subscription-terms" className="text-[#0066f5] underline">
-              Subscription and Referral Program Terms
+              Subscription Terms
             </Link>{" "}
             and <Link href="/privacy" className="text-[#0066f5] underline">Privacy Policy</Link>.
           </p>

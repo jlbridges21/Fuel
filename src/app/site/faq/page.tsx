@@ -40,7 +40,7 @@ const GROUPS: Array<{ title: string; items: Array<{ q: string; a: string }> }> =
   {
     title: "Privacy and data",
     items: [
-      { q: "What happens to my meal photos?", a: "Photos are used to estimate your meal and kept in your history so you can look back. You can delete them, and they're deleted with your account. Our Privacy Policy explains who processes them." },
+      { q: "What happens to my meal photos?", a: "Photos are used to estimate your meal and are deleted automatically after 90 days. The meal and its nutrition stay in your log. You can also delete a meal yourself at any time. Our Privacy Policy explains who processes photos." },
       { q: "Do you sell my data or show ads?", a: "No. We don't sell your personal information, and there are no ads in Point & Eat." },
       { q: "Can I export or delete my data?", a: "Yes. Export your log as a spreadsheet and delete your account from Settings, or ask us at the address on our Delete my data page." },
     ],

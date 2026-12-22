@@ -1,6 +1,7 @@
+import { NATIVE } from "@/lib/native/flag";
 import Image from "next/image";
 import { InstallSteps } from "@/components/home/install-card";
-import { Card, PageHeader, Section } from "@/components/ui/primitives";
+import { Card, ListRow, PageHeader, Section } from "@/components/ui/primitives";
 import pkg from "../../../../../package.json";
 
 export default function HelpPage() {
@@ -8,11 +9,16 @@ export default function HelpPage() {
     <div className="mx-auto max-w-xl">
       <PageHeader title="Help & about" back="/profile" />
       <div className="space-y-5 px-4 pb-6">
-        <Section title="Install Point & Eat on iPhone">
-          <Card className="p-4">
-            <InstallSteps />
-          </Card>
-        </Section>
+        {!NATIVE && (
+          <Section title="Install Point & Eat on iPhone">
+            <Card className="p-4">
+              <InstallSteps />
+            </Card>
+          </Section>
+        )}
+        <Card className="overflow-hidden">
+          <ListRow href="/profile/how-we-calculate" title="How we calculate" subtitle="Formulas, sources and limits" />
+        </Card>
         <Section title="How food scanning works">
           <Card className="space-y-2 p-4 text-sm text-fg-muted">
             <p>Your photo is resized and stripped of location data on your phone, then an AI model identifies foods and estimates portions. Where a confident match exists, Point & Eat replaces AI numbers with USDA reference data scaled to the estimated weight.</p>

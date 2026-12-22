@@ -41,7 +41,7 @@ export const FEATURES: Feature[] = [
     steps: ["Open Point & Eat and tap the camera.", "Snap your meal from one or more angles.", "Check the foods and portions, adjust anything, and log it."],
     faq: [
       { q: "How accurate are photo estimates?", a: "They're estimates. Portions, hidden oils and sauces, and lighting can't always be judged from a photo, so results can be off. You can edit every item, and for packaged food the label scan reads the exact numbers." },
-      { q: "What happens to my meal photos?", a: "Photos are used to estimate your meal. See our Privacy Policy for who processes them and how long they're kept." },
+      { q: "What happens to my meal photos?", a: "Photos are used to estimate your meal and are deleted automatically after 90 days. See our Privacy Policy for who processes them." },
       { q: "Can I log a meal without a photo?", a: "Yes. You can describe it in words or by voice, scan a label or barcode, pick a restaurant item, or repeat a meal you've logged before." },
     ],
   },
