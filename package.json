@@ -15,11 +15,24 @@
     "check:secrets": "node scripts/check-client-secrets.mjs",
     "vapid": "node scripts/generate-vapid.mjs",
     "dev:e2e": "node scripts/with-env.mjs .env.e2e next dev -p 3100",
+    "ios:web": "node scripts/build-ios-web.mjs",
+    "ios:sync": "npm run ios:web && cap sync ios",
     "stack": "node scripts/local-stack/stack.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.14.0",
+    "@capacitor/app": "^9.0.3",
+    "@capacitor/browser": "^9.0.3",
+    "@capacitor/core": "^9.2.0",
+    "@capacitor/filesystem": "^9.0.0",
+    "@capacitor/ios": "^9.2.0",
+    "@capacitor/keyboard": "^9.0.0",
+    "@capacitor/push-notifications": "^9.0.3",
+    "@capacitor/share": "^9.0.3",
+    "@capacitor/splash-screen": "^9.0.3",
+    "@capacitor/status-bar": "^9.0.3",
     "@date-fns/tz": "^1.5.0",
+    "@sentry/react": "^11.29.0",
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.119.2",
     "@tanstack/react-query": "^5.108.4",
@@ -45,6 +58,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@capacitor/cli": "^9.2.0",
     "@playwright/test": "^1.65.1",
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "^24.19.4",

@@ -1,4 +1,5 @@
 "use client";
+import { NATIVE } from "@/lib/native/flag";
 import { useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, CheckCircle2, ExternalLink, KeyRound, Watch } from "lucide-react";
 import Link from "next/link";
@@ -55,10 +56,10 @@ export default function GarminSetup() {
             <div className="font-semibold">Direct connection (recommended)</div>
             <div className="text-sm text-fg-muted">Uses Garmin&apos;s free official Personal API key. Syncs automatically.</div>
           </button>
-          <button onClick={() => setPath("health")} className="w-full rounded-2xl border border-line bg-card p-4 text-left">
+          {!NATIVE && <button onClick={() => setPath("health")} className="w-full rounded-2xl border border-line bg-card p-4 text-left">
             <div className="font-semibold">Garmin Connect via Apple Health</div>
             <div className="text-sm text-fg-muted">If you&apos;d rather not create a key: Garmin shares to Apple Health, and Point & Eat reads it with a shortcut.</div>
-          </button>
+          </button>}
           <p className="text-xs text-fg-subtle">Point & Eat never asks for your Garmin password.</p>
         </div>
       )}

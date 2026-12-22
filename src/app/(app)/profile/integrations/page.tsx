@@ -1,4 +1,5 @@
 "use client";
+import { NATIVE } from "@/lib/native/flag";
 import { useQueryClient } from "@tanstack/react-query";
 import { useHealthStatus, type HealthStatus } from "@/components/health/use-health-status";
 import { formatDistanceToNowStrict } from "date-fns";
@@ -97,7 +98,8 @@ export default function IntegrationsPage() {
             onManage={() => router.push("/profile/integrations/strava")}
             testId="strava-card"
           />
-          {showApple && (
+          {/* The iPhone app gets its own Apple Health connection; the Shortcut is only shown to people already using it. */}
+          {showApple && (!NATIVE || connected(apple)) && (
             <IntegrationCard
               icon={<Heart className="h-6 w-6 fill-current" />}
               tint="bg-[#ff2d55]/10 text-[#ff2d55]"
@@ -251,9 +253,9 @@ function ManageConnection({ provider, status, onDone }: { provider: "garmin" | "
           ))}
         </div>
       )}
-      <Link href={provider === "garmin" ? "/profile/integrations/garmin" : "/profile/integrations/apple-health"} className="block rounded-2xl bg-muted px-4 py-3 text-sm font-semibold">
+      {(provider === "garmin" || !NATIVE) && <Link href={provider === "garmin" ? "/profile/integrations/garmin" : "/profile/integrations/apple-health"} className="block rounded-2xl bg-muted px-4 py-3 text-sm font-semibold">
         {provider === "garmin" ? "Reconnect / replace key" : "Set up again or troubleshoot"}
-      </Link>
+      </Link>}
       <label className="flex items-center justify-between gap-3 text-sm">
         <span>Also delete imported activity, workouts and weigh-ins from this source</span>
         <Switch checked={deleteData} onChange={setDeleteData} label="Delete imported data" />

@@ -46,3 +46,15 @@ next-env.d.ts
 # local test artifacts
 /test-results/
 /playwright-report/
+
+# iPhone app: generated web bundle and build output
+/.ios-build/
+/ios-web/
+/ios/App/App/public/
+/ios/App/App/capacitor.config.json
+/ios/App/App/config.xml
+/ios/App/build/
+/ios/App/Config/Local.xcconfig
+/ios/DerivedData/
+xcuserdata/
+.swiftpm/

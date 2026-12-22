@@ -1,0 +1,15 @@
+{
+  "appId": "com.pointandeat.app",
+  "appName": "Point & Eat",
+  "webDir": "ios-web",
+  "loggingBehavior": "none",
+  "ios": {
+    "contentInset": "never",
+    "preferredContentMode": "mobile"
+  },
+  "plugins": {
+    "SplashScreen": { "launchShowDuration": 10000, "launchAutoHide": true, "launchFadeOutDuration": 200, "showSpinner": false },
+    "PushNotifications": { "presentationOptions": ["badge", "sound", "alert"] },
+    "Keyboard": { "resize": "native", "resizeOnFullScreen": false }
+  }
+}
