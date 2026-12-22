@@ -20,6 +20,7 @@ final class AppViewController: CAPBridgeViewController {
         webView?.backgroundColor = background
         webView?.scrollView.backgroundColor = background
         webView?.allowsBackForwardNavigationGestures = true
+        LaunchTap.shared.handOver(to: bridge)
     }
 
     /// If iOS closes the page's process to free memory, load it again instead of showing an empty screen.

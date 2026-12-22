@@ -240,7 +240,11 @@ export default function NotificationsPage() {
                 <div key={p.kind} className="space-y-2 px-4 py-3">
                   <div className="flex items-center justify-between gap-3">
                     <span className="font-medium">{NOTIFICATION_DEFAULTS[p.kind].label}</span>
-                    <Switch checked={p.enabled} label={NOTIFICATION_DEFAULTS[p.kind].label} onChange={(v) => save(prefs.map((x, i) => (i === idx ? { ...x, enabled: v } : x)))} />
+                    <Switch checked={p.enabled} label={NOTIFICATION_DEFAULTS[p.kind].label} onChange={(v) => {
+                        void save(prefs.map((x, i) => (i === idx ? { ...x, enabled: v } : x)));
+                        // In the app, ask iOS now; otherwise the reminder would be on but never arrive.
+                        if (NATIVE && v && device.configured && support === "ok" && deviceEndpoint === null && !busy) void turn(true)();
+                      }} />
                   </div>
                   {p.enabled && (
                     <div className="flex flex-wrap items-center gap-2">
