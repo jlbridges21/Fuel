@@ -78,7 +78,7 @@ export function NativeApp({ children }: { children: ReactNode }) {
     if ((!show && session.state !== "error") || splashHidden.current) return;
     splashHidden.current = true;
     // Two frames: the page has been painted behind the launch screen.
-    requestAnimationFrame(() => requestAnimationFrame(() => void native().then(({ SplashScreen }) => SplashScreen.hide({ fadeOutDuration: 200 }))));
+    requestAnimationFrame(() => requestAnimationFrame(() => void hideLaunchScreen()));
   }, [show, session.state]);
 
   useNativeLinks(loaded && Boolean(userId));
@@ -91,6 +91,18 @@ export function NativeApp({ children }: { children: ReactNode }) {
       </div>
     );
   return <UpdateGate>{show ? children : null}</UpdateGate>;
+}
+
+/**
+ * The plugin ignores hide() until its own copy of the launch screen has
+ * finished appearing, which a fast start beats. Extra calls do nothing.
+ */
+async function hideLaunchScreen() {
+  const { SplashScreen } = await native();
+  for (const wait of [0, 100, 200, 400, 800, 1500]) {
+    await new Promise((r) => setTimeout(r, wait));
+    await SplashScreen.hide({ fadeOutDuration: 200 }).catch(() => undefined);
+  }
 }
 
 /** Notification taps, links back into the app, and websites opened from it. */

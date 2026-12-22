@@ -613,6 +613,19 @@ function SettingsPanel() {
       </Card>
 
       <Card className="space-y-3 p-4">
+        <div className="font-bold">iPhone app versions</div>
+        <p className="text-xs text-fg-muted">Leave both blank normally. People on a version older than the minimum see &quot;Please update&quot; and can&apos;t use the app, so only set it after the new version is live in the App Store.</p>
+        <div className="grid grid-cols-2 gap-2 md:grid-cols-4">
+          <Field label="Minimum version" htmlFor="v-min" hint="Blocks older versions">
+            <Input id="v-min" placeholder="1.0.0" value={s.app.minVersion} onChange={(e) => setS({ ...s, app: { ...s.app, minVersion: e.target.value.trim() } })} />
+          </Field>
+          <Field label="Recommended version" htmlFor="v-rec" hint="Shows a small reminder">
+            <Input id="v-rec" placeholder="1.0.0" value={s.app.recommendedVersion} onChange={(e) => setS({ ...s, app: { ...s.app, recommendedVersion: e.target.value.trim() } })} />
+          </Field>
+        </div>
+      </Card>
+
+      <Card className="space-y-3 p-4">
         <div className="font-bold">Models & features</div>
         {features.map((f) => {
           const options = d.supportedModels.filter((m) => (f === "transcription" ? m.transcription : f === "photo" || f === "label" || f === "run_screenshot" ? m.vision : m.text));

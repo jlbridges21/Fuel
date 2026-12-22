@@ -27,6 +27,16 @@ export function trackAppOpened(): void {
   }
 }
 
+/** Someone opened a notification we sent: `id` is the message ID added to its link. Never throws. */
+export function trackPushOpened(id: string): void {
+  void apiFetch("/api/events", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ name: "push_clicked", props: { message_id: id } }),
+    keepalive: true,
+  }).catch(() => undefined);
+}
+
 /** Call from the signed-in app shell: fires on mount and when the app comes back to the foreground. */
 export function useAppOpened(signedIn: boolean): void {
   useEffect(() => {

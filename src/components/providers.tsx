@@ -6,6 +6,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useEffect, useState, type ReactNode } from "react";
 import { Toaster, toast } from "sonner";
 import { ApiError } from "@/lib/client/api";
+import { startCrashReporting } from "@/lib/client/crash";
 
 export function applyTheme(theme: "system" | "light" | "dark") {
   try {
@@ -54,6 +55,7 @@ function useServiceWorker() {
 }
 
 export function Providers({ children }: { children: ReactNode }) {
+  useEffect(() => void startCrashReporting().catch(() => undefined), []);
   const [client] = useState(
     () =>
       new QueryClient({

@@ -99,6 +99,10 @@ export function keepSaved(client: QueryClient, userId: string): () => void {
     });
   };
   const unsubscribe = client.getQueryCache().subscribe((e) => {
+    // Logging food marks the day out of date while Home isn't on screen. Fetch it now,
+    // so closing the app straight away doesn't save a Home without that food.
+    if (e.type === "updated" && e.action.type === "invalidate" && e.query.queryKey[0] === "day" && !e.query.isActive() && e.query.options.queryFn)
+      void client.refetchQueries({ queryKey: e.query.queryKey, exact: true, type: "inactive" }).catch(() => undefined);
     if (e.type === "updated" && e.action.type === "success") timer ??= setTimeout(save, 1000);
   });
   const onHide = () => document.visibilityState === "hidden" && save();

@@ -156,6 +156,9 @@ export const apnsEnv = {
   },
 };
 
+/** Crash reports from the website. The iPhone app has its own copy of this value in ios/App/Config. */
+export const sentryConfigured = () => Boolean(read("NEXT_PUBLIC_SENTRY_DSN"));
+
 /** Apple Health Shortcut is retired for new connections once the owner sets this (after Strava is verified). */
 export const appleHealthRetired = () => read("FUEL_RETIRE_APPLE_HEALTH_SHORTCUT") === "1";
 

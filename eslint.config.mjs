@@ -13,7 +13,7 @@ const eslintConfig = defineConfig([
       "react-hooks/set-state-in-effect": "warn",
     },
   },
-  globalIgnores(["public/sw.js", "playwright-report/**", "test-results/**"]),
+  globalIgnores(["public/sw.js", "playwright-report/**", "test-results/**", "ios/**", "ios-web/**", ".ios-build/**"]),
   // Override default ignores of eslint-config-next.
   globalIgnores([
     // Default ignores of eslint-config-next:

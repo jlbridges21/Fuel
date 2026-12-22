@@ -1,7 +1,7 @@
 import { handler, ok } from "@/lib/api";
 import { requireOwner } from "@/lib/ops/auth";
 import { getState } from "@/lib/ops/state";
-import { opsEnv, opsIntegrations, serverEnv } from "@/lib/env";
+import { apnsEnv, appleEnv, integrations, sentryConfigured, opsEnv, opsIntegrations, serverEnv } from "@/lib/env";
 
 interface RunState {
   last_run_at?: string;
@@ -60,12 +60,39 @@ export const GET = handler(async () => {
       },
       {
         key: "push",
-        name: "Push notifications",
-        configured: opsIntegrations.push,
-        missing: opsIntegrations.push ? [] : ["NEXT_PUBLIC_VAPID_PUBLIC_KEY", "VAPID_PRIVATE_KEY"],
+        name: "Push notifications (website)",
+        configured: integrations.webPush,
+        missing: integrations.webPush ? [] : ["NEXT_PUBLIC_VAPID_PUBLIC_KEY", "VAPID_PRIVATE_KEY"],
         optionalMissing: [],
         lastRun: null,
         note: null,
+      },
+      {
+        key: "apns",
+        name: "Push notifications (iPhone app)",
+        configured: apnsEnv.configured,
+        missing: [!apnsEnv.teamId && "APPLE_TEAM_ID", !apnsEnv.keyId && "APNS_KEY_ID", !apnsEnv.privateKey && "APNS_PRIVATE_KEY"].filter(Boolean),
+        optionalMissing: [],
+        lastRun: null,
+        note: null,
+      },
+      {
+        key: "apple",
+        name: "Sign in with Apple",
+        configured: appleEnv.configured,
+        missing: [!appleEnv.teamId && "APPLE_TEAM_ID", !appleEnv.signInKeyId && "APPLE_SIGNIN_KEY_ID", !appleEnv.signInPrivateKey && "APPLE_SIGNIN_PRIVATE_KEY"].filter(Boolean),
+        optionalMissing: [],
+        lastRun: null,
+        note: "Used to end Apple's access when someone deletes their account. Apple requires it.",
+      },
+      {
+        key: "sentry",
+        name: "Crash reports (Sentry)",
+        configured: sentryConfigured(),
+        missing: sentryConfigured() ? [] : ["NEXT_PUBLIC_SENTRY_DSN"],
+        optionalMissing: [],
+        lastRun: null,
+        note: "Website only. The iPhone app's copy is PE_SENTRY_DSN in ios/App/Config/Shared.xcconfig.",
       },
       {
         key: "cron",

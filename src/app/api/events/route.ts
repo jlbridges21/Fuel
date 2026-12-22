@@ -57,6 +57,13 @@ export const POST = handler(async (req: Request) => {
   else if (name === "install") dedupeKey = `install:${user.id}`;
   else if (name === "paywall_viewed") dedupeKey = `paywall:${user.id}:${cleanValue(props.placement, 60) ?? "app"}:${day}`;
 
+  if (name === "push_clicked") {
+    const messageId = z.string().uuid().safeParse(props.message_id);
+    if (!messageId.success) throw new HttpError(400, "bad_message", "Unknown message.");
+    dedupeKey = `push_clicked:${messageId.data}`;
+    await admin.from("message_log").update({ clicked_at: new Date().toISOString() }).eq("id", messageId.data).eq("user_id", user.id).eq("channel", "push").is("clicked_at", null);
+  }
+
   const installSource = name === "install" ? cleanValue(props.install_source, 200) : null;
   try {
     await recordAttribution(user.id, installSource);

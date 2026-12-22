@@ -26,6 +26,9 @@ enum CrashReporting {
                 event.request = nil
                 event.breadcrumbs = nil
                 event.extra = nil
+                // Messages could quote something the person typed; the stack trace is enough.
+                event.message = nil
+                event.exceptions?.forEach { $0.value = "" }
                 event.serverName = nil
                 return event
             }

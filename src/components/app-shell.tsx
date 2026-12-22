@@ -15,7 +15,7 @@ import { Button, cn } from "@/components/ui/primitives";
 import { useMe, useOnline } from "@/lib/client/hooks";
 import { api, haptic } from "@/lib/client/api";
 import { flushOutbox, setOutboxOwner, useOutbox } from "@/lib/client/outbox";
-import { useAppOpened } from "@/lib/client/track";
+import { trackPushOpened, useAppOpened } from "@/lib/client/track";
 import { toast } from "sonner";
 
 const TABS = [
@@ -30,6 +30,22 @@ function OpenLogFromQuery({ onOpen }: { onOpen: () => void }) {
   useEffect(() => {
     if (params.get("log") === "1") onOpen();
   }, [params, onOpen]);
+  return null;
+}
+
+/** Links in notifications carry ?pe_msg=<message id>. Count the tap once, then tidy the address. */
+function CountNotificationTap() {
+  const params = useSearchParams();
+  const pathname = usePathname();
+  const router = useRouter();
+  const id = params.get("pe_msg");
+  useEffect(() => {
+    if (!id) return;
+    if (/^[0-9a-f-]{36}$/i.test(id)) trackPushOpened(id);
+    const rest = new URLSearchParams(params);
+    rest.delete("pe_msg");
+    router.replace(rest.size ? `${pathname}?${rest}` : pathname, { scroll: false });
+  }, [id, params, pathname, router]);
   return null;
 }
 
@@ -134,6 +150,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       )}
       <main className={cn(!hideNav && "pb-nav")}>{children}</main>
       <Suspense fallback={null}>
+        <CountNotificationTap />
         <OpenLogFromQuery onOpen={() => setLogOpen(true)} />
       </Suspense>
       {!hideNav && (

@@ -17,6 +17,7 @@
     "dev:e2e": "node scripts/with-env.mjs .env.e2e next dev -p 3100",
     "ios:web": "node scripts/build-ios-web.mjs",
     "ios:sync": "npm run ios:web && cap sync ios",
+    "ios:build": "bash scripts/ios-sim-build.sh",
     "stack": "node scripts/local-stack/stack.mjs"
   },
   "dependencies": {

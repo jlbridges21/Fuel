@@ -139,7 +139,7 @@ async function runAction(ctx: OpsContext, id: string, body: UserAction, req: Req
       await assertNotLastOwner(p);
       await deleteUserCompletely(id);
       if (p.email) await admin.from("approved_emails").update({ status: "revoked" }).eq("email", p.email);
-      await audit(ctx, { action: "user.delete", ...target, before: { email: p.email, role: p.role, plan: p.plan, status: p.status }, after: { deleted: true } }, req);
+      await audit(ctx, { action: "user.delete", ...target, before: { role: p.role, plan: p.plan, status: p.status }, after: { deleted: true } }, req);
       return { deleted: true };
     }
     case "set_role": {
