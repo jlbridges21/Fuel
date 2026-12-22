@@ -13,6 +13,9 @@ async function newNonce(): Promise<{ raw: string; hashed: string }> {
   return { raw, hashed: hex(new Uint8Array(digest)) };
 }
 
+/** Fired once Apple's name is on the profile, which can be after the profile was first loaded. */
+export const PROFILE_CHANGED = "pe-profile-changed";
+
 export class AppleCanceled extends Error {}
 
 /** Shows Apple's sheet. Throws AppleCanceled when the person closes it. */
@@ -60,6 +63,7 @@ export async function sendPendingApple(known?: Pending): Promise<void> {
     // Apple's code expires after five minutes; the name doesn't.
     const authorizationCode = Date.now() - p.at < 5 * 60_000 ? p.authorizationCode : undefined;
     if (p.name || authorizationCode) await api("/api/auth/apple", { method: "POST", json: { name: p.name, authorizationCode } });
+    if (p.name) window.dispatchEvent(new Event(PROFILE_CHANGED));
     await Store.remove({ user: s.userId, name: PENDING });
   } catch {
     /* sent at the next launch */

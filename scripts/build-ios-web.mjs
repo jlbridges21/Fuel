@@ -36,7 +36,7 @@ const LEAVE_OUT = [
   "app/(app)/profile/integrations/apple-health",
 ];
 /** Large files only the website uses. */
-const PUBLIC_LEAVE_OUT = ["sw.js", "site", "og", "og.png", "icons/screenshots"];
+const PUBLIC_LEAVE_OUT = ["email", "sw.js", "site", "og", "og.png", "icons/screenshots"];
 
 const src = path.join(ROOT, "src");
 fs.rmSync(STAGE, { recursive: true, force: true });

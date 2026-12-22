@@ -25,7 +25,7 @@ async function signIn(page: Page, email: string) {
     await page.waitForURL((u) => !u.pathname.startsWith("/signup"));
   }
   const skip = page.getByRole("button", { name: "Skip" });
-  if (await skip.isVisible({ timeout: 3000 }).catch(() => false)) {
+  if (await skip.waitFor({ timeout: 5000 }).then(() => true, () => false)) {
     await skip.click();
     await page.getByRole("button", { name: "Start using Point & Eat" }).click();
     await page.waitForURL((u) => !u.pathname.startsWith("/onboarding"));

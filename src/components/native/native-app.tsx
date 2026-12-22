@@ -4,8 +4,9 @@ import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { UpdateGate } from "@/components/native/update-gate";
 import { Button } from "@/components/ui/primitives";
+import { api } from "@/lib/client/api";
 import { setOutboxOwner } from "@/lib/client/outbox";
-import { sendPendingApple } from "@/lib/native/apple";
+import { PROFILE_CHANGED, sendPendingApple } from "@/lib/native/apple";
 import { keepSaved, loadSavedData } from "@/lib/native/cache";
 import { nativeConfig } from "@/lib/native/flag";
 import { resolveAppLink } from "@/lib/native/links";
@@ -34,6 +35,11 @@ export function NativeApp({ children }: { children: ReactNode }) {
   const userId = session.state === "in" ? session.userId : null;
 
   useEffect(() => void loadNativeSession(), []);
+  useEffect(() => {
+    const refresh = () => void qc.invalidateQueries({ queryKey: ["me"] });
+    window.addEventListener(PROFILE_CHANGED, refresh);
+    return () => window.removeEventListener(PROFILE_CHANGED, refresh);
+  }, [qc]);
 
   // Load this person's saved data, then keep it up to date. Never mix people.
   useEffect(() => {
@@ -48,6 +54,8 @@ export function NativeApp({ children }: { children: ReactNode }) {
     let cancelled = false;
     void (async () => {
       qc.clear();
+      // Lets a saved day be refreshed even when Home hasn't been opened since launch (see keepSaved).
+      qc.setQueryDefaults(["day"], { queryFn: ({ queryKey }) => api(`/api/day?date=${String(queryKey[1])}`) });
       await loadSavedData(qc, userId);
       await setOutboxOwner(userId).catch(() => undefined);
       if (cancelled) return;

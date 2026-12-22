@@ -60,6 +60,9 @@ export function restoreSaved(client: QueryClient, userId: string, raw: string | 
   try {
     const saved = JSON.parse(raw) as { schema: number; userId: string; savedAt: number; state: DehydratedState };
     if (saved.schema !== SCHEMA || saved.userId !== userId || Date.now() - saved.savedAt > MAX_AGE_MS) return false;
+    // Shown at once, but always refreshed: it may be seconds old and still miss the last change.
+    // Back-dated rather than marked invalid, because keepSaved needs to notice the next invalidation.
+    for (const q of saved.state.queries) q.state = { ...q.state, dataUpdatedAt: q.state.dataUpdatedAt - 3_600_000 };
     hydrate(client, saved.state);
     return true;
   } catch {

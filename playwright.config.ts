@@ -24,5 +24,7 @@ export default defineConfig({
   webServer: [
     { command: "node scripts/local-stack/stack.mjs", url: `http://127.0.0.1:${process.env.FUEL_STACK_PORT ?? 54321}/health`, reuseExistingServer: true, timeout: 60_000 },
     { command: "npm run dev:e2e", url: "http://localhost:3100/login", reuseExistingServer: true, timeout: 120_000 },
+    // The iPhone app's pages, for tests/e2e/ios-app.spec.ts. Built fresh each run unless already being served.
+    { command: "node scripts/build-ios-web.mjs && node scripts/serve-ios-web.mjs", url: "http://localhost:3200/login", reuseExistingServer: true, timeout: 300_000 },
   ],
 });

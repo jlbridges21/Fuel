@@ -17,7 +17,7 @@ async function signIn(page: Page, email: string) {
     await page.waitForURL((u) => !u.pathname.startsWith("/signup"));
   }
   const skip = page.getByRole("button", { name: "Skip" });
-  if (await skip.isVisible({ timeout: 3000 }).catch(() => false)) {
+  if (await skip.waitFor({ timeout: 5000 }).then(() => true, () => false)) {
     await skip.click();
     await page.getByRole("button", { name: "Start using Point & Eat" }).click();
     await page.waitForURL((u) => !u.pathname.startsWith("/onboarding"));
@@ -47,10 +47,12 @@ test("water +/− update the card instantly, even on a slow network, and persist
   await plus.click();
   await expect(card).toContainText("24 fl oz", { timeout: 250 });
   // "−" works immediately, even on a glass that's still saving.
+  const removed = page.waitForResponse((r) => r.request().method() === "DELETE" && r.url().includes("/api/water/"), { timeout: 20_000 });
   await page.getByRole("button", { name: "Remove last water entry" }).click();
   await expect(card).toContainText("16 fl oz", { timeout: 250 });
 
   // After the slow requests finish, the server agrees.
+  await removed;
   await expect.poll(async () => (await (await page.request.get(`/api/day?date=${today()}`)).json()).water.length, { timeout: 15_000 }).toBe(2);
   await page.unroute("**/api/water**");
   await page.reload();

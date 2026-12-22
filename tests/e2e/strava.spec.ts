@@ -100,7 +100,7 @@ async function signIn(page: Page, email: string) {
     await page.waitForURL((u) => !u.pathname.startsWith("/signup"));
   }
   const skip = page.getByRole("button", { name: "Skip" });
-  if (await skip.isVisible({ timeout: 3000 }).catch(() => false)) {
+  if (await skip.waitFor({ timeout: 5000 }).then(() => true, () => false)) {
     await skip.click();
     await page.getByRole("button", { name: "Start using Point & Eat" }).click();
     await page.waitForURL((u) => !u.pathname.startsWith("/onboarding"));
@@ -259,7 +259,7 @@ test("the privacy policy is public and covers Strava data, consent and deletion"
   await expect(page).toHaveURL(/\/privacy$/);
   await expect(page.getByRole("heading", { name: "Privacy policy" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Strava" })).toBeVisible();
-  await expect(page.getByText("never sent to an AI provider")).toBeVisible();
+  await expect(page.getByText(/do not send Strava data, or anything calculated from it, to any AI service/)).toBeVisible();
   await expect(page.getByText("at most 7 days").first()).toBeVisible();
   await page.goto("/login");
   await expect(page.getByRole("link", { name: "Privacy policy" })).toHaveAttribute("href", "/privacy");

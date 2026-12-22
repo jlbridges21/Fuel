@@ -15,7 +15,8 @@ export function TermsGate({ me }: { me: MeResponse }) {
   const qc = useQueryClient();
   const refetch = useMe().refetch;
   const signOut = useSignOut();
-  const [name, setName] = useState(me.profile.display_name ?? "");
+  const [typed, setName] = useState<string | null>(null);
+  const name = typed ?? me.profile.display_name ?? ""; // Apple's name can arrive a moment after this screen
   const [agreed, setAgreed] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
