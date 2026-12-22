@@ -5,6 +5,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { BarcodeScanner } from "@/components/log/barcode-scanner";
 import { FoodQuantityLogger, type ReferenceFood } from "@/components/log/food-quantity";
+import { OffCreditFor } from "@/components/ui/off-credit";
 import { Button, Card, Field, Input, Segmented, Skeleton, Spinner } from "@/components/ui/primitives";
 import { api, errorMessage, haptic } from "@/lib/client/api";
 import { fmt, sumNutrients } from "@/lib/nutrition/calc";
@@ -95,6 +96,7 @@ export function MealBuilder({ initial, onDone }: { initial?: FavoriteFood | null
         ) : (
           <p className="rounded-2xl bg-muted px-4 py-3 text-sm text-fg-muted">Add the foods that go into this meal below. Tap as many as you need.</p>
         )}
+        <OffCreditFor ingredients={items} className="mt-1.5" />
       </div>
 
       <div className="space-y-3">
@@ -161,6 +163,7 @@ function SavedPicker({ excludeId, onAdd }: { excludeId?: string; onAdd: (ings: I
           );
         })}
       </div>
+      <OffCreditFor ingredients={list.flatMap((f) => f.ingredients)} />
     </div>
   );
 }

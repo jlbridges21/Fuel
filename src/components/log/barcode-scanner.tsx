@@ -2,6 +2,7 @@
 import { ScanLine } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { ReferenceFood } from "@/components/log/food-quantity";
+import { OffCredit } from "@/components/ui/off-credit";
 import { Button, Card, Input, Spinner } from "@/components/ui/primitives";
 import { api, errorMessage } from "@/lib/client/api";
 import { acquireCamera, cameraSupported, releaseCamera } from "@/lib/client/camera-stream";
@@ -145,7 +146,7 @@ export function BarcodeScanner({ onFound, notFoundExtra, compact }: { onFound: (
           Look up
         </Button>
       </form>
-      <p className="text-center text-[11px] text-fg-subtle">Product data © Open Food Facts contributors (ODbL).</p>
+      <OffCredit />
     </div>
   );
 }

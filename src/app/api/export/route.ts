@@ -4,7 +4,14 @@ import { toCsv } from "@/lib/csv";
 import { addDaysIso, todayIn } from "@/lib/dates";
 import { ENTRY_SELECT, hydrateEntries } from "@/lib/meals";
 import { entryTotals } from "@/lib/nutrition/calc";
+import { offBarcodes, offProductUrl } from "@/lib/nutrition/off";
 import { dayStats, normalizeGoals } from "@/lib/progress";
+
+/** Credit for rows that contain Open Food Facts data. */
+const dataCredit = (ings: Parameters<typeof offBarcodes>[0]) => {
+  const codes = offBarcodes(ings);
+  return codes.length ? `© Open Food Facts contributors (ODbL): ${codes.map(offProductUrl).join(" ")}` : null;
+};
 
 const TYPES = ["food_log", "ingredients", "daily_totals", "weight", "measurements", "water", "exercise", "targets"] as const;
 
@@ -29,17 +36,17 @@ export const GET = handler(async (req: Request) => {
     const entries = await hydrateEntries(supabase, rows);
     if (q.type === "food_log") {
       csv = toCsv(
-        ["date", "logged_at_utc", "time_zone", "meal_type", "name", "method", "source", "servings", "calories_kcal", "protein_g", "carbs_g", "fat_g", "fiber_g", "sugar_g", "saturated_fat_g", "sodium_mg", "cholesterol_mg", "notes"],
+        ["date", "logged_at_utc", "time_zone", "meal_type", "name", "method", "source", "servings", "calories_kcal", "protein_g", "carbs_g", "fat_g", "fiber_g", "sugar_g", "saturated_fat_g", "sodium_mg", "cholesterol_mg", "notes", "data_credit"],
         entries.map((e) => {
           const t = entryTotals(e);
-          return [e.local_date, e.logged_at, e.timezone, e.meal_type, e.name, e.method, e.source, e.serving_multiplier, t.calories, t.protein_g, t.carbs_g, t.fat_g, t.fiber_g, t.sugar_g, t.sat_fat_g, t.sodium_mg, t.cholesterol_mg, e.notes];
+          return [e.local_date, e.logged_at, e.timezone, e.meal_type, e.name, e.method, e.source, e.serving_multiplier, t.calories, t.protein_g, t.carbs_g, t.fat_g, t.fiber_g, t.sugar_g, t.sat_fat_g, t.sodium_mg, t.cholesterol_mg, e.notes, dataCredit(e.ingredients)];
         }),
       );
     } else {
       csv = toCsv(
-        ["date", "meal_name", "meal_servings", "ingredient", "quantity", "unit", "grams", "calories_kcal", "protein_g", "carbs_g", "fat_g", "fiber_g", "sugar_g", "saturated_fat_g", "sodium_mg", "cholesterol_mg", "source", "note"],
+        ["date", "meal_name", "meal_servings", "ingredient", "quantity", "unit", "grams", "calories_kcal", "protein_g", "carbs_g", "fat_g", "fiber_g", "sugar_g", "saturated_fat_g", "sodium_mg", "cholesterol_mg", "source", "note", "data_credit"],
         entries.flatMap((e) =>
-          e.ingredients.map((i) => [e.local_date, e.name, e.serving_multiplier, i.name, i.quantity, i.unit, i.grams, i.calories, i.protein_g, i.carbs_g, i.fat_g, i.fiber_g, i.sugar_g, i.sat_fat_g, i.sodium_mg, i.cholesterol_mg, i.source, i.note]),
+          e.ingredients.map((i) => [e.local_date, e.name, e.serving_multiplier, i.name, i.quantity, i.unit, i.grams, i.calories, i.protein_g, i.carbs_g, i.fat_g, i.fiber_g, i.sugar_g, i.sat_fat_g, i.sodium_mg, i.cholesterol_mg, i.source, i.note, dataCredit([i])]),
         ),
       );
     }

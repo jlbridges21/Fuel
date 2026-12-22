@@ -8,6 +8,7 @@ import { toast } from "sonner";
 import { HistoricalBanner, useLogContext } from "@/components/log/log-context";
 import { type FavoriteFood, isMeal, MealBuilder } from "@/components/log/meal-builder";
 import { MealThumb } from "@/components/meal/meal-thumb";
+import { OffCreditFor } from "@/components/ui/off-credit";
 import { Button, Card, cn, EmptyState, Field, Input, PageHeader, Segmented, Skeleton, Spinner, Switch } from "@/components/ui/primitives";
 import { Sheet } from "@/components/ui/sheet";
 import { api, errorMessage, haptic, newRequestId } from "@/lib/client/api";
@@ -197,6 +198,7 @@ function FavoritesList({ filter }: { filter: "all" | "foods" | "meals" }) {
           );
         })}
       </div>
+      <OffCreditFor ingredients={list.flatMap((f) => f.ingredients)} />
       {createButton}
       {sheets}
     </>
@@ -239,6 +241,7 @@ function EditFavorite({ fav, onDone, onEditItems }: { fav: Favorite; onDone: () 
           </div>
         ))}
       </div>
+      <OffCreditFor ingredients={fav.ingredients} />
       <Button variant="secondary" className="w-full" onClick={onEditItems}>
         <ListPlus className="h-4 w-4" /> {isMeal(fav) ? "Edit items" : "Turn into a meal (add items)"}
       </Button>
@@ -330,6 +333,7 @@ function RecentList() {
           <Row key={e.id} e={e} />
         ))}
       </div>
+      <OffCreditFor ingredients={[...recent.data.frequent, ...recent.data.recent].flatMap((e) => e.ingredients)} />
     </div>
   );
 }

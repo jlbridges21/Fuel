@@ -4,6 +4,7 @@ import { Search, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 import type { ReferenceFood } from "@/components/log/food-quantity";
+import { OffCreditFor } from "@/components/ui/off-credit";
 import { Button, Field, Input, Select, Spinner } from "@/components/ui/primitives";
 import { api } from "@/lib/client/api";
 import { useDebounced } from "@/lib/client/hooks";
@@ -137,6 +138,7 @@ export function IngredientEditor({ initial, onSave, onDelete, isNew }: { initial
               ))}
             </div>
             <p className="mt-1 text-[11px] text-fg-subtle">Leave blank for unknown. Unknown is never counted as zero.</p>
+            <OffCreditFor ingredients={[ing]} className="mt-1 text-left" />
           </div>
           <Button
             className="w-full"

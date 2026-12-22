@@ -8,6 +8,7 @@ import { check, handler, HttpError, ok, parseJson, requireUser, uuid } from "@/l
 import { aiToIngredients, enrichWithReference, foodMemoryContext, getEntry, saveSuggestedPreferences, toIngredientRows } from "@/lib/meals";
 import { deriveEntrySource, entryTotals, fmt, fromPer100g } from "@/lib/nutrition/calc";
 import { parseCalorieTarget, parsePortionCorrection, scaleIngredients } from "@/lib/nutrition/corrections";
+import { offBarcode } from "@/lib/nutrition/off";
 import type { AiMeta, Ingredient } from "@/lib/nutrition/types";
 
 export const maxDuration = 60;
@@ -164,11 +165,12 @@ export const POST = handler(async (req: Request, ctx: { params: Promise<{ id: st
     // Only look up reference values for genuinely new items. An item the AI edited
     // keeps the AI's numbers — re-deriving it from grams would undo the fix.
     merged = merged.map((n) => {
-      const existed = entry.ingredients.some((o) => sameName(o.name, n.name));
-      if (!existed) return n;
+      const prev = entry.ingredients.find((o) => sameName(o.name, n.name));
+      if (!prev) return n;
       const { _usda, ...rest } = n as Ingredient & { _usda?: string };
       void _usda;
-      return rest;
+      // Numbers adjusted from an Open Food Facts product still need its credit.
+      return { ...rest, external_id: rest.external_id ?? offBarcode(prev) };
     });
     let enriched = await enrichWithReference(merged);
 
