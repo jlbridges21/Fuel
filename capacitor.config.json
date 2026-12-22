@@ -10,6 +10,6 @@
   "plugins": {
     "SplashScreen": { "launchShowDuration": 10000, "launchAutoHide": true, "launchFadeInDuration": 0, "launchFadeOutDuration": 200, "showSpinner": false },
     "PushNotifications": { "presentationOptions": ["badge", "sound", "alert"] },
-    "Keyboard": { "resize": "native", "resizeOnFullScreen": false }
+    "Keyboard": { "resize": "none" }
   }
 }

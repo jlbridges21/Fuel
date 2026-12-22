@@ -82,6 +82,7 @@ export function NativeApp({ children }: { children: ReactNode }) {
   }, [show, session.state]);
 
   useNativeLinks(loaded && Boolean(userId));
+  useKeyboard();
 
   if (session.state === "error")
     return (
@@ -103,6 +104,32 @@ async function hideLaunchScreen() {
     await new Promise((r) => setTimeout(r, wait));
     await SplashScreen.hide({ fadeOutDuration: 200 }).catch(() => undefined);
   }
+}
+
+/** While typing: hide the tab bar and keep the field being edited in view. */
+function useKeyboard() {
+  useEffect(() => {
+    const root = document.documentElement;
+    const showing = () => root.setAttribute("data-keyboard", "");
+    const shown = () => {
+      const field = document.activeElement;
+      if (!(field instanceof HTMLElement) || !field.matches("input, textarea, [contenteditable]")) return;
+      const { top, bottom } = field.getBoundingClientRect();
+      if (top < 0 || bottom > window.innerHeight) field.scrollIntoView({ block: "center" });
+    };
+    const hiding = () => root.removeAttribute("data-keyboard");
+    window.addEventListener("keyboardWillShow", showing);
+    window.addEventListener("keyboardDidShow", shown);
+    window.addEventListener("keyboardWillHide", hiding);
+    // The "Done" bar: number pads have no other way to close.
+    void native().then(({ Keyboard }) => Keyboard.setAccessoryBarVisible({ isVisible: true }).catch(() => undefined));
+    return () => {
+      window.removeEventListener("keyboardWillShow", showing);
+      window.removeEventListener("keyboardDidShow", shown);
+      window.removeEventListener("keyboardWillHide", hiding);
+      hiding();
+    };
+  }, []);
 }
 
 /** Notification taps, links back into the app, and websites opened from it. */

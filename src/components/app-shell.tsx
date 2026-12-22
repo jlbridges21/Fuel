@@ -154,7 +154,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         <OpenLogFromQuery onOpen={() => setLogOpen(true)} />
       </Suspense>
       {!hideNav && (
-        <nav className="pb-safe fixed inset-x-0 bottom-0 z-30 border-t border-line bg-[var(--nav-bg)] backdrop-blur-xl" aria-label="Main">
+        <nav className="tab-bar pb-safe fixed inset-x-0 bottom-0 z-30 border-t border-line bg-[var(--nav-bg)] backdrop-blur-xl" aria-label="Main">
           <div className="relative mx-auto grid h-16 max-w-xl grid-cols-5 items-center px-2">
             {TABS.slice(0, 2).map((t) => (
               <NavTab key={t.href} {...t} active={pathname === t.href} />

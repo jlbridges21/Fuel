@@ -87,7 +87,7 @@ export function Providers({ children }: { children: ReactNode }) {
   return (
     <QueryClientProvider client={client}>
       {NATIVE ? <NativeApp>{children}</NativeApp> : children}
-      <Toaster position="top-center" richColors closeButton offset="calc(env(safe-area-inset-top) + 12px)" toastOptions={{ className: "!rounded-2xl" }} />
+      <Toaster position="top-center" richColors closeButton offset="calc(env(safe-area-inset-top) + 12px)" mobileOffset={{ top: "calc(env(safe-area-inset-top) + 12px)" }} toastOptions={{ className: "!rounded-2xl" }} />
     </QueryClientProvider>
   );
 }

@@ -397,3 +397,8 @@ input::-webkit-date-and-time-value {
 .prose-site tr:last-child td {
   border-bottom: 0;
 }
+
+/* iPhone app: the page shrinks for the keyboard, so the tab bar would sit on top of it. */
+html[data-keyboard] .tab-bar {
+  display: none;
+}

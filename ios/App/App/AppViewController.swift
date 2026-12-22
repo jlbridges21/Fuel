@@ -20,6 +20,7 @@ final class AppViewController: CAPBridgeViewController {
         webView?.backgroundColor = background
         webView?.scrollView.backgroundColor = background
         webView?.allowsBackForwardNavigationGestures = true
+        webView?.scrollView.keyboardDismissMode = .interactive
         LaunchTap.shared.handOver(to: bridge)
     }
 

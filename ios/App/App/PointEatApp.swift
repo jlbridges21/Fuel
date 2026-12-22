@@ -8,7 +8,8 @@ struct PointEatApp: App {
     var body: some Scene {
         WindowGroup {
             AppWebView()
-                .ignoresSafeArea()
+                // Full screen, except that the page shrinks to make room for the keyboard.
+                .ignoresSafeArea(.container)
                 .background(Color("LaunchBackground").ignoresSafeArea())
                 .onOpenURL { SceneDelegateProxy.shared.handle(openURL: $0) }
                 .onContinueUserActivity(NSUserActivityTypeBrowsingWeb) { SceneDelegateProxy.shared.handle(userActivity: $0) }

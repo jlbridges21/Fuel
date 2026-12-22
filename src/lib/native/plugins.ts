@@ -43,6 +43,7 @@ export const Apple = registerPlugin<ApplePlugin>("PointEatApple", { web: web("Po
 export { App } from "@capacitor/app";
 export { Browser } from "@capacitor/browser";
 export { Directory, Filesystem } from "@capacitor/filesystem";
+export { Keyboard } from "@capacitor/keyboard";
 export { PushNotifications } from "@capacitor/push-notifications";
 export { Share } from "@capacitor/share";
 export { SplashScreen } from "@capacitor/splash-screen";
