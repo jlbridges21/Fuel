@@ -6,7 +6,7 @@
  * Someone is signed out only when they choose to, or when the sign-in server
  * says the session is no longer valid. A bad connection never does it.
  */
-import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import { createClient, isAuthApiError, type SupabaseClient } from "@supabase/supabase-js";
 import { useSyncExternalStore } from "react";
 import { nativeConfig } from "./flag";
 import { native } from "./native";
@@ -100,7 +100,16 @@ export async function renewToken(rejected: string): Promise<TokenResult> {
   if (now.token && now.token !== rejected) return now; // another request already renewed it
   refreshing ??= nativeSupabase()
     .auth.refreshSession()
-    .then(({ data, error }) => ({ token: data.session?.access_token ?? null, unavailable: Boolean(error) && snapshot.state === "in" }))
+    .then(async ({ data, error }) => {
+      if (isAuthApiError(error) && error.status >= 400 && error.status < 500 && error.status !== 429) {
+        // Our server and the sign-in server both refused: the session was ended elsewhere.
+        // Supabase alone would keep it until the old token's hour is up.
+        await storage.removeItem(KEY).catch(() => undefined);
+        update({ state: "out" });
+        return { token: null, unavailable: false };
+      }
+      return { token: data.session?.access_token ?? null, unavailable: Boolean(error) && snapshot.state === "in" };
+    })
     .finally(() => {
       refreshing = null;
     });

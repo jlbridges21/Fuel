@@ -167,9 +167,8 @@ export function getPost(slug: string): BlogPost | null {
 }
 
 /**
- * A legal document from src/content/legal, with known placeholders filled from
- * config. Attorney notes ([ATTORNEY: …]) are removed; anything still in
- * [BRACKETS] is left for the page to highlight.
+ * A legal document from src/content/legal, with its fill-in names replaced from
+ * config. A unit test fails if anything in [BRACKETS] would reach readers.
  */
 export function getLegal(name: string): string {
   let text = readFileSync(path.join(LEGAL_DIR, `${name}.md`), "utf8");
