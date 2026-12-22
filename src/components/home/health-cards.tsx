@@ -7,12 +7,13 @@ import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { CompleteWorkout } from "@/components/health/global-sheets";
 import { ActivityRow, DuplicateSheet, duplicateNeedingAttention, ManageActivitySheet, WorkoutActionsSheet } from "@/components/health/activity-ui";
-import { WorkoutDetailSheet } from "@/components/health/workout-detail";
+import { SourcePromptSheet, useSourcePromptSeen } from "@/components/health/source-prompt";
+import { SOURCE_NAME as SHORT_SOURCE_NAME, WorkoutDetailSheet } from "@/components/health/workout-detail";
 import { openSheet } from "@/components/health/sheet-bus";
 import { Button, Card, cn } from "@/components/ui/primitives";
 import { ProgressRing } from "@/components/ui/rings";
 import { Sheet } from "@/components/ui/sheet";
-import { dedupeImports, freshness, sameImportedSession, settingsForDate, type Adjustment } from "@/lib/activity/adjust";
+import { dedupeImports, freshness, missingFromPrimary, sameImportedSession, settingsForDate, type Adjustment } from "@/lib/activity/adjust";
 import { ACTIVITY_LABEL, type Activity } from "@/lib/activity/exercise";
 import { api, errorMessage } from "@/lib/client/api";
 import { useRefreshNutrition, type DayResponse, type DuplicatePair, type MeResponse, type WorkoutRow } from "@/lib/client/hooks";
@@ -53,6 +54,19 @@ export function ActivityCard({ me, day, date, today, adjustment }: { me: MeRespo
   useEffect(() => {
     if (attention && !dup) setDup(attention); // eslint-disable-line react-hooks/set-state-in-effect -- opening a sheet in response to new server data
   }, [attention, dup]);
+  // Another app has a workout the primary source doesn't, so it isn't in the goal: ask once per
+  // workout whether to switch. Today only, because a new primary source applies from today.
+  const adjusts = s.mode === "wearable" || s.mode === "manual";
+  const missing = date === today && adjusts ? missingFromPrimary(workouts, src, integ?.status === "connected" && !integ.error ? integ.last_success_at : null) : [];
+  const { seen: seenMissing, markSeen } = useSourcePromptSeen();
+  const [askSource, setAskSource] = useState(false);
+  const otherSheetOpen = Boolean(attention || dup || complete || detail || menu || manage);
+  const sourcePromptOpen = !otherSheetOpen && (askSource || missing.some((w) => !seenMissing.has(w.id)));
+  const closeSourcePrompt = () => {
+    // Every import of the day, so switching doesn't immediately ask about the old source's workouts.
+    markSeen(workouts.filter((w) => w.source !== "manual").map((w) => w.id));
+    setAskSource(false);
+  };
   const [syncing, setSyncing] = useState(false);
   const autoSynced = useRef(false);
   const stravaAutoSynced = useRef(false);
@@ -219,6 +233,15 @@ export function ActivityCard({ me, day, date, today, adjustment }: { me: MeRespo
         </button>
       )}
 
+      {missing.length > 0 && (
+        <button onClick={() => setAskSource(true)} className="mt-2 flex w-full items-center justify-between text-left text-xs text-fg-muted" data-testid="source-prompt-open">
+          <span>
+            {[...new Set(missing.map((w) => SHORT_SOURCE_NAME[w.source]))].join(" and ")} isn&apos;t your primary source, so its {missing.length === 1 ? "activity isn't" : "activities aren't"} added
+          </span>
+          <span className="shrink-0 pl-2 font-semibold text-primary dark:text-primary-bright">Change</span>
+        </button>
+      )}
+
       {shown.length === 0 && !dayHasData && (
         <div className="mt-3 grid grid-cols-2 gap-2">
           <Button size="sm" variant="secondary" onClick={() => openSheet({ kind: "workout", status: isToday ? "planned" : "completed" })}>
@@ -263,6 +286,7 @@ export function ActivityCard({ me, day, date, today, adjustment }: { me: MeRespo
           setDup(null);
         }}
       />
+      <SourcePromptSheet open={sourcePromptOpen} missing={missing} settings={s} units={units} onClose={closeSourcePrompt} />
       <ManageActivitySheet open={manage} onOpenChange={setManage} day={day} date={date} units={units} bodyKg={bodyKg} adjustment={adjustment} canSync={src !== "manual" && isToday} onSync={syncNow} syncing={syncing} imported={imported} />
       <Sheet open={Boolean(complete)} onOpenChange={(o) => !o && setComplete(null)} title={complete ? `${ACTIVITY_LABEL[complete.activity as Activity] ?? "Workout"}` : ""}>
         {complete && <CompleteWorkout w={complete} onDone={() => setComplete(null)} />}

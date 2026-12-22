@@ -208,7 +208,7 @@ export function WorkoutActionsSheet({ w, onClose, onDetails, onReviewDuplicate }
 
 // ---------------------------------------------------------------- duplicate sheet
 
-function RecordCard({ w, label, recommended, units }: { w: WorkoutRow; label: string; recommended?: boolean; units: Units }) {
+export function RecordCard({ w, label, recommended, units }: { w: WorkoutRow; label: string; recommended?: boolean; units: Units }) {
   const kcal = burned(w);
   return (
     <div className={cn("rounded-2xl border p-3.5", recommended ? "border-primary/60 bg-primary-soft/40" : "border-line")}>

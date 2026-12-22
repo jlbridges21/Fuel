@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { computeAdjustment, countedWorkouts, DEFAULT_ACTIVITY_SETTINGS, sameImportedSession, stravaExpiredOnOrBefore, workoutNetKcal, type ActivitySettings, type WorkoutForAdjust } from "@/lib/activity/adjust";
+import { computeAdjustment, countedWorkouts, DEFAULT_ACTIVITY_SETTINGS, missingFromPrimary, sameImportedSession, stravaExpiredOnOrBefore, workoutNetKcal, type ActivitySettings, type WorkoutForAdjust } from "@/lib/activity/adjust";
 import { scoreDay } from "@/lib/health-score";
 import { dayAchievement } from "@/lib/nutrition/achievement";
 import { findDuplicatePairs, type ReconcileWorkout } from "@/lib/activity/reconcile";
@@ -143,6 +143,31 @@ describe("one workout, many services", () => {
     const pairs = findDuplicatePairs([rw(manual), rw(strava)], [], "strava");
     expect(pairs).toHaveLength(1);
     expect(pairs[0].imported.id).toBe("s");
+  });
+});
+
+describe("workouts the primary source doesn't have", () => {
+  const ids = (ws: WorkoutForAdjust[], ...a: [ActivitySettings["primary_source"], string | null]) => missingFromPrimary(ws, ...a).map((w) => w.id);
+  const later = "2026-11-28T16:00:00Z";
+  it("finds them in either direction, and they never raise the goal", () => {
+    expect(ids([strava], "apple_health", null)).toEqual(["s"]);
+    expect(ids([garmin], "strava", later)).toEqual(["g"]);
+    expect(ids([{ ...garmin, id: "a", source: "apple_health", external_id: "x" }], "garmin", later)).toEqual(["a"]);
+    expect(computeAdjustment({ targets, settings: S({ primary_source: "apple_health", mode: "wearable" }), date: DATE, imported: null, workouts: [strava], bodyKg: 80 }).total).toBe(0);
+  });
+  it("ignores copies of a session the primary has, even one the user excluded there", () => {
+    expect(ids([garmin, strava], "garmin", later)).toEqual([]);
+    expect(ids([{ ...garmin, excluded: true }, strava], "garmin", later)).toEqual([]);
+  });
+  it("ignores excluded workouts, ones counted through a manual entry, and a manual primary", () => {
+    expect(ids([{ ...strava, excluded: true }], "garmin", later)).toEqual([]);
+    expect(ids([strava, { ...manual, matched_entry_id: "s" }], "garmin", later)).toEqual([]);
+    expect(ids([strava], "manual", null)).toEqual([]);
+  });
+  it("waits until Garmin has synced after the workout ended", () => {
+    expect(ids([strava], "garmin", "2026-11-28T14:30:00Z")).toEqual([]);
+    expect(ids([strava], "garmin", later)).toEqual(["s"]);
+    expect(ids([strava], "garmin", null)).toEqual(["s"]); // not connected: nothing to wait for
   });
 });
 

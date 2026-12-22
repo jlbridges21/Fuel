@@ -164,6 +164,26 @@ export function dedupeImports<T extends WorkoutForAdjust>(imports: T[]): T[] {
 }
 
 /**
+ * Completed workouts another connected service has but the primary source doesn't,
+ * so they don't count toward the goal. Used to offer switching the primary source.
+ *  - sessions the user excluded at the primary source, or that already count through
+ *    a linked manual entry, aren't missing;
+ *  - Garmin and Strava are only judged once they've synced after the workout ended
+ *    (`primarySyncedAt`; null = not connected or failing, so there's nothing to wait for).
+ */
+export function missingFromPrimary<T extends WorkoutForAdjust>(all: T[], primary: PrimarySource, primarySyncedAt: string | null): T[] {
+  if (primary === "manual") return [];
+  const own = all.filter((w) => w.source === primary && w.status !== "cancelled");
+  const linked = new Set(all.filter((w) => w.source === "manual" && w.status !== "cancelled" && !w.excluded && w.matched_entry_id).map((w) => w.matched_entry_id));
+  const synced = primary === "apple_health" || !primarySyncedAt ? Infinity : new Date(primarySyncedAt).getTime();
+  return all.filter((w) => {
+    if (w.source === "manual" || w.source === primary || w.status !== "completed" || w.excluded || linked.has(w.id)) return false;
+    const end = w.logged_at ? new Date(w.logged_at).getTime() + (w.duration_min ?? 0) * 60_000 : 0;
+    return end <= synced && !own.some((p) => sameImportedSession(p, w));
+  });
+}
+
+/**
  * The workouts that count for a day — each real session exactly once:
  *  - cancelled and excluded workouts are dropped, as are manual entries linked to an imported workout;
  *  - with a wearable primary source, only that source's imports are used (Garmin
