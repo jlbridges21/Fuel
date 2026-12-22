@@ -1,6 +1,6 @@
 # Point & Eat for iPhone: launch guide
 
-Prompt 1 of 3 built the foundation described here, on branch `ios-app`. Prompt 2 adds the native experience (camera, background scanning, Apple Health, widgets, Siri). Prompt 3 adds payments, final QA and the App Store package. Nothing on this branch has been pushed, deployed or run against production.
+Prompt 1 of 3 built the foundation described here, on branch `ios-app`. Prompt 2 adds the native experience (camera, background scanning, Apple Health, widgets, Siri). Prompt 3 adds payments, final QA and the App Store package. It was merged into `main` on December 22, 2026, before anything was pushed, deployed or run against production.
 
 **Owner: jump to [Owner steps](#owner-steps).**
 
@@ -69,8 +69,6 @@ The "camera turns fully off" failure was a real bug: the camera was kept on stan
 | Real AI answers and costs | Tests use fake AI so they cost nothing |
 
 ## Known issues
-- `main` gained commit `acfd293` after this branch started. Merging conflicts in one file, `src/app/(app)/profile/help/page.tsx`: keep both changes. Its new Open Food Facts credit then appears in the iPhone app too.
-- The main folder has another session's uncommitted edits to `privacy.md`, `consumer-health-data-privacy.md`, `src/lib/site/config.ts` and `content.ts`. They will conflict with this branch, whose text is newer.
 - The daily cleanup checks each person's 200 oldest stored photos for leftovers per run, so a very large backlog takes several days.
 - On account deletion, emails already sent stay in Resend's own logs (its API cannot delete them). A late RevenueCat event may still arrive for a deleted user id.
 - The offline notice relies on iOS reporting "no connection". On Wi-Fi without internet, saved data still shows but the notice may not.
@@ -82,7 +80,7 @@ The "camera turns fully off" failure was a real bug: the camera was kept on stan
 Do these in order. Steps 1 to 5 put the server side live; steps 6 to 10 are for the iPhone app.
 
 ### 1. Merge the code
-Ask Claude Code: "Merge main into ios-app, fix the conflict in the help page keeping both sides, run all tests, then merge ios-app into main, but don't push yet." If other work is unsaved in the main folder, finish or commit that first.
+Done on December 22, 2026: `ios-app` is merged into `main` on this Mac. It goes live only when `main` is pushed (step 4).
 
 ### 2. Update the database (before deploying)
 1. Go to **supabase.com/dashboard** and open the Point & Eat project.
@@ -116,8 +114,9 @@ Ask Claude Code: "Merge main into ios-app, fix the conflict in the help page kee
 | `NEXT_PUBLIC_SENTRY_DSN` | From step 9. You can add it later |
 
 2. Delete the old `MONTHLY_AI_BUDGET_USD` if it is there. It is no longer used.
-3. Deploy (push `main`, or ask Claude Code to).
-4. Open the app's **Admin** page → AI settings, and check that the per-person limit is $2 and the alert amount is what you want.
+3. **Before deploying, turn on custom SMTP in Supabase** (step 5, item 2). Supabase locks the email templates until it is on, and the new sign-up screen needs the new template.
+4. Deploy (push `main`, or ask Claude Code to).
+5. Open the app's **Admin** page → AI settings, and check that the per-person limit is $2 and the alert amount is what you want.
 
 ### 5. Switch emails to 6-digit codes (right after deploying)
 Do this **straight after** step 4. The new sign-up screen asks for a code, so the email has to contain one. Links in emails already sent keep working.

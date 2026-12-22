@@ -2,6 +2,7 @@ import { NATIVE } from "@/lib/native/flag";
 import Image from "next/image";
 import { InstallSteps } from "@/components/home/install-card";
 import { Card, ListRow, PageHeader, Section } from "@/components/ui/primitives";
+import { ODBL_URL, OFF_URL } from "@/lib/nutrition/off";
 import pkg from "../../../../../package.json";
 
 export default function HelpPage() {
@@ -35,7 +36,10 @@ export default function HelpPage() {
         <Section title="Data sources">
           <Card className="space-y-1 p-4 text-sm text-fg-muted">
             <p>USDA FoodData Central — U.S. Department of Agriculture, Agricultural Research Service (public domain).</p>
-            <p>Open Food Facts — product data © Open Food Facts contributors, available under the Open Database License (ODbL).</p>
+            <p>
+              <a href={OFF_URL} target="_blank" rel="noopener noreferrer" className="underline">Open Food Facts</a> — product data © Open Food Facts contributors, available under the{" "}
+              <a href={ODBL_URL} target="_blank" rel="noopener noreferrer" className="underline">Open Database License (ODbL)</a>.
+            </p>
           </Card>
         </Section>
         <div className="flex flex-col items-center gap-2 pt-4 text-center text-xs text-fg-subtle">

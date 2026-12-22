@@ -12,6 +12,7 @@ import { VoiceInput } from "@/components/log/voice-input";
 import { useEntryActions } from "@/components/meal/entry-actions";
 import { IngredientEditor } from "@/components/meal/ingredient-editor";
 import { MealThumb } from "@/components/meal/meal-thumb";
+import { OffCredit, OffCreditFor } from "@/components/ui/off-credit";
 import { Button, Card, cn, Field, Input, Segmented, Skeleton, Tag, Textarea } from "@/components/ui/primitives";
 import { Sheet } from "@/components/ui/sheet";
 import { useAiConsent } from "@/lib/client/ai-consent";
@@ -322,6 +323,7 @@ function MealInner() {
               </button>
             ))}
           </Card>
+          <OffCreditFor ingredients={entry.ingredients} className="mt-1.5" />
         </div>
 
         {/* More nutrition */}
@@ -626,6 +628,7 @@ function FixResults({ entry, onFixed, voiceAvailable, initialText = "" }: { entr
         </div>
       )}
       {(photos.length > 0 || product) && <p className="text-xs text-fg-muted">Say what it replaces, e.g. “this is the tortilla she used”. A label photo works too.</p>}
+      {product && <OffCredit codes={[product.id]} className="text-left" />}
 
       {!photos.length && !product && (
         <div className="flex flex-wrap gap-2">

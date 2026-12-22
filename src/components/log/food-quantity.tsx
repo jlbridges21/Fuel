@@ -3,6 +3,7 @@ import { mealHref } from "@/lib/native/flag";
 import { useRouter } from "next/navigation";
 import { useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
+import { OffCredit } from "@/components/ui/off-credit";
 import { Button, Card, Field, Input, Segmented, Tag } from "@/components/ui/primitives";
 import { api, errorMessage, haptic, newRequestId } from "@/lib/client/api";
 import { postOrQueue } from "@/lib/client/outbox";
@@ -127,6 +128,7 @@ export function FoodQuantityLogger({
           {onAdd ? addLabel : "Log food"}
         </Button>
       </div>
+      {food.source === "off" && <OffCredit codes={[food.id]} />}
     </Card>
   );
 }

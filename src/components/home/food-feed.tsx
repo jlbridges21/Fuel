@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { useEntryActions } from "@/components/meal/entry-actions";
 import { MealThumb } from "@/components/meal/meal-thumb";
+import { OffCreditFor } from "@/components/ui/off-credit";
 import { Card, cn, Segmented, Tag } from "@/components/ui/primitives";
 import { Sheet } from "@/components/ui/sheet";
 import { entryTotals, fmt } from "@/lib/nutrition/calc";
@@ -51,6 +52,7 @@ export function FoodFeed({ entries, timeZone, date, today }: { entries: FoodEntr
           </Card>
         );
       })}
+      <OffCreditFor ingredients={entries.flatMap((e) => e.ingredients)} />
 
       <Sheet open={Boolean(menu)} onOpenChange={(o) => !o && setMenu(null)} title={menu?.name ?? ""}>
         {menu && (
