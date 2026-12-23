@@ -6,11 +6,30 @@ import { supabaseBrowser } from "../supabase/client";
 import { NATIVE } from "../native/flag";
 import { eraseSavedData } from "../native/cache";
 import { forgetThisIphone } from "../native/push";
+import { native } from "../native/native";
+import { resetScans } from "../native/scans";
+import { api } from "./api";
 import { endNativeSession, nativeSession } from "../native/session";
 import { clearOutbox, flushOutbox, outboxItems, setOutboxOwner } from "./outbox";
 
 /** Preferences of this browser or phone, not of a person. Everything else we saved is removed on sign-out. */
 const KEEP_KEYS = ["fuel-theme", "fuel-install-hidden-until", "fuel-outbox-v1"];
+
+/** What would be lost by signing out now, or null if nothing. */
+export function signOutWarning(items: number, scans: number): string | null {
+  if (!items && !scans) return null;
+  const parts = [scans && `${scans} ${scans === 1 ? "photo or scan" : "photos or scans"}`, items && `${items} ${items === 1 ? "item" : "items"} you logged offline`].filter(Boolean);
+  const one = items + scans === 1;
+  return `${parts.join(" and ")} ${one ? "hasn't" : "haven't"} been sent yet and will be lost. Sign out anyway?`;
+}
+
+const unsentScans = async (userId: string) => (await native().then((p) => p.Scans.unsent({ userId })).catch(() => ({ count: 0 }))).count;
+/** Nothing of this person's stays behind to be sent later, and their background key stops working. */
+async function eraseScans(userId: string) {
+  const { key } = await native().then((p) => p.Scans.erase({ userId })).catch(() => ({ key: null }));
+  resetScans();
+  if (key) await Promise.race([api("/api/device", { method: "DELETE", json: { key } }).catch(() => undefined), new Promise((r) => setTimeout(r, 4000))]);
+}
 
 export function clearPersonalStorage() {
   try {
@@ -28,6 +47,7 @@ export function useEraseDevice() {
     const session = nativeSession();
     const userId = NATIVE && session.state === "in" ? session.userId : null;
     if (NATIVE) {
+      if (userId) await eraseScans(userId);
       if (userId) await eraseSavedData(userId).catch(() => undefined);
       await endNativeSession();
     }
@@ -44,8 +64,10 @@ export function useSignOut() {
   const erase = useEraseDevice();
   return useCallback(async () => {
     if (outboxItems().length) await flushOutbox();
-    const left = outboxItems().length;
-    if (left && !window.confirm(`${left} ${left === 1 ? "item you logged offline hasn't" : "items you logged offline haven't"} been sent yet and will be lost. Sign out anyway?`)) return;
+    const session = nativeSession();
+    const scans = NATIVE && session.state === "in" ? await unsentScans(session.userId) : 0;
+    const warning = signOutWarning(outboxItems().length, scans);
+    if (warning && !window.confirm(warning)) return;
     if (NATIVE) await forgetThisIphone();
     else await supabaseBrowser().auth.signOut();
     await erase();

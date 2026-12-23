@@ -1,7 +1,7 @@
 "use client";
 import { useQueryClient } from "@tanstack/react-query";
 import { usePathname, useRouter } from "next/navigation";
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { UpdateGate } from "@/components/native/update-gate";
 import { Button } from "@/components/ui/primitives";
 import { api } from "@/lib/client/api";
@@ -12,6 +12,7 @@ import { nativeConfig } from "@/lib/native/flag";
 import { resolveAppLink } from "@/lib/native/links";
 import { native } from "@/lib/native/native";
 import { refreshPushRegistration } from "@/lib/native/push";
+import { cleanPath as clean, installHistory, onShell, screenChanged, tellShell } from "@/lib/native/shell";
 import { loadNativeSession, useNativeSession } from "@/lib/native/session";
 
 /** Pages for people who aren't signed in; signed-in people are sent Home. */
@@ -19,7 +20,8 @@ const SIGNED_OUT = ["/login", "/signup"];
 /** Pages that make sense either way (choosing a new password happens just after a code signs you in). */
 const EITHER = ["/forgot-password", "/reset-password", "/privacy", "/support"];
 
-const clean = (p: string) => (p.length > 1 ? p.replace(/\/$/, "").replace(/\.html$/, "") : p);
+// Before the router records its first entry.
+installHistory();
 
 /**
  * Wraps every page of the iPhone app. The launch screen stays up until we know
@@ -47,6 +49,8 @@ export function NativeApp({ children }: { children: ReactNode }) {
     if (!userId) {
       qc.clear();
       void setOutboxOwner(null).catch(() => undefined);
+      // The camera, widgets and Siri know nobody is signed in.
+      void native().then((p) => p.Scans.setContext({})).catch(() => undefined);
       setReadyFor("out");
       return;
     }
@@ -89,6 +93,8 @@ export function NativeApp({ children }: { children: ReactNode }) {
     requestAnimationFrame(() => requestAnimationFrame(() => void hideLaunchScreen()));
   }, [show, session.state]);
 
+  useLayoutEffect(() => screenChanged(pathname), [pathname]);
+  useShell();
   useNativeLinks(loaded && Boolean(userId));
   useKeyboard();
 
@@ -112,6 +118,31 @@ async function hideLaunchScreen() {
     await new Promise((r) => setTimeout(r, wait));
     await SplashScreen.hide({ fadeOutDuration: 200 }).catch(() => undefined);
   }
+}
+
+/** Taps on the native tab bar, the back swipe and pull to refresh. */
+function useShell() {
+  const router = useRouter();
+  const qc = useQueryClient();
+  useEffect(() => {
+    try {
+      tellShell("theme", { mode: localStorage.getItem("fuel-theme") ?? "system" });
+    } catch {
+      /* ignore */
+    }
+    const stop = [
+      onShell<{ path: string }>("tab", ({ path }) => router.replace(path, { scroll: false })),
+      onShell("back", () => window.history.back()),
+      onShell("refresh", () => {
+        const started = Date.now();
+        void qc.refetchQueries({ type: "active" }).finally(() => {
+          // Long enough to be seen, so a quick answer doesn't look like nothing happened.
+          setTimeout(() => tellShell("refreshed"), Math.max(0, 600 - (Date.now() - started)));
+        });
+      }),
+    ];
+    return () => stop.forEach((s) => s());
+  }, [router, qc]);
 }
 
 /** While typing: hide the tab bar and keep the field being edited in view. */
@@ -165,6 +196,7 @@ function useNativeLinks(canNavigate: boolean) {
   }, [canNavigate, open]);
 
   useEffect(() => {
+    const fromShell = onShell<{ url: string }>("open", ({ url }) => (allowed.current ? open(url) : (waiting.current = url)));
     const handles: Array<{ remove: () => Promise<void> }> = [];
     let gone = false;
     void (async () => {
@@ -196,6 +228,7 @@ function useNativeLinks(canNavigate: boolean) {
     document.addEventListener("click", onClick);
     return () => {
       gone = true;
+      fromShell();
       handles.forEach((h) => void h.remove());
       document.removeEventListener("click", onClick);
     };

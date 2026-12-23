@@ -4,6 +4,7 @@
  * this file only through native() so the website never downloads it.
  */
 import { registerPlugin } from "@capacitor/core";
+import type { ScansPlugin } from "./scans";
 
 export interface SecurePlugin {
   /** The saved session, or null when there isn't one. Rejects if the Keychain can't be read right now. */
@@ -38,6 +39,7 @@ const web = (name: string) => () => (globalThis as { __PE_TEST_PLUGINS__?: Recor
 
 export const Secure = registerPlugin<SecurePlugin>("PointEatSecure", { web: web("PointEatSecure") as never });
 export const Store = registerPlugin<StorePlugin>("PointEatStore", { web: web("PointEatStore") as never });
+export const Scans = registerPlugin<ScansPlugin>("PointEatScans", { web: web("PointEatScans") as never });
 export const Apple = registerPlugin<ApplePlugin>("PointEatApple", { web: web("PointEatApple") as never });
 
 export { App } from "@capacitor/app";

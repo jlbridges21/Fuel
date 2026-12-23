@@ -1,6 +1,7 @@
 "use client";
 import { AiGate } from "@/components/ai-consent";
-import { mealHref } from "@/lib/native/flag";
+import { mealHref, NATIVE } from "@/lib/native/flag";
+import { openCamera } from "@/lib/native/scans";
 import { Camera, Keyboard, PenLine, Plus, X } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useRef, useState } from "react";
@@ -18,6 +19,13 @@ import type { FoodEntry } from "@/lib/nutrition/types";
 interface Shot {
   blob: Blob;
   url: string;
+}
+
+/** The iPhone app has its own camera. This address only opens it, for links from elsewhere. */
+function OpenNativeCamera() {
+  const router = useRouter();
+  useEffect(() => void openCamera().then(() => router.replace("/")), [router]);
+  return null;
 }
 
 function ScanFlow() {
@@ -177,7 +185,7 @@ export default function ScanPage() {
   return (
     <Suspense>
       <AiGate>
-        <ScanFlow />
+        {NATIVE ? <OpenNativeCamera /> : <ScanFlow />}
       </AiGate>
     </Suspense>
   );

@@ -2,7 +2,8 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { api, errorMessage, haptic, newRequestId } from "@/lib/client/api";
-import { useRefreshNutrition } from "@/lib/client/hooks";
+import { useRefreshNutrition, type DayResponse } from "@/lib/client/hooks";
+import { deleteWithUndo } from "@/lib/client/undo";
 import type { FoodEntry, MealType } from "@/lib/nutrition/types";
 
 /** Shared meal actions with undo where possible. */
@@ -10,28 +11,23 @@ export function useEntryActions() {
   const refresh = useRefreshNutrition();
   const qc = useQueryClient();
 
-  const remove = async (entry: FoodEntry, onDeleted?: () => void) => {
-    try {
-      await api(`/api/entries/${entry.id}`, { method: "DELETE" });
-      haptic("warning");
-      refresh();
-      onDeleted?.();
-      toast(`Deleted “${entry.name}”`, {
-        action: {
-          label: "Undo",
-          onClick: async () => {
-            try {
-              await api(`/api/entries/${entry.id}/restore`, { method: "POST" });
-              refresh();
-            } catch (e) {
-              toast.error(errorMessage(e));
-            }
-          },
-        },
-      });
-    } catch (e) {
-      toast.error(errorMessage(e));
-    }
+  const remove = (entry: FoodEntry, onDeleted?: () => void) => {
+    onDeleted?.();
+    return deleteWithUndo({
+      label: `Deleted “${entry.name}”`,
+      hide: () => {
+        const key = ["day", entry.local_date];
+        const edit = (fn: (rows: FoodEntry[]) => FoodEntry[]) => {
+          void qc.cancelQueries({ queryKey: key });
+          qc.setQueryData<DayResponse>(key, (d) => (d ? { ...d, entries: fn(d.entries) } : d));
+        };
+        edit((rows) => rows.filter((r) => r.id !== entry.id));
+        return () => edit((rows) => (rows.some((r) => r.id === entry.id) ? rows : [...rows, entry]));
+      },
+      remove: () => api(`/api/entries/${entry.id}`, { method: "DELETE" }),
+      restore: () => api(`/api/entries/${entry.id}/restore`, { method: "POST" }),
+      settled: refresh,
+    });
   };
 
   const duplicate = async (entry: FoodEntry, localDate: string) => {

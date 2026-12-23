@@ -57,7 +57,7 @@ const themeScript = `(function(){try{if(/^(www\\.)?pointandeat\\.com$|^site\\./.
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`${GeistSans.variable} ${GeistMono.variable} ${rubik.variable}`} suppressHydrationWarning>
+    <html lang="en" data-native={process.env.NEXT_PUBLIC_NATIVE === "1" ? "" : undefined} className={`${GeistSans.variable} ${GeistMono.variable} ${rubik.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>

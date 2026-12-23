@@ -22,7 +22,10 @@ export const POST = handler(async (req: Request) => {
   });
   if (body.photo_path && !res.duplicate) await attachPhotos(supabase, profile.id, res.id, [body.photo_path]);
   // A nutrition label read by the app's camera: this was the last step.
-  if (body.method === "label") await createAdminClient().from("scans").update({ status: "done", entry_id: res.id, dismissed_at: new Date().toISOString(), analysis: null }).eq("id", body.client_request_id).eq("user_id", profile.id).eq("status", "review");
+  if (body.method === "label") {
+    const { data } = await createAdminClient().from("scans").update({ status: "done", entry_id: res.id, dismissed_at: new Date().toISOString(), analysis: null }).eq("id", body.client_request_id).eq("user_id", profile.id).eq("status", "review").select("photo_paths");
+    if (data?.[0]?.photo_paths.length && !res.duplicate) await attachPhotos(supabase, profile.id, res.id, data[0].photo_paths);
+  }
   if (body.favorite_id && !res.duplicate) {
     const fav = await supabase.from("favorite_foods").select("use_count").eq("id", body.favorite_id).maybeSingle();
     if (fav.data) {

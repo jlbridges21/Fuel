@@ -1,9 +1,11 @@
 "use client";
 import { AiGate } from "@/components/ai-consent";
-import { mealHref } from "@/lib/native/flag";
+import { mealHref, NATIVE } from "@/lib/native/flag";
+import { openCamera } from "@/lib/native/scans";
+import type { ScanView } from "@/lib/scan-types";
 import { AlertTriangle, Star } from "lucide-react";
-import { useRouter } from "next/navigation";
-import { useMemo, useRef, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { Suspense, useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { Analyzing } from "@/components/log/analyzing";
 import { CameraCapture } from "@/components/log/camera";
@@ -21,9 +23,13 @@ const FIELDS: NutrientKey[] = ["calories", "protein_g", "carbs_g", "fat_g", "fib
 
 function LabelScreen() {
   const router = useRouter();
-  const { localDate } = useLogContext();
+  // A label the iPhone app already sent off to be read.
+  const scanId = useSearchParams().get("scan");
+  const context = useLogContext();
+  const [scan, setScan] = useState<ScanView | null>(null);
+  const localDate = scan?.local_date ?? context.localDate;
   const refresh = useRefreshNutrition();
-  const [stage, setStage] = useState<"camera" | "reading" | "confirm">("camera");
+  const [stage, setStage] = useState<"camera" | "reading" | "confirm">(scanId ? "reading" : "camera");
   const [preview, setPreview] = useState<string | null>(null);
   const [path, setPath] = useState<string | null>(null);
   const [vals, setVals] = useState<LabelValues | null>(null);
@@ -49,6 +55,14 @@ function LabelScreen() {
         setStage("camera");
         return;
       }
+      show(label);
+    } catch (e) {
+      toast.error(errorMessage(e));
+      setStage("camera");
+    }
+  };
+
+  const show = (label: LabelAnalysis) => {
       setVals({
         name: [label.brand, label.product_name].filter(Boolean).join(" ") || "Packaged food",
         basis: label.basis,
@@ -69,11 +83,25 @@ function LabelScreen() {
       setMissing(label.unreadable_fields);
       setAmount(label.basis === "per_100g" || label.basis === "per_100ml" ? String(label.serving_grams ?? 100) : "1");
       setStage("confirm");
+  };
+
+  const load = useEffectEvent(async (id: string) => {
+    try {
+      const r = await api<{ scan: ScanView }>(`/api/scans/${id}`);
+      if (r.scan.status === "done" && r.scan.entry_id) return router.replace(mealHref(r.scan.entry_id));
+      if (!r.scan.label) return router.replace("/");
+      setScan(r.scan);
+      show(r.scan.label);
     } catch (e) {
       toast.error(errorMessage(e));
-      setStage("camera");
+      router.replace("/");
     }
-  };
+  });
+  useEffect(() => {
+    if (scanId) void load(scanId);
+    // The iPhone app takes the photo with its own camera, and the label comes back as a card on Home.
+    else if (NATIVE) void openCamera({ mode: "label" }).then(() => router.replace("/"));
+  }, [scanId, router]);
 
   const ingredient = useMemo(() => {
     if (!vals || !(Number(amount) > 0)) return null;
@@ -92,7 +120,8 @@ function LabelScreen() {
       const res = await api<{ entry: FoodEntry }>("/api/entries", {
         method: "POST",
         json: {
-          client_request_id: rid.current,
+          // The scan becomes this meal, once.
+          client_request_id: scanId ?? rid.current,
           name: vals.name,
           local_date: localDate,
           method: "label",
@@ -115,6 +144,7 @@ function LabelScreen() {
     }
   };
 
+  if (NATIVE && stage === "camera") return null;
   if (stage === "camera") return <CameraCapture frame="label" hint="Fit the Nutrition Facts panel in the frame" onCapture={onCapture} onClose={() => router.back()} />;
   if (stage === "reading") return <Analyzing imageUrl={preview} messages={["Reading the label…", "Finding serving size…", "Extracting nutrients…"]} />;
 
@@ -194,7 +224,9 @@ function LabelScreen() {
 export default function LabelPage() {
   return (
     <AiGate>
-      <LabelScreen />
+      <Suspense>
+        <LabelScreen />
+      </Suspense>
     </AiGate>
   );
 }

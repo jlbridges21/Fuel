@@ -39,7 +39,7 @@ const LEAVE_OUT = [
 const PUBLIC_LEAVE_OUT = ["email", "sw.js", "site", "og", "og.png", "icons/screenshots"];
 
 const src = path.join(ROOT, "src");
-fs.rmSync(STAGE, { recursive: true, force: true });
+fs.rmSync(STAGE, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
 fs.mkdirSync(STAGE, { recursive: true });
 const skip = new Set(LEAVE_OUT.map((p) => path.join(src, p)));
 fs.cpSync(src, path.join(STAGE, "src"), { recursive: true, filter: (f) => !skip.has(f) });
@@ -77,7 +77,8 @@ execFileSync(process.execPath, [path.join(ROOT, "node_modules/next/dist/bin/next
   env: { ...env, NODE_ENV: "production", NEXT_TELEMETRY_DISABLED: "1", NEXT_PUBLIC_NATIVE: "1", NEXT_PUBLIC_APP_URL: "https://app.pointandeat.com" },
 });
 
-fs.rmSync(OUT, { recursive: true, force: true });
+// iCloud may be copying a file into the old folder at this very moment.
+fs.rmSync(OUT, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
 fs.renameSync(path.join(STAGE, "out"), OUT);
 
 const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)]));

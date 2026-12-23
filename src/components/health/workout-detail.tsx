@@ -10,6 +10,7 @@ import { Sheet } from "@/components/ui/sheet";
 import { CALORIE_BASIS_LABEL, workoutNetKcal, type CalorieBasis } from "@/lib/activity/adjust";
 import { ACTIVITY_LABEL, type Activity } from "@/lib/activity/exercise";
 import { api, errorMessage } from "@/lib/client/api";
+import { useWorkoutActions } from "@/components/health/workout-actions";
 import { useRefreshNutrition } from "@/lib/client/hooks";
 import { stravaActivityUrl } from "@/lib/health/strava-map";
 
@@ -98,6 +99,7 @@ export function WorkoutDetailSheet({ w, units, bodyKg, onClose }: { w: WorkoutDe
 
 function WorkoutDetail({ w, units, bodyKg, onClose }: { w: WorkoutDetailData; units: "imperial" | "metric"; bodyKg: number | null; onClose: () => void }) {
   const refresh = useRefreshNutrition();
+  const actions = useWorkoutActions();
   const [override, setOverride] = useState(w.override_kcal !== null ? String(Math.round(w.override_kcal)) : "");
   const [busy, setBusy] = useState(false);
   const toUnit = (km: number | null) => (km === null ? "" : String(Math.round((units === "imperial" ? km / 1.609344 : km) * 100) / 100));
@@ -118,17 +120,9 @@ function WorkoutDetail({ w, units, bodyKg, onClose }: { w: WorkoutDetailData; un
     }
     setBusy(false);
   };
-  const remove = async () => {
-    setBusy(true);
-    try {
-      await api(`/api/exercise/${w.id}`, { method: "DELETE" });
-      refresh();
-      toast.success(w.source === "manual" ? "Workout deleted" : "Workout excluded");
-      onClose();
-    } catch (e) {
-      toast.error(errorMessage(e));
-    }
-    setBusy(false);
+  const remove = () => {
+    onClose();
+    void actions.remove(w);
   };
 
   const row = (l: string, v: React.ReactNode) => (

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import { format, parseISO } from "date-fns";
 import { toast } from "sonner";
+import { ScanCards, useScanCards } from "@/components/home/scan-cards";
 import { EmptyFeed, FoodFeed } from "@/components/home/food-feed";
 import { PendingSync, QuickAdd } from "@/components/home/quick-add";
 import { InstallCard } from "@/components/home/install-card";
@@ -11,6 +12,7 @@ import { CalorieCard, MacroCards, NutritionDetails } from "@/components/home/nut
 import { WaterCard } from "@/components/home/water-card";
 import { WeekStrip } from "@/components/home/week-strip";
 import { HomeHero, StatusBarBand } from "@/components/home/brand-header";
+import { useScanState } from "@/lib/native/scans";
 import { LogSheet } from "@/components/log/log-sheet";
 import { Card, Skeleton } from "@/components/ui/primitives";
 import { useQueryClient } from "@tanstack/react-query";
@@ -53,6 +55,10 @@ export default function HomePage() {
       toast.error("Couldn't save your display preference.");
     });
   };
+  const scans = useScanCards(day.data?.scans, date ?? "");
+  const { fresh } = useScanState();
+  // A finished scan takes its card's place, so nothing should slip in above it.
+  const justScanned = day.data?.entries.some((e) => fresh[e.id]) ?? false;
   const today = day.data?.today ?? date ?? "";
   const name = me.data?.profile.display_name?.split(" ")[0];
 
@@ -128,9 +134,10 @@ export default function HomePage() {
                 </button>
               )}
             </div>
+            <ScanCards cards={scans} timeZone={tz!} onLog={() => setLogOpen(true)} />
             <PendingSync />
-            {date === today && today && <QuickAdd today={today} entryCount={day.data?.entries.length ?? 0} />}
-            {day.data && day.data.entries.length > 0 ? <FoodFeed entries={day.data.entries} timeZone={tz!} date={date} today={today} /> : <EmptyFeed onLog={() => setLogOpen(true)} />}
+            {date === today && today && !scans.length && !justScanned && <QuickAdd today={today} entryCount={day.data?.entries.length ?? 0} />}
+            {day.data && day.data.entries.length > 0 ? <FoodFeed entries={day.data.entries} timeZone={tz!} date={date} today={today} /> : !scans.length && <EmptyFeed onLog={() => setLogOpen(true)} />}
 
             <div className="space-y-3 pt-2">
               {day.data && <ActivityCard me={me.data} day={day.data} date={date} today={today} adjustment={adjustment} />}

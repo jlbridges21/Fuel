@@ -1,6 +1,7 @@
 "use client";
 import { AI_CONSENT_NEEDED_EVENT } from "../consent-info";
 import { NATIVE } from "../native/flag";
+import { tellShell } from "../native/shell";
 import { apiFetch } from "./http";
 
 export class ApiError extends Error {
@@ -55,7 +56,8 @@ export function newRequestId(): string {
   return crypto.randomUUID();
 }
 
-export function haptic(kind: "light" | "success" | "warning" = "light") {
+export function haptic(kind: "light" | "select" | "success" | "warning" | "error" = "light") {
+  if (NATIVE) return tellShell("haptic", { kind });
   try {
     if ("vibrate" in navigator) navigator.vibrate(kind === "success" ? [10, 30, 10] : kind === "warning" ? 30 : 8);
   } catch {

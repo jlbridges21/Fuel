@@ -19,14 +19,14 @@ enum Keychain {
             kSecAttrAccount: key,
             kSecUseDataProtectionKeychain: true,
         ]
-        if group { q[kSecAttrAccessGroup] = AppConfig.keychainGroup }
+        if group { q[kSecAttrAccessGroup] = PEConfig.keychainGroup }
         return q
     }
 
     /// Unsigned simulator builds have no access group. There, and only there, use the app's own.
     private static func run(_ body: (Bool) -> OSStatus) -> OSStatus {
         #if targetEnvironment(simulator)
-        let status = AppConfig.keychainGroup.isEmpty ? errSecMissingEntitlement : body(true)
+        let status = PEConfig.keychainGroup.isEmpty ? errSecMissingEntitlement : body(true)
         return status == errSecMissingEntitlement ? body(false) : status
         #else
         return body(true)

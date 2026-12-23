@@ -5,6 +5,8 @@ import type { ReferenceFood } from "@/components/log/food-quantity";
 import { OffCredit } from "@/components/ui/off-credit";
 import { Button, Card, Input, Spinner } from "@/components/ui/primitives";
 import { api, errorMessage } from "@/lib/client/api";
+import { NATIVE } from "@/lib/native/flag";
+import { scanBarcode } from "@/lib/native/scans";
 import { acquireCamera, cameraSupported, releaseCamera } from "@/lib/client/camera-stream";
 
 type Detector = { detect: (src: HTMLVideoElement) => Promise<Array<{ rawValue: string }>> };
@@ -33,9 +35,9 @@ async function makeDetector(): Promise<Detector> {
  * in the product database and hands back the product. The camera is released
  * as soon as a code is found or the component unmounts.
  */
-export function BarcodeScanner({ onFound, notFoundExtra, compact }: { onFound: (product: ReferenceFood) => void; notFoundExtra?: React.ReactNode; compact?: boolean }) {
+export function BarcodeScanner({ onFound, notFoundExtra, compact, initialCode }: { initialCode?: string; onFound: (product: ReferenceFood) => void; notFoundExtra?: React.ReactNode; compact?: boolean }) {
   const videoRef = useRef<HTMLVideoElement>(null);
-  const [status, setStatus] = useState<"starting" | "scanning" | "no-camera" | "looking" | "not-found">("starting");
+  const [status, setStatus] = useState<"idle" | "starting" | "scanning" | "no-camera" | "looking" | "not-found">(NATIVE ? "idle" : "starting");
   const [code, setCode] = useState("");
   const [error, setError] = useState<string | null>(null);
   const stopRef = useRef<() => void>(() => undefined);
@@ -59,7 +61,17 @@ export function BarcodeScanner({ onFound, notFoundExtra, compact }: { onFound: (
     }
   }, []);
 
+  // The iPhone app has its own camera screen.
+  const scan = async () => {
+    const found = await scanBarcode();
+    if (found) void lookup(found);
+  };
   useEffect(() => {
+    if (initialCode) void lookup(initialCode); // eslint-disable-line react-hooks/set-state-in-effect
+  }, [initialCode, lookup]);
+
+  useEffect(() => {
+    if (NATIVE) return;
     let held = false;
     let stopped = false;
     let timer: ReturnType<typeof setTimeout> | null = null;
@@ -116,6 +128,11 @@ export function BarcodeScanner({ onFound, notFoundExtra, compact }: { onFound: (
           <div className="pointer-events-none absolute inset-x-[10%] top-1/2 h-[38%] -translate-y-1/2 rounded-2xl border-2 border-white/80" />
           <div className="absolute inset-x-0 bottom-3 text-center text-sm font-medium text-white/90">{status === "starting" ? "Starting camera…" : "Point at a barcode"}</div>
         </div>
+      )}
+      {NATIVE && status !== "looking" && (
+        <Button variant={status === "not-found" ? "secondary" : "primary"} size="lg" className="w-full" onClick={() => void scan()}>
+          <ScanLine className="h-5 w-5" /> {status === "not-found" ? "Scan another barcode" : "Scan with the camera"}
+        </Button>
       )}
       {status === "no-camera" && (
         <Card className="p-4 text-sm text-fg-muted">

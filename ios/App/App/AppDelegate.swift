@@ -6,7 +6,12 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
         CrashReporting.start()
         FirstLaunch.prepare()
+        #if DEBUG && targetEnvironment(simulator)
+        DebugHooks.prepare()
+        DebugHooks.listen()
+        #endif
         LaunchTap.shared.listen()
+        _ = ScanQueue.shared // picks up uploads that finished while the app was closed
         return true
     }
 
@@ -18,6 +23,13 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
 
     func application(_ application: UIApplication, supportedInterfaceOrientationsFor window: UIWindow?) -> UIInterfaceOrientationMask {
         .portrait
+    }
+
+    func application(_ application: UIApplication, handleEventsForBackgroundURLSession identifier: String, completionHandler: @escaping () -> Void) {
+        if identifier == ScanQueue.sessionID {
+            ScanQueue.shared.backgroundDone = completionHandler
+            ScanQueue.shared.sendAll()
+        } else { completionHandler() }
     }
 
     // Capacitor's push plugin listens for these.
@@ -49,6 +61,6 @@ final class LaunchTap: NSObject, UNUserNotificationCenterDelegate {
     func handOver(to bridge: CAPBridgeProtocol?) {
         guard let response else { return }
         self.response = nil
-        bridge?.notificationRouter.pushNotificationHandler?.didReceive(response: response)
+        (bridge?.notificationRouter.pushNotificationHandler ?? bridge?.notificationRouter.localNotificationHandler)?.didReceive(response: response)
     }
 }

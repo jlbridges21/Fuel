@@ -9,6 +9,8 @@ import { openSheet } from "@/components/health/sheet-bus";
 import { Button, Card, cn, Field, Input, Skeleton, Switch, Tag } from "@/components/ui/primitives";
 import { ProgressBar } from "@/components/ui/rings";
 import { Sheet } from "@/components/ui/sheet";
+import { SwipeRow } from "@/components/ui/swipe-row";
+import { deleteWithUndo, restoreItem } from "@/lib/client/undo";
 import { api, errorMessage } from "@/lib/client/api";
 import { useMe } from "@/lib/client/hooks";
 import { prettyDate, todayIn } from "@/lib/dates";
@@ -37,6 +39,7 @@ export function WeightAnalytics() {
   const [from, setFrom] = useState("");
   const [to, setTo] = useState("");
   const [showTrend, setShowTrend] = useState(true);
+  const removeWeight = useRemoveWeight();
   const [editing, setEditing] = useState<Row | null>(null);
   const units = me.data?.profile.units ?? "imperial";
   const u = weightUnitLabel(units);
@@ -170,7 +173,8 @@ export function WeightAnalytics() {
             const prev = arr.slice(i + 1).find((x) => !x.excluded);
             const d = prev && !w.excluded ? w.weight_kg - prev.weight_kg : null;
             return (
-              <button key={w.id} onClick={() => setEditing(w)} className={cn("flex w-full items-center gap-3 px-4 py-2.5 text-left text-sm hover:bg-muted", w.excluded && "opacity-50")}>
+              <SwipeRow key={w.id} className="rounded-none" surface="bg-card" actionLabel="Delete" onAction={() => removeWeight(w)}>
+              <button onClick={() => setEditing(w)} className={cn("flex min-h-11 w-full items-center gap-3 px-4 py-2.5 text-left text-sm hover:bg-muted", w.excluded && "opacity-50")}>
                 <span className="flex-1">
                   {prettyDate(w.local_date)}
                   <span className="ml-1.5">
@@ -183,6 +187,7 @@ export function WeightAnalytics() {
                   {conv(w.weight_kg).toFixed(1)} {u}
                 </span>
               </button>
+              </SwipeRow>
             );
           })}
         </div>
@@ -193,6 +198,10 @@ export function WeightAnalytics() {
           <EditWeigh
             row={editing}
             units={units}
+            onDelete={() => {
+              setEditing(null);
+              removeWeight(editing);
+            }}
             onDone={() => {
               setEditing(null);
               ["weights", "progress", "day", "health-score"].forEach((k) => qc.invalidateQueries({ queryKey: [k] }));
@@ -204,7 +213,25 @@ export function WeightAnalytics() {
   );
 }
 
-function EditWeigh({ row, units, onDone }: { row: Row; units: "imperial" | "metric"; onDone: () => void }) {
+/** Remove a weigh-in, with Undo. */
+function useRemoveWeight() {
+  const qc = useQueryClient();
+  return (row: Row) =>
+    void deleteWithUndo({
+      label: "Weigh-in deleted",
+      hide: () => {
+        void qc.cancelQueries({ queryKey: ["weights"] });
+        const before = qc.getQueriesData<{ weights: Row[] }>({ queryKey: ["weights"] });
+        for (const [key, d] of before) if (d?.weights) qc.setQueryData(key, { ...d, weights: d.weights.filter((w) => w.id !== row.id) });
+        return () => before.forEach(([key, d]) => qc.setQueryData(key, d));
+      },
+      remove: () => api(`/api/weight/${row.id}`, { method: "DELETE" }),
+      restore: () => restoreItem("weight", row.id),
+      settled: () => ["weights", "progress", "day", "health-score"].forEach((k) => qc.invalidateQueries({ queryKey: [k] })),
+    });
+}
+
+function EditWeigh({ row, units, onDone, onDelete }: { row: Row; units: "imperial" | "metric"; onDone: () => void; onDelete: () => void }) {
   const [v, setV] = useState(displayWeightValue(row.weight_kg, units).toFixed(1));
   const [date, setDate] = useState(row.local_date);
   const [note, setNote] = useState(row.note ?? "");
@@ -241,14 +268,7 @@ function EditWeigh({ row, units, onDone }: { row: Row; units: "imperial" | "metr
       <Button
         variant="ghost"
         className="w-full text-danger"
-        onClick={async () => {
-          try {
-            await api(`/api/weight/${row.id}`, { method: "DELETE" });
-            onDone();
-          } catch (e) {
-            toast.error(errorMessage(e));
-          }
-        }}
+        onClick={onDelete}
       >
         <Trash2 className="h-4 w-4" /> Delete
       </Button>

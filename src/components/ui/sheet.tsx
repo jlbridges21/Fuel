@@ -1,6 +1,7 @@
 "use client";
-import type { ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
 import { Drawer } from "vaul";
+import { coverTabBar } from "@/lib/native/shell";
 import { cn } from "./primitives";
 
 /** Native-feeling bottom sheet (swipe to dismiss, safe-area aware). */
@@ -21,6 +22,7 @@ export function Sheet({
   className?: string;
   dismissible?: boolean;
 }) {
+  useEffect(() => (open ? coverTabBar() : undefined), [open]);
   return (
     <Drawer.Root open={open} onOpenChange={onOpenChange} dismissible={dismissible} repositionInputs={false}>
       <Drawer.Portal>

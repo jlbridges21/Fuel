@@ -2,16 +2,21 @@ import Capacitor
 import UIKit
 import WebKit
 
-/// The one screen: a web view showing the pages bundled in the app.
+/// A web view showing the pages bundled in the app. ShellViewController puts the native navigation around it.
 final class AppViewController: CAPBridgeViewController {
+    // The router only keeps weak references.
+    private var manners: NotificationManners?
+    private var pushHandler: NotificationHandlerProtocol?
+
     override func router() -> Router { PageRouter() }
 
     override func capacitorDidLoad() {
         bridge?.registerPluginInstance(SecurePlugin())
         bridge?.registerPluginInstance(StorePlugin())
         bridge?.registerPluginInstance(ApplePlugin())
+        bridge?.registerPluginInstance(ScansPlugin())
         webView?.configuration.userContentController.addUserScript(
-            WKUserScript(source: AppConfig.script, injectionTime: .atDocumentStart, forMainFrameOnly: true)
+            WKUserScript(source: AppConfig.script + TextSize.script, injectionTime: .atDocumentStart, forMainFrameOnly: true)
         )
         // No flash of white behind the pages while they load or bounce.
         let background = UIColor(named: "LaunchBackground")
@@ -19,8 +24,15 @@ final class AppViewController: CAPBridgeViewController {
         webView?.isOpaque = false
         webView?.backgroundColor = background
         webView?.scrollView.backgroundColor = background
-        webView?.allowsBackForwardNavigationGestures = true
+        webView?.allowsBackForwardNavigationGestures = false // see ShellViewController
         webView?.scrollView.keyboardDismissMode = .interactive
+        if let router = bridge?.notificationRouter {
+            let manners = NotificationManners(push: router.pushNotificationHandler)
+            self.manners = manners
+            pushHandler = router.pushNotificationHandler
+            router.pushNotificationHandler = manners
+            router.localNotificationHandler = manners
+        }
         LaunchTap.shared.handOver(to: bridge)
     }
 

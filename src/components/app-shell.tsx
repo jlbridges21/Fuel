@@ -2,14 +2,18 @@
 import { AiConsentSheet } from "@/components/ai-consent";
 import { TermsGate } from "@/components/auth/terms-gate";
 import { NATIVE } from "@/lib/native/flag";
+import { cleanPath, hasShell, isTab, onShell } from "@/lib/native/shell";
 import { useQueryClient } from "@tanstack/react-query";
 import { BarChart3, Home, Plus, Sparkles, User, WifiOff } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { Suspense, useEffect, useState, type ReactNode } from "react";
+import { Suspense, useEffect, useEffectEvent, useState, type ReactNode } from "react";
 import { GlobalSheets } from "@/components/health/global-sheets";
 import { LogSheet } from "@/components/log/log-sheet";
+import { ScanCenter } from "@/components/native/scan-center";
+import { openCamera } from "@/lib/native/scans";
+import type { TabHost as TabHostType } from "@/components/native/tab-host";
 import { applyTheme } from "@/components/providers";
 import { Button, cn } from "@/components/ui/primitives";
 import { useMe, useOnline } from "@/lib/client/hooks";
@@ -17,6 +21,10 @@ import { api, haptic } from "@/lib/client/api";
 import { flushOutbox, setOutboxOwner, useOutbox } from "@/lib/client/outbox";
 import { trackPushOpened, useAppOpened } from "@/lib/client/track";
 import { toast } from "sonner";
+
+// Compiled out of the website, which shows one page at a time.
+// eslint-disable-next-line @typescript-eslint/no-require-imports
+const TabHost: typeof TabHostType | null = process.env.NEXT_PUBLIC_NATIVE === "1" ? require("./native/tab-host").TabHost : null;
 
 const TABS = [
   { href: "/", label: "Home", icon: Home },
@@ -120,6 +128,16 @@ export function AppShell({ children }: { children: ReactNode }) {
     if (me.data && !me.data.auth?.termsNeeded && !me.data.profile.onboarding_completed && pathname !== "/onboarding") router.replace("/onboarding");
   }, [me.data, pathname, router]);
 
+  const onLogPress = () => {
+    if (!hasShell()) haptic(); // the native button has its own
+    if (me.data?.profile.preferences?.logButtonAction === "camera" && me.data.ai.features.photo) void (NATIVE ? openCamera() : router.push("/log/scan"));
+    else setLogOpen(true);
+  };
+
+  // The native tab bar's log button.
+  const logPressed = useEffectEvent(onLogPress);
+  useEffect(() => onShell("log", () => logPressed()), []);
+
   if (me.isError && !me.data) {
     return (
       <div className="flex min-h-dvh flex-col items-center justify-center gap-4 p-8 text-center">
@@ -133,27 +151,22 @@ export function AppShell({ children }: { children: ReactNode }) {
   if (me.data?.auth?.termsNeeded) return <TermsGate me={me.data} />;
 
   const hideNav = pathname === "/onboarding" || pathname === "/profile/goals/change" || pathname.startsWith("/log/") || pathname === "/meal" || pathname.startsWith("/meal/");
-  const onLogPress = () => {
-    haptic();
-    if (me.data?.profile.preferences?.logButtonAction === "camera" && me.data.ai.features.photo) router.push("/log/scan");
-    else setLogOpen(true);
-  };
-
   return (
     <div className="min-h-dvh">
       {!online && (
         <div className="pt-safe fixed inset-x-0 top-0 z-40 bg-warning text-white">
           <div className="flex items-center justify-center gap-2 py-1.5 text-xs font-medium">
-            <WifiOff className="h-3.5 w-3.5" /> You&apos;re offline — food you log is saved and syncs later. Photos and AI need a connection.
+            <WifiOff className="h-3.5 w-3.5" /> You&apos;re offline — food you log is saved and syncs later. {NATIVE ? "Photos too." : "Photos and AI need a connection."}
           </div>
         </div>
       )}
-      <main className={cn(!hideNav && "pb-nav")}>{children}</main>
+      <main className={cn(!hideNav && (hasShell() && !isTab(cleanPath(pathname)) ? "pb-screen" : "pb-nav"))}>{TabHost ? <TabHost path={cleanPath(pathname)}>{children}</TabHost> : children}</main>
+      <ScanCenter />
       <Suspense fallback={null}>
         <CountNotificationTap />
         <OpenLogFromQuery onOpen={() => setLogOpen(true)} />
       </Suspense>
-      {!hideNav && (
+      {!hideNav && !hasShell() && (
         <nav className="tab-bar pb-safe fixed inset-x-0 bottom-0 z-30 border-t border-line bg-[var(--nav-bg)] backdrop-blur-xl" aria-label="Main">
           <div className="relative mx-auto grid h-16 max-w-xl grid-cols-5 items-center px-2">
             {TABS.slice(0, 2).map((t) => (

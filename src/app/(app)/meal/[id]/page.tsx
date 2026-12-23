@@ -18,7 +18,7 @@ import { Sheet } from "@/components/ui/sheet";
 import { useAiConsent } from "@/lib/client/ai-consent";
 import { api, ApiError, errorMessage, haptic } from "@/lib/client/api";
 import { compressImage, removeUploads, uploadImage } from "@/lib/client/image";
-import { useMe, useRefreshNutrition } from "@/lib/client/hooks";
+import { useMe, useRefreshNutrition, type DayResponse } from "@/lib/client/hooks";
 import { formatTime, prettyDate } from "@/lib/dates";
 import { entryTotals, fmt, PORTION_PRESETS } from "@/lib/nutrition/calc";
 import { calorieRange, LOW_CONFIDENCE, scoreFromLabel } from "@/lib/nutrition/learning";
@@ -35,7 +35,19 @@ function MealInner() {
   const me = useMe();
   const refresh = useRefreshNutrition();
   const actions = useEntryActions();
-  const q = useQuery({ queryKey: ["entry", id], queryFn: () => api<{ entry: FoodEntry }>(`/api/entries/${id}`), retry: false });
+  const q = useQuery({
+    queryKey: ["entry", id],
+    queryFn: () => api<{ entry: FoodEntry }>(`/api/entries/${id}`),
+    retry: false,
+    // Coming from Home the meal is already here: show it at once, then check for changes.
+    initialData: () => {
+      for (const [, day] of qc.getQueriesData<DayResponse>({ queryKey: ["day"] })) {
+        const known = day?.entries?.find((e) => e.id === id);
+        if (known) return { entry: known };
+      }
+    },
+    initialDataUpdatedAt: 0,
+  });
   const entry = q.data?.entry;
 
   const [mult, setMult] = useState<number | null>(null);

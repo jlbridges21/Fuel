@@ -8,7 +8,10 @@ import { Sheet } from "@/components/ui/sheet";
 import { cn } from "@/components/ui/primitives";
 import { WaterQuickAdd } from "@/components/home/water-card";
 import { useMe, useSelectedDate } from "@/lib/client/hooks";
+import { useAiConsent } from "@/lib/client/ai-consent";
 import { prettyDate, todayIn } from "@/lib/dates";
+import { NATIVE } from "@/lib/native/flag";
+import { openCamera, prepareCamera, type CameraMode } from "@/lib/native/scans";
 
 type Method = { key: string; label: string; icon: typeof Camera; href?: string; ai?: "photo" | "label" | "text" };
 
@@ -26,6 +29,9 @@ const SECONDARY: Method[] = [
   { key: "manual", label: "Manual", icon: Keyboard, href: "/log/manual" },
 ];
 
+/** In the iPhone app these are all one camera. */
+const CAMERA: Record<string, { mode: CameraMode; library?: boolean }> = { scan: { mode: "food" }, upload: { mode: "food", library: true }, label: { mode: "label" }, barcode: { mode: "barcode" } };
+
 export function LogSheet({ open, onOpenChange }: { open: boolean; onOpenChange: (o: boolean) => void }) {
   const router = useRouter();
   const me = useMe();
@@ -33,6 +39,9 @@ export function LogSheet({ open, onOpenChange }: { open: boolean; onOpenChange: 
   const [last, setLast] = useState<string | null>(null);
   const [view, setView] = useState<"methods" | "water">("methods");
   const ai = me.data?.ai.features ?? {};
+  const consent = useAiConsent();
+  const today = me.data ? todayIn(me.data.profile.timezone) : null;
+  const historical = date && today && date !== today;
 
   useEffect(() => {
     if (!open) return;
@@ -44,18 +53,24 @@ export function LogSheet({ open, onOpenChange }: { open: boolean; onOpenChange: 
     }
   }, [open]);
 
-  const go = (m: Method) => {
+  // Get the camera ready while they're choosing, so it opens at once.
+  useEffect(() => {
+    if (open) prepareCamera();
+  }, [open]);
+
+  const go = async (m: Method) => {
     try {
       localStorage.setItem("fuel-last-log-method", m.key);
     } catch {
       /* ignore */
     }
     onOpenChange(false);
-    router.push(m.href!);
+    const camera = NATIVE ? CAMERA[m.key] : undefined;
+    if (!camera) return router.push(m.href!);
+    if (camera.mode !== "barcode" && !(await consent.ensure())) return;
+    await openCamera({ ...camera, ...(historical ? { day: date!, dayLabel: prettyDate(date!) } : {}) });
   };
 
-  const today = me.data ? todayIn(me.data.profile.timezone) : null;
-  const historical = date && today && date !== today;
   const scanEnabled = ai.photo !== false;
 
   return (
@@ -65,7 +80,7 @@ export function LogSheet({ open, onOpenChange }: { open: boolean; onOpenChange: 
       ) : (
         <div className="space-y-3">
           <button
-            onClick={() => go({ key: "scan", label: "Scan Food", icon: Camera, href: "/log/scan" })}
+            onClick={() => void go({ key: "scan", label: "Scan Food", icon: Camera, href: "/log/scan" })}
             disabled={!scanEnabled}
             className="flex w-full items-center gap-4 rounded-3xl bg-primary p-4 text-left text-white shadow-lg shadow-primary/25 transition active:scale-[0.98] disabled:opacity-50"
           >
@@ -85,7 +100,7 @@ export function LogSheet({ open, onOpenChange }: { open: boolean; onOpenChange: 
               return (
                 <button
                   key={m.key}
-                  onClick={() => go(m)}
+                  onClick={() => void go(m)}
                   disabled={disabled}
                   className={cn(
                     "relative flex flex-col items-center gap-1.5 rounded-2xl border border-line bg-card px-2 py-3.5 text-[13px] font-medium transition active:scale-[0.97] disabled:opacity-40",

@@ -9,7 +9,10 @@ import { MealThumb } from "@/components/meal/meal-thumb";
 import { OffCreditFor } from "@/components/ui/off-credit";
 import { Card, cn, Segmented, Tag } from "@/components/ui/primitives";
 import { Sheet } from "@/components/ui/sheet";
+import { SwipeRow } from "@/components/ui/swipe-row";
+import { setScans, useScanState } from "@/lib/native/scans";
 import { entryTotals, fmt } from "@/lib/nutrition/calc";
+import { haptic } from "@/lib/client/api";
 import { formatTime } from "@/lib/dates";
 import { MEAL_TYPES, type FoodEntry, type MealType } from "@/lib/nutrition/types";
 
@@ -19,6 +22,7 @@ export { MEAL_LABEL };
 export function FoodFeed({ entries, timeZone, date, today }: { entries: FoodEntry[]; timeZone: string; date: string; today: string }) {
   const [menu, setMenu] = useState<FoodEntry | null>(null);
   const actions = useEntryActions();
+  const { fresh } = useScanState();
   const sorted = [...entries].sort((a, b) => b.logged_at.localeCompare(a.logged_at));
 
   return (
@@ -26,7 +30,9 @@ export function FoodFeed({ entries, timeZone, date, today }: { entries: FoodEntr
       {sorted.map((e) => {
         const t = entryTotals(e);
         return (
-          <Card key={e.id} className="fade-up flex items-center gap-3 p-2.5 pr-1">
+          <SwipeRow key={e.id} actionLabel="Delete" onAction={() => void actions.remove(e)} className="fade-up rounded-[var(--radius-card)] shadow-[var(--shadow)]" surface="">
+          <Card className="p-2.5 pr-1 shadow-none">
+            <div className="flex items-center gap-3">
             <Link href={mealHref(e.id)} className="flex min-w-0 flex-1 items-center gap-3" data-testid="feed-entry">
               <MealThumb url={e.photo_url} size={64} />
               <div className="min-w-0 flex-1">
@@ -46,10 +52,13 @@ export function FoodFeed({ entries, timeZone, date, today }: { entries: FoodEntr
                 </div>
               </div>
             </Link>
-            <button onClick={() => setMenu(e)} className="flex h-10 w-10 items-center justify-center rounded-full text-fg-subtle hover:bg-muted" aria-label={`Actions for ${e.name}`}>
+            <button onClick={() => setMenu(e)} className="flex h-11 w-11 items-center justify-center rounded-full text-fg-subtle hover:bg-muted" aria-label={`Actions for ${e.name}`}>
               <MoreHorizontal className="h-5 w-5" />
             </button>
+            </div>
+            {fresh[e.id] && <JustScanned entry={e} unsure={fresh[e.id].confidence === "low"} onPortion={(v) => void actions.update(e, { serving_multiplier: v })} />}
           </Card>
+          </SwipeRow>
         );
       })}
       <OffCreditFor ingredients={entries.flatMap((e) => e.ingredients)} />
@@ -116,6 +125,31 @@ function MenuItem({ icon, label, onClick, href, danger }: { icon: React.ReactNod
       {icon}
       {label}
     </button>
+  );
+}
+
+/** Right after a scan: put the portion right with one tap, or open the details. */
+function JustScanned({ entry, unsure, onPortion }: { entry: FoodEntry; unsure: boolean; onPortion: (v: number) => void }) {
+  const hide = () => setScans((s) => ({ fresh: Object.fromEntries(Object.entries(s.fresh).filter(([id]) => id !== entry.id)) }));
+  return (
+    <div className="mr-1.5 mt-2.5 border-t border-line pt-2" data-testid="just-scanned">
+      {unsure && <p className="mb-1 px-1 text-[13px] text-warning">We&apos;re less sure about this one. Take a quick look.</p>}
+      <div className="flex items-center gap-1.5">
+        <div className="flex flex-1 rounded-2xl bg-muted p-1" role="group" aria-label="Portion eaten">
+          {([[0.5, "½"], [1, "1"], [1.5, "1½"], [2, "2"]] as const).map(([v, label]) => (
+            <button key={v} onClick={() => (haptic("select"), onPortion(v))} aria-pressed={entry.serving_multiplier === v} aria-label={`${v} of the portion`} className={cn("h-9 flex-1 rounded-xl text-sm font-semibold tabular text-fg-muted", entry.serving_multiplier === v && "bg-card text-fg shadow-sm")}>
+              {label}
+            </button>
+          ))}
+        </div>
+        <Link href={mealHref(entry.id)} className={cn("flex h-11 items-center rounded-2xl px-4 text-sm font-semibold", unsure ? "bg-primary text-white" : "bg-muted")}>
+          Edit
+        </Link>
+        <button onClick={hide} className="flex h-11 items-center rounded-2xl px-2 text-sm font-semibold text-primary dark:text-primary-bright">
+          Done
+        </button>
+      </div>
+    </div>
   );
 }
 

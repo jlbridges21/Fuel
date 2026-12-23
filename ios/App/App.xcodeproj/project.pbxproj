@@ -3,7 +3,7 @@
 	archiveVersion = 1;
 	classes = {
 	};
-	objectVersion = 60;
+	objectVersion = 77;
 	objects = {
 
 /* Begin PBXBuildFile section */
@@ -18,13 +18,44 @@
 		AE1000000000000000000002 /* AppConfig.swift in Sources */ = {isa = PBXBuildFile; fileRef = AE0000000000000000000002 /* AppConfig.swift */; };
 		AE1000000000000000000003 /* AppViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = AE0000000000000000000003 /* AppViewController.swift */; };
 		AE1000000000000000000004 /* CrashReporting.swift in Sources */ = {isa = PBXBuildFile; fileRef = AE0000000000000000000004 /* CrashReporting.swift */; };
-		AE1000000000000000000005 /* Keychain.swift in Sources */ = {isa = PBXBuildFile; fileRef = AE0000000000000000000005 /* Keychain.swift */; };
 		AE1000000000000000000006 /* SecurePlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = AE0000000000000000000006 /* SecurePlugin.swift */; };
 		AE1000000000000000000007 /* StorePlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = AE0000000000000000000007 /* StorePlugin.swift */; };
 		AE1000000000000000000008 /* ApplePlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = AE0000000000000000000008 /* ApplePlugin.swift */; };
 		AE20000000000000000000AA /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = AE20000000000000000000AB /* PrivacyInfo.xcprivacy */; };
 		AE20000000000000000000AC /* Sentry in Frameworks */ = {isa = PBXBuildFile; productRef = AE20000000000000000000AD /* Sentry */; };
+		AE30000000000000000000B1 /* PointEatWidgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = AE30000000000000000000A1 /* PointEatWidgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 /* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		AE30000000000000000000C1 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 504EC2FC1FED79650016851F /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = AE30000000000000000000D1;
+			remoteInfo = PointEatWidgets;
+		};
+		AE30000000000000000000C2 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 504EC2FC1FED79650016851F /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 504EC3031FED79650016851F;
+			remoteInfo = App;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		AE30000000000000000000C3 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				AE30000000000000000000B1 /* PointEatWidgets.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
 		2FAD9762203C412B000D30F8 /* config.xml */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = config.xml; sourceTree = "<group>"; };
@@ -39,7 +70,6 @@
 		AE0000000000000000000002 /* AppConfig.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppConfig.swift; sourceTree = "<group>"; };
 		AE0000000000000000000003 /* AppViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppViewController.swift; sourceTree = "<group>"; };
 		AE0000000000000000000004 /* CrashReporting.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CrashReporting.swift; sourceTree = "<group>"; };
-		AE0000000000000000000005 /* Keychain.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Keychain.swift; sourceTree = "<group>"; };
 		AE0000000000000000000006 /* SecurePlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SecurePlugin.swift; sourceTree = "<group>"; };
 		AE0000000000000000000007 /* StorePlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StorePlugin.swift; sourceTree = "<group>"; };
 		AE0000000000000000000008 /* ApplePlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ApplePlugin.swift; sourceTree = "<group>"; };
@@ -48,7 +78,34 @@
 		AE20000000000000000000B1 /* Shared.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Shared.xcconfig; sourceTree = "<group>"; };
 		AE20000000000000000000B2 /* Debug.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Debug.xcconfig; sourceTree = "<group>"; };
 		AE20000000000000000000B3 /* Release.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Release.xcconfig; sourceTree = "<group>"; };
+		AE30000000000000000000A1 /* PointEatWidgets.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = PointEatWidgets.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		AE30000000000000000000A2 /* AppTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = AppTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		AE30000000000000000000A3 /* Widgets-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "Widgets-Info.plist"; sourceTree = "<group>"; };
+		AE30000000000000000000A4 /* Widgets.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Widgets.entitlements; sourceTree = "<group>"; };
 /* End PBXFileReference section */
+
+/* Begin PBXFileSystemSynchronizedRootGroup section */
+		AE30000000000000000000E1 /* Native */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = Native;
+			sourceTree = "<group>";
+		};
+		AE30000000000000000000E2 /* Shared */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = Shared;
+			sourceTree = "<group>";
+		};
+		AE30000000000000000000E3 /* Widgets */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = Widgets;
+			sourceTree = "<group>";
+		};
+		AE30000000000000000000E4 /* Tests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = Tests;
+			sourceTree = "<group>";
+		};
+/* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
 		504EC3011FED79650016851F /* Frameworks */ = {
@@ -60,6 +117,20 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		AE30000000000000000000F1 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		AE30000000000000000000F2 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -67,6 +138,10 @@
 			isa = PBXGroup;
 			children = (
 				504EC3061FED79650016851F /* App */,
+				AE30000000000000000000E1 /* Native */,
+				AE30000000000000000000E2 /* Shared */,
+				AE30000000000000000000E3 /* Widgets */,
+				AE30000000000000000000E4 /* Tests */,
 				AE20000000000000000000C1 /* Config */,
 				504EC3051FED79650016851F /* Products */,
 			);
@@ -76,6 +151,8 @@
 			isa = PBXGroup;
 			children = (
 				504EC3041FED79650016851F /* App.app */,
+				AE30000000000000000000A1 /* PointEatWidgets.appex */,
+				AE30000000000000000000A2 /* AppTests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -104,7 +181,6 @@
 		AE20000000000000000000C0 /* Plugins */ = {
 			isa = PBXGroup;
 			children = (
-				AE0000000000000000000005 /* Keychain.swift */,
 				AE0000000000000000000006 /* SecurePlugin.swift */,
 				AE0000000000000000000007 /* StorePlugin.swift */,
 				AE0000000000000000000008 /* ApplePlugin.swift */,
@@ -118,6 +194,8 @@
 				AE20000000000000000000B1 /* Shared.xcconfig */,
 				AE20000000000000000000B2 /* Debug.xcconfig */,
 				AE20000000000000000000B3 /* Release.xcconfig */,
+				AE30000000000000000000A3 /* Widgets-Info.plist */,
+				AE30000000000000000000A4 /* Widgets.entitlements */,
 			);
 			path = Config;
 			sourceTree = "<group>";
@@ -132,11 +210,17 @@
 				504EC3001FED79650016851F /* Sources */,
 				504EC3011FED79650016851F /* Frameworks */,
 				504EC3021FED79650016851F /* Resources */,
+				AE30000000000000000000C3 /* Embed Foundation Extensions */,
 				AE20000000000000000000D0 /* Check build settings */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				AE30000000000000000000C4 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				AE30000000000000000000E1 /* Native */,
+				AE30000000000000000000E2 /* Shared */,
 			);
 			name = App;
 			packageProductDependencies = (
@@ -146,6 +230,52 @@
 			productName = App;
 			productReference = 504EC3041FED79650016851F /* App.app */;
 			productType = "com.apple.product-type.application";
+		};
+		AE30000000000000000000D1 /* PointEatWidgets */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = AE3000000000000000000101 /* Build configuration list for PBXNativeTarget "PointEatWidgets" */;
+			buildPhases = (
+				AE30000000000000000000F5 /* Sources */,
+				AE30000000000000000000F1 /* Frameworks */,
+				AE30000000000000000000F3 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				AE30000000000000000000E2 /* Shared */,
+				AE30000000000000000000E3 /* Widgets */,
+			);
+			name = PointEatWidgets;
+			packageProductDependencies = (
+			);
+			productName = PointEatWidgets;
+			productReference = AE30000000000000000000A1;
+			productType = "com.apple.product-type.app-extension";
+		};
+		AE30000000000000000000D2 /* AppTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = AE3000000000000000000102 /* Build configuration list for PBXNativeTarget "AppTests" */;
+			buildPhases = (
+				AE30000000000000000000F6 /* Sources */,
+				AE30000000000000000000F2 /* Frameworks */,
+				AE30000000000000000000F4 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				AE30000000000000000000C5 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				AE30000000000000000000E4 /* Tests */,
+			);
+			name = AppTests;
+			packageProductDependencies = (
+			);
+			productName = AppTests;
+			productReference = AE30000000000000000000A2;
+			productType = "com.apple.product-type.bundle.unit-test";
 		};
 /* End PBXNativeTarget section */
 
@@ -162,10 +292,17 @@
 						LastSwiftMigration = 1100;
 						ProvisioningStyle = Automatic;
 					};
+					AE30000000000000000000D1 = {
+						CreatedOnToolsVersion = 27.3;
+					};
+					AE30000000000000000000D2 = {
+						CreatedOnToolsVersion = 27.3;
+						TestTargetID = 504EC3031FED79650016851F;
+					};
 				};
 			};
 			buildConfigurationList = 504EC2FF1FED79650016851F /* Build configuration list for PBXProject "App" */;
-			compatibilityVersion = "Xcode 8.0";
+			preferredProjectObjectVersion = 77;
 			developmentRegion = en;
 			hasScannedForEncodings = 0;
 			knownRegions = (
@@ -182,6 +319,8 @@
 			projectRoot = "";
 			targets = (
 				504EC3031FED79650016851F /* App */,
+				AE30000000000000000000D1 /* PointEatWidgets */,
+				AE30000000000000000000D2 /* AppTests */,
 			);
 		};
 /* End PBXProject section */
@@ -197,6 +336,20 @@
 				50379B232058CBB4000EE86E /* capacitor.config.json in Resources */,
 				2FAD9763203C412B000D30F8 /* config.xml in Resources */,
 				AE20000000000000000000AA /* PrivacyInfo.xcprivacy in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		AE30000000000000000000F3 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		AE30000000000000000000F4 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -231,14 +384,40 @@
 				AE1000000000000000000002 /* AppConfig.swift in Sources */,
 				AE1000000000000000000003 /* AppViewController.swift in Sources */,
 				AE1000000000000000000004 /* CrashReporting.swift in Sources */,
-				AE1000000000000000000005 /* Keychain.swift in Sources */,
 				AE1000000000000000000006 /* SecurePlugin.swift in Sources */,
 				AE1000000000000000000007 /* StorePlugin.swift in Sources */,
 				AE1000000000000000000008 /* ApplePlugin.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		AE30000000000000000000F5 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		AE30000000000000000000F6 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		AE30000000000000000000C4 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = AE30000000000000000000D1 /* PointEatWidgets */;
+			targetProxy = AE30000000000000000000C1 /* PBXContainerItemProxy */;
+		};
+		AE30000000000000000000C5 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 504EC3031FED79650016851F /* App */;
+			targetProxy = AE30000000000000000000C2 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
 
 /* Begin PBXVariantGroup section */
 		504EC3101FED79650016851F /* LaunchScreen.storyboard */ = {
@@ -402,6 +581,82 @@
 			};
 			name = Release;
 		};
+		AE3000000000000000000111 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				ASSETCATALOG_COMPILER_WIDGET_BACKGROUND_COLOR_NAME = "";
+				CODE_SIGN_ENTITLEMENTS = Config/Widgets.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = "Config/Widgets-Info.plist";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.pointandeat.app.widgets;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) WIDGETS";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		AE3000000000000000000112 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				ASSETCATALOG_COMPILER_WIDGET_BACKGROUND_COLOR_NAME = "";
+				CODE_SIGN_ENTITLEMENTS = Config/Widgets.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = "Config/Widgets-Info.plist";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.pointandeat.app.widgets;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) WIDGETS";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		AE3000000000000000000113 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = com.pointandeat.app.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_VERSION = 5.0;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/App.app/App";
+			};
+			name = Debug;
+		};
+		AE3000000000000000000114 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = com.pointandeat.app.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_VERSION = 5.0;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/App.app/App";
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -419,6 +674,24 @@
 			buildConfigurations = (
 				504EC3171FED79650016851F /* Debug */,
 				504EC3181FED79650016851F /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		AE3000000000000000000101 /* Build configuration list for PBXNativeTarget "PointEatWidgets" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				AE3000000000000000000111 /* Debug */,
+				AE3000000000000000000112 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		AE3000000000000000000102 /* Build configuration list for PBXNativeTarget "AppTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				AE3000000000000000000113 /* Debug */,
+				AE3000000000000000000114 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

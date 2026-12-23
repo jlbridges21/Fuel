@@ -47,7 +47,12 @@ function CoachScreen() {
     }
   }, [available]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  const seen = useRef(0);
   useEffect(() => {
+    // Only for something new, not when coming back to this tab.
+    const now = messages.length + (sending ? 0.5 : 0);
+    if (seen.current === now) return;
+    seen.current = now;
     bottom.current?.scrollIntoView({ behavior: "smooth", block: "end" });
   }, [messages, sending]);
 

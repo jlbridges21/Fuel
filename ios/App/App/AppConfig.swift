@@ -10,8 +10,6 @@ enum AppConfig {
     static let configuration = value("PEConfiguration")
     static let version = value("CFBundleShortVersionString")
     static let build = value("CFBundleVersion")
-    /// Keychain group shared with a future widget. Empty when the build isn't signed by a team.
-    static let keychainGroup = value("PEKeychainGroup")
 
     /**
      Which Apple push service this build's device tokens belong to. Builds

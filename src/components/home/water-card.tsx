@@ -6,8 +6,10 @@ import { toast } from "sonner";
 import { Button, Card, Input } from "@/components/ui/primitives";
 import { ProgressBar } from "@/components/ui/rings";
 import { Sheet } from "@/components/ui/sheet";
+import { SwipeRow } from "@/components/ui/swipe-row";
 import { api, errorMessage, haptic, newRequestId } from "@/lib/client/api";
 import { postOrQueue } from "@/lib/client/outbox";
+import { deleteWithUndo, restoreItem } from "@/lib/client/undo";
 import { useMe, useRefreshNutrition, type DayResponse } from "@/lib/client/hooks";
 import { formatTime } from "@/lib/dates";
 import { flOzToMl, formatWater, mlToFlOz } from "@/lib/nutrition/units";
@@ -59,20 +61,35 @@ export function useAddWater() {
 
 export function useRemoveWater() {
   const { edit, settle } = useWaterCache();
+  const qc = useQueryClient();
   return async (entry: WaterEntry, local_date: string) => {
-    haptic("light");
-    edit(local_date, (w) => w.filter((x) => x.id !== entry.id));
     // If it's still being saved, wait for the real id before deleting.
-    const id = entry.id.startsWith("temp-") ? await (pendingWater.get(entry.id) ?? Promise.resolve(null)) : entry.id;
-    if (!id) return;
-    edit(local_date, (w) => w.filter((x) => x.id !== id)); // the save may have swapped the temp row back in
-    try {
-      await api(`/api/water/${id}`, { method: "DELETE" });
-      settle();
-    } catch (e) {
-      edit(local_date, (w) => [...w, entry].sort((a, b) => a.logged_at.localeCompare(b.logged_at)));
-      toast.error(errorMessage(e));
-    }
+    let id = entry.id;
+    const real = async () => {
+      if (id.startsWith("temp-")) id = (await (pendingWater.get(id) ?? Promise.resolve(null))) ?? id;
+      edit(local_date, (w) => w.filter((x) => x.id !== id || undone)); // the save may have swapped the temp row back in
+      return id;
+    };
+    let undone = false;
+    await deleteWithUndo({
+      label: "Water deleted",
+      hide: () => {
+        edit(local_date, (w) => w.filter((x) => x.id !== entry.id));
+        return () => {
+          undone = true;
+          edit(local_date, (w) => (w.some((x) => x.id === id) ? w : [...w, { ...entry, id }].sort((a, b) => a.logged_at.localeCompare(b.logged_at))));
+        };
+      },
+      remove: async () => {
+        const saved = await real();
+        if (!saved.startsWith("temp-")) await api(`/api/water/${saved}`, { method: "DELETE" });
+      },
+      restore: () => (id.startsWith("temp-") ? Promise.resolve() : restoreItem("water", id)),
+      settled: () => {
+        settle();
+        void qc.invalidateQueries({ queryKey: ["day", local_date] });
+      },
+    });
   };
 }
 
@@ -161,7 +178,7 @@ export function WaterCard({ date, water, targetMl }: { date: string; water: Arra
       <Sheet open={open} onOpenChange={setOpen} title="Water" description={`${formatWater(total, units)} today`}>
         <WaterQuickAdd date={date} />
         {water.length > 0 && (
-          <div className="mt-4 divide-y divide-line rounded-2xl border border-line">
+          <div className="mt-4 divide-y divide-line overflow-hidden rounded-2xl border border-line">
             {water.map((w) => (
               <WaterRow key={w.id} w={w} units={units} tz={tz} date={date} />
             ))}
@@ -189,7 +206,8 @@ function WaterRow({ w, units, tz, date }: { w: WaterEntry; units: "imperial" | "
     }
   };
   return (
-    <div className="flex items-center gap-3 px-4 py-2.5">
+    <SwipeRow className="rounded-none" actionLabel="Delete" onAction={() => void remove(w, date)} disabled={editing}>
+    <div className="flex items-center gap-3 px-4 py-1.5">
       <span className="text-sm text-fg-muted tabular">{formatTime(w.logged_at, tz)}</span>
       {editing ? (
         <form className="flex flex-1 gap-2" onSubmit={(e) => (e.preventDefault(), save())}>
@@ -199,17 +217,18 @@ function WaterRow({ w, units, tz, date }: { w: WaterEntry; units: "imperial" | "
           </Button>
         </form>
       ) : (
-        <button className="flex-1 text-left font-semibold tabular" onClick={() => setEditing(true)}>
+        <button className="min-h-11 flex-1 text-left font-semibold tabular" onClick={() => setEditing(true)}>
           {formatWater(w.amount_ml, units)}
         </button>
       )}
       <button
         aria-label="Delete water entry"
-        className="rounded-full p-2 text-fg-subtle hover:bg-muted"
+        className="flex h-11 w-11 items-center justify-center rounded-full text-fg-subtle hover:bg-muted"
         onClick={() => void remove(w, date)}
       >
         <Trash2 className="h-4 w-4" />
       </button>
     </div>
+    </SwipeRow>
   );
 }

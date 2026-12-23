@@ -12,6 +12,8 @@ import { MealThumb } from "@/components/meal/meal-thumb";
 import { OffCreditFor } from "@/components/ui/off-credit";
 import { Button, Card, cn, EmptyState, Field, Input, PageHeader, Segmented, Skeleton, Spinner, Switch } from "@/components/ui/primitives";
 import { Sheet } from "@/components/ui/sheet";
+import { SwipeRow } from "@/components/ui/swipe-row";
+import { deleteWithUndo, restoreItem } from "@/lib/client/undo";
 import { api, errorMessage, haptic, newRequestId } from "@/lib/client/api";
 import { postOrQueue } from "@/lib/client/outbox";
 import { useRefreshNutrition } from "@/lib/client/hooks";
@@ -58,6 +60,7 @@ function FavoritesList({ filter }: { filter: "all" | "foods" | "meals" }) {
   const [custom, setCustom] = useState("");
   const [logged, setLogged] = useState<Record<string, number>>({});
   const [pending, setPending] = useState<Record<string, boolean>>({});
+  const removeFavorite = useRemoveFavorite();
   const favs = useQuery({ queryKey: ["favorites"], queryFn: () => api<{ favorites: Favorite[] }>("/api/favorites") });
 
   // Logging stays on this page so several saved foods can be added in a row.
@@ -132,7 +135,7 @@ function FavoritesList({ filter }: { filter: "all" | "foods" | "meals" }) {
       </Sheet>
 
       <Sheet open={Boolean(editing)} onOpenChange={(o) => !o && setEditing(null)} title={editing && isMeal(editing) ? "Edit meal" : "Edit favorite"}>
-        {editing && <EditFavorite fav={editing} onDone={() => setEditing(null)} onEditItems={() => (setBuilding(editing), setEditing(null))} />}
+        {editing && <EditFavorite onDelete={() => (setEditing(null), removeFavorite(editing))} fav={editing} onDone={() => setEditing(null)} onEditItems={() => (setBuilding(editing), setEditing(null))} />}
       </Sheet>
 
       <Sheet open={building !== null} onOpenChange={(o) => !o && setBuilding(null)} title={building === "new" ? "Create meal" : "Edit meal items"} description="Combine foods you eat together, like a protein shake, and log them with one tap.">
@@ -170,7 +173,8 @@ function FavoritesList({ filter }: { filter: "all" | "foods" | "meals" }) {
           const count = logged[f.id] ?? 0;
           const meal = isMeal(f);
           return (
-            <Card key={f.id} className="flex items-center gap-2 p-3" data-testid="favorite-row">
+            <SwipeRow key={f.id} className="rounded-[var(--radius-card)]" surface="" actionLabel="Delete" onAction={() => removeFavorite(f)}>
+            <Card className="flex items-center gap-2 p-3" data-testid="favorite-row">
               <button className="min-w-0 flex-1 text-left" onClick={() => setPortionFor(f)}>
                 <div className="flex items-center gap-1.5 truncate font-semibold">
                   {f.is_quick_log && <Zap className="h-3.5 w-3.5 shrink-0 fill-carbs text-carbs" />}
@@ -181,7 +185,7 @@ function FavoritesList({ filter }: { filter: "all" | "foods" | "meals" }) {
                   {fmt("calories", t.calories)} cal · {fmt("protein_g", t.protein_g)}g P · {fmt("carbs_g", t.carbs_g)}g C · {fmt("fat_g", t.fat_g)}g F
                 </div>
               </button>
-              <button onClick={() => setEditing(f)} className="rounded-full p-2 text-fg-subtle hover:bg-muted" aria-label={`Edit ${f.name}`}>
+              <button onClick={() => setEditing(f)} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-fg-subtle hover:bg-muted" aria-label={`Edit ${f.name}`}>
                 <Pencil className="h-4 w-4" />
               </button>
               <button
@@ -189,13 +193,14 @@ function FavoritesList({ filter }: { filter: "all" | "foods" | "meals" }) {
                 disabled={pending[f.id]}
                 aria-label={`Quick log ${f.name}`}
                 className={cn(
-                  "flex h-10 min-w-10 items-center justify-center gap-0.5 rounded-full px-2 font-bold transition active:scale-95 disabled:opacity-60",
+                  "flex h-11 min-w-11 items-center justify-center gap-0.5 rounded-full px-2 font-bold transition active:scale-95 disabled:opacity-60",
                   count ? "bg-success/15 text-success" : "bg-primary text-white",
                 )}
               >
                 {pending[f.id] ? <Spinner className="h-4 w-4" /> : count ? <><Check className="h-5 w-5" />{count > 1 ? <span className="text-xs">{count}</span> : null}</> : <Plus className="h-5 w-5" />}
               </button>
             </Card>
+            </SwipeRow>
           );
         })}
       </div>
@@ -206,7 +211,25 @@ function FavoritesList({ filter }: { filter: "all" | "foods" | "meals" }) {
   );
 }
 
-function EditFavorite({ fav, onDone, onEditItems }: { fav: Favorite; onDone: () => void; onEditItems: () => void }) {
+/** Remove a favorite, with Undo. */
+function useRemoveFavorite() {
+  const qc = useQueryClient();
+  return (fav: Favorite) =>
+    void deleteWithUndo({
+      label: `Deleted “${fav.name}”`,
+      hide: () => {
+        void qc.cancelQueries({ queryKey: ["favorites"] });
+        const before = qc.getQueriesData<{ favorites: Favorite[] }>({ queryKey: ["favorites"] });
+        for (const [key, d] of before) if (d?.favorites) qc.setQueryData(key, { ...d, favorites: d.favorites.filter((f) => f.id !== fav.id) });
+        return () => before.forEach(([key, d]) => qc.setQueryData(key, d));
+      },
+      remove: () => api(`/api/favorites/${fav.id}`, { method: "DELETE" }),
+      restore: () => restoreItem("favorite", fav.id),
+      settled: () => qc.invalidateQueries({ queryKey: ["favorites"] }),
+    });
+}
+
+function EditFavorite({ fav, onDone, onEditItems, onDelete }: { onDelete: () => void; fav: Favorite; onDone: () => void; onEditItems: () => void }) {
   const qc = useQueryClient();
   const [name, setName] = useState(fav.name);
   const [quick, setQuick] = useState(fav.is_quick_log);
@@ -252,15 +275,7 @@ function EditFavorite({ fav, onDone, onEditItems }: { fav: Favorite; onDone: () 
       <Button
         variant="ghost"
         className="w-full text-danger"
-        onClick={async () => {
-          try {
-            await api(`/api/favorites/${fav.id}`, { method: "DELETE" });
-            qc.invalidateQueries({ queryKey: ["favorites"] });
-            onDone();
-          } catch (e) {
-            toast.error(errorMessage(e));
-          }
-        }}
+        onClick={onDelete}
       >
         <Trash2 className="h-4 w-4" /> Delete favorite
       </Button>

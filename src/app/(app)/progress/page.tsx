@@ -4,7 +4,7 @@ import { ChevronRight, Flame, RefreshCw, Sparkles, Target, TrendingDown, Trendin
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { Suspense, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { toast } from "sonner";
 import { ActivityTab, ScoreTab } from "@/components/progress/activity-score-tabs";
 import { MeasurementsSection } from "@/components/progress/measurements-section";
@@ -45,6 +45,10 @@ function ProgressInner() {
   const [tab, setTab] = useState<"nutrition" | "weight" | "activity" | "score">(
     initialTab === "exercise" || initialTab === "activity" ? "activity" : initialTab === "weight" || params.get("weigh") === "1" ? "weight" : initialTab === "score" ? "score" : "nutrition",
   );
+  // The iPhone app keeps this tab open, so a link to one of its sections has to switch to it.
+  useEffect(() => {
+    if (initialTab) setTab(initialTab === "exercise" || initialTab === "activity" ? "activity" : initialTab === "weight" ? "weight" : initialTab === "score" ? "score" : "nutrition");
+  }, [initialTab]);
   const [macro, setMacro] = useState<"calories" | "protein_g" | "carbs_g" | "fat_g">("calories");
   const p = useQuery({ queryKey: ["progress", range], queryFn: () => api<ProgressResponse>(`/api/progress?range=${range}`) });
   const units = me.data?.profile.units ?? "imperial";

@@ -192,6 +192,9 @@ input::-webkit-date-and-time-value {
 .pb-safe {
   padding-bottom: env(safe-area-inset-bottom);
 }
+.pb-screen {
+  padding-bottom: calc(env(safe-area-inset-bottom) + 1.5rem);
+}
 .pb-nav {
   padding-bottom: calc(env(safe-area-inset-bottom) + 6.5rem);
 }
@@ -239,6 +242,28 @@ input::-webkit-date-and-time-value {
 }
 .scan-line {
   animation: scanline 2.2s ease-in-out infinite;
+}
+
+/* A light passing over a photo that is being analyzed. */
+.scan-sweep {
+  background: linear-gradient(180deg, transparent, rgb(255 255 255 / 0.55) 45%, rgb(61 148 255 / 0.65) 50%, transparent);
+  background-size: 100% 60%;
+  background-repeat: no-repeat;
+  animation: scan-sweep 1.6s ease-in-out infinite alternate;
+}
+@keyframes scan-sweep {
+  from {
+    background-position: 0 -120%;
+  }
+  to {
+    background-position: 0 220%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .scan-sweep {
+    animation: none;
+    background: rgb(0 102 245 / 0.18);
+  }
 }
 
 @keyframes fade-up {
@@ -401,4 +426,26 @@ input::-webkit-date-and-time-value {
 /* iPhone app: the page shrinks for the keyboard, so the tab bar would sit on top of it. */
 html[data-keyboard] .tab-bar {
   display: none;
+}
+
+/* iPhone app: behave like an app rather than a page. */
+html[data-native],
+html[data-native] body {
+  overscroll-behavior-y: auto;
+}
+html[data-native] body {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: manipulation;
+}
+html[data-native] :is(input, textarea, [contenteditable], .selectable, .markdown) {
+  -webkit-user-select: text;
+  user-select: text;
+}
+html[data-native] :is(input, select, textarea) {
+  font-size: max(16px, 1em);
+}
+html[data-native] img {
+  -webkit-user-drag: none;
 }

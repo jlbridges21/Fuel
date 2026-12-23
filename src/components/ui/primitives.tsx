@@ -1,4 +1,6 @@
 "use client";
+import { NATIVE } from "@/lib/native/flag";
+import { canGoBack } from "@/lib/native/shell";
 import { clsx, type ClassValue } from "clsx";
 import { ChevronLeft, Loader2 } from "lucide-react";
 import Link from "next/link";
@@ -194,12 +196,12 @@ export function PageHeader({ title, back, action, subtitle }: { title: string; b
     <header className="pt-safe sticky top-0 z-20 bg-bg/90 backdrop-blur-xl">
       <div className="mx-auto flex h-14 max-w-xl items-center gap-2 px-4">
         {back &&
-          (typeof back === "string" ? (
-            <Link href={back} className="-ml-2 flex h-10 w-10 items-center justify-center rounded-full hover:bg-muted" aria-label="Back">
+          (typeof back === "string" && !NATIVE ? (
+            <Link href={back} className="-ml-2 flex h-11 w-11 items-center justify-center rounded-full hover:bg-muted" aria-label="Back">
               <ChevronLeft className="h-6 w-6" />
             </Link>
           ) : (
-            <button onClick={() => router.back()} className="-ml-2 flex h-10 w-10 items-center justify-center rounded-full hover:bg-muted" aria-label="Back">
+            <button onClick={() => (NATIVE && !canGoBack() ? router.replace(typeof back === "string" ? back : "/") : router.back())} className="-ml-2 flex h-11 w-11 items-center justify-center rounded-full hover:bg-muted" aria-label="Back">
               <ChevronLeft className="h-6 w-6" />
             </button>
           ))}

@@ -145,10 +145,13 @@ function readStored(): string | null {
   }
 }
 
-export function setSelectedDate(d: string) {
-  selectedDate = d;
+/** Pass today's date so that "today" isn't remembered as a day: the app may stay open past midnight. */
+export function setSelectedDate(d: string, today?: string) {
+  const day = d === today ? null : d;
+  selectedDate = day;
   try {
-    sessionStorage.setItem(DATE_KEY, d);
+    if (day) sessionStorage.setItem(DATE_KEY, day);
+    else sessionStorage.removeItem(DATE_KEY);
   } catch {
     /* ignore */
   }
@@ -156,16 +159,24 @@ export function setSelectedDate(d: string) {
 }
 
 export function useSelectedDate(timeZone: string | undefined): [string | null, (d: string) => void] {
+  const tz = timeZone ?? Intl.DateTimeFormat().resolvedOptions().timeZone;
   const value = useSyncExternalStore(
     (cb) => {
       listeners.add(cb);
-      return () => listeners.delete(cb);
+      // Moves on to the new day by itself, at midnight or when coming back to the app the next morning.
+      const clock = window.setInterval(cb, 20_000);
+      document.addEventListener("visibilitychange", cb);
+      return () => {
+        listeners.delete(cb);
+        window.clearInterval(clock);
+        document.removeEventListener("visibilitychange", cb);
+      };
     },
-    () => selectedDate ?? readStored(),
+    () => selectedDate ?? readStored() ?? todayIn(tz),
     () => null,
   );
-  const tz = timeZone ?? Intl.DateTimeFormat().resolvedOptions().timeZone;
-  return [value ?? todayIn(tz), setSelectedDate];
+  const set = useCallback((d: string) => setSelectedDate(d, todayIn(tz)), [tz]);
+  return [value ?? todayIn(tz), set];
 }
 
 /** Invalidate all queries affected by a food/water change. */

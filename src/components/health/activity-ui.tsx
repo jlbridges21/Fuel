@@ -2,12 +2,14 @@
 import { format, parseISO } from "date-fns";
 import { Activity as ActivityIcon, Check, ChevronDown, ChevronRight, Clock, CopyCheck, MoreHorizontal, RefreshCw, Trash2, Undo2 } from "lucide-react";
 import Link from "next/link";
-import { useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { toast } from "sonner";
+import { useWorkoutActions } from "@/components/health/workout-actions";
 import { openSheet } from "@/components/health/sheet-bus";
 import { activityEmoji, activityLabel, fmtDistance, fmtDuration, SOURCE_NAME, WorkoutDetailSheet } from "@/components/health/workout-detail";
 import { Button, cn, Input } from "@/components/ui/primitives";
 import { Sheet } from "@/components/ui/sheet";
+import { SwipeRow } from "@/components/ui/swipe-row";
 import type { Adjustment } from "@/lib/activity/adjust";
 import { api, errorMessage } from "@/lib/client/api";
 import { useRefreshNutrition, type DayResponse, type DuplicatePair, type WorkoutRow } from "@/lib/client/hooks";
@@ -16,126 +18,6 @@ type Units = "imperial" | "metric";
 
 /** Calories the source says were burned (override wins). Distinct from what's added to the goal. */
 export const burned = (w: WorkoutRow) => w.override_kcal ?? w.calories;
-
-// ---------------------------------------------------------------- actions (with Undo)
-
-export function useWorkoutActions() {
-  const refresh = useRefreshNutrition();
-  const patch = async (w: WorkoutRow, body: Record<string, unknown>) => {
-    await api(`/api/exercise/${w.id}`, { method: "PATCH", json: body });
-    refresh();
-  };
-  /**
-   * Remove from Point & Eat. Imported workouts are excluded (a tombstone, so the next
-   * sync doesn't bring them back; nothing is deleted at Garmin/Apple Health).
-   * Manual ones are hidden immediately and deleted once the Undo window passes.
-   */
-  const remove = async (w: WorkoutRow) => {
-    try {
-      await patch(w, { excluded: true });
-    } catch (e) {
-      return toast.error(errorMessage(e));
-    }
-    let undone = false;
-    const finalize = () => {
-      if (undone || w.source !== "manual") return;
-      api(`/api/exercise/${w.id}`, { method: "DELETE" })
-        .then(refresh)
-        .catch(() => undefined);
-    };
-    toast(w.source === "manual" ? `${activityLabel(w.activity)} deleted` : `${activityLabel(w.activity)} removed from Point & Eat`, {
-      description: w.source === "manual" ? undefined : `Still in ${SOURCE_NAME[w.source]}. Restore it anytime from Manage.`,
-      duration: 6000,
-      action: {
-        label: "Undo",
-        onClick: () => {
-          undone = true;
-          patch(w, { excluded: false }).catch((e) => toast.error(errorMessage(e)));
-        },
-      },
-      onAutoClose: finalize,
-      onDismiss: finalize,
-    });
-  };
-  const restore = (w: WorkoutRow) => patch(w, { excluded: false }).then(() => toast.success("Workout restored"), (e) => toast.error(errorMessage(e)));
-  const setStatus = (w: WorkoutRow, status: "completed" | "cancelled") =>
-    patch(w, { status }).then(
-      () => toast.success(status === "completed" ? "Marked complete" : "Plan cancelled"),
-      (e) => toast.error(errorMessage(e)),
-    );
-  return { remove, restore, setStatus };
-}
-
-// ---------------------------------------------------------------- swipe row
-
-/**
- * iOS-style swipe-left to reveal a red action. Vertical scrolling stays native
- * (touch-action: pan-y) and drags starting at the screen's left edge are ignored
- * so the system back gesture keeps working.
- */
-export function SwipeRow({ children, actionLabel, onAction, disabled }: { children: ReactNode; actionLabel: string; onAction: () => void; disabled?: boolean }) {
-  const [x, setX] = useState(0);
-  const [dragging, setDragging] = useState(false);
-  const g = useRef<{ x0: number; y0: number; base: number; lock: "h" | "v" | null } | null>(null);
-  const W = 88;
-  const down = (e: ReactPointerEvent) => {
-    if (disabled || e.clientX < 24) return;
-    g.current = { x0: e.clientX, y0: e.clientY, base: x, lock: null };
-  };
-  const move = (e: ReactPointerEvent) => {
-    const s = g.current;
-    if (!s) return;
-    const dx = e.clientX - s.x0;
-    const dy = e.clientY - s.y0;
-    if (!s.lock) {
-      if (Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy) * 1.2) {
-        s.lock = "h";
-        setDragging(true);
-        (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId);
-      } else if (Math.abs(dy) > 8) s.lock = "v";
-    }
-    if (s.lock === "h") setX(Math.max(-W - 24, Math.min(0, s.base + dx)));
-  };
-  const up = () => {
-    const s = g.current;
-    g.current = null;
-    if (s?.lock === "h") setX((cur) => (cur < -W / 2 ? -W : 0));
-    setDragging(false);
-  };
-  return (
-    <div className="relative overflow-hidden rounded-2xl">
-      <button
-        aria-label={actionLabel}
-        tabIndex={x === 0 ? -1 : 0}
-        onClick={() => {
-          setX(0);
-          onAction();
-        }}
-        className={cn("absolute inset-y-0 right-0 flex w-[88px] flex-col items-center justify-center gap-0.5 bg-danger text-xs font-semibold text-white", x === 0 && !dragging && "invisible")}
-      >
-        <Trash2 className="h-5 w-5" />
-        {actionLabel}
-      </button>
-      <div
-        onPointerDown={down}
-        onPointerMove={move}
-        onPointerUp={up}
-        onPointerCancel={up}
-        onClickCapture={(e) => {
-          if (x !== 0) {
-            e.stopPropagation();
-            e.preventDefault();
-            setX(0);
-          }
-        }}
-        style={{ transform: `translateX(${x}px)`, touchAction: "pan-y" }}
-        className={cn("relative bg-elevated", !dragging && "transition-transform duration-200 ease-out")}
-      >
-        {children}
-      </div>
-    </div>
-  );
-}
 
 // ---------------------------------------------------------------- activity row
 
