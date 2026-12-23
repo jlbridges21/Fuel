@@ -98,8 +98,23 @@ export default function IntegrationsPage() {
             onManage={() => router.push("/profile/integrations/strava")}
             testId="strava-card"
           />
-          {/* The iPhone app gets its own Apple Health connection; the Shortcut is only shown to people already using it. */}
-          {showApple && (!NATIVE || connected(apple)) && (
+          {/* The iPhone app reads Apple Health itself, so it never needs the Shortcut. */}
+          {NATIVE && (
+            <IntegrationCard
+              icon={<Heart className="h-6 w-6 fill-current" />}
+              tint="bg-[#ff2d55]/10 text-[#ff2d55]"
+              title="Apple Health"
+              desc="Weight, workouts, steps and active energy in. Meals, water and weight out. You choose each one."
+              status={apple?.method === "native" ? apple : undefined}
+              primaryHref="/profile/integrations/iphone-health"
+              primaryLabel={apple?.method === "native" && connected(apple) ? "Settings" : "Connect"}
+              onManage={() => router.push("/profile/integrations/iphone-health")}
+              testId="apple-native-card"
+            />
+          )}
+          {!NATIVE && apple?.method === "native" && connected(apple) ? (
+            <IntegrationCard icon={<Heart className="h-6 w-6 fill-current" />} tint="bg-[#ff2d55]/10 text-[#ff2d55]" title="Apple Health" desc="Synced by the Point & Eat iPhone app. Change what's shared in the app, under Integrations." status={apple} primaryLabel="Connected" onManage={() => setManage("apple_health")} />
+          ) : !NATIVE && showApple && (
             <IntegrationCard
               icon={<Heart className="h-6 w-6 fill-current" />}
               tint="bg-[#ff2d55]/10 text-[#ff2d55]"
@@ -112,7 +127,7 @@ export default function IntegrationsPage() {
               legacy={appleLegacy}
             />
           )}
-          {stravaWorking && connected(apple) && (
+          {!NATIVE && stravaWorking && connected(apple) && apple?.method !== "native" && (
             <div className="rounded-2xl border border-primary/25 bg-primary-soft/40 p-3 text-sm" data-testid="apple-retire-hint">
               <div className="font-semibold">Strava is working — you can retire the Shortcut</div>
               <p className="text-xs text-fg-muted">Disconnect Apple Health (keep its history) and delete the “Point & Eat Health Sync” shortcut and its automation on your iPhone. Then set Strava as your activity source below.</p>

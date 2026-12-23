@@ -15,6 +15,7 @@ final class AppViewController: CAPBridgeViewController {
         bridge?.registerPluginInstance(StorePlugin())
         bridge?.registerPluginInstance(ApplePlugin())
         bridge?.registerPluginInstance(ScansPlugin())
+        bridge?.registerPluginInstance(HealthPlugin())
         webView?.configuration.userContentController.addUserScript(
             WKUserScript(source: AppConfig.script + TextSize.script, injectionTime: .atDocumentStart, forMainFrameOnly: true)
         )

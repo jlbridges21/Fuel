@@ -36,11 +36,15 @@
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 	<key>NSCameraUsageDescription</key>
-	<string>Take photos of meals and labels, and scan barcodes, to log your food.</string>
+	<string>Point &amp; Eat uses the camera to photograph meals and nutrition labels and to scan barcodes, so you can log your food.</string>
+	<key>NSHealthShareUsageDescription</key>
+	<string>Point &amp; Eat reads the types you choose (weight, workouts, steps and active energy) to update your progress and adjust your daily calorie goal.</string>
+	<key>NSHealthUpdateUsageDescription</key>
+	<string>Point &amp; Eat saves the meals, water and weight you log here to Apple Health, for the types you turn on.</string>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>Describe your food by speaking instead of typing.</string>
+	<string>Point &amp; Eat uses the microphone only while you record a description of your food, so you can log a meal by speaking.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>Choose photos of meals, labels, workouts or your progress to add to your log.</string>
+	<string>Point &amp; Eat uses only the photos you pick, such as meals, labels, workout screenshots and progress photos.</string>
 	<key>PEApiURL</key>
 	<string>$(PE_API_URL)</string>
 	<key>PEConfiguration</key>

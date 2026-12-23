@@ -4,6 +4,7 @@
  * this file only through native() so the website never downloads it.
  */
 import { registerPlugin } from "@capacitor/core";
+import type { HealthPlugin } from "./health";
 import type { ScansPlugin } from "./scans";
 
 export interface SecurePlugin {
@@ -40,6 +41,7 @@ const web = (name: string) => () => (globalThis as { __PE_TEST_PLUGINS__?: Recor
 export const Secure = registerPlugin<SecurePlugin>("PointEatSecure", { web: web("PointEatSecure") as never });
 export const Store = registerPlugin<StorePlugin>("PointEatStore", { web: web("PointEatStore") as never });
 export const Scans = registerPlugin<ScansPlugin>("PointEatScans", { web: web("PointEatScans") as never });
+export const Health = registerPlugin<HealthPlugin>("PointEatHealth", { web: web("PointEatHealth") as never });
 export const Apple = registerPlugin<ApplePlugin>("PointEatApple", { web: web("PointEatApple") as never });
 
 export { App } from "@capacitor/app";

@@ -22,6 +22,7 @@ final class ScansPlugin: CAPPlugin, CAPBridgedPlugin {
     @objc func setContext(_ call: CAPPluginCall) {
         guard let user = call.getString("userId") else {
             AppContext.save(nil)
+            Task { @MainActor in HealthSync.shared.stop() }
             return call.resolve(["needsKey": false])
         }
         AppContext.save(AppContext(userId: user, timezone: call.getString("timezone") ?? TimeZone.current.identifier, units: call.getString("units") ?? "imperial", maxPhotos: call.getInt("maxPhotos") ?? 5, photo: call.getBool("photo") ?? true, label: call.getBool("label") ?? true, text: call.getBool("text") ?? true))
@@ -99,6 +100,7 @@ final class ScansPlugin: CAPPlugin, CAPBridgedPlugin {
             let key = DeviceKey.load().flatMap { $0.user == user ? $0.key : nil }
             if key != nil { DeviceKey.save(nil) }
             AppContext.save(nil)
+            HealthSync.shared.stop()
             call.resolve(["key": key as Any? ?? NSNull()])
         }
     }

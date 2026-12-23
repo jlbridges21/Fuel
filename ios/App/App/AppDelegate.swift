@@ -12,6 +12,7 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
         #endif
         LaunchTap.shared.listen()
         _ = ScanQueue.shared // picks up uploads that finished while the app was closed
+        HealthSync.shared.watch() // must happen on every launch for background updates to arrive
         return true
     }
 

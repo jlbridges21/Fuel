@@ -75,6 +75,39 @@ export function ScanCenter() {
     };
   }, [userId]);
 
+  // Anything logged, edited or deleted reaches Apple Health a moment later.
+  const day = qc.getQueryCache();
+  useEffect(() => {
+    if (!NATIVE || !userId) return;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    // Refreshing Home because of new Health data is no reason to sync with Health again.
+    let quietUntil = 0;
+    let handle: { remove: () => Promise<void> } | undefined;
+    void native()
+      .then(({ Health }) =>
+        Health.addListener("imported", () => {
+          quietUntil = Date.now() + 8000;
+          ["day", "weights", "progress", "activity-history", "health-score"].forEach((k) => qc.invalidateQueries({ queryKey: [k] }));
+        }),
+      )
+      .then((h) => (handle = h))
+      .catch(() => undefined);
+    const soon = (wait = 1500) => {
+      if (Date.now() < quietUntil) return;
+      clearTimeout(timer);
+      timer = setTimeout(() => void native().then(({ Health }) => Health.sync()).catch(() => undefined), wait);
+    };
+    soon(3000);
+    const stop = day.subscribe((e) => {
+      if (e.type === "updated" && e.action.type === "success" && (e.query.queryKey[0] === "day" || e.query.queryKey[0] === "weights")) soon();
+    });
+    return () => {
+      clearTimeout(timer);
+      stop();
+      void handle?.remove();
+    };
+  }, [userId, day, qc]);
+
   // What came back from the camera.
   const cameraDone = useEffectEvent((r: CameraResult | { result: "closed" }) => {
     if (deliverCode(r)) return;
