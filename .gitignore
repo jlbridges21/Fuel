@@ -48,7 +48,7 @@ next-env.d.ts
 /playwright-report/
 
 # iPhone app: generated web bundle and build output
-/.ios-build/
+/.ios-build.nosync/
 /ios-web/
 /ios/App/App/public/
 /ios/App/App/capacitor.config.json

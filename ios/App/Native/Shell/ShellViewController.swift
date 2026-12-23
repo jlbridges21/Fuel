@@ -384,7 +384,10 @@ final class ShellViewController: UIViewController, PageChannelDelegate, UIGestur
             web.scrollView.refreshControl?.isEnabled = coverCount == 0
             web.scrollView.bounces = coverCount == 0
             updateTabBar()
-        case "hello": channel.pagesReady()
+        case "hello":
+            channel.pagesReady()
+            // The size may have changed while the page was loading, or since the app started.
+            web.evaluateJavaScript(TextSize.script)
         case "position": position = body["to"] as? Int ?? position; depth = body["depth"] as? Int ?? depth
         case "theme":
             let style: UIUserInterfaceStyle = switch body["mode"] as? String { case "light": .light; case "dark": .dark; default: .unspecified }

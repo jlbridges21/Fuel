@@ -5,7 +5,7 @@
  *
  * It is the same code as the website, exported as static files. Pages that
  * need our server or don't belong in the app are left out: the build works on
- * a copy of src/ in .ios-build/, so the normal web build is never touched.
+ * a copy of src/ in .ios-build.nosync/, so the normal web build is never touched.
  *
  * Nothing about servers or keys is baked in. Xcode's Debug and Release
  * settings supply those when the app starts (ios/App/Config/*.xcconfig).
@@ -16,7 +16,7 @@ import fs from "node:fs";
 import path from "node:path";
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
-const STAGE = path.join(ROOT, ".ios-build");
+const STAGE = path.join(ROOT, ".ios-build.nosync");
 const OUT = path.join(ROOT, "ios-web");
 
 /** Not in the app: server code, the marketing site, admin and support inbox, and web-only pages. */

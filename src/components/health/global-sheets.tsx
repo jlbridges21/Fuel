@@ -111,7 +111,7 @@ function WeighIn({ onDone }: { onDone: () => void }) {
             setValue(e.target.value.replace(/[^\d.]/g, ""));
             setConfirmUnusual(false);
           }}
-          className="w-40 bg-transparent text-center text-5xl font-extrabold tracking-tight tabular outline-none placeholder:text-fg-subtle"
+          className="w-40 bg-transparent text-center text-5xl! font-extrabold tracking-tight tabular outline-none placeholder:text-fg-subtle"
         />
         <span className="pb-2 text-xl font-semibold text-fg-muted">{weightUnitLabel(units)}</span>
       </div>

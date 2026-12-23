@@ -9,7 +9,7 @@ Prompt 1 of 3 built the foundation described here, on branch `ios-app`. Prompt 2
 | Topic | Decision |
 |---|---|
 | App type | Capacitor 9 with every screen bundled inside the app. It never loads the live website (`server.url` is not used). |
-| One codebase | `npm run ios:web` copies `src/` to `.ios-build/`, leaves out server code, admin, marketing and web-only pages, and exports static files to `ios-web/`. The normal `npm run build` is untouched. Code checks `NATIVE` (`src/lib/native/flag.ts`). |
+| One codebase | `npm run ios:web` copies `src/` to `.ios-build.nosync/`, leaves out server code, admin, marketing and web-only pages, and exports static files to `ios-web/`. The normal `npm run build` is untouched. Code checks `NATIVE` (`src/lib/native/flag.ts`). |
 | Pages with an id | `/meal/<id>` on the web is `/meal?id=<id>` in the app. Always use `mealHref()`. The server's notification links are translated by `src/lib/native/links.ts`. |
 | Native shell | SwiftUI app in `ios/App`, bundle ID `com.pointandeat.app`, iPhone only, portrait, iOS 17+. Swift plugins: `PointEatSecure` (Keychain), `PointEatStore` (protected files), `PointEatApple` (Sign in with Apple). |
 | Servers and keys | Set in `ios/App/Config/*.xcconfig` and handed to the pages at launch, never baked into the bundle. Debug uses the local test stack; `Local.xcconfig` (not in git) can override it. Release builds stop with a clear error until the Supabase values are filled in. |

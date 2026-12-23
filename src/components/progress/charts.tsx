@@ -17,7 +17,7 @@ export function DailyBarChart({ data, color, unit, height = 200 }: { data: Daily
   const target = data.find((d) => d.target)?.target ?? null;
   return (
     <ResponsiveContainer width="100%" height={height}>
-      <ComposedChart data={data} margin={{ top: 8, right: 4, left: 0, bottom: 0 }}>
+      <ComposedChart data={data} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
         <CartesianGrid vertical={false} stroke="var(--border)" strokeDasharray="3 3" />
         <XAxis dataKey="date" tickFormatter={fmtDay} tick={axis} tickLine={false} axisLine={false} minTickGap={16} />
         <YAxis tick={axis} tickLine={false} axisLine={false} width={44} tickFormatter={(v) => Number(v).toLocaleString()} />
@@ -47,7 +47,7 @@ export function WeightChart({ data, target, unit, height = 220, showTrend = true
   const max = Math.ceil(Math.max(...vals) + 1);
   return (
     <ResponsiveContainer width="100%" height={height}>
-      <ComposedChart data={data} margin={{ top: 8, right: 4, left: 0, bottom: 0 }}>
+      <ComposedChart data={data} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
         <CartesianGrid vertical={false} stroke="var(--border)" strokeDasharray="3 3" />
         <XAxis dataKey="date" tickFormatter={fmtDay} tick={axis} tickLine={false} axisLine={false} minTickGap={20} />
         <YAxis domain={[min, max]} tick={axis} tickLine={false} axisLine={false} width={44} />
@@ -67,7 +67,7 @@ export function WeightChart({ data, target, unit, height = 220, showTrend = true
 export function SimpleLineChart({ data, unit, height = 160, color = "var(--primary)" }: { data: Array<{ date: string; value: number }>; unit: string; height?: number; color?: string }) {
   return (
     <ResponsiveContainer width="100%" height={height}>
-      <ComposedChart data={data} margin={{ top: 8, right: 4, left: 0, bottom: 0 }}>
+      <ComposedChart data={data} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
         <CartesianGrid vertical={false} stroke="var(--border)" strokeDasharray="3 3" />
         <XAxis dataKey="date" tickFormatter={fmtDay} tick={axis} tickLine={false} axisLine={false} minTickGap={20} />
         <YAxis tick={axis} tickLine={false} axisLine={false} width={44} domain={["auto", "auto"]} />
@@ -82,7 +82,7 @@ export function SimpleLineChart({ data, unit, height = 160, color = "var(--prima
 export function ScoreChart({ data, height = 180 }: { data: Array<{ date: string; value: number | null }>; height?: number }) {
   return (
     <ResponsiveContainer width="100%" height={height}>
-      <ComposedChart data={data} margin={{ top: 8, right: 4, left: 0, bottom: 0 }}>
+      <ComposedChart data={data} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
         <CartesianGrid vertical={false} stroke="var(--border)" strokeDasharray="3 3" />
         <XAxis dataKey="date" tickFormatter={fmtDay} tick={axis} tickLine={false} axisLine={false} minTickGap={20} />
         <YAxis domain={[0, 100]} tick={axis} tickLine={false} axisLine={false} width={32} />
