@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Markdown } from "@/components/site/markdown";
 import { Container } from "@/components/site/ui";
-import { LEGAL } from "@/lib/site/config";
+import { legalVersion } from "@/lib/site/config";
 import { getLegal } from "@/lib/site/content";
 import { pageMeta } from "@/lib/site/seo";
 
@@ -26,7 +26,7 @@ export function LegalPage({ doc }: { doc: LegalDoc }) {
         <p className="text-[13px] font-semibold uppercase tracking-[0.14em] text-[#0066f5]">Legal</p>
         <h1 className="font-display mt-3 text-4xl font-extrabold sm:text-5xl">{LEGAL_DOCS[doc].title}</h1>
         <p className="mt-3 text-[15px] text-[#4a5878]">
-          Effective {LEGAL.effectiveDate} · Version {LEGAL.version}
+          Effective {legalVersion(doc).effectiveDate} · Version {legalVersion(doc).version}
         </p>
         <div className="mt-10">
           <Markdown>{body}</Markdown>

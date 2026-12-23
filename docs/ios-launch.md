@@ -126,7 +126,7 @@ About 25 minutes, after owner steps 2 to 8. Use a test account. Write down anyth
 
 ## Owner steps
 
-Do these in order. **New since prompt 2:** steps 1 to 3 have new parts, and step 11 has the privacy policy date to set.
+Do these in order. **New since prompt 2:** steps 1 to 3 have new parts, and step 11 has a question for your lawyer.
 
 ### 1. Merge the code
 Done December 23, 2026: prompt 2 is merged into `main` and live, and its database file has been run.
@@ -251,10 +251,10 @@ Still to do, for the website:
 - `src/lib/site/config.ts`: set `appStoreUrl` in `LAUNCH` to your App Store link. "Please update" opens it.
 - In the app's **Admin** page → **iPhone app versions**, leave both boxes blank until you need them. "Minimum" blocks older versions, so use it only for a serious problem.
 
-### 11. Privacy policy: set the date
+### 11. Privacy policy: one question for your lawyer
 You approved the new Apple Health wording on December 23, 2026, and it is in `src/content/legal/privacy.md`, sections 2 and 8, live since December 23, 2026. A lawyer reviewed the policies before this change, not the new sentences. It must be live before the app is submitted.
 
-- **The date and version are not changed yet.** The policy still says "Effective December 14, 2026 · Version 1.0". Ask Claude Code to "set the privacy policy date to December 23, 2026". One setting (`LEGAL` in `src/lib/site/config.ts`) is shared by all the legal pages, so the others will show the new date too unless it is split.
+- **Done:** the privacy policy says "Effective December 23, 2026 · Version 1.1". The other legal pages keep December 14, 2026 and version 1.0. Dates are in `src/lib/site/config.ts` (`LEGAL` and `LEGAL_UPDATES`).
 - **Tell existing users first if this counts as a material change.** Section 13 of the policy promises notice in the app or by email before material changes take effect. Ask your lawyer whether this one counts.
 - **One word to show the lawyer:** the new text says the coach gets "your totals". It also gets today's workouts one by one (type, distance, minutes and calories), never from Strava.
 

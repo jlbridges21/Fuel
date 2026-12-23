@@ -56,6 +56,12 @@ export const LEGAL = {
   minimumAge: 18,
 };
 
+/** Documents changed since then, by file name in src/content/legal. The rest use the date and version above. */
+const LEGAL_UPDATES: Record<string, { effectiveDate: string; version: string }> = {
+  privacy: { effectiveDate: "December 23, 2026", version: "1.1" }, // Apple Health in the iPhone app
+};
+export const legalVersion = (doc: string) => LEGAL_UPDATES[doc] ?? { effectiveDate: LEGAL.effectiveDate, version: LEGAL.version };
+
 export const DISCLAIMER_SHORT =
   "Calories and nutrients are AI estimates and may be inaccurate. Point & Eat is not medical advice. Talk to a doctor or dietitian about your diet.";
 

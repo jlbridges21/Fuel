@@ -93,7 +93,7 @@ describe("legal text", () => {
       expect(text, name).not.toMatch(/attorney:|attorney note|TODO|TBD|referral|refer a friend|_{4,}/i);
       if (/^(privacy|terms|consumer-health)/.test(name)) expect(text, name).toContain("Point & Eat, LLC");
       expect(text, name).not.toMatch(/\bFuel\b/);
-      if (name !== "disclaimer.md") expect(text, name).toMatch(/December 14, 2026/); // the disclaimer page adds its own date
+      if (name !== "disclaimer.md") expect(text, name).toContain(name === "privacy.md" ? "Effective December 23, 2026. Version 1.1" : "December 14, 2026"); // the disclaimer page adds its own date
     }
   });
   it("gives the same photo deletion time as the cleanup job", () => {

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { PageBack } from "@/components/native/page-back";
 import { Markdown } from "@/components/site/markdown";
 import { NATIVE } from "@/lib/native/flag";
-import { LEGAL } from "@/lib/site/config";
+import { legalVersion } from "@/lib/site/config";
 import { getLegal } from "@/lib/site/content";
 
 export const metadata: Metadata = { title: "Privacy Policy" };
@@ -29,7 +29,7 @@ export default function PrivacyPolicyPage() {
           </>
         )}
         <p className={NATIVE ? "mb-6 text-sm text-fg-muted" : "mb-6 mt-2 text-sm text-[#4a5878]"}>
-          Effective {LEGAL.effectiveDate} · Version {LEGAL.version}
+          Effective {legalVersion("privacy").effectiveDate} · Version {legalVersion("privacy").version}
         </p>
         <Markdown>{body}</Markdown>
       </article>

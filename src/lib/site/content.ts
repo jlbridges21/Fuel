@@ -2,7 +2,7 @@ import "server-only";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
 import { autolink, chainAnchors } from "./autolink";
-import { COMPANY, LEGAL } from "./config";
+import { COMPANY, legalVersion } from "./config";
 import { CHAINS } from "./restaurants";
 
 const BLOG_DIR = path.join(process.cwd(), "src/content/blog");
@@ -176,8 +176,8 @@ export function getLegal(name: string): string {
     "[COMPANY]": COMPANY.legalName,
     "[PRIVACY EMAIL]": COMPANY.privacyEmail,
     "[SUPPORT EMAIL]": COMPANY.supportEmail,
-    "[EFFECTIVE DATE]": LEGAL.effectiveDate,
-    "[VERSION]": LEGAL.version,
+    "[EFFECTIVE DATE]": legalVersion(name).effectiveDate,
+    "[VERSION]": legalVersion(name).version,
   };
   for (const [k, v] of Object.entries(fill)) text = text.split(k).join(v);
   return text;
