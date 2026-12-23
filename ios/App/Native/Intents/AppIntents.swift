@@ -17,7 +17,7 @@ struct DescribeMealIntent: AppIntent {
         let words = meal.trimmingCharacters(in: .whitespacesAndNewlines)
         guard words.count > 1 else { throw $meal.needsValueError("What did you eat?") }
         // Saved on the phone first, like a photo, so it's never lost.
-        let scan = QueuedScan(userId: context.userId, kind: "text", description: words)
+        let scan = QueuedScan(userId: context.userId, kind: "text", zone: context.zone, description: words)
         try ScanQueue.shared.add(scan, photos: [])
         guard ScanQueue.shared.online else { return .result(dialog: "Saved. I'll log it when you're back online.") }
         guard let done = await ScanQueue.shared.outcome(scan.id, within: 20) else { return .result(dialog: "Got it. It will be in your log in a moment.") }

@@ -11,6 +11,9 @@ struct AppContext: Codable, Equatable {
     var label: Bool
     var text: Bool
 
+    /// The clock this person's days follow, which may not be the phone's after a flight.
+    var zone: TimeZone { TimeZone(identifier: timezone) ?? .current }
+
     private static var file: URL? { PEConfig.sharedFolder?.appendingPathComponent("context.json") }
 
     static func load() -> AppContext? {

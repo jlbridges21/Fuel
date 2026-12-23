@@ -32,7 +32,7 @@ struct LogWaterIntent: AppIntent {
         let metric = context.units == "metric"
         let ml = amount.map { $0.converted(to: .milliliters).value } ?? (metric ? 250 : 8 * 29.5735)
         guard ml > 0, ml <= 5000 else { throw IntentProblem.amount }
-        let zone = TimeZone(identifier: context.timezone) ?? .current
+        let zone = context.zone
         try await IntentProblem.sending {
             // The same id on every try, so it's counted once.
             let body: [String: Any] = ["client_request_id": UUID().uuidString.lowercased(), "amount_ml": (ml * 10).rounded() / 10, "local_date": LocalDay.string(in: zone)]

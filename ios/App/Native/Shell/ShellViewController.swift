@@ -107,7 +107,7 @@ final class ShellViewController: UIViewController, PageChannelDelegate, UIGestur
         case .barcode(let code): channel.send("camera", ["result": "barcode", "code": code])
         case .instead(let way): channel.send("camera", ["result": way])
         case .photos(let photos, let mode, let note):
-            let scan = QueuedScan(userId: context.userId, kind: mode == .label ? "label" : "photo", localDate: options.day, description: note, photos: photos.count)
+            let scan = QueuedScan(userId: context.userId, kind: mode == .label ? "label" : "photo", zone: context.zone, localDate: options.day, description: note, photos: photos.count)
             do {
                 try ScanQueue.shared.add(scan, photos: photos)
                 channel.send("camera", ["result": "sent", "id": scan.id, "date": scan.localDate])

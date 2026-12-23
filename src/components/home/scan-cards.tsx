@@ -1,7 +1,7 @@
 "use client";
 import { AlertCircle, CloudOff, X } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 import { MealThumb } from "@/components/meal/meal-thumb";
 import { Button, Card, cn, Spinner, Textarea } from "@/components/ui/primitives";
@@ -64,6 +64,14 @@ export function ScanCards({ cards, timeZone, onLog }: { cards: ScanCardData[]; t
   const [describing, setDescribing] = useState<ScanCardData | null>(null);
   const [text, setText] = useState("");
   const userId = me.data?.profile.id;
+  // iOS keeps trying a stalled upload by itself without saying so, so go by the clock.
+  const sending = cards.filter((s) => s.status === "waiting").map((s) => s.id).join();
+  const [stalled, setStalled] = useState("");
+  useEffect(() => {
+    if (!sending) return;
+    const t = setTimeout(() => setStalled(sending), 25_000);
+    return () => clearTimeout(t);
+  }, [sending]);
   if (!cards.length || !userId) return null;
 
   const show = (s: ScanView | null) => s && setScans((st) => ({ server: { ...st.server, [s.id]: s } }));
@@ -116,7 +124,7 @@ export function ScanCards({ cards, timeZone, onLog }: { cards: ScanCardData[]; t
   return (
     <div className="scroll-mb-32 space-y-2.5" data-testid="scan-cards">
       {cards.map((s) => {
-        const c = scanCopy(s, online);
+        const c = scanCopy(s.status === "waiting" && stalled.includes(s.id) ? { ...s, trying: Math.max(s.trying, 2) } : s, online);
         const problem = !c.busy && s.status !== "waiting" && s.status !== "review";
         return (
           <Card key={s.id} className="fade-up scroll-mb-32 p-2.5" data-testid="scan-card" data-status={s.status}>
@@ -142,7 +150,7 @@ export function ScanCards({ cards, timeZone, onLog }: { cards: ScanCardData[]; t
             {c.steps.length > 0 && (
               <div className="mt-2.5 flex flex-wrap gap-2">
                 {c.steps.map((k, i) => (
-                  <Button key={k} variant={i === 0 ? "primary" : "secondary"} className="h-11 min-w-0 flex-1 whitespace-nowrap px-3 text-sm" onClick={() => step[k].run(s)}>
+                  <Button key={k} variant={i === 0 ? "primary" : "secondary"} className="h-11 min-w-fit flex-1 whitespace-nowrap px-3 text-sm" onClick={() => step[k].run(s)}>
                     {step[k].label}
                   </Button>
                 ))}

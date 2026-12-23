@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import { format, parseISO } from "date-fns";
 import { toast } from "sonner";
+import { TravelPrompt } from "@/components/home/travel-prompt";
 import { ScanCards, useScanCards } from "@/components/home/scan-cards";
 import { EmptyFeed, FoodFeed } from "@/components/home/food-feed";
 import { PendingSync, QuickAdd } from "@/components/home/quick-add";
@@ -113,6 +114,7 @@ export default function HomePage() {
             )}
             <CalorieCard totals={totals} target={targets?.calories ?? null} adjustment={adjustment} mode={mode} onToggle={toggleMode} />
             <MacroCards totals={totals} targets={adjustment ? adjustment.adjusted : targets} mode={mode} />
+            <TravelPrompt timeZone={me.data.profile.timezone} />
 
             <div className="flex items-center justify-between px-1 pt-2">
               <h2 className="font-display text-xl font-bold">{date === today ? "Today's food" : "Food log"}</h2>
