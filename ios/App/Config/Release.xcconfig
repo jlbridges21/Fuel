@@ -3,5 +3,5 @@
 // but never put the secret or service_role key here. See docs/ios-launch.md, Owner steps.
 PE_CONFIGURATION = Release
 PE_API_URL = https:/$()/app.pointandeat.com
-PE_SUPABASE_URL =
-PE_SUPABASE_KEY =
+PE_SUPABASE_URL = https:/$()/ggdktrdzxvywzqvkdugp.supabase.co
+PE_SUPABASE_KEY = sb_publishable_zgSh-b67bADFb7nsZA3kVQ_GDTIV63W

@@ -50,7 +50,7 @@ On December 22, 2026:
 | Browser tests | 73 of 73 pass. They cover emailed codes, token access, other-origin blocking, disabled accounts, AI permission, the per-person limit, Apple push, both kinds of deletion, and the app's real pages with stand-ins for the native parts (`tests/e2e/ios-app.spec.ts`) |
 | Website build, admin included | Builds. No secrets in the browser files |
 | iPhone app, Debug | Builds and runs in the Simulator |
-| iPhone app, Release | Builds for iPhone unsigned with placeholder Supabase values, and stops with a clear message when they are blank |
+| iPhone app, Release | Builds for iPhone unsigned with the real Supabase and Sentry values (2026-12-22), and stops with a clear message when the Supabase ones are blank |
 
 The "camera turns fully off" failure was a real bug: the camera was kept on standby for ten minutes everywhere, when only the installed web app needs that. It now switches off.
 
@@ -63,9 +63,9 @@ The "camera turns fully off" failure was a real bug: the camera was kept on stan
 | Anything on a real iPhone, including start speed, email code AutoFill from Mail, and Keychain sharing | No Apple Developer signing on this Mac |
 | Real Sign in with Apple | Needs the Apple Developer setup and a signed-in Apple Account. The app reaches Apple's own prompt; the rest was tested with a stand-in for Apple's servers |
 | Push delivered by Apple | Needs the APNs key. Tested against a local stand-in and with the Simulator's own notifications |
-| Real emails and Supabase's production settings | Production was not touched |
+| Supabase's other production settings | The owner confirmed the sign-up and reset code emails work live (2026-12-22); nothing else in production was checked |
 | Scanning a real barcode or photographing a meal in the app | The Simulator has no camera. Prompt 2 replaces this screen with a native camera |
-| Sentry receiving a report | Needs the DSN |
+| Readable Sentry reports | Test errors from the website code, the app's pages and a Swift crash all reached Sentry on 2026-12-22 (local server and Simulator). Not yet seen from the live website or a real iPhone. Released builds show shortened names until source maps and dSYM files are uploaded |
 | Real AI answers and costs | Tests use fake AI so they cost nothing |
 
 ## Known issues
@@ -168,13 +168,9 @@ In **supabase.com/dashboard** → your project → **Authentication**:
 **Authentication** → **Sign In / Providers** → **Apple** → turn it on. **Client IDs**: `com.pointandeat.app`. Leave the secret key blank (it is only for Apple sign-in on websites, which we don't offer; if Supabase insists on one, tell Claude Code). **Save**.
 
 ### 7. Give the iPhone app its settings
-1. In Supabase: **Project Settings** → **API Keys**. Copy the **Publishable** key (or the older **anon public** key). Never use a **secret** or **service_role** key here. Under **Data API**, copy the **Project URL**.
-2. In `ios/App/Config/Release.xcconfig`, fill in these two lines. Write the address with `/$()/` in place of `//`, or Xcode cuts it off:
-   ```
-   PE_SUPABASE_URL = https:/$()/YOURPROJECT.supabase.co
-   PE_SUPABASE_KEY = your publishable key
-   ```
-3. In `ios/App/Config/Shared.xcconfig`, set `DEVELOPMENT_TEAM = ` to your Team ID.
+The Supabase address and publishable key are already in `ios/App/Config/Release.xcconfig` (added 2026-12-22). Never put a **secret** or **service_role** key there.
+
+Still to do: in `ios/App/Config/Shared.xcconfig`, set `DEVELOPMENT_TEAM = ` to your Team ID.
 
 ### 8. Try it on your iPhone
 1. In Terminal, in the project folder:
@@ -191,9 +187,12 @@ In **supabase.com/dashboard** → your project → **Authentication**:
 6. Check: sign up and see if the keyboard offers the code from Mail; Sign in with Apple, including Hide My Email; Profile → Reminders → Enable, then send a test notification; airplane mode; deleting a test account.
 
 ### 9. Turn on crash reports
-1. At **sentry.io**, create a project of type **React**. Copy its DSN from **Settings → Projects → (project) → Client Keys (DSN)** into Vercel as `NEXT_PUBLIC_SENTRY_DSN`, then redeploy.
-2. Create a second project of type **iOS** (or reuse the first) and put its DSN in `ios/App/Config/Shared.xcconfig` as `PE_SENTRY_DSN`, again writing `/$()/` in place of `//`.
-3. In each project: **Settings → Security & Privacy** → turn on **Prevent Storing of IP Addresses**.
+Done 2026-12-22: the Sentry projects `point-and-eat-web` and `point-and-eat-ios` exist with **Prevent Storing of IP Addresses** on, and the iPhone DSN is in `ios/App/Config/Shared.xcconfig`. Sentry collects crashes and app freezes only: no speed tracking, logs or screen recordings.
+
+Still to do, for the website:
+1. In Sentry, open **point-and-eat-web** → **Settings** → **Client Keys (DSN)** and copy the DSN.
+2. In Vercel: your project → **Settings** → **Environment Variables**. Name `NEXT_PUBLIC_SENTRY_DSN`, paste the DSN, tick **Production**, **Save**.
+3. **Deployments** → **⋯** next to the newest one → **Redeploy**.
 
 ### 10. When the app is on the App Store
 - `src/lib/site/config.ts`: set `appStoreUrl` in `LAUNCH` to your App Store link. "Please update" opens it.
