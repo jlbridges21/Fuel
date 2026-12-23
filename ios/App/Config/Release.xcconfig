@@ -1,6 +1,6 @@
 #include "Shared.xcconfig"
 // The real service. The two Supabase values are public (every visitor's browser gets them),
-// but never put the secret or service_role key here. See docs/ios-launch.md, Owner steps.
+// but never put the secret or service_role key here. See docs/ios-launch.md.
 PE_CONFIGURATION = Release
 PE_API_URL = https:/$()/app.pointandeat.com
 PE_SUPABASE_URL = https:/$()/ggdktrdzxvywzqvkdugp.supabase.co

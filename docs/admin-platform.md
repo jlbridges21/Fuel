@@ -96,7 +96,7 @@ Add these in Vercel → Project → Settings → Environment Variables (Producti
 | `EMAIL_UNSUBSCRIBE_SECRET` | Signing unsubscribe links | `openssl rand -hex 32` (never change it once emails are out, or old links stop working) |
 | `COMPANY_POSTAL_ADDRESS` | Marketing email footer (CAN-SPAM). Marketing email is held until set. Shown only in real marketing emails, never in account emails, previews, tests or the admin | On one line. A PO box or a registered private mailbox is allowed and keeps a home address private |
 | `REVENUECAT_WEBHOOK_AUTH` | Billing webhook | Any long random string; paste the same value in RevenueCat → Project → Integrations → Webhooks → Authorization header |
-| `REVENUECAT_API_KEY` | Optional "Sync with RevenueCat" button | RevenueCat → Project → API keys → Secret API key (`sk_…`, used with the REST v1 subscribers endpoint) |
+| `REVENUECAT_API_KEY` | Confirms iPhone purchases (required), and the "Sync with RevenueCat" button | RevenueCat → Project → API keys → Secret API key (`sk_…`, used with the REST v1 subscribers endpoint) |
 
 Already configured and reused: `CRON_SECRET`, `NEXT_PUBLIC_VAPID_PUBLIC_KEY` / `VAPID_PRIVATE_KEY` (push), the Supabase keys and `SUPER_ADMIN_EMAIL`.
 

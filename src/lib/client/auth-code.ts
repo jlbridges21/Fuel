@@ -1,6 +1,6 @@
 export const CODE_LENGTH = 6;
 export const RESEND_SECONDS = 60;
-/** Matches "Email OTP Expiration" in Supabase (see docs/ios-launch.md, Owner steps). */
+/** Matches "Email OTP Expiration" in Supabase (see docs/ios-launch.md). */
 export const CODE_VALID_MS = 60 * 60_000;
 
 /** Digits only, so "123 456", "123-456" or a whole pasted sentence with the code works. */

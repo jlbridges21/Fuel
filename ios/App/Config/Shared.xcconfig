@@ -4,7 +4,7 @@ PE_DISPLAY_NAME = Point & Eat
 MARKETING_VERSION = 1.0.0
 CURRENT_PROJECT_VERSION = 1
 TARGETED_DEVICE_FAMILY = 1
-// Your 10-character Apple team ID (docs/ios-launch.md, Owner steps). Also set it in Xcode's Signing tab if asked.
+// Your 10-character Apple team ID (docs/ios-launch.md). Also set it in Xcode's Signing tab if asked.
 DEVELOPMENT_TEAM =
 // Crash reports go here. Blank means off.
 PE_SENTRY_DSN = https:/$()/174f52dce2ecf145797c2bda70ea0a62@o4512648788639744.ingest.us.sentry.io/4512648800829440
