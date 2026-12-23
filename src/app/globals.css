@@ -448,10 +448,10 @@ html[data-native] :is(input, select, textarea) {
 }
 /* Fingers need 44 points. Smaller controls keep their look and get a larger area around them. In the base layer, so a control's own position wins. */
 @layer base {
-  html[data-native] :where(button, a.flex, a.inline-flex, a.block, a[aria-label], header a) {
+  html[data-native] :where(button, a:not(:is(p, li, .markdown, .prose-site) a)) {
     position: relative;
   }
-  html[data-native] :where(button, a.flex, a.inline-flex, a.block, a[aria-label], header a)::after {
+  html[data-native] :where(button, a:not(:is(p, li, .markdown, .prose-site) a))::after {
     content: "";
     position: absolute;
     inset-block: min(0px, calc((100% - 44px) / 2));

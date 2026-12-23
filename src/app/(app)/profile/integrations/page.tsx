@@ -1,5 +1,6 @@
 "use client";
 import { NATIVE } from "@/lib/native/flag";
+import { native } from "@/lib/native/native";
 import { useQueryClient } from "@tanstack/react-query";
 import { useHealthStatus, type HealthStatus } from "@/components/health/use-health-status";
 import { formatDistanceToNowStrict } from "date-fns";
@@ -28,6 +29,16 @@ export default function IntegrationsPage() {
   const [manage, setManage] = useState<"garmin" | "apple_health" | null>(null);
   const [syncing, setSyncing] = useState(false);
   const [stravaSyncing, setStravaSyncing] = useState(false);
+  // Each iPhone is connected by itself; the server only knows that one of them is.
+  const [healthHere, setHealthHere] = useState(false);
+  const userId = me.data?.profile.id;
+  useEffect(() => {
+    if (!NATIVE || !userId) return;
+    void native()
+      .then((p) => p.Health.status({ userId }))
+      .then((h) => setHealthHere(h.on.length > 0))
+      .catch(() => undefined);
+  }, [userId]);
   if (!st.data || !me.data) return <Skeleton className="m-4 h-96" />;
   const apple = st.data.integrations.find((i) => i.provider === "apple_health");
   const garmin = st.data.integrations.find((i) => i.provider === "garmin");
@@ -105,9 +116,9 @@ export default function IntegrationsPage() {
               tint="bg-[#ff2d55]/10 text-[#ff2d55]"
               title="Apple Health"
               desc="Weight, workouts, steps and active energy in. Meals, water and weight out. You choose each one."
-              status={apple?.method === "native" ? apple : undefined}
+              status={healthHere && apple?.method === "native" ? apple : undefined}
               primaryHref="/profile/integrations/iphone-health"
-              primaryLabel={apple?.method === "native" && connected(apple) ? "Settings" : "Connect"}
+              primaryLabel={healthHere ? "Settings" : "Connect"}
               onManage={() => router.push("/profile/integrations/iphone-health")}
               testId="apple-native-card"
             />
