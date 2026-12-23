@@ -128,13 +128,13 @@ function MealInner() {
       <div className="relative">
         {entry.photo_url && !photoFailed ? (
           // eslint-disable-next-line @next/next/no-img-element -- private signed URL (may expire; falls back to placeholder)
-          <img src={entry.photo_url} alt={entry.name} onError={() => setPhotoFailed(true)} className="aspect-[4/3] w-full object-cover" />
+          <img src={entry.photo_url} alt={entry.name} onError={() => setPhotoFailed(true)} className="bleed-r aspect-[4/3] w-full object-cover" />
         ) : (
-          <div className="pt-safe flex aspect-[5/2] w-full items-end justify-center bg-gradient-to-b from-primary-soft to-bg pb-4">
+          <div className="bleed-r pt-safe flex aspect-[5/2] w-full items-end justify-center bg-gradient-to-b from-primary-soft to-bg pb-4">
             <MealThumb url={null} size={72} />
           </div>
         )}
-        <div className="pt-safe absolute inset-x-0 top-0 flex items-center justify-between px-3 py-2">
+        <div className="pt-safe absolute inset-x-0 top-2 flex items-center justify-between px-3">
           <button onClick={() => (isNew ? router.replace("/") : router.back())} className="flex h-11 w-11 items-center justify-center rounded-full bg-black/35 text-white backdrop-blur" aria-label="Back">
             <ChevronLeft className="h-6 w-6" />
           </button>

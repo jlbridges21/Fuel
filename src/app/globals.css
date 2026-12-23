@@ -517,6 +517,24 @@ html[data-native] .pb-safe {
 html[data-native] body {
   font-size: 1rem;
 }
+/* iPhone Duo, closed: the camera and clock sit in the top right corner, over the page.
+   Content keeps clear of them; the blue header and photos still reach the edge. */
+@media (max-width: 700px) {
+  html[data-native] body {
+    padding-right: env(safe-area-inset-right);
+  }
+  html[data-native] .hero-surface {
+    width: calc(100% + env(safe-area-inset-right));
+    padding-right: env(safe-area-inset-right);
+  }
+  html[data-native] .bleed-r {
+    width: calc(100% + env(safe-area-inset-right));
+    max-width: none;
+  }
+  html[data-native] .sheet-safe {
+    padding-right: env(safe-area-inset-right);
+  }
+}
 /* The tab bar floats, so what scrolls behind Coach's message box would show again below it. */
 html[data-native]:not([data-keyboard]) .above-tabs::after {
   content: "";
