@@ -87,7 +87,7 @@ export default function PrivacyPage() {
             <p>
               <b className="text-fg">Progress photos</b> are private, never analyzed by AI, and kept until you delete them on the{" "}
               <Link href="/progress" className="font-semibold text-primary">
-                Progress → Body
+                Progress → Weight
               </Link>{" "}
               tab.
             </p>

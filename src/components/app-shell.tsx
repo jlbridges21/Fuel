@@ -20,7 +20,7 @@ import { Button, cn } from "@/components/ui/primitives";
 import { useMe, useOnline } from "@/lib/client/hooks";
 import { api, haptic } from "@/lib/client/api";
 import { setScansLeft } from "@/lib/client/paywall";
-import { flushOutbox, setOutboxOwner, useOutbox } from "@/lib/client/outbox";
+import { flushOutbox, setOutboxOwner, setOutboxZone, useOutbox } from "@/lib/client/outbox";
 import { trackPushOpened, useAppOpened } from "@/lib/client/track";
 import { toast } from "sonner";
 
@@ -67,6 +67,8 @@ export function AppShell({ children }: { children: ReactNode }) {
   const online = useOnline();
   const [logOpen, setLogOpen] = useState(false);
   useAppOpened(Boolean(me.data));
+  const timeZone = me.data?.profile.timezone;
+  useEffect(() => setOutboxZone(timeZone), [timeZone]);
   const scansLeft = me.data?.plan?.remaining ?? null;
   useEffect(() => setScansLeft(scansLeft), [scansLeft]);
   useEffect(() => {
@@ -84,7 +86,8 @@ export function AppShell({ children }: { children: ReactNode }) {
   const outbox = useOutbox();
   const userId = me.data?.profile.id;
   useEffect(() => {
-    if (!NATIVE && userId) void setOutboxOwner(userId); // the iPhone app does this before the first screen
+    // The iPhone app does this before the first screen; doing it again only matters if that failed.
+    if (userId) void setOutboxOwner(userId).catch(() => undefined);
   }, [userId]);
   useEffect(() => {
     const run = async () => {
@@ -93,7 +96,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         ["day", "suggestions", "weights", "progress", "favorites"].forEach((k) => qc.invalidateQueries({ queryKey: [k] }));
         toast.success(`Synced ${r.sent} item${r.sent === 1 ? "" : "s"} logged offline`);
       }
-      for (const f of r.failed) toast.error(`Couldn't save "${f}" — please log it again.`);
+      for (const f of r.failed) toast.error(`Couldn't save "${f}". Please log it again.`);
     };
     void run();
     const onVisible = () => document.visibilityState === "visible" && void run();
@@ -160,7 +163,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       {!online && (
         <div className="pt-safe fixed inset-x-0 top-0 z-40 bg-warning text-white">
           <div className="flex items-center justify-center gap-2 py-1.5 text-xs font-medium">
-            <WifiOff className="h-3.5 w-3.5" /> You&apos;re offline — food you log is saved and syncs later. {NATIVE ? "Photos too." : "Photos and AI need a connection."}
+            <WifiOff className="h-3.5 w-3.5" /> You&apos;re offline. Food you log is saved and syncs later. {NATIVE ? "Photos too." : "Photos and AI need a connection."}
           </div>
         </div>
       )}

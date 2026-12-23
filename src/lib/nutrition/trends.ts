@@ -214,7 +214,7 @@ export function adaptiveRecommendation(args: {
     return {
       currentCalories,
       proposedCalories: proposed,
-      reason: `Your weight trend has changed very little (${perWeek >= 0 ? "+" : "−"}${fmtRate(perWeek)}) over several weeks of consistent logging. A small reduction may help — or keep your target if you're happy with your progress.`,
+      reason: `Your weight trend has changed very little (${perWeek >= 0 ? "+" : "−"}${fmtRate(perWeek)}) over several weeks of consistent logging. A small reduction may help, or keep your target if you're happy with your progress.`,
       periodStart,
       periodEnd,
     };

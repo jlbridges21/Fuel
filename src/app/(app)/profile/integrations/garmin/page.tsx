@@ -79,7 +79,7 @@ export default function GarminSetup() {
                   <>Tap the button below and sign in to Garmin Connect.</>,
                   <>Tap <b>Create Key</b>.</>,
                   <>Read and accept the terms.</>,
-                  <>Choose an expiration — <b>1 year</b> is easiest.</>,
+                  <>Choose an expiration. <b>1 year</b> is easiest.</>,
                   <>Tap <b>Create</b>, then <b>Copy</b> the key. (It&apos;s only shown once.)</>,
                 ].map((x, i) => (
                   <li key={i} className="flex gap-3">

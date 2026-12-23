@@ -11,6 +11,7 @@ import type { LogMethod, MealType } from "./nutrition/types";
 import { sendPush, type PushSubRow } from "./push";
 import type { ScanStatus, ScanView } from "./scan-types";
 import { clientFor } from "./supabase/as-user";
+import { chunks } from "./supabase/all-rows";
 import { createAdminClient } from "./supabase/server";
 
 /**
@@ -110,8 +111,8 @@ export async function openScans(userId: string, date?: string): Promise<ScanRow[
 const setIfWorking = (s: ScanRow, patch: Record<string, unknown>) =>
   createAdminClient().from("scans").update(patch).eq("id", s.id).eq("status", "processing").eq("attempts", s.attempts).select("id");
 
-/** Work through one scan, if nobody else is. Never throws. */
-export async function runScan(id: string, budgetMs = 20_000): Promise<void> {
+/** Work through one scan, if nobody else is. Never throws. A new try starts only if it can still finish within the 60 seconds our host allows. */
+export async function runScan(id: string, budgetMs = 12_000): Promise<void> {
   const started = Date.now();
   for (;;) {
     const { data, error } = await createAdminClient().rpc("claim_scan", { p_id: id });
@@ -308,6 +309,6 @@ export async function purgeOldScans(): Promise<number> {
   if (!data?.length) return 0;
   const photos = data.filter((s) => s.status !== "done").flatMap((s) => s.photo_paths as string[]);
   if (photos.length) await admin.storage.from(BUCKET).remove(photos);
-  await admin.from("scans").delete().in("id", data.map((s) => s.id));
+  for (const ids of chunks(data.map((s) => s.id as string))) await admin.from("scans").delete().in("id", ids);
   return data.length;
 }

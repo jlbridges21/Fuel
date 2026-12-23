@@ -74,7 +74,7 @@ test.describe.serial("Duplicate workouts", () => {
     await expect(bonus(page)).toContainText("+830 kcal");
 
     // Undo → both count.
-    await page.getByRole("button", { name: /Undo — they were separate/ }).click();
+    await page.getByRole("button", { name: /Undo, they were separate/ }).click();
     await expect(bonus(page)).toContainText("+1,630 kcal");
     // Not shown again after resolving.
     await page.reload();

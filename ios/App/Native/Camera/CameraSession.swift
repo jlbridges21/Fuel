@@ -87,7 +87,7 @@ final class CameraSession: NSObject {
         lastCode = ("", 0)
         codes.metadataObjectTypes = barcodes ? Self.codeTypes.filter(codes.availableMetadataObjectTypes.contains) : []
         guard let device, (try? device.lockForConfiguration()) != nil else { return }
-        device.autoFocusRangeRestriction = barcodes && device.isAutoFocusRangeRestrictionSupported ? .near : .none
+        if device.isAutoFocusRangeRestrictionSupported { device.autoFocusRangeRestriction = barcodes ? .near : .none }
         device.unlockForConfiguration()
     }
 

@@ -35,7 +35,7 @@ export function IngredientEditor({ initial, onSave, onDelete, isNew }: { initial
       return;
     }
     const { ingredient, converted } = rescaleIngredient(ing, n, unit);
-    if (!converted && unit !== ing.unit) toast("Units changed without converting — adjust nutrition values if needed.");
+    if (!converted && unit !== ing.unit) toast("Units changed without converting. Adjust nutrition values if needed.");
     setIng({ ...ingredient, source: ingredient.source });
   };
 

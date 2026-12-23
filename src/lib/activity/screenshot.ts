@@ -30,7 +30,7 @@ const inRange = (v: number | null, lo: number, hi: number) => (v !== null && Num
 export function normalizeScreenshot(x: WorkoutScreenshot, today: string): ExtractedWorkout {
   const warnings: string[] = [];
   const distance = inRange(toKm(x.distance_value, x.distance_unit), 0.05, 400);
-  if (x.distance_value !== null && !x.distance_unit) warnings.push("The distance unit wasn't visible — please check the distance.");
+  if (x.distance_value !== null && !x.distance_unit) warnings.push("The distance unit wasn't visible. Please check the distance.");
   let moving = parseDuration(x.moving_time);
   let elapsed = parseDuration(x.elapsed_time);
   const single = parseDuration(x.time);
@@ -43,7 +43,7 @@ export function normalizeScreenshot(x: WorkoutScreenshot, today: string): Extrac
   // Cross-check pace against distance and time.
   if (distance && (moving ?? elapsed) && pace) {
     const calc = (moving ?? elapsed)! / distance;
-    if (Math.abs(calc - pace) / pace > 0.08) warnings.push("Pace, distance and time don't quite agree — check the values.");
+    if (Math.abs(calc - pace) / pace > 0.08) warnings.push("Pace, distance and time don't quite agree. Check the values.");
   }
   if (!pace && distance && (moving ?? elapsed)) pace = (moving ?? elapsed)! / distance;
   let date: string | null = null;

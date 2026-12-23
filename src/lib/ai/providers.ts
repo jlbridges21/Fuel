@@ -45,19 +45,20 @@ let openaiClient: OpenAI | null = null;
 function anthropic(): Anthropic {
   const key = serverEnv.anthropicKey;
   if (!key) throw new AiProviderError("not_configured", "Anthropic API key is not configured");
-  anthropicClient ??= new Anthropic({ apiKey: key, maxRetries: 1, timeout: 55_000 });
+  anthropicClient ??= new Anthropic({ apiKey: key, maxRetries: 1, timeout: AI_DEADLINE_MS });
   return anthropicClient;
 }
 
 function openai(): OpenAI {
   const key = serverEnv.openaiKey;
   if (!key) throw new AiProviderError("not_configured", "OpenAI API key is not configured");
-  openaiClient ??= new OpenAI({ apiKey: key, maxRetries: 1, timeout: 55_000 });
+  openaiClient ??= new OpenAI({ apiKey: key, maxRetries: 1, timeout: AI_DEADLINE_MS });
   return openaiClient;
 }
 
 function mapAnthropicError(e: unknown): AiProviderError {
   if (e instanceof AiProviderError) return e;
+  if (e instanceof Anthropic.APIUserAbortError) return new AiProviderError("timeout", "AI provider timed out", true);
   if (e instanceof Anthropic.RateLimitError) return new AiProviderError("rate_limited", "AI provider rate limit");
   if (e instanceof Anthropic.BadRequestError) return new AiProviderError("invalid_request", "AI request was rejected");
   if (e instanceof Anthropic.AuthenticationError) return new AiProviderError("not_configured", "AI provider authentication failed");
@@ -70,6 +71,7 @@ function mapAnthropicError(e: unknown): AiProviderError {
 
 function mapOpenAiError(e: unknown): AiProviderError {
   if (e instanceof AiProviderError) return e;
+  if (e instanceof OpenAI.APIUserAbortError) return new AiProviderError("timeout", "AI provider timed out", true);
   if (e instanceof OpenAI.RateLimitError) return new AiProviderError("rate_limited", "AI provider rate limit");
   if (e instanceof OpenAI.BadRequestError) return new AiProviderError("invalid_request", "AI request was rejected");
   if (e instanceof OpenAI.AuthenticationError) return new AiProviderError("not_configured", "AI provider authentication failed");
@@ -80,7 +82,12 @@ function mapOpenAiError(e: unknown): AiProviderError {
   return new AiProviderError("unknown", "Unexpected AI error");
 }
 
+/** Our host stops a request after 60 seconds, so the AI gets less than that in all, retries included. */
+export const AI_DEADLINE_MS = 45_000;
+
 interface GenerateArgs {
+  /** When to give up. */
+  deadline?: number;
   ref: ModelRef;
   system: string;
   /** Conversation; images (if any) are attached to the LAST user turn. */
@@ -97,7 +104,9 @@ export async function generate(args: GenerateArgs): Promise<ProviderResult> {
   return args.ref.provider === "anthropic" ? generateAnthropic(args) : generateOpenAI(args);
 }
 
-async function generateAnthropic({ ref, system, turns, images, jsonSchema }: GenerateArgs): Promise<ProviderResult> {
+const within = (deadline = Date.now() + AI_DEADLINE_MS) => ({ signal: AbortSignal.timeout(Math.max(1000, deadline - Date.now())) });
+
+async function generateAnthropic({ ref, system, turns, images, jsonSchema, deadline }: GenerateArgs): Promise<ProviderResult> {
   const client = anthropic();
   const info = SUPPORTED_MODELS.find((m) => m.model === ref.model);
   const messages: Anthropic.MessageParam[] = turns.map((t, idx) => {
@@ -134,7 +143,7 @@ async function generateAnthropic({ ref, system, turns, images, jsonSchema }: Gen
         effort: "low",
         ...(jsonSchema ? { format: { type: "json_schema" as const, schema: jsonSchema } } : {}),
       },
-    });
+    }, within(deadline));
 
     const usage: ProviderUsage = {
       inputTokens: (res.usage.input_tokens ?? 0) + (res.usage.cache_creation_input_tokens ?? 0),
@@ -159,7 +168,7 @@ async function generateAnthropic({ ref, system, turns, images, jsonSchema }: Gen
   }
 }
 
-async function generateOpenAI({ ref, system, turns, images, jsonSchema, schemaName, highDetail }: GenerateArgs): Promise<ProviderResult> {
+async function generateOpenAI({ ref, system, turns, images, jsonSchema, schemaName, highDetail, deadline }: GenerateArgs): Promise<ProviderResult> {
   const client = openai();
   const input: OpenAI.Responses.ResponseInput = turns.map((t, idx) => {
     if (idx === turns.length - 1 && t.role === "user" && images?.length) {
@@ -188,7 +197,7 @@ async function generateOpenAI({ ref, system, turns, images, jsonSchema, schemaNa
       ...(jsonSchema
         ? { text: { format: { type: "json_schema" as const, name: schemaName ?? "result", schema: jsonSchema, strict: true } } }
         : {}),
-    });
+    }, within(deadline));
     const cached = res.usage?.input_tokens_details?.cached_tokens ?? 0;
     const usage: ProviderUsage = {
       inputTokens: Math.max(0, (res.usage?.input_tokens ?? 0) - cached),
@@ -217,7 +226,7 @@ export async function transcribe(ref: ModelRef, audio: Buffer, mimeType: string,
       file,
       response_format: "json",
       prompt: "A person describing food and drinks they ate, with quantities.",
-    });
+    }, within());
     let usage: ProviderUsage = { inputTokens: 0, outputTokens: 0, cachedInputTokens: 0, audioSeconds: durationSeconds };
     if (res.usage?.type === "tokens") {
       usage = {

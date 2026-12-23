@@ -149,7 +149,7 @@ final class HealthSync {
         body["deleted"] = Array(deleted.prefix(1000))
 
         let answer: Data
-        do { answer = try await PEClient.send("/api/health/native", method: "POST", json: body) } catch PEClient.Failure.server(409, _) {
+        do { answer = try await PEClient.send("/api/health/native", method: "POST", json: body, user: user) } catch PEClient.Failure.server(409, _) {
             // Disconnected on the website or another phone. Respect that here too.
             s = state(user)
             s.choose(s.on.filter { !$0.reads })
@@ -191,8 +191,9 @@ final class HealthSync {
         while true {
             let s = state(user)
             guard s.on.contains(where: { !$0.reads }), let since = s.written, let query = since.addingPercentEncoding(withAllowedCharacters: .alphanumerics) else { return }
-            let page = try JSONDecoder().decode(Page.self, from: await PEClient.send("/api/health/native?since=\(query)"))
+            let page = try JSONDecoder().decode(Page.self, from: await PEClient.send("/api/health/native?since=\(query)", user: user))
             for item in page.items {
+                guard self.user == user else { return } // someone else signed in meanwhile
                 guard let kind = item.switchedBy, s.on.contains(kind) else { continue }
                 try await clear(item)
                 let new = HealthMap.samples(for: item).compactMap(allowed)

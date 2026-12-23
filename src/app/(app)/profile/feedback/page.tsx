@@ -50,7 +50,7 @@ export default function FeedbackPage() {
         {sent ? (
           <Card className="space-y-3 p-5 text-center" data-testid="feedback-sent">
             <CheckCircle2 className="mx-auto h-10 w-10 text-success" />
-            <div className="text-lg font-bold">Thanks — we got it</div>
+            <div className="text-lg font-bold">Thanks, we got it</div>
             <p className="text-sm text-fg-muted">The Point & Eat team reads every message. If you asked a question, we&apos;ll reply by email.</p>
             <Button variant="secondary" onClick={() => setSent(false)}>
               Send another

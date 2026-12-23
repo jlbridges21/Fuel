@@ -147,7 +147,7 @@ export function recommendPlan(a: PlanAnswers, p: Partial<PlanProfile>, opts: { w
   const trainingFactor = opts.workoutsAddedDaily ? 0 : Math.min(0.5, runDays * 0.08 + liftDays.length * 0.06);
   const factor = lifeFactor + trainingFactor;
   const maintenance = bmr * factor;
-  if (opts.workoutsAddedDaily && sessions > 0) reasons.push("Your workouts aren't built into this number — Point & Eat adds them each day from your watch or logged workouts, so nothing is counted twice.");
+  if (opts.workoutsAddedDaily && sessions > 0) reasons.push("Your workouts aren't built into this number. Point & Eat adds them each day from your watch or logged workouts, so nothing is counted twice.");
 
   const floor = Math.min(calorieFloor(p.sex, bmr), r10(maintenance));
   let calories = maintenance;

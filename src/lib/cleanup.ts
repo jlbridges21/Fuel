@@ -4,6 +4,7 @@ import { settleOverduePlans } from "./ops/billing/apply";
 import { purgeOldScans } from "./scans";
 import { purgeExpiredStrava, processStravaEvents } from "./health/strava";
 import { syncAllCalendars } from "./training/server";
+import { allRows, chunks } from "./supabase/all-rows";
 import { createAdminClient } from "./supabase/server";
 
 /**
@@ -46,20 +47,27 @@ export async function runCleanup() {
   const weekAgo = new Date(Date.now() - 7 * 86_400_000).toISOString();
   const { data: deletedEntries } = await admin.from("food_entries").select("id").not("deleted_at", "is", null).lte("deleted_at", weekAgo).limit(500);
   if (deletedEntries?.length) {
-    const { data } = await admin.from("food_entry_photos").select("id, storage_path").is("deleted_at", null).in("entry_id", deletedEntries.map((e) => e.id));
-    result.deletedMealPhotos += await purge(data ?? []);
+    for (const ids of chunks(deletedEntries.map((e) => e.id as string))) {
+      const { data } = await admin.from("food_entry_photos").select("id, storage_path").is("deleted_at", null).in("entry_id", ids);
+      result.deletedMealPhotos += await purge(data ?? []);
+    }
   }
 
   // 3. Orphaned uploads (failed/canceled analyses)
   const dayAgo = Date.now() - 86_400_000;
-  const { data: users } = await admin.from("profiles").select("id");
-  for (const u of users ?? []) {
+  const { data: users } = await allRows<{ id: string }>((from, to) => admin.from("profiles").select("id").order("id").range(from, to));
+  for (const u of users) {
     const { data: files } = await admin.storage.from("meal-photos").list(u.id, { limit: 200, sortBy: { column: "created_at", order: "asc" } });
     const old = (files ?? []).filter((f) => f.created_at && new Date(f.created_at).getTime() < dayAgo).map((f) => `${u.id}/${f.name}`);
     if (!old.length) continue;
-    const { data: refs } = await admin.from("food_entry_photos").select("storage_path").in("storage_path", old);
-    const { data: scans } = await admin.from("scans").select("photo_paths").eq("user_id", u.id).in("status", ["queued", "processing", "review", "no_food", "failed"]);
-    const referenced = new Set([...(refs ?? []).map((r) => r.storage_path as string), ...(scans ?? []).flatMap((s) => s.photo_paths as string[])]);
+    const found = await Promise.all(chunks(old).map((paths) => admin.from("food_entry_photos").select("storage_path").in("storage_path", paths)));
+    const scans = await admin.from("scans").select("photo_paths").eq("user_id", u.id).in("status", ["queued", "processing", "review", "no_food", "failed"]);
+    // Never delete a photo because a lookup failed: without a full answer, a photo in use looks like a leftover.
+    if (scans.error || found.some((r) => r.error)) {
+      result.errors++;
+      continue;
+    }
+    const referenced = new Set([...found.flatMap((r) => (r.data ?? []).map((x) => x.storage_path as string)), ...(scans.data ?? []).flatMap((s) => s.photo_paths as string[])]);
     const orphans = old.filter((p) => !referenced.has(p));
     if (orphans.length) {
       const { error } = await admin.storage.from("meal-photos").remove(orphans);

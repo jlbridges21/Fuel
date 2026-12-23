@@ -158,7 +158,7 @@ export default function AppleHealthSetup() {
               </li>
             ))}
           </ul>
-          <Tip>Tap <b>Allow</b> (or “Turn On All” then Allow). Shortcuts may also ask to send data to Point & Eat — tap <b>Always Allow</b>.</Tip>
+          <Tip>Tap <b>Allow</b> (or “Turn On All” then Allow). Shortcuts may also ask to send data to Point & Eat. Tap <b>Always Allow</b>.</Tip>
           <Big onClick={() => setStep(4)}>Next</Big>
         </Panel>
       )}
@@ -198,7 +198,7 @@ export default function AppleHealthSetup() {
             ))}
           </ol>
           <Tip>iPhones may not read Health data while locked, so an automation can occasionally skip. You can always tap Sync in Point & Eat.</Tip>
-          <Big onClick={() => setStep(6)}>Done — next</Big>
+          <Big onClick={() => setStep(6)}>Done, next</Big>
           <Big variant="secondary" onClick={() => setStep(6)}>
             Skip for now
           </Big>

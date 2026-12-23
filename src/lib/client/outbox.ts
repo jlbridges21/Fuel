@@ -40,6 +40,11 @@ const parse = (raw: string | null): OutboxItem[] => {
 };
 
 let owner: string | null = null;
+let zone: string | undefined;
+/** The time zone this person's days follow, so something logged offline keeps the time it was logged. */
+export const setOutboxZone = (timeZone: string | undefined) => void (zone = timeZone);
+const timeNow = () => new Intl.DateTimeFormat("en-GB", { timeZone: zone, hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date());
+
 let all: OutboxItem[] | null = NATIVE ? [] : null;
 /** The signed-in person's items: a stable array, as useSyncExternalStore needs. */
 let mine: OutboxItem[] | null = null;
@@ -73,7 +78,8 @@ function write(items: OutboxItem[]): Promise<void> {
     return Promise.resolve();
   }
   const user = owner;
-  if (!user) return Promise.resolve();
+  // Not read yet (the phone was locked while the app started): saying "saved" now would be a lie.
+  if (!user) return items.length ? Promise.reject(new Error("no owner")) : Promise.resolve();
   const value = JSON.stringify(items);
   saving = saving.catch(() => undefined).then(async () => (await native()).Store.write({ user, name: "outbox", value }));
   return saving;
@@ -128,13 +134,21 @@ export function useOutbox(): OutboxItem[] {
   );
 }
 
+/** Take back something that hasn't been sent yet. Returns it, for Undo; null if it's already gone. */
+export async function takeBack(clientRequestId: string): Promise<OutboxItem | null> {
+  const item = outboxItems().find((i) => (i.json as { client_request_id?: string }).client_request_id === clientRequestId) ?? null;
+  if (item) await write(without(item.id));
+  return item;
+}
+export const putBack = (item: OutboxItem) => write([...without(item.id), item]);
+
 const isOffline = () => typeof navigator !== "undefined" && !navigator.onLine;
 const isNetworkError = (e: unknown) => e instanceof ApiError && (e.code === "offline" || e.code === "network");
 
 /** POST now, or keep it for later when there's no connection. */
 export async function postOrQueue<T>(path: string, json: { client_request_id: string } & Record<string, unknown>, opts: { label: string }): Promise<{ queued: false; data: T } | { queued: true }> {
   const enqueue = async () => {
-    const item: OutboxItem = { id: crypto.randomUUID(), userId: owner ?? undefined, path, json, label: opts.label, createdAt: new Date().toISOString(), attempts: 0 };
+    const item: OutboxItem = { id: crypto.randomUUID(), userId: owner ?? undefined, path, json: { time: timeNow(), ...JSON.parse(JSON.stringify(json)) }, label: opts.label, createdAt: new Date().toISOString(), attempts: 0 };
     try {
       await write([...everything(), item]);
     } catch {

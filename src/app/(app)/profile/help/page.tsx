@@ -23,7 +23,7 @@ export default function HelpPage() {
         <Section title="How food scanning works">
           <Card className="space-y-2 p-4 text-sm text-fg-muted">
             <p>Your photo is resized and stripped of location data on your phone, then an AI model identifies foods and estimates portions. Where a confident match exists, Point & Eat replaces AI numbers with USDA reference data scaled to the estimated weight.</p>
-            <p>Totals are always calculated by Point & Eat from the ingredient list — so editing one ingredient or changing the portion instantly updates everything without another AI request.</p>
+            <p>Totals are always calculated by Point & Eat from the ingredient list, so editing one ingredient or changing the portion instantly updates everything without another AI request.</p>
           </Card>
         </Section>
         <Section title="Understanding estimates">
@@ -35,9 +35,9 @@ export default function HelpPage() {
         </Section>
         <Section title="Data sources">
           <Card className="space-y-1 p-4 text-sm text-fg-muted">
-            <p>USDA FoodData Central — U.S. Department of Agriculture, Agricultural Research Service (public domain).</p>
+            <p>USDA FoodData Central, U.S. Department of Agriculture, Agricultural Research Service (public domain).</p>
             <p>
-              <a href={OFF_URL} target="_blank" rel="noopener noreferrer" className="underline">Open Food Facts</a> — product data © Open Food Facts contributors, available under the{" "}
+              <a href={OFF_URL} target="_blank" rel="noopener noreferrer" className="underline">Open Food Facts</a>: product data © Open Food Facts contributors, available under the{" "}
               <a href={ODBL_URL} target="_blank" rel="noopener noreferrer" className="underline">Open Database License (ODbL)</a>.
             </p>
           </Card>

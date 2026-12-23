@@ -84,7 +84,7 @@ function WeighIn({ onDone }: { onDone: () => void }) {
     try {
       const res = await postOrQueue("/api/weight", { client_request_id: newRequestId(), weight_kg: kg, local_date: date, time: time || undefined, note: note || null }, { label: `Weigh-in · ${n.toFixed(1)} ${weightUnitLabel(units)}` });
       if (res.queued) {
-        toast.success("Weigh-in saved offline — it'll sync when you're back online");
+        toast.success("Weigh-in saved offline. It'll sync when you're back online");
         onDone();
         return;
       }
@@ -199,7 +199,7 @@ function WorkoutForm({ initialStatus, initialActivity, onDone }: { initialStatus
     }
     setShot(x);
     setShotMode(false);
-    toast.success("Workout read — check the details, then save.");
+    toast.success("Workout read. Check the details, then save.");
   };
   const logDate = shot?.date ?? date;
 
@@ -345,7 +345,7 @@ function WorkoutForm({ initialStatus, initialActivity, onDone }: { initialStatus
             </div>
             {!override && est && (
               <p className="mt-1 text-xs text-fg-subtle">
-                {est.label} ({est.low}–{est.high} kcal). {weightFromOnboarding ? "Uses your onboarding weight — weigh in for better estimates." : ""}
+                {est.label} ({est.low}–{est.high} kcal). {weightFromOnboarding ? "Uses your onboarding weight. Weigh in for better estimates." : ""}
               </p>
             )}
             {preview && preview.mode !== "fixed" && current && (
@@ -363,7 +363,7 @@ function WorkoutForm({ initialStatus, initialActivity, onDone }: { initialStatus
             {preview?.mode === "fixed" && <p className="mt-2 text-xs text-fg-muted">Your goals stay fixed. Turn on activity adjustments in Profile → Integrations & activity.</p>}
           </>
         ) : (
-          <p className="text-sm text-fg-muted">{weightKg ? "Add a duration or distance to see an estimate." : "We need your body weight to estimate — weigh in, or enter calories burned below."}</p>
+          <p className="text-sm text-fg-muted">{weightKg ? "Add a duration or distance to see an estimate." : "We need your body weight to estimate. Weigh in, or enter calories burned below."}</p>
         )}
       </div>
 
@@ -410,7 +410,7 @@ export function CompleteWorkout({ w, onDone }: { w: WorkoutRow; onDone: () => vo
       haptic("success");
       refresh();
       ["exercise", "health-score"].forEach((k) => qc.invalidateQueries({ queryKey: [k] }));
-      toast.success(status === "completed" ? "Nice work — workout completed" : "Planned workout removed");
+      toast.success(status === "completed" ? "Nice work! Workout completed" : "Planned workout removed");
       onDone();
     } catch (e) {
       toast.error(errorMessage(e));
@@ -420,7 +420,7 @@ export function CompleteWorkout({ w, onDone }: { w: WorkoutRow; onDone: () => vo
   const f = ACTIVITY_FIELDS[(w.activity as Activity) ?? "other"] ?? ACTIVITY_FIELDS.other;
   return (
     <div className="space-y-3">
-      <p className="text-sm text-fg-muted">Update anything that changed. Your actual workout replaces the planned estimate — it&apos;s never counted twice.</p>
+      <p className="text-sm text-fg-muted">Update anything that changed. Your actual workout replaces the planned estimate. It&apos;s never counted twice.</p>
       <div className="grid grid-cols-2 gap-2">
         {f.distance && (
           <Field label={`Distance (${units === "imperial" ? "mi" : "km"})`} htmlFor="cw-d">
@@ -436,7 +436,7 @@ export function CompleteWorkout({ w, onDone }: { w: WorkoutRow; onDone: () => vo
         <Check className="h-4 w-4" /> Mark complete
       </Button>
       <Button variant="ghost" className="w-full" onClick={() => act("cancelled")} disabled={busy}>
-        Didn&apos;t happen — remove plan
+        Didn&apos;t happen, remove plan
       </Button>
     </div>
   );

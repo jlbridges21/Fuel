@@ -43,7 +43,7 @@ export const POST = handler(async (req: Request) => {
 
   try {
     const { text } = await runText({ feature: "coach", userId: profile.id, system: COACH_SYSTEM, turns, minOutputTokens: 2500 });
-    const reply = text || "Sorry — I couldn't come up with an answer. Please try rephrasing.";
+    const reply = text || "Sorry, I couldn't come up with an answer. Please try rephrasing.";
     check(await supabase.from("coach_messages").insert({ conversation_id: conversationId, user_id: profile.id, role: "assistant", content: reply.slice(0, 20000) }));
     await supabase.from("coach_conversations").update({ updated_at: new Date().toISOString() }).eq("id", conversationId);
     return ok({ conversation_id: conversationId, reply });

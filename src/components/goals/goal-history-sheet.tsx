@@ -44,7 +44,7 @@ export function GoalHistorySheet({
     try {
       await api(`/api/goals/history/${e.id}`, { method: "POST" });
       await onRestored();
-      toast.success("Targets restored — your previous version is saved in history");
+      toast.success("Targets restored. Your previous version is saved in history");
       onOpenChange(false);
     } catch (err) {
       toast.error(errorMessage(err));

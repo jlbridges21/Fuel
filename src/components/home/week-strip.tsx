@@ -80,7 +80,7 @@ export function WeekStrip({ date, today, onSelect, tone = "default" }: { date: s
                 key={d}
                 disabled={future}
                 onClick={() => onSelect(d)}
-                aria-label={`${format(parseISO(d), "EEEE, MMMM d")}${status && status !== "future" ? ` — ${ACHIEVEMENT_LABEL[status]}` : ""}`}
+                aria-label={`${format(parseISO(d), "EEEE, MMMM d")}${status && status !== "future" ? `, ${ACHIEVEMENT_LABEL[status]}` : ""}`}
                 aria-pressed={selected}
                 data-date={d}
                 className={cn(
@@ -164,7 +164,7 @@ export function MonthPicker({ open, onOpenChange, date, today, onSelect }: { ope
                 key={d}
                 disabled={future || !inMonth}
                 onClick={() => onSelect(d)}
-                aria-label={`${format(c, "EEEE, MMMM d")}${status && status !== "future" ? ` — ${ACHIEVEMENT_LABEL[status]}` : ""}`}
+                aria-label={`${format(c, "EEEE, MMMM d")}${status && status !== "future" ? `, ${ACHIEVEMENT_LABEL[status]}` : ""}`}
                 className={cn(
                   "flex h-11 flex-col items-center justify-center rounded-xl text-sm font-semibold tabular transition",
                   !inMonth && "invisible",

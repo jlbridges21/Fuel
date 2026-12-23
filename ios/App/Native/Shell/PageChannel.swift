@@ -33,6 +33,8 @@ protocol PageChannelDelegate: AnyObject {
     func pageWillMove(_ move: PageMove)
     func pageReady()
     func page(_ message: String, _ body: [String: Any])
+    /// The page is starting over, at launch or after iOS reclaimed its memory: nothing in it is open any more.
+    func pageWillLoad()
 }
 
 /**
@@ -57,6 +59,11 @@ final class PageChannel: NSObject, WKScriptMessageHandler, WKUIDelegate {
         super.init()
         webView.uiDelegate = self
         webView.configuration.userContentController.add(WeakHandler(self), name: Self.name)
+        loading = webView.observe(\.isLoading, options: [.new]) { [weak self] _, change in
+            guard change.newValue == true else { return }
+            self?.ready = false
+            self?.delegate?.pageWillLoad()
+        }
     }
 
     func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage) {
@@ -80,6 +87,7 @@ final class PageChannel: NSObject, WKScriptMessageHandler, WKUIDelegate {
     override func forwardingTarget(for selector: Selector!) -> Any? { next }
 
     private var ready = false
+    private var loading: NSKeyValueObservation?
     private var early: [(String, [String: Any])] = []
 
     /// Someone is signed in and the pages are listening.

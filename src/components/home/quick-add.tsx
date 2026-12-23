@@ -50,7 +50,7 @@ export function QuickAdd({ today, entryCount }: { today: string; entryCount: num
       haptic("success");
       if (queued) {
         dismiss(s.key);
-        toast.success(`${s.label} saved offline — it'll sync when you're back online`);
+        toast.success(`${s.label} saved offline. It'll sync when you're back online`);
         setBusy(null);
         return;
       }

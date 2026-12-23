@@ -143,7 +143,8 @@ final class CameraModel: ObservableObject {
         problem = nil
         collecting = false
         shots = []
-        if flash { setFlash(false) }
+        // The light may be on from the mode being left, where setFlash no longer applies.
+        if flash { flash = false; camera.torch(false) }
         camera.setBarcodes(next == .barcode)
         #if targetEnvironment(simulator)
         simulateCode()

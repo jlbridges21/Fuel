@@ -76,7 +76,7 @@ export function FoodQuantityLogger({
       haptic("success");
       if (res.queued) {
         // Stay here: changing screens can fail without a connection.
-        toast.success("Saved offline — it'll sync when you're back online");
+        toast.success("Saved offline. It'll sync when you're back online");
         rid.current = newRequestId();
         setSaving(false);
         return;

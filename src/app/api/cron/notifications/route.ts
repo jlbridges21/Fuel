@@ -1,4 +1,4 @@
-import { NextResponse } from "next/server";
+import { after, NextResponse } from "next/server";
 import { logAppError } from "@/lib/api";
 import { syncGarmin } from "@/lib/health/garmin";
 import { isAuthorizedCron } from "@/lib/cron";
@@ -27,7 +27,10 @@ export async function GET(req: Request) {
     return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   }
   // Scans whose worker died and whose phone is gone. The app and the cards on Home pick the rest up sooner.
-  await Promise.all((await dueScans({ limit: 4 }).catch(() => [])).map((id) => runScan(id)));
+  // Last, and after answering, so a slow AI can never hold up reminders.
+  after(async () => {
+    await Promise.all((await dueScans({ limit: 4 }).catch(() => [])).map((id) => runScan(id, 0)));
+  });
   const garmin = await backgroundGarminSync();
   if (!integrations.push) return NextResponse.json({ ok: true, garmin, skipped: "push not configured" });
   const admin = createAdminClient();

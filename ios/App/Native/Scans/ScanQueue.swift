@@ -188,6 +188,8 @@ final class ScanQueue: NSObject {
             guard var r = request(s, "/api/scans", "POST") else { return }
             r.setValue("multipart/form-data; boundary=\(ScanStore.boundary)", forHTTPHeaderField: "Content-Type")
             guard let body = try? store.writeBody(s) else {
+                // The photos are fine but there's no room to prepare the upload: keep them and try again next time.
+                if store.hasPhotos(s) { return }
                 var broken = s
                 broken.state = .failed
                 broken.code = "bad_photo"
@@ -216,13 +218,15 @@ final class ScanQueue: NSObject {
 
     // MARK: Answers
 
-    func finished(_ description: String?, status: Int, data: Data, failed: Bool, checking: Bool) {
+    func finished(_ description: String?, status: Int, data: Data, failed: Bool, checking: Bool, method: String? = nil) {
         let parts = (description ?? "").split(separator: "/").map(String.init)
         guard parts.count == 2, var s = store.load(parts[0], parts[1]) else { return }
         let json = (try? JSONSerialization.jsonObject(with: data) as? [String: Any]) ?? [:]
         let scan = json["scan"] as? [String: Any]
 
         if s.state == .canceled {
+            // A late answer to the upload itself isn't an answer to the cancellation, which is on its way.
+            if let method, method != "DELETE" { return }
             if (200..<300).contains(status) || status == 404 { store.remove(s.userId, s.id) } else { again(&s) }
             return
         }
@@ -237,6 +241,8 @@ final class ScanQueue: NSObject {
             onChange?()
             return
         }
+        // The same photo can be sent twice. Once the server has it, a late failure of the other copy means nothing.
+        guard s.state != .sent else { return }
         switch status {
         case 200..<300:
             s.state = .sent
@@ -299,7 +305,7 @@ extension ScanQueue: URLSessionDataDelegate, URLSessionDownloadDelegate {
                 // Force-quitting the app cancels its uploads; they start again at the next launch.
                 return
             }
-            finished(task.taskDescription, status: (task.response as? HTTPURLResponse)?.statusCode ?? 0, data: data, failed: error != nil, checking: task is URLSessionDownloadTask)
+            finished(task.taskDescription, status: (task.response as? HTTPURLResponse)?.statusCode ?? 0, data: data, failed: error != nil, checking: task is URLSessionDownloadTask, method: task.originalRequest?.httpMethod)
         }
     }
 

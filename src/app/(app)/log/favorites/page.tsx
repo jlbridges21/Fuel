@@ -72,7 +72,7 @@ function FavoritesList({ filter }: { filter: "all" | "foods" | "meals" }) {
       haptic("success");
       if (res.queued) {
         setLogged((l) => ({ ...l, [f.id]: (l[f.id] ?? 0) + 1 }));
-        toast.success(`${f.name} saved offline — it'll sync when you're back online`);
+        toast.success(`${f.name} saved offline. It'll sync when you're back online`);
         return;
       }
       refresh();
@@ -149,9 +149,9 @@ function FavoritesList({ filter }: { filter: "all" | "foods" | "meals" }) {
     return (
       <>
         {filter === "meals" ? (
-          <EmptyState icon={<Utensils className="h-7 w-7" />} title="No saved meals yet" body="Create a meal from foods you eat together — like your morning protein shake — and log it with one tap." />
+          <EmptyState icon={<Utensils className="h-7 w-7" />} title="No saved meals yet" body="Create a meal from foods you eat together, like your morning protein shake, and log it with one tap." />
         ) : (
-          <EmptyState icon={<Star className="h-7 w-7" />} title="No favorites yet" body="Open any logged meal and tap the star to save it here for one-tap logging. No AI cost to repeat." />
+          <EmptyState icon={<Star className="h-7 w-7" />} title="No favorites yet" body="Open any logged meal and tap the star to save it here for one-tap logging. Logging it again never uses a scan." />
         )}
         {createButton}
         {sheets}
@@ -166,7 +166,7 @@ function FavoritesList({ filter }: { filter: "all" | "foods" | "meals" }) {
           <Input className="pl-11" placeholder="Search favorites" value={q} onChange={(e) => setQ(e.target.value)} />
         </div>
       )}
-      {filter !== "meals" && <p className="px-1 text-xs text-fg-muted">Tap + on as many items as you like — they&apos;re logged right away.</p>}
+      {filter !== "meals" && <p className="px-1 text-xs text-fg-muted">Tap + on as many items as you like. They&apos;re logged right away.</p>}
       <div className="space-y-2">
         {list.map((f) => {
           const t = sumNutrients(f.ingredients);

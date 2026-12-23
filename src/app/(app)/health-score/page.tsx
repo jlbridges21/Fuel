@@ -71,7 +71,7 @@ export default function HealthScorePage() {
               </button>
               {how && (
                 <div className="space-y-2 border-t border-line px-4 py-3 text-sm text-fg-muted">
-                  <p>The score shows how closely your logged habits match <b>your own</b> targets — it isn&apos;t a medical assessment and isn&apos;t compared with anyone else.</p>
+                  <p>The score shows how closely your logged habits match <b>your own</b> targets. It isn&apos;t a medical assessment and isn&apos;t compared with anyone else.</p>
                   <ul className="space-y-1">
                     {(Object.keys(SCORE_WEIGHTS) as ComponentKey[]).map((k) => (
                       <li key={k} className="flex justify-between">
@@ -80,7 +80,7 @@ export default function HealthScorePage() {
                       </li>
                     ))}
                   </ul>
-                  <p>Areas without data (like water if you don&apos;t track it) are left out and the rest are re-weighted — they never count as zero. At least {Math.round(MIN_COVERAGE * 100)}% must be assessed to show a score.</p>
+                  <p>Areas without data (like water if you don&apos;t track it) are left out and the rest are re-weighted. They never count as zero. At least {Math.round(MIN_COVERAGE * 100)}% must be assessed to show a score.</p>
                   <p>Being far under or over your calories both lower alignment. Extra protein, water or exercise beyond your targets doesn&apos;t raise the score. Rest days count as aligned with your plan. Weight trend uses several weeks of weigh-ins and depends on your goal.</p>
                   <p className="flex gap-1.5 text-xs">
                     <Info className="h-3.5 w-3.5 shrink-0" /> During the day, unfinished areas show “in progress” instead of counting against you.

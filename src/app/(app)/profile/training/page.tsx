@@ -156,7 +156,7 @@ function ConnectCalendar({ onConnected }: { onConnected: () => void }) {
       <Button className="w-full" size="lg" onClick={connect} loading={busy} disabled={url.trim().length < 10}>
         <Link2 className="h-4 w-4" /> Connect
       </Button>
-      <p className="text-xs text-fg-subtle">Works with other training apps too — any calendar link (TrainingPeaks, Google Calendar…) that lists your sessions. Point & Eat only reads it; it never changes your plan.</p>
+      <p className="text-xs text-fg-subtle">Works with other training apps too, with any calendar link (TrainingPeaks, Google Calendar…) that lists your sessions. Point & Eat only reads it; it never changes your plan.</p>
     </Card>
   );
 }

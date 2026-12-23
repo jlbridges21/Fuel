@@ -11,6 +11,7 @@ import { closePaywall } from "./paywall";
 import { setPurchaser } from "../native/purchases";
 import { resetScans } from "../native/scans";
 import { api } from "./api";
+import { resetSelectedDate } from "./hooks";
 import { endNativeSession, nativeSession } from "../native/session";
 import { clearOutbox, flushOutbox, outboxItems, setOutboxOwner } from "./outbox";
 
@@ -58,6 +59,7 @@ export function useEraseDevice() {
     await clearOutbox();
     await setOutboxOwner(null).catch(() => undefined);
     clearPersonalStorage();
+    resetSelectedDate();
     qc.clear();
   }, [qc]);
 }

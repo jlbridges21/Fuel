@@ -100,12 +100,12 @@ export const DELETE = handler(async (req: Request) => {
   const body = await parseJson(req, deleteSchema);
   const admin = createAdminClient();
   if ("email" in body) {
-    await admin.from("approved_emails").update({ status: "revoked" }).eq("email", body.email.toLowerCase());
+    await admin.from("approved_emails").update({ status: "revoked", grant_role: "user" }).eq("email", body.email.toLowerCase());
     return ok({ revoked: true });
   }
   if (body.user_id === profile.id) throw new HttpError(400, "self", "You can't delete your own admin account.");
   const { data: target } = await admin.from("profiles").select("email").eq("id", body.user_id).maybeSingle();
   await deleteUserCompletely(body.user_id);
-  if (target?.email) await admin.from("approved_emails").update({ status: "revoked" }).eq("email", target.email);
+  if (target?.email) await admin.from("approved_emails").update({ status: "revoked", grant_role: "user" }).eq("email", target.email);
   return ok({ deleted: true });
 });

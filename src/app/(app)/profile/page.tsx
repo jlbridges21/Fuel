@@ -56,7 +56,7 @@ export default function ProfilePage() {
             <ListRow href="/profile/notifications" icon={<Bell className="h-5 w-5" />} title="Reminders" right={chev} />
             <ListRow href="/profile/privacy" icon={<Shield className="h-5 w-5" />} title="Privacy & data" subtitle="AI permission, export, photos" right={chev} />
             <ListRow href="/profile/help" icon={<HelpCircle className="h-5 w-5" />} title="Help & about" right={chev} />
-            <ListRow href="/profile/feedback" icon={<MessageSquare className="h-5 w-5" />} title="Send feedback" subtitle="Questions, bugs and ideas — straight to the Point & Eat team" right={chev} />
+            <ListRow href="/profile/feedback" icon={<MessageSquare className="h-5 w-5" />} title="Send feedback" subtitle="Questions, bugs and ideas" right={chev} />
           </Card>
         </Section>
 

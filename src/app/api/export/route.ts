@@ -6,6 +6,7 @@ import { ENTRY_SELECT, hydrateEntries } from "@/lib/meals";
 import { entryTotals } from "@/lib/nutrition/calc";
 import { offBarcodes, offProductUrl } from "@/lib/nutrition/off";
 import { dayStats, normalizeGoals } from "@/lib/progress";
+import { allRows } from "@/lib/supabase/all-rows";
 
 /** Credit for rows that contain Open Food Facts data. */
 const dataCredit = (ings: Parameters<typeof offBarcodes>[0]) => {
@@ -32,7 +33,7 @@ export const GET = handler(async (req: Request) => {
   let csv = "";
 
   if (q.type === "food_log" || q.type === "ingredients") {
-    const rows = check(await supabase.from("food_entries").select(ENTRY_SELECT).is("deleted_at", null).gte("local_date", from).lte("local_date", to).order("logged_at").limit(10000)) ?? [];
+    const rows = check(await allRows((a, b) => supabase.from("food_entries").select(ENTRY_SELECT).is("deleted_at", null).gte("local_date", from).lte("local_date", to).order("logged_at").order("id").range(a, b))) ?? [];
     const entries = await hydrateEntries(supabase, rows);
     if (q.type === "food_log") {
       csv = toCsv(
@@ -58,16 +59,16 @@ export const GET = handler(async (req: Request) => {
       days.map((d) => [d.date, d.logged ? "yes" : "no", d.entries, d.calories, d.protein_g, d.carbs_g, d.fat_g, d.water_ml, d.target_calories, d.target_protein]),
     );
   } else if (q.type === "weight") {
-    const rows = check(await supabase.from("weight_entries").select("*").gte("local_date", from).lte("local_date", to).order("measured_at")) ?? [];
+    const rows = check(await allRows((a, b) => supabase.from("weight_entries").select("*").gte("local_date", from).lte("local_date", to).order("measured_at").order("id").range(a, b))) ?? [];
     csv = toCsv(["date", "measured_at_utc", "weight_kg", "weight_lb", "note"], rows.map((w: { local_date: string; measured_at: string; weight_kg: number; note: string | null }) => [w.local_date, w.measured_at, Number(w.weight_kg), Number(w.weight_kg) * 2.2046226218, w.note]));
   } else if (q.type === "measurements") {
-    const rows = check(await supabase.from("body_measurements").select("*").gte("measured_on", from).lte("measured_on", to).order("measured_on")) ?? [];
+    const rows = check(await allRows((a, b) => supabase.from("body_measurements").select("*").gte("measured_on", from).lte("measured_on", to).order("measured_on").order("id").range(a, b))) ?? [];
     csv = toCsv(["date", "measurement", "value_cm", "value_in", "note"], rows.map((m: { measured_on: string; kind: string; value_cm: number; note: string | null }) => [m.measured_on, m.kind, Number(m.value_cm), Number(m.value_cm) / 2.54, m.note]));
   } else if (q.type === "water") {
-    const rows = check(await supabase.from("water_entries").select("*").gte("local_date", from).lte("local_date", to).order("logged_at")) ?? [];
+    const rows = check(await allRows((a, b) => supabase.from("water_entries").select("*").gte("local_date", from).lte("local_date", to).order("logged_at").order("id").range(a, b))) ?? [];
     csv = toCsv(["date", "logged_at_utc", "amount_ml", "amount_fl_oz"], rows.map((w: { local_date: string; logged_at: string; amount_ml: number }) => [w.local_date, w.logged_at, Number(w.amount_ml), Number(w.amount_ml) / 29.5735]));
   } else if (q.type === "exercise") {
-    const rows = check(await supabase.from("exercise_entries").select("*").gte("local_date", from).lte("local_date", to).order("logged_at")) ?? [];
+    const rows = check(await allRows((a, b) => supabase.from("exercise_entries").select("*").gte("local_date", from).lte("local_date", to).order("logged_at").order("id").range(a, b))) ?? [];
     csv = toCsv(
       ["date", "logged_at_utc", "activity", "duration_min", "distance_km", "calories_kcal", "calories_source", "note"],
       rows.map((x: { local_date: string; logged_at: string; activity: string; duration_min: number | null; distance_km: number | null; calories: number | null; calories_source: string; note: string | null }) => [x.local_date, x.logged_at, x.activity, x.duration_min, x.distance_km, x.calories, x.calories_source, x.note]),

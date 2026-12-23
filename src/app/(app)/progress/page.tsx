@@ -132,7 +132,7 @@ function ProgressInner() {
                         <div className="font-semibold tabular">{Math.round(d.weekly.plannedToDate).toLocaleString()} cal</div>
                       </div>
                     </div>
-                    <p className="text-[11px] text-fg-subtle">Your daily targets don&apos;t change automatically — use this as a guide.</p>
+                    <p className="text-[11px] text-fg-subtle">Your daily targets don&apos;t change automatically. Use this as a guide.</p>
                   </Card>
                 )}
                 <WeeklySummaryCard />

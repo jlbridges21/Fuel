@@ -54,7 +54,7 @@ function StravaInner() {
     if (!ok && !err) return;
     handled.current = true;
     if (ok) {
-      toast.success("Strava connected — importing your recent workouts");
+      toast.success("Strava connected. Importing your recent workouts");
       setWaiting(true); // eslint-disable-line react-hooks/set-state-in-effect -- reacting to the OAuth return
       let n = 0;
       const t = setInterval(() => {
@@ -115,7 +115,7 @@ function Connect({ status }: { status: HealthStatus }) {
         </div>
       </div>
       <ul className="space-y-2 text-sm">
-        {["New workouts arrive on their own — no shortcuts to run", `Your last ${Math.min(30, status.strava.retentionDays)} days of workouts are imported when you connect`, "Workout calories can raise your daily calorie and macro targets"].map((t) => (
+        {["New workouts arrive on their own, with no shortcuts to run", `Your last ${Math.min(30, status.strava.retentionDays)} days of workouts are imported when you connect`, "Workout calories can raise your daily calorie and macro targets"].map((t) => (
           <li key={t} className="flex gap-2">
             <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-success" /> {t}
           </li>
@@ -316,7 +316,7 @@ function AppleWatchGuide({ defaultOpen }: { defaultOpen: boolean }) {
               ))}
             </ol>
             <p className="text-xs text-fg-subtle">
-              Strava imports workouts recorded by Apple&apos;s Workout app (other apps may not sync), and only from the last 30 days. Using Garmin? Connect Garmin directly instead — if you connect both, Point & Eat counts each workout once.
+              Strava imports workouts recorded by Apple&apos;s Workout app (other apps may not sync), and only from the last 30 days. Using Garmin? Connect Garmin directly instead. If you connect both, Point & Eat counts each workout once.
             </p>
           </div>
         )}
@@ -330,7 +330,7 @@ function DataUse({ retentionDays }: { retentionDays: number }) {
     <Section title="How Point & Eat uses Strava data">
       <Card className="space-y-2 p-4 text-sm">
         {[
-          "Point & Eat reads your activities' type, start time, duration, distance, calories and device — never titles, photos, routes or other athletes.",
+          "Point & Eat reads your activities' type, start time, duration, distance, calories and device. Never titles, photos, routes or other athletes.",
           "Only you can see your Strava workouts in Point & Eat.",
           "Strava data, and anything calculated from it, is never shared with AI features or anyone else.",
           `Strava workouts are kept in Point & Eat for ${retentionDays} days, then deleted automatically.`,

@@ -77,9 +77,16 @@ struct ScanStore {
         var values = URLResourceValues()
         values.isExcludedFromBackup = true
         try? top.setResourceValues(values)
-        for (i, p) in photos.enumerated() { try p.write(to: dir.appendingPathComponent("\(i).jpg"), options: Self.options) }
-        try save(scan)
+        do {
+            for (i, p) in photos.enumerated() { try p.write(to: dir.appendingPathComponent("\(i).jpg"), options: Self.options) }
+            try save(scan)
+        } catch {
+            try? FileManager.default.removeItem(at: dir) // no photo stays behind that nothing would ever show or send
+            throw error
+        }
     }
+
+    func hasPhotos(_ s: QueuedScan) -> Bool { (0..<s.photos).allSatisfy { ((try? photo(s, $0).resourceValues(forKeys: [.fileSizeKey]))?.fileSize ?? 0) > 0 } }
 
     func save(_ scan: QueuedScan) throws {
         try JSONEncoder().encode(scan).write(to: folder(scan.userId, scan.id).appendingPathComponent("scan.json"), options: Self.options)

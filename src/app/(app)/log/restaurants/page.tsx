@@ -52,7 +52,7 @@ export default function RestaurantsPage() {
       haptic("success");
       if (res.queued) {
         // Stay here: changing screens can fail without a connection.
-        toast.success("Saved offline — it'll sync when you're back online");
+        toast.success("Saved offline. It'll sync when you're back online");
         setPick(null);
         setBusy(false);
         return;

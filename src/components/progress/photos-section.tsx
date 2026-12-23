@@ -73,7 +73,7 @@ export function PhotosSection() {
       {q.isLoading ? (
         <Spinner />
       ) : photos.length === 0 ? (
-        <p className="text-sm text-fg-muted">Optional — add front, side or back photos to see changes over time.</p>
+        <p className="text-sm text-fg-muted">Optional. Add front, side or back photos to see changes over time.</p>
       ) : (
         <div className="keep-columns grid grid-cols-3 gap-2">
           {photos.map((p) => (

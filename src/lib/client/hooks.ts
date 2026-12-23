@@ -146,6 +146,12 @@ function readStored(): string | null {
   }
 }
 
+/** The next person to sign in starts on today. */
+export function resetSelectedDate() {
+  selectedDate = null;
+  listeners.forEach((l) => l());
+}
+
 /** Pass today's date so that "today" isn't remembered as a day: the app may stay open past midnight. */
 export function setSelectedDate(d: string, today?: string) {
   const day = d === today ? null : d;

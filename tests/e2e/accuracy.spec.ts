@@ -48,7 +48,7 @@ test("every AI meal gets a 1–10 confidence; low scores show a range and the re
   await expect(page.getByTestId("meal-confidence")).toContainText(/confidence \d\/10/);
   await expect(page.getByTestId("meal-range")).toContainText(/Likely \d/);
   await expect(page.getByTestId("low-confidence")).toBeVisible();
-  await page.getByRole("button", { name: "Looks right — keep it" }).click();
+  await page.getByRole("button", { name: "Looks right, keep it" }).click();
   await expect(page.getByTestId("low-confidence")).toHaveCount(0);
   await expect(page.getByTestId("meal-range")).toHaveCount(0);
 });

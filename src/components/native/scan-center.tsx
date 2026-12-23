@@ -53,8 +53,14 @@ export function ScanCenter() {
     if (!userId) return;
     const run = () => void signIn().catch(() => undefined);
     run();
+    // Also when coming back to the app: a background key that was turned off meanwhile is replaced.
+    const back = () => document.visibilityState === "visible" && run();
     window.addEventListener("online", run);
-    return () => window.removeEventListener("online", run);
+    document.addEventListener("visibilitychange", back);
+    return () => {
+      window.removeEventListener("online", run);
+      document.removeEventListener("visibilitychange", back);
+    };
   }, [userId, timezone, units, maxPhotos, features?.photo, features?.label, features?.text]);
 
   useEffect(() => {

@@ -74,7 +74,7 @@ export default function RecipePage() {
     });
     try {
       if (save) {
-        await api("/api/favorites", { method: "POST", json: { name: recipe.title.slice(0, 200), kind: "recipe", ingredients: [ingredient(1)] } }).catch(() => toast.info("Logged — couldn't save it to My meals this time."));
+        await api("/api/favorites", { method: "POST", json: { name: recipe.title.slice(0, 200), kind: "recipe", ingredients: [ingredient(1)] } }).catch(() => toast.info("Logged, but we couldn't save it to My meals this time."));
       }
       const res = await postOrQueue<{ entry: FoodEntry }>(
         "/api/entries",
@@ -84,7 +84,7 @@ export default function RecipePage() {
       haptic("success");
       if (res.queued) {
         // Stay here: changing screens can fail without a connection.
-        toast.success("Saved offline — it'll sync when you're back online");
+        toast.success("Saved offline. It'll sync when you're back online");
         rid.current = newRequestId();
         setBusy(false);
         return;
@@ -123,7 +123,7 @@ export default function RecipePage() {
             <Button className="w-full" size="lg" onClick={read} loading={busy} disabled={url.trim().length < 8}>
               <Link2 className="h-4 w-4" /> Get recipe
             </Button>
-            <p className="text-xs text-fg-subtle">Works with most recipe sites (AllRecipes, Food Network, NYT Cooking, food blogs…). Point & Eat reads the recipe&apos;s own published data — no AI.</p>
+            <p className="text-xs text-fg-subtle">Works with most recipe sites (AllRecipes, Food Network, NYT Cooking, food blogs…). Point & Eat reads the recipe&apos;s own published data, without AI.</p>
           </Card>
         ) : (
           <>

@@ -374,16 +374,22 @@ final class ShellViewController: UIViewController, PageChannelDelegate, UIGestur
         web.scrollView.setContentOffset(.zero, animated: !UIAccessibility.isReduceMotionEnabled)
     }
 
+    func pageWillLoad() { covered(0) }
+
+    private func covered(_ count: Int) {
+        coverCount = count
+        web.scrollView.refreshControl?.isEnabled = count == 0
+        web.scrollView.bounces = count == 0
+        updateTabBar()
+    }
+
     func page(_ message: String, _ body: [String: Any]) {
         switch message {
         case "haptic": Haptics.play(body["kind"] as? String ?? "light")
         case "refreshed": refresher.endRefreshing()
         case "cover":
             // A sheet inside the page is open: it covers the tab bar and stops the back swipe.
-            coverCount = max(0, body["count"] as? Int ?? 0)
-            web.scrollView.refreshControl?.isEnabled = coverCount == 0
-            web.scrollView.bounces = coverCount == 0
-            updateTabBar()
+            covered(max(0, body["count"] as? Int ?? 0))
         case "hello":
             channel.pagesReady()
             // The size may have changed while the page was loading, or since the app started.

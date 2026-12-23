@@ -171,7 +171,7 @@ export function scoreDay(d: DayInput): DayScore {
   }
 
   // Activity plan alignment (rest days are fully aligned; more exercise is not "better")
-  if (d.plan === "rest") comps.push(ok("activity", 100, "Planned rest day — consistent with your plan."));
+  if (d.plan === "rest") comps.push(ok("activity", 100, "Planned rest day, consistent with your plan."));
   else if (d.workoutsCompleted > 0) comps.push(ok("activity", 100, d.plan === "workout" || d.workoutsPlanned ? "You completed your planned workout." : "You logged a workout."));
   else if (d.plan === "workout" || d.workoutsPlanned > 0) {
     if (inProgress) comps.push(pending("activity", "Workout planned for today."));
@@ -201,7 +201,7 @@ export function assessWeightTrend(goal: string | null, ratePerWeekKg: number | n
   switch (goal) {
     case "lose":
       if (r <= -0.1 && r >= -1.0) return { score: 100, text: `Gradual loss (${fmt}), in line with your goal.` };
-      if (r < -1.0) return { score: 70, text: `Faster than about 1 kg/week (${fmt}) — a slower pace is easier to sustain.` };
+      if (r < -1.0) return { score: 70, text: `Faster than about 1 kg/week (${fmt}). A slower pace is easier to sustain.` };
       if (r <= 0.1) return { score: 60, text: `Roughly stable (${fmt}).` };
       return { score: 35, text: `Trending up (${fmt}) while your goal is to lose.` };
     case "gain_muscle":

@@ -214,7 +214,7 @@ export default function OnboardingPage() {
         {step === "extras" && (
           <div className="fade-up space-y-4">
             <h1 className="font-display text-2xl font-bold">A couple of extras</h1>
-            <p className="-mt-2 text-sm text-fg-muted">Optional — you can change these anytime.</p>
+            <p className="-mt-2 text-sm text-fg-muted">Optional. You can change these anytime.</p>
             {goal !== "custom" && (
               <Field label={`Target weight (${units === "imperial" ? "lb" : "kg"})`} htmlFor="ob-tw">
                 <Input id="ob-tw" inputMode="decimal" value={targetWeight} onChange={(e) => setTargetWeight(e.target.value.replace(/[^\d.]/g, ""))} />

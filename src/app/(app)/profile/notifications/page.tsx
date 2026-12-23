@@ -223,7 +223,7 @@ export default function NotificationsPage() {
                     {testResults.map((r, i) => (
                       <li key={i} className={r.ok ? "text-success" : "text-danger"}>
                         {r.ok ? "✓" : "✕"} {r.device}
-                        {r.thisDevice ? " (this device)" : ""} — {r.ok ? "sent. If nothing appears, check Settings → Notifications → Point & Eat and Focus mode." : r.reason}
+                        {r.thisDevice ? " (this device)" : ""}: {r.ok ? "sent. If nothing appears, check Settings → Notifications → Point & Eat and Focus mode." : r.reason}
                       </li>
                     ))}
                   </ul>

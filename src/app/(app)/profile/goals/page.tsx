@@ -104,7 +104,7 @@ export default function GoalsPage() {
       await qc.invalidateQueries({ queryKey: ["me"] });
       qc.invalidateQueries({ queryKey: GOAL_HISTORY_KEY });
       qc.invalidateQueries({ queryKey: ["progress"] });
-      toast.success(retro ? "Targets updated for all days" : "Targets updated from today — past days keep their targets");
+      toast.success(retro ? "Targets updated for all days" : "Targets updated from today. Past days keep their targets");
     } catch (e) {
       toast.error(errorMessage(e));
     }

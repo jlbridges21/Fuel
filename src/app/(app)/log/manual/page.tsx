@@ -61,7 +61,7 @@ export default function ManualPage() {
       haptic("success");
       if (res.queued) {
         // Stay here: changing screens can fail without a connection.
-        toast.success("Saved offline — it'll sync when you're back online");
+        toast.success("Saved offline. It'll sync when you're back online");
         setF((x) => ({ ...x, name: "", calories: "", protein_g: "", carbs_g: "", fat_g: "", quantity: "1", notes: "" }));
         rid.current = newRequestId();
         setSaving(false);

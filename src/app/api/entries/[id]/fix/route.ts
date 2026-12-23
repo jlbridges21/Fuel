@@ -45,6 +45,8 @@ const schema = z.object({
   undo_adjustment: z.boolean().default(false),
 });
 
+const AI_METHODS: string[] = ["photo", "label", "text", "voice"];
+
 const close = (a: number | null, b: number | null) => (a === null && b === null) || (a !== null && b !== null && Math.abs(a - b) < 0.01);
 const sameName = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
 
@@ -142,6 +144,8 @@ export const POST = handler(async (req: Request, ctx: { params: Promise<{ id: st
     const images = body.photo_paths.length ? await loadUserImages(supabase, profile.id, "meal-photos", body.photo_paths) : undefined;
     const { data } = await runStructured({
       feature: "correction",
+      // Fixing a meal the AI logged stays free after the last free scan. Turning a meal typed by hand into an AI estimate is a scan.
+      ...(AI_METHODS.includes(entry.method) ? {} : { needsScans: true }),
       userId: profile.id,
       system: CORRECTION_SYSTEM,
       turns: [{ role: "user", content: `MEAL:\n${JSON.stringify(meal)}\n\nCORRECTION:\n${correction}${productBlock}${memory ? `\n\n${memory}` : ""}` }],

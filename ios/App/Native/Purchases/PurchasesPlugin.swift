@@ -105,7 +105,12 @@ final class PurchasesPlugin: CAPPlugin, CAPBridgedPlugin {
                 }
                 let r = try await Purchases.shared.purchase(package: package)
                 if r.userCancelled { call.reject("Canceled", "canceled") } else { call.resolve() }
-            } catch { Self.fail(call, error) }
+            } catch {
+                // Apple took the payment and only telling RevenueCat failed. Never say "you haven't been subscribed":
+                // the page goes on to confirm the plan, and keeps trying until our server has it.
+                if ["offline", "failed", "already"].contains(Self.code(error)), await Self.hasSubscription() { return call.resolve() }
+                Self.fail(call, error)
+            }
         }
     }
 
@@ -154,7 +159,12 @@ final class PurchasesPlugin: CAPPlugin, CAPBridgedPlugin {
     }
 
     private static func fail(_ call: CAPPluginCall, _ error: Error) {
-        let code: String = switch error as? RevenueCat.ErrorCode ?? RevenueCat.ErrorCode(rawValue: (error as NSError).code) ?? .unknownError {
+        let code = code(error)
+        call.reject("Purchase \(code)", code)
+    }
+
+    private static func code(_ error: Error) -> String {
+        switch error as? RevenueCat.ErrorCode ?? RevenueCat.ErrorCode(rawValue: (error as NSError).code) ?? .unknownError {
         case .purchaseCancelledError: "canceled"
         case .paymentPendingError: "pending"
         case .networkError, .offlineConnectionError, .productRequestTimedOut: "offline"
@@ -165,7 +175,6 @@ final class PurchasesPlugin: CAPPlugin, CAPBridgedPlugin {
         case .productNotAvailableForPurchaseError, .configurationError, .invalidCredentialsError: "unavailable"
         default: "failed"
         }
-        call.reject("Purchase \(code)", code)
     }
 }
 

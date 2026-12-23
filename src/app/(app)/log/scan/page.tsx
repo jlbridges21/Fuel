@@ -143,7 +143,7 @@ function ScanFlow() {
         ) : (
           <p className="text-xs text-fg-muted" data-testid="scale-tip">Tip: for the most accurate portions, include a fork or your hand in the photo.</p>
         )}
-        <Textarea rows={2} maxLength={500} placeholder="Add details (optional) — e.g. “cooked in butter”, “large bowl”" value={desc} onChange={(e) => setDesc(e.target.value)} />
+        <Textarea rows={2} maxLength={500} placeholder="Add details (optional), like “cooked in butter”, “large bowl”" value={desc} onChange={(e) => setDesc(e.target.value)} />
         <Button size="lg" className="w-full" onClick={analyze} disabled={!shots.length}>
           Analyze meal
         </Button>

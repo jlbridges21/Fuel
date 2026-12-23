@@ -105,7 +105,7 @@ export default function ChangeGoalPage() {
   const canContinue = step === "weight" ? Boolean(weightOk) : true;
   const next = () => {
     if (step === "weight" && plan.ok === false && plan.reason === "under_18") return toast.error("Automatic targets are only calculated for adults.");
-    if (step === "weight" && plan.ok === false) return toast.error("Check your weight and details — they look out of range.");
+    if (step === "weight" && plan.ok === false) return toast.error("Check your weight and details. They look out of range.");
     haptic();
     go(ORDER[Math.min(idx + 1, ORDER.length - 1)]);
   };
@@ -153,7 +153,7 @@ export default function ChangeGoalPage() {
       ["day", "progress", "training"].forEach((k) => qc.invalidateQueries({ queryKey: [k] }));
       qc.invalidateQueries({ queryKey: GOAL_HISTORY_KEY });
       haptic("success");
-      toast.success("New goal saved — your previous targets are in History");
+      toast.success("New goal saved. Your previous targets are in History");
       router.replace("/profile/goals");
     } catch (e) {
       toast.error(errorMessage(e));
@@ -247,7 +247,7 @@ export default function ChangeGoalPage() {
 
         {step === "life" && (
           <>
-            <Heading title="Outside of workouts, how active is your day?" sub="Think of a typical weekday — work, errands, walking around." />
+            <Heading title="Outside of workouts, how active is your day?" sub="Think of a typical weekday: work, errands, walking around." />
             <div className="space-y-2.5">
               {(Object.keys(DAILY_LIFE) as DailyLife[]).map((l) => (
                 <Option key={l} selected={life === l} onClick={() => setLife(l)} title={DAILY_LIFE[l].label} detail={DAILY_LIFE[l].detail} />

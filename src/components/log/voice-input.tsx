@@ -160,7 +160,7 @@ export function VoiceInput({
           const duration = (Date.now() - startedAt) / 1000;
           if (blob.size < 1000 || duration < 0.8) {
             setState("idle");
-            return toast("That was too short — try again.");
+            return toast("That was too short. Try again.");
           }
           setState("transcribing");
           try {

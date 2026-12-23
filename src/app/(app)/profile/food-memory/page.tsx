@@ -125,7 +125,7 @@ export default function FoodMemoryPage() {
         </Section>
 
         {suggested.length > 0 && (
-          <Section title="Suggested — remember these?">
+          <Section title="Suggested. Remember these?">
             <Card className="divide-y divide-line overflow-hidden">
               {suggested.map((i) => (
                 <div key={i.id} className="flex items-center gap-2 px-4 py-3">

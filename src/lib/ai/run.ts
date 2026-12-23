@@ -10,7 +10,7 @@ import { scanAllowance, SCAN_FEATURES } from "../plans";
 import { createAdminClient } from "../supabase/server";
 import { mockGenerate } from "./mock";
 import { computeCost, estimateCost, FALLBACK_PRICE, priceFor, type PriceRow } from "./pricing";
-import { AiProviderError, generate, transcribe, type ChatTurn, type ImageInput, type ProviderUsage } from "./providers";
+import { AI_DEADLINE_MS, AiProviderError, generate, transcribe, type ChatTurn, type ImageInput, type ProviderUsage } from "./providers";
 import { mergeSettings, type AiFeature, type AppSettings } from "./settings";
 import { toProviderJsonSchema } from "./schemas";
 import { trimTruncatedReply } from "./text";
@@ -95,6 +95,8 @@ interface RunArgs {
   turns: ChatTurn[];
   images?: ImageInput[];
   highDetail?: boolean;
+  /** Needs free scans left, though it doesn't use one up. */
+  needsScans?: boolean;
   /** The durable scan this request belongs to, so an interrupted one is never counted twice. */
   scanId?: string;
 }
@@ -109,17 +111,21 @@ interface Reservation {
   started: number;
 }
 
-async function reserve(feature: AiFeature, userId: string, settings: AppSettings, est: { promptChars: number; images: number; audioSeconds?: number }, scanId?: string): Promise<Reservation> {
+async function reserve(feature: AiFeature, userId: string, settings: AppSettings, est: { promptChars: number; images: number; audioSeconds?: number }, scanId?: string, countsAsScan = SCAN_FEATURES.includes(feature)): Promise<Reservation> {
   const ref = settings.models[feature];
   if (!settings.features[feature]) throw new AiUnavailableError("disabled", "This AI feature is turned off by the administrator.");
   // Nothing is sent to an AI provider without this person's recorded permission.
   if ((await aiConsent(userId)) !== "granted") throw new AiUnavailableError("consent", AI_CONSENT_REQUIRED_MESSAGE);
-  if (SCAN_FEATURES.includes(feature)) {
+  const trialEnded = async (limit: number | null) => {
+    await trackPaywallViewed(userId, "trial_ended");
+    return new AiUnavailableError("trial_ended", `You've used all ${limit} free scans. You can still log food by searching, scanning barcodes and picking favorites.`);
+  };
+  let trialLimit: number | null = null;
+  if (countsAsScan) {
     const allowance = await scanAllowance(userId);
-    if (allowance.remaining !== null && allowance.remaining <= 0) {
-      await trackPaywallViewed(userId, "trial_ended");
-      throw new AiUnavailableError("trial_ended", `You've used all ${allowance.limit} free scans. You can still log food by searching, scanning barcodes and picking favorites.`);
-    }
+    if (allowance.remaining !== null && allowance.remaining <= 0) throw await trialEnded(allowance.limit);
+    // Only what is counted as a scan can use one up.
+    if (SCAN_FEATURES.includes(feature)) trialLimit = allowance.limit;
   }
 
   if (!serverEnv.mockAi) {
@@ -132,7 +138,7 @@ async function reserve(feature: AiFeature, userId: string, settings: AppSettings
   const estimated = estimateCost(price, { ...est, maxOutputTokens: ref.maxOutputTokens });
 
   const requestId = randomUUID();
-  const { data, error } = await createAdminClient().rpc("reserve_user_ai_budget", {
+  const args = {
     p_user_id: userId,
     p_request_id: requestId,
     p_feature: feature,
@@ -142,13 +148,18 @@ async function reserve(feature: AiFeature, userId: string, settings: AppSettings
     p_user_monthly_budget: settings.budget.perUserMonthlyUsd,
     p_per_minute_limit: settings.limits.perMinute,
     p_per_hour_limit: settings.limits.perHour,
-  });
+  };
+  const rpc = createAdminClient();
+  let { data, error } = trialLimit === null ? await rpc.rpc("reserve_user_ai_budget", args) : await rpc.rpc("reserve_scan_ai_budget", { ...args, p_trial_limit: trialLimit });
+  // The launch fixes migration hasn't run yet: the check above still applies.
+  if (error?.code === "PGRST202") ({ data, error } = await rpc.rpc("reserve_user_ai_budget", args));
   if (error) {
     await logAppError("ai", "Budget reservation failed", { userId, detail: { code: error.code } });
     throw new AiUnavailableError("provider", "AI is temporarily unavailable. Please try again.");
   }
   const r = data as { ok: boolean; reason?: string; id?: string };
   if (!r.ok) {
+    if (r.reason === "trial") throw await trialEnded(trialLimit);
     if (r.reason === "rate_limited") throw new AiUnavailableError("rate_limited", "You're going a bit fast. Please wait a minute and try again.");
     throw new AiUnavailableError("budget", aiLimitMessage(budgetResetsAt()));
   }
@@ -203,13 +214,15 @@ export async function runStructured<T extends z.ZodType>(
   const promptChars = args.system.length + args.turns.reduce((s, t) => s + t.content.length, 0) + JSON.stringify(jsonSchema).length;
 
   let lastError: AiUnavailableError | null = null;
+  const deadline = Date.now() + AI_DEADLINE_MS;
   for (let attempt = 0; attempt < 2; attempt++) {
-    const res = await reserve(args.feature, args.userId, settings, { promptChars, images: args.images?.length ?? 0 }, args.scanId);
+    if (attempt && deadline - Date.now() < 15_000) break; // not enough time left for another try
+    const res = await reserve(args.feature, args.userId, settings, { promptChars, images: args.images?.length ?? 0 }, args.scanId, args.needsScans);
     let usage: ProviderUsage | null = null;
     try {
       const out = serverEnv.mockAi
         ? mockGenerate(args.feature, args.turns)
-        : await generate({ ref, system: args.system, turns: args.turns, images: args.images, jsonSchema, schemaName: args.schemaName, highDetail: args.highDetail });
+        : await generate({ ref, system: args.system, turns: args.turns, images: args.images, jsonSchema, schemaName: args.schemaName, highDetail: args.highDetail, deadline });
       usage = out.usage;
       let json: unknown;
       try {

@@ -262,7 +262,7 @@ function MealInner() {
               </Button>
             </div>
             <button onClick={confirmEstimate} className="w-full text-center text-sm font-semibold text-primary">
-              Looks right — keep it
+              Looks right, keep it
             </button>
           </Card>
         )}
@@ -368,7 +368,7 @@ function MealInner() {
             {entry.ai_meta.assumptions?.map((a) => <p key={a}>• {a}</p>)}
             {entry.ai_meta.uncertainties?.map((a) => <p key={a}>• {a}</p>)}
             {entry.ai_meta.label?.missing?.length ? <p>Label fields not readable: {entry.ai_meta.label.missing.join(", ")}</p> : null}
-            {entry.source === "ai" && <p className="text-fg-subtle">Portions from photos are estimates — use Fix Results or edit an ingredient if something looks off.</p>}
+            {entry.source === "ai" && <p className="text-fg-subtle">Portions from photos are estimates. Use Fix Results or edit an ingredient if something looks off.</p>}
           </Card>
         )}
 
@@ -568,7 +568,7 @@ function FixResults({ entry, onFixed, voiceAvailable, initialText = "" }: { entr
   if (scanning)
     return (
       <div className="space-y-3">
-        <p className="text-sm text-fg-muted">Scan the package of the item that&apos;s wrong — we&apos;ll use its exact nutrition.</p>
+        <p className="text-sm text-fg-muted">Scan the package of the item that&apos;s wrong. We&apos;ll use its exact nutrition.</p>
         <BarcodeScanner compact onFound={(p) => (setProduct(p), setScanning(false))} />
         <Button variant="secondary" className="w-full" onClick={() => setScanning(false)}>
           Cancel

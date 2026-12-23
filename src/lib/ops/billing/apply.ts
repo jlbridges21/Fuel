@@ -217,7 +217,11 @@ export async function ingestRevenueCatWebhook(body: RcWebhookBody): Promise<Inge
       )
       .select("id"),
   ) as Array<{ id: string }>;
-  if (!inserted.length) return { status: "duplicate", matched: userId !== null, userId };
+  if (!inserted.length) {
+    // Stored before, but the function died before applying it: RevenueCat's retry finishes the job. Applying twice is harmless.
+    const before = check(await admin.from("revenuecat_events").select("processed_at, error").eq("id", e.id).maybeSingle()) as { processed_at: string | null; error: string | null } | null;
+    if (!before || before.processed_at || before.error || !userId || type === "TEST") return { status: "duplicate", matched: userId !== null, userId };
+  }
 
   if (type === "TEST") {
     await admin.from("revenuecat_events").update({ processed_at: new Date().toISOString() }).eq("id", e.id);
@@ -307,13 +311,19 @@ export async function syncSubscriber(userId: string): Promise<SyncResult> {
     check(
       await admin
         .from("subscriptions")
-        .upsert({ ...r.patch, original_transaction_id: match?.original_transaction_id ?? r.fallbackOriginalTransactionId, user_id: userId }, { onConflict: "store,original_transaction_id" }),
+        .upsert({ ...r.patch, original_transaction_id: match?.original_transaction_id ?? r.fallbackOriginalTransactionId.replace(SYNTHETIC, `${SYNTHETIC}${userId}:`), // made-up ids are per person: the same purchase can move between accounts
+          user_id: userId }, { onConflict: "store,original_transaction_id" }),
     );
   }
 
   const hasRecord = snap.rows.length > 0 || snap.activeEntitlements.length > 0;
   if (!hasRecord) {
     const prof = check(await admin.from("profiles").select("plan").eq("id", userId).maybeSingle()) as { plan: Plan } | null;
+    if (existing.length) {
+      // Their purchase may have moved to another account. Remember we asked; settlePlan() ends the plan once its period is over.
+      check(await admin.from("subscriptions").update({ updated_at: new Date().toISOString() }).eq("user_id", userId));
+      return { subscriptions: 0, planBefore: prof?.plan ?? null, planAfter: null, activeEntitlements: [], note: "RevenueCat has no purchases for this user." };
+    }
     return { subscriptions: 0, planBefore: prof?.plan ?? null, planAfter: prof?.plan ?? null, activeEntitlements: [], note: "RevenueCat has no purchases for this user; plan left unchanged." };
   }
   const plan = await reconcilePlan(admin, userId, snap.plan);
@@ -353,6 +363,7 @@ export async function settlePlan(userId: string, plan: Plan): Promise<Plan> {
     if (r?.planAfter) return r.planAfter;
   }
   if (now - ended < 24 * HOUR) return plan;
+  check(await admin.from("subscriptions").update({ status: "expired", will_renew: false, expired_at: new Date().toISOString() }).eq("user_id", userId).in("status", ENTITLED_STATUSES).lt("current_period_end", new Date(now).toISOString()));
   return (await reconcilePlan(admin, userId, "trial")).after ?? plan;
 }
 

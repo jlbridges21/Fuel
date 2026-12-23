@@ -159,7 +159,7 @@ function LabelScreen() {
           {missing.length > 0 && (
             <div className="flex gap-2 rounded-2xl bg-warning/10 p-3 text-sm text-warning">
               <AlertTriangle className="h-5 w-5 shrink-0" />
-              <span>Couldn&apos;t read: {missing.join(", ")}. Fill these in if you can — blank values stay “unknown”.</span>
+              <span>Couldn&apos;t read: {missing.join(", ")}. Fill these in if you can. Blank values stay “unknown”.</span>
             </div>
           )}
           <Field label="Product" htmlFor="lbl-name">

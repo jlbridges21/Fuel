@@ -138,6 +138,32 @@ final class ScanTests: XCTestCase {
         XCTAssertNoThrow(try Data(contentsOf: store.photo(s, 0)))
     }
 
+    func testALateFailureOfASecondCopyChangesNothing() throws {
+        let q = queue()
+        let s = QueuedScan(userId: "anna", kind: "photo", photos: 2)
+        try store.add(s, photos: [photo, photo])
+        q.finished("anna/\(s.id)", status: 202, data: Data("{}".utf8), failed: false, checking: false, method: "POST")
+        for status in [400, 500, 0] { q.finished("anna/\(s.id)", status: status, data: Data(), failed: status == 0, checking: false, method: "POST") }
+        XCTAssertEqual(store.load("anna", s.id)?.state, .sent)
+    }
+
+    func testOnlyTheCancellationsOwnAnswerEndsIt() throws {
+        let q = queue()
+        let s = QueuedScan(userId: "anna", kind: "photo", photos: 1)
+        try store.add(s, photos: [photo])
+        q.cancel("anna", s.id)
+        q.finished("anna/\(s.id)", status: 202, data: Data("{}".utf8), failed: false, checking: false, method: "POST")
+        XCTAssertEqual(store.load("anna", s.id)?.state, .canceled) // still to be told to the server
+        q.finished("anna/\(s.id)", status: 200, data: Data("{}".utf8), failed: false, checking: false, method: "DELETE")
+        XCTAssertNil(store.load("anna", s.id))
+    }
+
+    func testWorkForOnePersonNeverRunsAsAnother() {
+        AppContext.save(AppContext(userId: "anna", timezone: "UTC", units: "metric", maxPhotos: 5, photo: true, label: true, text: true))
+        XCTAssertNoThrow(try PEClient.request("/api/today", user: "anna"))
+        XCTAssertThrowsError(try PEClient.request("/api/today", user: "ben"))
+    }
+
     func testAServerErrorIsTriedAgain() throws {
         let q = queue()
         let s = QueuedScan(userId: "anna", kind: "photo", photos: 1)

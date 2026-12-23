@@ -4,6 +4,7 @@ import { check } from "./api";
 import { dateRange } from "./dates";
 import { targetsForDate, type GoalRow } from "./nutrition/goals";
 import type { DayStat } from "./nutrition/trends";
+import { allRows } from "./supabase/all-rows";
 
 interface TotalRow {
   local_date: string;
@@ -16,9 +17,9 @@ interface TotalRow {
 /** Deterministic per-day statistics over a bounded date range. */
 export async function dayStats(supabase: SupabaseClient, start: string, end: string, goals: GoalRow[]): Promise<DayStat[]> {
   const [totals, water, status] = await Promise.all([
-    supabase.from("food_entry_totals").select("local_date, calories, protein_g, carbs_g, fat_g").gte("local_date", start).lte("local_date", end).limit(20000),
-    supabase.from("water_entries").select("local_date, amount_ml").gte("local_date", start).lte("local_date", end).limit(20000),
-    supabase.from("daily_log_status").select("local_date, completed").gte("local_date", start).lte("local_date", end),
+    allRows((a, b) => supabase.from("food_entry_totals").select("local_date, calories, protein_g, carbs_g, fat_g").gte("local_date", start).lte("local_date", end).order("local_date").order("entry_id").range(a, b)),
+    allRows((a, b) => supabase.from("water_entries").select("local_date, amount_ml").gte("local_date", start).lte("local_date", end).order("local_date").order("id").range(a, b)),
+    allRows((a, b) => supabase.from("daily_log_status").select("local_date, completed").gte("local_date", start).lte("local_date", end).order("local_date").range(a, b)),
   ]);
   const byDay = new Map<string, { n: number; cal: number | null; p: number | null; c: number | null; f: number | null }>();
   const add = (a: number | null, b: number | null) => (b === null || b === undefined ? a : (a ?? 0) + Number(b));

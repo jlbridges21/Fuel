@@ -98,7 +98,7 @@ export function WeightAnalytics() {
           {chartData.length >= 2 ? (
             <WeightChart data={chartData} target={target !== null && goalType !== "maintain" ? conv(target) : null} unit={u} showTrend={showTrend} />
           ) : (
-            <p className="py-10 text-center text-sm text-fg-muted">{chartData.length ? "One weigh-in in this range — add more to see a chart." : "No weigh-ins in this range."}</p>
+            <p className="py-10 text-center text-sm text-fg-muted">{chartData.length ? "One weigh-in in this range. Add more to see a chart." : "No weigh-ins in this range."}</p>
           )}
         </div>
         <label className="mt-1 flex items-center justify-between text-sm">
@@ -154,7 +154,7 @@ export function WeightAnalytics() {
             </>
           ) : (
             <p className="text-sm text-fg-muted">
-              {gp.withinRange ? "Within" : "Outside"} ±{conv(1.5).toFixed(1)} {u} of {conv(gp.goal!).toFixed(1)} {u}. Day-to-day changes are normal — the trend matters most.
+              {gp.withinRange ? "Within" : "Outside"} ±{conv(1.5).toFixed(1)} {u} of {conv(gp.goal!).toFixed(1)} {u}. Day-to-day changes are normal. The trend matters most.
             </p>
           )}
           <p className="text-xs text-fg-subtle">Scale weight can&apos;t show fat vs. muscle changes.</p>

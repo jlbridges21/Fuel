@@ -88,6 +88,7 @@ enum FirstLaunch {
         // Before the first unlock after a restart, settings read as empty: that isn't a new install.
         guard UIApplication.shared.isProtectedDataAvailable, !UserDefaults.standard.bool(forKey: key) else { return }
         try? Keychain.remove("session")
+        try? Keychain.remove("device")
         try? UserStore.eraseAll()
         UserDefaults.standard.set(true, forKey: key)
     }

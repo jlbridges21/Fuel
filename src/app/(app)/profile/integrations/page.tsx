@@ -95,12 +95,14 @@ export default function IntegrationsPage() {
             onManage={() => setManage("garmin")}
             extra={garmin?.credential_expires_at ? `Key expires ${new Date(garmin.credential_expires_at).toLocaleDateString()}` : undefined}
           />
+          {/* Nothing unfinished is shown in the iPhone app. */}
+          {(!NATIVE || st.data.strava.available) && (
           <IntegrationCard
             icon={<Activity className="h-6 w-6" />}
             tint="text-white"
             tintStyle={{ background: STRAVA_ORANGE }}
             title="Strava"
-            desc={st.data.strava.available ? "Recommended for Apple Watch. Workouts sync automatically through Strava — no shortcuts to run." : "Recommended for Apple Watch. Coming soon — the Point & Eat owner is finishing setup."}
+            desc={st.data.strava.available ? "Recommended for Apple Watch. Workouts sync automatically through Strava. No shortcuts to run." : "Recommended for Apple Watch. Not available yet."}
             status={strava?.status === "disconnected" ? undefined : strava}
             onPrimary={connected(strava) && st.data.strava.available ? syncStrava : undefined}
             primaryHref={connected(strava) ? undefined : "/profile/integrations/strava"}
@@ -109,6 +111,7 @@ export default function IntegrationsPage() {
             onManage={() => router.push("/profile/integrations/strava")}
             testId="strava-card"
           />
+          )}
           {/* The iPhone app reads Apple Health itself, so it never needs the Shortcut. */}
           {NATIVE && (
             <IntegrationCard
@@ -139,7 +142,7 @@ export default function IntegrationsPage() {
           )}
           {!NATIVE && stravaWorking && connected(apple) && apple?.method !== "native" && (
             <div className="rounded-2xl border border-primary/25 bg-primary-soft/40 p-3 text-sm" data-testid="apple-retire-hint">
-              <div className="font-semibold">Strava is working — you can retire the Shortcut</div>
+              <div className="font-semibold">Strava is working, so you can retire the Shortcut</div>
               <p className="text-xs text-fg-muted">Disconnect Apple Health (keep its history) and delete the “Point & Eat Health Sync” shortcut and its automation on your iPhone. Then set Strava as your activity source below.</p>
             </div>
           )}
@@ -317,7 +320,7 @@ function ActivitySettingsForm({ status }: { status: HealthStatus }) {
       for (const k of ["id", "user_id", "created_at"]) delete clean[k];
       await api("/api/activity/settings", { method: "PUT", json: clean });
       ["me", "health-status", "day", "health-score", "achievements", "activity-history", "progress"].forEach((k) => qc.invalidateQueries({ queryKey: [k] }));
-      toast.success("Saved — applies from today. Past days keep their settings.");
+      toast.success("Saved. Applies from today. Past days keep their settings.");
     } catch (e) {
       toast.error(errorMessage(e));
     }
@@ -342,7 +345,7 @@ function ActivitySettingsForm({ status }: { status: HealthStatus }) {
   const usesPct = adjusting;
   const MODES = [
     ["wearable", "Automatic", "Recommended for connected watches", "Uses all-day active calories from Garmin or Apple Health. If those aren't available (Strava only sends workouts), uses your workout calories instead."],
-    ["manual", "Workout-based", null, "Uses completed workouts — imported from your watch or logged in Point & Eat — plus planned ones if you choose."],
+    ["manual", "Workout-based", null, "Uses completed workouts, imported from your watch or logged in Point & Eat, plus planned ones if you choose."],
     ["override", "Manual override", null, "Your goal only changes on days you enter extra activity calories yourself (from Home → activity breakdown)."],
     ["fixed", "Show activity only", null, "Activity is shown, but your calorie and macro goals stay the same every day."],
   ] as const;
@@ -473,7 +476,7 @@ function ActivitySettingsForm({ status }: { status: HealthStatus }) {
         <Button className="w-full" onClick={save} loading={saving}>
           Save activity settings
         </Button>
-        <p className="text-xs text-fg-subtle">Point & Eat never lowers your goal because you were inactive, and never changes your base targets. Estimates aren&apos;t exact — adjust if your progress suggests otherwise.</p>
+        <p className="text-xs text-fg-subtle">Point & Eat never lowers your goal because you were inactive, and never changes your base targets. Estimates aren&apos;t exact, so adjust if your progress suggests otherwise.</p>
       </Card>
     </Section>
   );

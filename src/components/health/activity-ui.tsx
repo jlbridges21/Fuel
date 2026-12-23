@@ -145,7 +145,7 @@ export function DuplicateSheet({ pair, day, units, onClose }: { pair: DuplicateP
                 Use manual entry instead
               </button>
               <button className="flex w-full items-center justify-center gap-1.5 py-1 text-sm text-fg-muted" onClick={() => act("keep_both", "Both workouts count")} disabled={busy}>
-                <Undo2 className="h-4 w-4" /> Undo — they were separate workouts
+                <Undo2 className="h-4 w-4" /> Undo, they were separate workouts
               </button>
             </>
           ) : (

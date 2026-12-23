@@ -48,9 +48,9 @@ struct DeviceKey: Codable {
 enum PEClient {
     enum Failure: Error { case signedOut, offline, server(Int, String) }
 
-    static func request(_ path: String, method: String = "GET", json: Any? = nil) throws -> URLRequest {
+    static func request(_ path: String, method: String = "GET", json: Any? = nil, user: String? = nil) throws -> URLRequest {
         guard let base = PEConfig.apiURL, let url = URL(string: path, relativeTo: base) else { throw Failure.server(0, "The app isn't set up.") }
-        guard let context = AppContext.load(), let device = DeviceKey.load(), device.user == context.userId else { throw Failure.signedOut }
+        guard let context = AppContext.load(), let device = DeviceKey.load(), device.user == context.userId, user == nil || user == device.user else { throw Failure.signedOut }
         var r = URLRequest(url: url, timeoutInterval: 20)
         r.httpMethod = method
         r.setValue("Bearer \(device.key)", forHTTPHeaderField: "Authorization")
@@ -61,14 +61,19 @@ enum PEClient {
         return r
     }
 
+    /// Pass `user` when the work belongs to one person, so it stops if someone else signs in meanwhile.
     @discardableResult
-    static func send(_ path: String, method: String = "GET", json: Any? = nil) async throws -> Data {
-        let r = try request(path, method: method, json: json)
+    static func send(_ path: String, method: String = "GET", json: Any? = nil, user: String? = nil) async throws -> Data {
+        let r = try request(path, method: method, json: json, user: user)
         let data: Data, response: URLResponse
         do { (data, response) = try await URLSession.shared.data(for: r) } catch { throw Failure.offline }
         let status = (response as? HTTPURLResponse)?.statusCode ?? 0
         if (200..<300).contains(status) { return data }
-        if status == 401 { throw Failure.signedOut }
+        if status == 401 {
+            // This key was turned off. Forgetting it makes the app ask for a new one the next time it opens.
+            if let device = DeviceKey.load(), r.value(forHTTPHeaderField: "Authorization") == "Bearer \(device.key)" { DeviceKey.save(nil) }
+            throw Failure.signedOut
+        }
         let message = (try? JSONSerialization.jsonObject(with: data) as? [String: Any])?["error"] as? String
         throw Failure.server(status, message ?? "Something went wrong.")
     }

@@ -201,6 +201,35 @@ describe("offline list", () => {
     await o.setOutboxOwner("user-1");
     expect(o.outboxItems()).toHaveLength(1);
   });
+  it("keeps the time it was logged, in the person's own time zone", async () => {
+    route = () => "offline";
+    const o = await open();
+    await o.setOutboxOwner("user-1");
+    o.setOutboxZone("Asia/Tokyo");
+    await o.postOrQueue("/api/water", food("a"), { label: "a" });
+    await o.postOrQueue("/api/weight", { ...food("b"), time: "07:15" }, { label: "b" });
+    const now = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Tokyo", hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date());
+    const times = o.outboxItems().map((i) => (i.json as { time: string }).time);
+    expect(times[0].slice(0, 2)).toBe(now.slice(0, 2));
+    expect(times[1]).toBe("07:15");
+  });
+  it("something taken back before it was sent never reaches the server, unless undone", async () => {
+    route = () => "offline";
+    const o = await open();
+    await o.setOutboxOwner("user-1");
+    await o.postOrQueue("/api/water", food("glass"), { label: "glass" });
+    const item = await o.takeBack("glass");
+    expect(item?.label).toBe("glass");
+    expect(JSON.parse(files.get("user-1/outbox")!)).toEqual([]);
+    expect(await o.takeBack("glass")).toBeNull();
+    await o.putBack(item!);
+    expect(o.outboxItems()).toHaveLength(1);
+  });
+  it("never says saved before it knows whose list it is", async () => {
+    route = () => "offline";
+    const o = await open();
+    await expect(o.postOrQueue("/api/entries", food("a"), { label: "a" })).rejects.toThrow(/Couldn't save/);
+  });
   it("says so when it can't save", async () => {
     route = () => "offline";
     const o = await open();

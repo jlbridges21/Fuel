@@ -23,6 +23,7 @@ export const GET = handler(async (req: Request) => {
       .select("local_date")
       .gte("local_date", addDaysIso(today, -400))
       .is("deleted_at", null)
+      .order("local_date", { ascending: false }) // the newest matter most: the API returns 1,000 at most
       .limit(5000),
     supabase.from("daily_activity").select("source, local_date, active_kcal, resting_kcal, steps, exercise_min, distance_km, synced_at").eq("local_date", date),
     supabase.from("daily_activity_plans").select("plan, dismissed, override_kcal").eq("local_date", date).maybeSingle(),
