@@ -78,8 +78,8 @@ export function Paywall() {
   useEffect(() => {
     if (!open) return;
     setNotice(null);
-    // The keyboard and the "no scans left" message of the screen behind would cover the close button.
-    (document.activeElement as HTMLElement | null)?.blur?.();
+    // The keyboard and the "no scans left" message of the screen behind would cover the plans.
+    void native().then(({ Keyboard }) => Keyboard.hide()).catch(() => undefined);
     const quiet = setTimeout(() => toast.dismiss(), 60);
     void qc.invalidateQueries({ queryKey: ["me"] }); // the number of scans left may be out of date
     // The server counts "trial_ended" itself, when it refuses the scan.

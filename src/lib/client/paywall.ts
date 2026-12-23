@@ -12,7 +12,10 @@ const set = (r: PaywallReason | null) => {
 };
 
 export function openPaywall(r: PaywallReason) {
-  if (NATIVE && !reason) set(r);
+  if (!NATIVE || reason) return;
+  // Before the sheet takes the focus, or the keyboard stays up and covers the plans.
+  if (typeof document !== "undefined") (document.activeElement as HTMLElement | null)?.blur?.();
+  set(r);
 }
 export const closePaywall = () => set(null);
 export const usePaywall = () =>
