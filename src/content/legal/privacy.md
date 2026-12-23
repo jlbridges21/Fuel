@@ -13,7 +13,7 @@ If you live in Washington or another state with a consumer health data law, also
 - **What you log:** meals, ingredients and nutrition, water, weigh-ins, body measurements, workouts, training plans, notes, favorites and corrections.
 - **Photos:** photos of meals and nutrition labels, workout screenshots you choose to import, and progress photos you choose to save.
 - **Voice recordings and questions:** recordings you make to describe food, and messages you send to the coach.
-- **Activity from services you connect:** for example Strava, Garmin, Apple Health data you send with an iPhone Shortcut, and a training calendar.
+- **Activity from services you connect:** for example Strava, Garmin, Apple Health data (weight, workouts, steps and active energy, only the types you turn on), and a training calendar.
 - **Subscription information:** your plan, trial status, scan count and renewal status. Apple processes payments. We never receive your card number.
 - **Device and usage information:** app version, device type, operating system, crash and error reports, basic in-app events (such as opening the App or finishing setup), and, if you turn on reminders, the notification address for your device.
 - **How you found us:** pointandeat.com uses its own cookie, kept for up to 90 days, to remember the link or site that first brought you here. If you sign up, we save that with your account.
@@ -79,7 +79,7 @@ When you delete your account, we delete your account, logs, photos and notificat
 
 If you connect Strava, we read the type, start time, duration, distance, calories, device name and privacy setting of your activities. We never read titles, photos, routes or other athletes' data. We use Strava data only to show your workouts to you and adjust your daily targets. To withdraw consent, disconnect in the App (Profile, then Integrations & activity) or in Strava's settings. We then delete your Strava data right away.
 
-We use activity from Garmin and Apple Health only to show it to you and adjust your targets. You can disconnect at any time, which stops further imports.
+We use data from Garmin and Apple Health only to show it to you, adjust your targets and, if you allow AI features, include your totals in coach answers and weekly summaries. If you turn it on, the iPhone app also saves the meals, water and weight you log to Apple Health. We never use Apple Health data for advertising or sell it. You can disconnect at any time, which stops further imports.
 
 ### 9. Your choices and rights
 

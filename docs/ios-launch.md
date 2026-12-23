@@ -126,7 +126,7 @@ About 25 minutes, after owner steps 2 to 8. Use a test account. Write down anyth
 
 ## Owner steps
 
-Do these in order. **New since prompt 2:** steps 1 to 3 have new parts, and step 11 needs your OK on a sentence in the privacy policy.
+Do these in order. **New since prompt 2:** steps 1 to 3 have new parts, and step 11 has the privacy policy date to set when you merge.
 
 ### 1. Merge the code
 The foundation is live. Prompt 2 waits on branch `ios-app`. **Run the new database file (step 2) first**, then tell Claude Code "merge ios-app into main and push".
@@ -251,15 +251,11 @@ Still to do, for the website:
 - `src/lib/site/config.ts`: set `appStoreUrl` in `LAUNCH` to your App Store link. "Please update" opens it.
 - In the app's **Admin** page → **iPhone app versions**, leave both boxes blank until you need them. "Minimum" blocks older versions, so use it only for a serious problem.
 
-### 11. Approve one change to the privacy policy
-A lawyer has reviewed the policies (confirmed by the owner, December 2026). One part no longer matches the app, and it was **not** changed without asking. Ask your lawyer, then tell Claude Code "use the new Apple Health wording". It should be live before the app is submitted.
+### 11. Privacy policy: set the date on the day it goes live
+You approved the new Apple Health wording on December 23, 2026, and it is in `src/content/legal/privacy.md`, sections 2 and 8, on branch `ios-app`. A lawyer reviewed the policies before this change, not the new sentences. It must be live before the app is submitted.
 
-In `src/content/legal/privacy.md`, section 2, replace "Apple Health data you send with an iPhone Shortcut" with:
-
-> Apple Health data (weight, workouts, steps and active energy, only the types you turn on)
-
-In section 8, replace "We use activity from Garmin and Apple Health only to show it to you and adjust your targets." with:
-
-> We use data from Garmin and Apple Health only to show it to you, adjust your targets and, if you allow AI features, include your totals in coach answers and weekly summaries. If you turn it on, the iPhone app also saves the meals, water and weight you log to Apple Health. We never use Apple Health data for advertising or sell it.
+- **The date and version are not changed yet.** The policy still says "Effective December 14, 2026 · Version 1.0". On the day you merge, ask Claude Code to "set the privacy policy date to today". One setting (`LEGAL` in `src/lib/site/config.ts`) is shared by all the legal pages, so the others will show the new date too unless it is split.
+- **Tell existing users first if this counts as a material change.** Section 13 of the policy promises notice in the app or by email before material changes take effect. Ask your lawyer whether this one counts.
+- **One word to show the lawyer:** the new text says the coach gets "your totals". It also gets today's workouts one by one (type, distance, minutes and calories), never from Strava.
 
 Still worth asking the lawyer before prompt 3 adds payments: notice and consent rules for price changes, and whether to use Apple's standard license agreement or your own Terms.
