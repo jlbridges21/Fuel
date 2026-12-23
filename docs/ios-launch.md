@@ -1,6 +1,6 @@
 # Point & Eat for iPhone: launch guide
 
-Prompt 1 of 3 built the foundation (live since December 22, 2026). Prompt 2 added the native experience: camera, snap and go, offline photos, Apple Health, widgets, Siri and Control Center. **Prompt 2 is on branch `ios-app` and is not merged, pushed or deployed.** Prompt 3 adds payments, final QA and the App Store package.
+Prompt 1 of 3 built the foundation (live since December 22, 2026). Prompt 2 added the native experience: camera, snap and go, offline photos, Apple Health, widgets, Siri and Control Center. It has been merged and live since December 23, 2026. Prompt 3 adds payments, final QA and the App Store package.
 
 **Owner: jump to [Owner steps](#owner-steps).** With a real iPhone in hand: [Real-iPhone test](#real-iphone-test).
 
@@ -126,10 +126,10 @@ About 25 minutes, after owner steps 2 to 8. Use a test account. Write down anyth
 
 ## Owner steps
 
-Do these in order. **New since prompt 2:** steps 1 to 3 have new parts, and step 11 has the privacy policy date to set when you merge.
+Do these in order. **New since prompt 2:** steps 1 to 3 have new parts, and step 11 has the privacy policy date to set.
 
 ### 1. Merge the code
-The foundation is live. Prompt 2 waits on branch `ios-app`. **Run the new database file (step 2) first**, then tell Claude Code "merge ios-app into main and push".
+Done December 23, 2026: prompt 2 is merged into `main` and live, and its database file has been run.
 
 ### 2. Update the database (before deploying)
 1. Go to **supabase.com/dashboard** and open the Point & Eat project.
@@ -251,10 +251,10 @@ Still to do, for the website:
 - `src/lib/site/config.ts`: set `appStoreUrl` in `LAUNCH` to your App Store link. "Please update" opens it.
 - In the app's **Admin** page → **iPhone app versions**, leave both boxes blank until you need them. "Minimum" blocks older versions, so use it only for a serious problem.
 
-### 11. Privacy policy: set the date on the day it goes live
-You approved the new Apple Health wording on December 23, 2026, and it is in `src/content/legal/privacy.md`, sections 2 and 8, on branch `ios-app`. A lawyer reviewed the policies before this change, not the new sentences. It must be live before the app is submitted.
+### 11. Privacy policy: set the date
+You approved the new Apple Health wording on December 23, 2026, and it is in `src/content/legal/privacy.md`, sections 2 and 8, live since December 23, 2026. A lawyer reviewed the policies before this change, not the new sentences. It must be live before the app is submitted.
 
-- **The date and version are not changed yet.** The policy still says "Effective December 14, 2026 · Version 1.0". On the day you merge, ask Claude Code to "set the privacy policy date to today". One setting (`LEGAL` in `src/lib/site/config.ts`) is shared by all the legal pages, so the others will show the new date too unless it is split.
+- **The date and version are not changed yet.** The policy still says "Effective December 14, 2026 · Version 1.0". Ask Claude Code to "set the privacy policy date to December 23, 2026". One setting (`LEGAL` in `src/lib/site/config.ts`) is shared by all the legal pages, so the others will show the new date too unless it is split.
 - **Tell existing users first if this counts as a material change.** Section 13 of the policy promises notice in the app or by email before material changes take effect. Ask your lawyer whether this one counts.
 - **One word to show the lawyer:** the new text says the coach gets "your totals". It also gets today's workouts one by one (type, distance, minutes and calories), never from Strava.
 
