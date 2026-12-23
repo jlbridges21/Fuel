@@ -290,13 +290,13 @@ On December 23, 2026, on branch `ios-app`:
 
 | Check | Result |
 |---|---|
-| Typecheck and lint | @TC@ |
-| Unit tests | @UNIT@ |
-| Swift tests | @SWIFT@ |
-| Database tests | @DB@ |
-| Browser tests | @E2E@ |
-| Website build, admin included | @WEB@ |
-| Release archive, unsigned | @ARCH@ |
+| Typecheck and lint | No errors |
+| Unit tests | 487 of 487 pass |
+| Swift tests | 30 of 30 pass (offline queue, retries, Health, widgets). One more is the test store itself, which is started by hand |
+| Database tests | All pass, including running the new migration twice |
+| Browser tests | 112 of 112 pass |
+| Website build, admin included | Builds. No secrets found in the browser files |
+| Release archive, unsigned | Succeeds with no errors, with a stand-in RevenueCat key. Without a key it stops on purpose |
 | Size | 22 MB installed |
 | Scrolling | 57 to 61 frames a second on Home, Progress, Restaurants and Profile |
 | Memory | About 40 MB for the app and 175 MB for its pages. It stays the same after opening the main screens three times over |
@@ -346,7 +346,7 @@ On December 23, 2026, on branch `ios-app`:
 | Uploading, TestFlight | **Not verified** | Needs your Apple account. Step 12 |
 
 ## Known issues
-- Start speed could only be measured in the Simulator on a very busy Mac: 3 to 7 seconds, most of it iOS loading its own parts. Our own code never held up the start. Step 1 of the real-iPhone test decides this. Siri from a fully closed app is step 11.
+- Start speed could only be measured in the Simulator on a very busy Mac: 2 to 7 seconds, much of it iOS loading its own parts. Our own code never held up the start. Step 1 of the real-iPhone test decides this. Siri from a fully closed app is step 11.
 - iOS decides when to wake the app for Health. Steps and active energy arrive at most hourly.
 - Apple never says whether reading Health was refused, so the screen can only say that data may be missing.
 - The daily cleanup checks each person's 200 oldest stored photos for leftovers per run, so a very large backlog takes several days.
