@@ -223,6 +223,8 @@ async function handleTest(req, res, url) {
 }
 let accessNotBefore = 0;
 
+/** What admin calls put on an account; only the server can write it. */
+const appMeta = new Map();
 function userJson(u) {
   return {
     id: u.id,
@@ -231,7 +233,7 @@ function userJson(u) {
     email: u.email,
     email_confirmed_at: u.email_confirmed_at,
     user_metadata: u.raw_user_meta_data ?? {},
-    app_metadata: { provider: identitiesOf(u)[0].provider, providers: identitiesOf(u).map((i) => i.provider) },
+    app_metadata: { provider: identitiesOf(u)[0].provider, providers: identitiesOf(u).map((i) => i.provider), ...appMeta.get(u.id) },
     created_at: u.created_at,
     last_sign_in_at: u.last_sign_in_at,
     banned_until: u.banned_until,
@@ -368,8 +370,15 @@ async function handleAuth(req, res, url) {
       await db.query("delete from auth.users where id = $1", [id]);
       return send(res, 200, {});
     }
+    if (req.method === "POST" && !id) {
+      const b = JSON.parse((await body(req)).toString() || "{}");
+      const made = (await db.query("insert into auth.users (email, encrypted_password, raw_user_meta_data, email_confirmed_at) values ($1, crypt($2, gen_salt('bf')), $3, now()) returning id", [b.email, b.password, b.user_metadata ?? {}])).rows[0];
+      appMeta.set(made.id, b.app_metadata ?? {});
+      return send(res, 200, userJson(await userRow(made.id)));
+    }
     if (req.method === "PUT" && id) {
       const b = JSON.parse((await body(req)).toString() || "{}");
+      if (b.password) await db.query("update auth.users set encrypted_password = crypt($2, gen_salt('bf')) where id = $1", [id, b.password]);
       if (b.ban_duration) await db.query("update auth.users set banned_until = case when $2 = 'none' then null else now() + interval '100 years' end where id = $1", [id, b.ban_duration]);
       return send(res, 200, userJson(await userRow(id)));
     }

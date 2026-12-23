@@ -341,22 +341,22 @@ function WorkoutForm({ initialStatus, initialActivity, onDone }: { initialStatus
           <>
             <div className="flex items-baseline justify-between">
               <span className="text-sm text-fg-muted">{override ? "Calories burned (your number)" : "Estimated energy"}</span>
-              <span className="font-display text-2xl font-extrabold tabular">≈ {Math.round(kcal)} kcal</span>
+              <span className="font-display text-2xl font-extrabold tabular">≈ {Math.round(kcal)} cal</span>
             </div>
             {!override && est && (
               <p className="mt-1 text-xs text-fg-subtle">
-                {est.label} ({est.low}–{est.high} kcal). {weightFromOnboarding ? "Uses your onboarding weight. Weigh in for better estimates." : ""}
+                {est.label} ({est.low}–{est.high} cal). {weightFromOnboarding ? "Uses your onboarding weight. Weigh in for better estimates." : ""}
               </p>
             )}
             {preview && preview.mode !== "fixed" && current && (
               <div className="mt-3 border-t border-line pt-3 text-sm">
                 <div className="flex justify-between">
                   <span className="text-fg-muted">{status === "planned" ? "Planned adjustment" : "Nutrition adjustment"}</span>
-                  <span className="font-semibold text-success tabular">+{Math.max(0, preview.total - current.total)} kcal</span>
+                  <span className="font-semibold text-success tabular">+{Math.max(0, preview.total - current.total)} cal</span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-fg-muted">{status === "planned" ? "Planned calorie target" : "New calorie target"}</span>
-                  <span className="font-semibold tabular">{preview.adjusted.calories.toLocaleString()} kcal</span>
+                  <span className="font-semibold tabular">{preview.adjusted.calories.toLocaleString()} cal</span>
                 </div>
               </div>
             )}

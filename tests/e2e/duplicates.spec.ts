@@ -71,11 +71,11 @@ test.describe.serial("Duplicate workouts", () => {
     await expect(sheet).toContainText("Manual entry");
     await expect(sheet).toContainText("Apple Health");
     await page.screenshot({ path: `${SHOTS}/duplicate-auto.png` });
-    await expect(bonus(page)).toContainText("+830 kcal");
+    await expect(bonus(page)).toContainText("+830 cal");
 
     // Undo → both count.
     await page.getByRole("button", { name: /Undo, they were separate/ }).click();
-    await expect(bonus(page)).toContainText("+1,630 kcal");
+    await expect(bonus(page)).toContainText("+1,630 cal");
     // Not shown again after resolving.
     await page.reload();
     await expect(page.getByTestId("daily-activity")).toBeVisible();
@@ -103,17 +103,17 @@ test.describe.serial("Duplicate workouts", () => {
     await expect(ahRow.locator("..")).toHaveAttribute("style", /translateX\(-88px\)/);
     await page.screenshot({ path: `${SHOTS}/swipe-remove.png` });
     await page.getByRole("button", { name: "Remove", exact: true }).click();
-    await expect(bonus(page)).toContainText("+800 kcal");
+    await expect(bonus(page)).toContainText("+800 cal");
     await page.getByRole("button", { name: "Undo" }).click();
-    await expect(bonus(page)).toContainText("+1,630 kcal");
+    await expect(bonus(page)).toContainText("+1,630 cal");
 
     // Remove via the ⋯ menu, then sync again: it stays removed (tombstone).
     await page.getByRole("button", { name: "More actions for Running" }).last().click();
     await page.getByRole("button", { name: /Remove from Point & Eat/ }).click();
-    await expect(bonus(page)).toContainText("+800 kcal");
+    await expect(bonus(page)).toContainText("+800 cal");
     await sync(shortcut, auth, [run]);
     await page.reload();
-    await expect(bonus(page)).toContainText("+800 kcal");
+    await expect(bonus(page)).toContainText("+800 cal");
 
     // Manage shows it under Excluded and can restore it.
     await page.getByTestId("manage-activity-open").click();
@@ -121,7 +121,7 @@ test.describe.serial("Duplicate workouts", () => {
     await manage.getByRole("button", { name: /Excluded & duplicates/ }).click();
     await page.screenshot({ path: `${SHOTS}/manage-activity.png` });
     await manage.getByRole("button", { name: "Restore", exact: true }).click();
-    await expect(bonus(page)).toContainText("+1,630 kcal");
+    await expect(bonus(page)).toContainText("+1,630 cal");
   });
 
   test("uncertain match asks; keep manual; deleting a manual workout; previous dates", async ({ page, baseURL }) => {
@@ -135,20 +135,20 @@ test.describe.serial("Duplicate workouts", () => {
     await sync(shortcut, auth, [{ id: "ah-bike-1", type: "Cycling", start: new Date(Date.now() - 90 * 60_000).toISOString(), duration_min: 78, active_kcal: 520 }]);
     await page.goto("/");
     await expect(page.getByText("Duplicate workout?")).toBeVisible();
-    await expect(bonus(page)).toContainText("+520 kcal"); // provisionally counted once
+    await expect(bonus(page)).toContainText("+520 cal"); // provisionally counted once
     await page.screenshot({ path: `${SHOTS}/duplicate-uncertain.png` });
     await page.getByRole("button", { name: "Keep manual entry" }).click();
-    await expect(bonus(page)).toContainText("+400 kcal");
+    await expect(bonus(page)).toContainText("+400 cal");
 
     // A genuinely separate workout counts on its own.
     await page.request.post("/api/exercise", { data: { activity: "strength", status: "completed", duration_min: 30, calories: 150, local_date: today() } });
     await page.reload();
-    await expect(bonus(page)).toContainText("+550 kcal");
+    await expect(bonus(page)).toContainText("+550 cal");
 
     // Delete the strength session from the menu; it is gone once the Undo window passes.
     await page.getByRole("button", { name: "More actions for Strength Training" }).click();
     await page.getByRole("button", { name: "Delete workout" }).click();
-    await expect(bonus(page)).toContainText("+400 kcal");
+    await expect(bonus(page)).toContainText("+400 cal");
     await expect
       .poll(async () => (await (await page.request.get(`/api/exercise?from=${today()}&to=${today()}`)).json()).exercise.some((w: { activity: string }) => w.activity === "strength"), { timeout: 15_000 })
       .toBe(false);

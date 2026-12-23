@@ -403,7 +403,7 @@ function ActivitySettingsForm({ status }: { status: HealthStatus }) {
                 If your calorie goal was set with an activity level (like “moderately active”) or already assumes your usual workouts, that energy is already counted. Tell Point & Eat roughly how much, so it isn&apos;t added a second time. If your goal was set for a mostly sitting day, leave these at 0.
               </p>
               {s.mode === "wearable" && (
-                <Field label="Daily active calories already included" htmlFor="baseline" hint={baselineSuggestion ? `Your goal used your activity level, which covers about ${baselineSuggestion} kcal/day.` : undefined}>
+                <Field label="Daily active calories already included" htmlFor="baseline" hint={baselineSuggestion ? `Your goal used your activity level, which covers about ${baselineSuggestion} cal/day.` : undefined}>
                   <div className="flex gap-2">
                     <Input id="baseline" inputMode="numeric" value={s.baseline_kcal} onChange={(e) => set({ baseline_kcal: num(e.target.value) })} />
                     {baselineSuggestion !== null && s.baseline_kcal !== baselineSuggestion && (
@@ -505,11 +505,11 @@ function SettingsPreview({ s, today }: { s: ActivitySettings; today: string }) {
   return (
     <div className="space-y-1 rounded-2xl border border-primary/25 bg-primary-soft/40 p-3" data-testid="settings-preview">
       <div className="mb-1 text-sm font-semibold">{real ? "Today with these settings" : "Example (no activity yet today)"}</div>
-      {row("Base calorie goal", `${a.base.calories.toLocaleString()} kcal`)}
-      {row(real ? "Eligible exercise calories" : "Example exercise calories", `${Math.round(eligible).toLocaleString()} kcal`)}
+      {row("Base calorie goal", `${a.base.calories.toLocaleString()} cal`)}
+      {row(real ? "Eligible exercise calories" : "Example exercise calories", `${Math.round(eligible).toLocaleString()} cal`)}
       {row("Add-back percentage", `${pct}%`)}
-      {row("Extra allowance", `+${extra.toLocaleString()} kcal`)}
-      {row("Adjusted calorie goal", `${(a.base.calories + extra).toLocaleString()} kcal`, true)}
+      {row("Extra allowance", `+${extra.toLocaleString()} cal`)}
+      {row("Adjusted calorie goal", `${(a.base.calories + extra).toLocaleString()} cal`, true)}
       {real && a.planned > 0 && <p className="text-xs text-fg-muted">Includes +{a.planned} from planned workouts (provisional).</p>}
       {real && s.mode === "override" && <p className="text-xs text-fg-muted">Override mode only changes days where you enter activity calories.</p>}
     </div>

@@ -45,7 +45,7 @@ test.describe.serial("Health, activity, weight & score", () => {
     await page.getByRole("button", { name: /Workout/ }).first().click();
     await page.getByRole("button", { name: /Running/ }).click();
     await page.getByLabel("Distance (mi)").fill("5");
-    await expect(page.getByText(/≈ \d+ kcal/)).toBeVisible();
+    await expect(page.getByText(/≈ \d+ cal/)).toBeVisible();
     await expect(page.getByText("Planned calorie target")).toBeVisible();
     await page.screenshot({ path: `${SHOTS}/workout-sheet.png` });
     await page.getByRole("button", { name: "Plan workout" }).click();
@@ -57,7 +57,7 @@ test.describe.serial("Health, activity, weight & score", () => {
     await page.getByTestId("activity-row").filter({ hasText: "Planned" }).getByRole("button").first().click();
     await page.getByPlaceholder(/Calories from watch/).fill("500");
     await page.getByRole("button", { name: "Mark complete" }).click();
-    await expect(page.getByTestId("activity-bonus")).toHaveText(/\+250 kcal/); // 500 × 50%, planned estimate replaced, not added
+    await expect(page.getByTestId("activity-bonus")).toHaveText(/\+250 cal/); // 500 × 50%, planned estimate replaced, not added
     await page.getByTestId("activity-bonus").click();
     await expect(page.getByText("Today's goal")).toBeVisible();
     await page.screenshot({ path: `${SHOTS}/adjustment-sheet.png` });
@@ -94,7 +94,7 @@ test.describe.serial("Health, activity, weight & score", () => {
     await expect(page.getByText("650").first()).toBeVisible();
     await expect(page.getByText("8,426")).toBeVisible();
     // max(all-day 650 − 200 baseline, completed workout 500) × 75% — never the sum
-    await expect(page.getByTestId("activity-bonus")).toHaveText(/\+375 kcal/);
+    await expect(page.getByTestId("activity-bonus")).toHaveText(/\+375 cal/);
     await page.goto("/profile/integrations");
     await expect(page.getByText("Connected").first()).toBeVisible();
     await page.screenshot({ path: `${SHOTS}/integrations.png`, fullPage: true });

@@ -86,7 +86,7 @@ it("a very long food log is exported in full", async ({ request }) => {
   const day = new Date().toLocaleDateString("en-CA");
   await rows("food_entries", {
     method: "POST",
-    body: JSON.stringify(Array.from({ length: 1100 }, (_, i) => ({ user_id: p.id, client_request_id: crypto.randomUUID(), name: `Meal ${i}`, logged_at: new Date(Date.now() - (1100 - i) * 60_000).toISOString(), local_date: day, timezone: "UTC", meal_type: "snack", method: "manual", source: "manual" }))),
+    body: JSON.stringify(Array.from({ length: 1100 }, (_, i) => ({ user_id: p.id, client_request_id: crypto.randomUUID(), name: `Meal ${i}`, logged_at: new Date(Date.now() - (1100 - i) * 60_000).toISOString(), local_date: day, timezone: "UTC", meal_type: "snack", method: "manual", source: "user" }))),
   });
   const csv = await (await as(request, p).get("/api/export?type=food_log")).text();
   expect(csv).toContain("Meal 1099,");

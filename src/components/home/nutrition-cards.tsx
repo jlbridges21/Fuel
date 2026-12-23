@@ -61,7 +61,7 @@ export function CalorieCard({ totals, target, adjustment, mode, onToggle }: { to
               adjustment.actual > 0 ? "bg-primary-soft" : "border border-dashed border-primary/50 bg-primary-soft/40",
             )}
           >
-            <ActivityIcon className="h-4 w-4" />+{(adjustment.actual > 0 ? adjustment.actual : bonus).toLocaleString()} kcal
+            <ActivityIcon className="h-4 w-4" />+{(adjustment.actual > 0 ? adjustment.actual : bonus).toLocaleString()} cal
             {adjustment.actual > 0 && adjustment.planned > 0 && (
               <span className="inline-flex items-center gap-0.5 text-[12px] font-semibold opacity-75">
                 <Clock className="h-3 w-3" />+{adjustment.planned.toLocaleString()}

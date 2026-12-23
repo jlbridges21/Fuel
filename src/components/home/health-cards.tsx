@@ -141,7 +141,7 @@ export function ActivityCard({ me, day, date, today, adjustment }: { me: MeRespo
             Not sure
           </Button>
         </div>
-        {imported && <p className="mt-2 text-xs text-fg-muted">{Math.round(imported.active_kcal ?? 0)} active kcal synced from {SOURCE_NAME[imported.source]}.</p>}
+        {imported && <p className="mt-2 text-xs text-fg-muted">{Math.round(imported.active_kcal ?? 0)} active cal synced from {SOURCE_NAME[imported.source]}.</p>}
       </Card>
     );
   }
@@ -204,7 +204,7 @@ export function ActivityCard({ me, day, date, today, adjustment }: { me: MeRespo
           </span>
           {imported.active_kcal !== null && (
             <span className={cn("shrink-0 text-right", fresh === "older" && isToday && "opacity-70")}>
-              <span className="block text-[15px] font-semibold tabular">{Math.round(imported.active_kcal).toLocaleString()} kcal</span>
+              <span className="block text-[15px] font-semibold tabular">{Math.round(imported.active_kcal).toLocaleString()} cal</span>
               <span className="block text-[11px] text-fg-subtle">Active</span>
             </span>
           )}
@@ -229,7 +229,7 @@ export function ActivityCard({ me, day, date, today, adjustment }: { me: MeRespo
           <span className="text-fg-muted">
             Added to nutrition goal · {Math.round(bonus.detail.pct)}%{bonus.planned > 0 ? ` · ${bonus.planned.toLocaleString()} planned` : ""}
           </span>
-          <span className="font-bold text-primary tabular dark:text-primary-bright">+{bonus.total.toLocaleString()} kcal</span>
+          <span className="font-bold text-primary tabular dark:text-primary-bright">+{bonus.total.toLocaleString()} cal</span>
         </button>
       )}
 

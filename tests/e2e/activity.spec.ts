@@ -108,9 +108,9 @@ test.describe.serial("Garmin activity → goals & analytics", () => {
     await page.goto("/");
     await expect(page.getByTestId("activity-status")).toContainText("Workouts synced · Daily activity unavailable");
     const wTotal = Math.round(netRun * 0.75);
-    await expect(page.getByTestId("activity-bonus")).toContainText(`+${wTotal.toLocaleString()} kcal`);
+    await expect(page.getByTestId("activity-bonus")).toContainText(`+${wTotal.toLocaleString()} cal`);
     await expect(page.getByTestId("calories-big")).toHaveText((base.calories + wTotal).toLocaleString());
-    await expect(page.getByTestId("activity-row").filter({ hasText: "Garmin" })).toContainText("1,001 kcal");
+    await expect(page.getByTestId("activity-row").filter({ hasText: "Garmin" })).toContainText("1,001 cal");
     await page.screenshot({ path: `${SHOTS}/activity-home-workouts-only.png`, fullPage: true });
 
     // 2) All-day data arrives: 1,050 active kcal × 75% = 788 — the run is inside it, not added again.
@@ -118,7 +118,7 @@ test.describe.serial("Garmin activity → goals & analytics", () => {
     expect((await page.request.post("/api/health/garmin/connect", { data: { apiKey: "fake-garmin-key-123456" } })).ok()).toBeTruthy();
     await page.reload();
     await expect(page.getByTestId("activity-status")).toContainText("Garmin Connect · synced");
-    await expect(page.getByTestId("activity-bonus")).toContainText("+788 kcal");
+    await expect(page.getByTestId("activity-bonus")).toContainText("+788 cal");
     await expect(page.getByTestId("calories-big")).toHaveText((base.calories + 788).toLocaleString());
     await expect(page.getByText("16,095")).toBeVisible();
 
@@ -143,13 +143,13 @@ test.describe.serial("Garmin activity → goals & analytics", () => {
     // 4) Changing settings recalculates immediately (50% → +525).
     await page.request.put("/api/activity/settings", { data: { ...settings, eat_back_pct: 50 } });
     await page.reload();
-    await expect(page.getByTestId("activity-bonus")).toContainText("+525 kcal");
+    await expect(page.getByTestId("activity-bonus")).toContainText("+525 cal");
 
     // 5) Workout-based mode with a manual workout updates immediately.
     await page.request.put("/api/activity/settings", { data: { ...settings, mode: "manual", eat_back_pct: 100 } });
     await page.request.post("/api/exercise", { data: { activity: "strength", status: "completed", duration_min: 30, calories: 200, local_date: today() } });
     await page.reload();
-    await expect(page.getByTestId("activity-bonus")).toContainText(`+${(netRun + 200).toLocaleString()} kcal`);
+    await expect(page.getByTestId("activity-bonus")).toContainText(`+${(netRun + 200).toLocaleString()} cal`);
     await page.request.put("/api/activity/settings", { data: settings });
   });
 
@@ -177,7 +177,7 @@ test.describe.serial("Garmin activity → goals & analytics", () => {
     await expect(page.getByTestId("workout-history")).toContainText("7.0 mi");
     await expect(page.getByRole("button", { name: "All-day active" })).toBeVisible();
     await expect(page.getByRole("button", { name: "Steps" })).toBeVisible();
-    await expect(page.getByText("+788 kcal").first()).toBeVisible();
+    await expect(page.getByText("+788 cal").first()).toBeVisible();
     await page.screenshot({ path: `${SHOTS}/activity-progress.png`, fullPage: true });
 
     // Excluding the imported run removes it from goals; including restores it.

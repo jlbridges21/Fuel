@@ -78,7 +78,7 @@ export default function AppleHealthSetup() {
           <h1 className="font-display mt-4 text-2xl font-bold">Apple Health is connected!</h1>
           <p className="mt-2 text-fg-muted">
             Last sync {apple?.last_success_at ? new Date(apple.last_success_at).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) : "—"}
-            {latest?.active_kcal !== null && latest?.active_kcal !== undefined ? ` · ${Math.round(latest.active_kcal)} active kcal today` : ""}
+            {latest?.active_kcal !== null && latest?.active_kcal !== undefined ? ` · ${Math.round(latest.active_kcal)} active cal today` : ""}
           </p>
           <Link href="/" className="mt-8 w-full rounded-2xl bg-primary py-4 text-center font-semibold text-white">
             Done
@@ -182,7 +182,7 @@ export default function AppleHealthSetup() {
       )}
 
       {step === 5 && (
-        <Panel title="Sync automatically (optional)" text={latest ? `Synced ✓ ${latest.active_kcal !== null ? `${Math.round(latest.active_kcal)} active kcal` : ""}${latest.steps !== null ? ` · ${latest.steps.toLocaleString()} steps` : ""}` : "Synced ✓"}>
+        <Panel title="Sync automatically (optional)" text={latest ? `Synced ✓ ${latest.active_kcal !== null ? `${Math.round(latest.active_kcal)} active cal` : ""}${latest.steps !== null ? ` · ${latest.steps.toLocaleString()} steps` : ""}` : "Synced ✓"}>
           <ol className="space-y-2 rounded-2xl bg-muted p-4 text-sm">
             {[
               "Open the Shortcuts app → Automation tab.",

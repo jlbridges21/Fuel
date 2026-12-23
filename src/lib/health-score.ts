@@ -124,7 +124,7 @@ export function scoreDay(d: DayInput): DayScore {
   const calRatio = t.calories > 0 ? cal / t.calories : 0;
   const expiredOver = Boolean(d.activityExpired) && calRatio > bandFor(d.goal).high;
   if (expiredOver) comps.push(na("calories", "This day's Strava activity is no longer stored, so calories aren't scored."));
-  else if (inProgress && calRatio <= 1.05) comps.push(pending("calories", `${Math.round(cal).toLocaleString("en-US")} of ${Math.round(t.calories).toLocaleString("en-US")} kcal so far.`));
+  else if (inProgress && calRatio <= 1.05) comps.push(pending("calories", `${Math.round(cal).toLocaleString("en-US")} of ${Math.round(t.calories).toLocaleString("en-US")} cal so far.`));
   else comps.push(ok("calories", closeness(d.goal !== undefined ? bandedCalorieRatio(calRatio, d.goal) : calRatio), calRatio > 1.05 ? `About ${Math.round((calRatio - 1) * 100)}% above your target.` : calRatio < 0.95 ? `About ${Math.round((1 - calRatio) * 100)}% below your target.` : "Close to your calorie target."));
 
   // Protein

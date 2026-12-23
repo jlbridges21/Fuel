@@ -159,7 +159,7 @@ test.describe.serial("Strava: connect, sync, webhooks, disconnect", () => {
     await expect(page.getByRole("button", { name: "Use Strava" })).toBeHidden();
     await page.goto("/");
     await expect(page.getByTestId("activity-status")).toContainText("Strava");
-    await expect(page.getByTestId("activity-bonus")).toContainText("+240 kcal");
+    await expect(page.getByTestId("activity-bonus")).toContainText("+240 cal");
     await page.screenshot({ path: `${SHOTS}/home-strava.png`, fullPage: true });
 
     // Apple Health is primary but doesn't have the run: it adds nothing, and the user is asked about switching.
@@ -167,19 +167,19 @@ test.describe.serial("Strava: connect, sync, webhooks, disconnect", () => {
     await page.reload();
     const prompt = page.getByTestId("source-prompt");
     await expect(page.getByText("Strava logged an activity Apple Health doesn't have")).toBeVisible();
-    await expect(prompt).toContainText("480 kcal");
+    await expect(prompt).toContainText("480 cal");
     await page.waitForTimeout(600); // sheet animation
     await page.screenshot({ path: `${SHOTS}/source-prompt.png` });
     await page.getByRole("button", { name: "Keep Apple Health" }).click();
     await expect(prompt).toBeHidden();
-    await expect(page.getByTestId("activity-adjustment")).toContainText("+0 kcal");
+    await expect(page.getByTestId("activity-adjustment")).toContainText("+0 cal");
     // Asked once per workout, but the card can reopen it.
     await page.reload();
     await expect(page.getByTestId("source-prompt-open")).toBeVisible();
     await expect(prompt).toBeHidden();
     await page.getByTestId("source-prompt-open").click();
     await page.getByRole("button", { name: "Make Strava my primary source" }).click();
-    await expect(page.getByTestId("activity-bonus")).toContainText("+240 kcal");
+    await expect(page.getByTestId("activity-bonus")).toContainText("+240 cal");
     await expect(page.getByTestId("activity-status")).toContainText("Strava");
     await expect(page.getByTestId("source-prompt-open")).toBeHidden();
     await expect(prompt).toBeHidden();

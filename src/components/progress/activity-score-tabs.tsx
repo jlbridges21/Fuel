@@ -29,11 +29,11 @@ interface ActivityHistory {
 
 type Metric = "workout" | "active" | "steps" | "minutes" | "adjustment";
 const METRICS: Array<{ key: Metric; label: string; unit: string; color: string }> = [
-  { key: "workout", label: "Workout kcal", unit: "kcal", color: "var(--success)" },
-  { key: "active", label: "All-day active", unit: "kcal", color: "var(--success)" },
+  { key: "workout", label: "Workout calories", unit: "cal", color: "var(--success)" },
+  { key: "active", label: "All-day active", unit: "cal", color: "var(--success)" },
   { key: "steps", label: "Steps", unit: "steps", color: "var(--primary)" },
   { key: "minutes", label: "Exercise time", unit: "min", color: "var(--primary)" },
-  { key: "adjustment", label: "Goal adjustment", unit: "kcal", color: "var(--warning)" },
+  { key: "adjustment", label: "Goal adjustment", unit: "cal", color: "var(--warning)" },
 ];
 
 export function ActivityTab() {
@@ -89,7 +89,7 @@ export function ActivityTab() {
             <Mini label="Workout calories" value={sm.workoutKcal !== null ? sm.workoutKcal.toLocaleString() : "—"} sub={sm.avgWorkoutKcal !== null ? `avg ${sm.avgWorkoutKcal.toLocaleString()} per workout` : undefined} />
             <Mini label="Exercise time" value={sm.workoutMin !== null ? fmtDuration(sm.workoutMin) ?? "—" : "—"} sub={sm.runWalkKm !== null ? `${fmtDistance(sm.runWalkKm, units)} run/walk` : undefined} />
             <Mini label="Goal adjustments" value={sm.avgAdjustment !== null ? `+${sm.avgAdjustment.toLocaleString()}` : "—"} sub={sm.daysAdjusted ? `avg on ${plural(sm.daysAdjusted, "day")} · +${sm.totalAdjustment.toLocaleString()} total` : "no adjusted days"} />
-            {sm.avgActive !== null && <Mini label="Avg active kcal" value={sm.avgActive.toLocaleString()} sub={`${plural(sm.activeDays, "day")} with watch data`} />}
+            {sm.avgActive !== null && <Mini label="Avg active cal" value={sm.avgActive.toLocaleString()} sub={`${plural(sm.activeDays, "day")} with watch data`} />}
             {sm.avgSteps !== null && <Mini label="Avg steps" value={sm.avgSteps.toLocaleString()} sub={`${plural(sm.stepDays, "day")} with step data`} />}
           </div>
 
@@ -130,19 +130,19 @@ export function ActivityTab() {
                         {activityEmoji(w.activity)} {[activityLabel(w.activity), fmtDistance(w.distance_km, units), fmtDuration(w.duration_min)].filter(Boolean).join(" · ")}
                       </div>
                     ))}
-                    {x.active_kcal !== null && <div className="text-xs text-fg-muted">{Math.round(x.active_kcal).toLocaleString()} all-day active kcal</div>}
+                    {x.active_kcal !== null && <div className="text-xs text-fg-muted">{Math.round(x.active_kcal).toLocaleString()} all-day active cal</div>}
                     {x.base_calories !== null && (
                       <div className="grid grid-cols-2 gap-x-3 pt-1 text-xs tabular">
                         <span className="text-fg-muted">Base goal</span>
-                        <span className="text-right">{x.base_calories.toLocaleString()} kcal</span>
+                        <span className="text-right">{x.base_calories.toLocaleString()} cal</span>
                         <span className="text-fg-muted">Activity adjustment</span>
                         <span className={cn("text-right", x.adjustment > 0 && "font-semibold text-success")}>
-                          {x.adjustment > 0 ? `+${x.adjustment.toLocaleString()}` : "+0"} kcal{x.adjustment_planned ? ` (${x.adjustment_planned} planned)` : ""}
+                          {x.adjustment > 0 ? `+${x.adjustment.toLocaleString()}` : "+0"} cal{x.adjustment_planned ? ` (${x.adjustment_planned} planned)` : ""}
                         </span>
                         <span className="text-fg-muted">Adjusted goal</span>
-                        <span className="text-right font-semibold">{(x.adjusted_calories ?? x.base_calories).toLocaleString()} kcal</span>
+                        <span className="text-right font-semibold">{(x.adjusted_calories ?? x.base_calories).toLocaleString()} cal</span>
                         <span className="text-fg-muted">Calories eaten</span>
-                        <span className="text-right">{x.eaten !== null ? `${x.eaten.toLocaleString()} kcal` : "not logged"}</span>
+                        <span className="text-right">{x.eaten !== null ? `${x.eaten.toLocaleString()} cal` : "not logged"}</span>
                       </div>
                     )}
                   </div>

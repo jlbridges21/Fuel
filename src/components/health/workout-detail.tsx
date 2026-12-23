@@ -79,7 +79,7 @@ export function WorkoutLine({ w, units, bodyKg, onClick, right }: { w: WorkoutDe
           <span className="block text-xs text-fg-muted tabular">
             {bits.join(" · ")}
             {bits.length && kcal !== null ? " · " : ""}
-            {kcal !== null ? `${Math.round(kcal).toLocaleString()} kcal ${calorieSourceLabel(w)}` : bits.length ? " · calories unknown" : "calories unknown"}
+            {kcal !== null ? `${Math.round(kcal).toLocaleString()} cal ${calorieSourceLabel(w)}` : bits.length ? " · calories unknown" : "calories unknown"}
             {!w.excluded && net.basis === "wearable_gross" && net.kcal !== null ? ` · ${net.kcal.toLocaleString()} counted` : ""}
           </span>
         </span>
@@ -133,7 +133,7 @@ function WorkoutDetail({ w, units, bodyKg, onClose }: { w: WorkoutDetailData; un
   );
   const basisText: Record<CalorieBasis, string> = {
     ...CALORIE_BASIS_LABEL,
-    wearable_gross: `Garmin's ${w.calories ? Math.round(w.calories).toLocaleString() : "—"} kcal includes resting energy you'd burn anyway; Point & Eat subtracts about ${w.calories && net.kcal !== null ? Math.round(w.calories - net.kcal) : "—"} kcal for the ${fmtDuration(w.duration_min) ?? "workout"}.`,
+    wearable_gross: `Garmin's ${w.calories ? Math.round(w.calories).toLocaleString() : "—"} cal includes resting energy you'd burn anyway; Point & Eat subtracts about ${w.calories && net.kcal !== null ? Math.round(w.calories - net.kcal) : "—"} cal for the ${fmtDuration(w.duration_min) ?? "workout"}.`,
   };
 
   return (
@@ -148,8 +148,8 @@ function WorkoutDetail({ w, units, bodyKg, onClose }: { w: WorkoutDetailData; un
         {fmtDistance(w.distance_km, units) && row("Distance", fmtDistance(w.distance_km, units))}
         {fmtDuration(w.duration_min) && row("Duration", fmtDuration(w.duration_min))}
         {pace && row("Pace", `${Math.floor(pace)}:${String(Math.round((pace % 1) * 60)).padStart(2, "0")} /${units === "imperial" ? "mi" : "km"}`)}
-        {row("Calories", w.calories !== null ? `${Math.round(w.calories).toLocaleString()} kcal (${calorieSourceLabel({ ...w, override_kcal: null })})` : "Not provided")}
-        {row("Counts toward goal", w.excluded ? "Excluded" : w.counted === false && w.status === "completed" ? "No, counted once from your activity source" : net.kcal !== null ? `${Math.round(net.kcal).toLocaleString()} kcal` : "—")}
+        {row("Calories", w.calories !== null ? `${Math.round(w.calories).toLocaleString()} cal (${calorieSourceLabel({ ...w, override_kcal: null })})` : "Not provided")}
+        {row("Counts toward goal", w.excluded ? "Excluded" : w.counted === false && w.status === "completed" ? "No, counted once from your activity source" : net.kcal !== null ? `${Math.round(net.kcal).toLocaleString()} cal` : "—")}
       </div>
       {!w.excluded && net.basis !== "unknown" && <p className="text-xs text-fg-subtle">{basisText[net.basis]}</p>}
       {w.source === "strava" && w.external_id && (
@@ -180,7 +180,7 @@ function WorkoutDetail({ w, units, bodyKg, onClose }: { w: WorkoutDetailData; un
       <div className="space-y-2">
         <div className="text-sm font-semibold">Override calories</div>
         <div className="flex gap-2">
-          <Input inputMode="numeric" placeholder={net.kcal !== null ? String(Math.round(net.kcal)) : "kcal"} value={override} onChange={(e) => setOverride(e.target.value.replace(/[^\d]/g, ""))} aria-label="Override calories" />
+          <Input inputMode="numeric" placeholder={net.kcal !== null ? String(Math.round(net.kcal)) : "cal"} value={override} onChange={(e) => setOverride(e.target.value.replace(/[^\d]/g, ""))} aria-label="Override calories" />
           <Button disabled={busy || override === ""} onClick={() => patch({ override_kcal: Number(override) }, "Calories updated")}>
             Save
           </Button>

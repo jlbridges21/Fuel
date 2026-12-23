@@ -42,7 +42,7 @@ export function ActivityRow({ w, units, onOpen, onMenu, duplicateOf }: { w: Work
             {duplicateOf && <span className="block text-[11px] text-fg-subtle">Counted once with {duplicateOf}</span>}
           </span>
           <span className="shrink-0 text-right">
-            <span className="block text-[15px] font-semibold tabular">{kcal !== null ? `${Math.round(kcal).toLocaleString()} kcal` : "—"}</span>
+            <span className="block text-[15px] font-semibold tabular">{kcal !== null ? `${Math.round(kcal).toLocaleString()} cal` : "—"}</span>
             <span className="block text-[11px] text-fg-subtle">{w.status === "planned" ? "Planned" : kcal === null ? "Unknown" : w.calories_source === "estimate" ? "Estimated" : "Burned"}</span>
           </span>
         </button>
@@ -101,7 +101,7 @@ export function RecordCard({ w, label, recommended, units }: { w: WorkoutRow; la
       <div className="mt-0.5 text-base font-bold">
         {activityEmoji(w.activity)} {activityLabel(w.activity)}
       </div>
-      <div className="text-sm tabular">{[kcal !== null ? `${Math.round(kcal).toLocaleString()} kcal` : null, fmtDuration(w.duration_min), fmtDistance(w.distance_km, units)].filter(Boolean).join(" · ")}</div>
+      <div className="text-sm tabular">{[kcal !== null ? `${Math.round(kcal).toLocaleString()} cal` : null, fmtDuration(w.duration_min), fmtDistance(w.distance_km, units)].filter(Boolean).join(" · ")}</div>
       <div className="text-xs text-fg-subtle">{format(parseISO(w.logged_at), "h:mm a")}</div>
       {recommended && <div className="mt-1 text-xs font-semibold text-primary dark:text-primary-bright">Recommended</div>}
     </div>
@@ -207,7 +207,7 @@ export function ActivityBonus({ a, onClose }: { a: Adjustment; onClose: () => vo
         </p>
         <div className="my-2 border-t border-line" />
         {row("Base goal", a.base.calories.toLocaleString())}
-        {a.total > 0 && row("Activity still on record", `+${a.total.toLocaleString()} kcal`, "Workouts you logged yourself")}
+        {a.total > 0 && row("Activity still on record", `+${a.total.toLocaleString()} cal`, "Workouts you logged yourself")}
         <Button className="mt-2 w-full" onClick={onClose}>
           Done
         </Button>
@@ -221,12 +221,12 @@ export function ActivityBonus({ a, onClose }: { a: Adjustment; onClose: () => vo
       <span className="mb-1 flex h-12 w-12 items-center justify-center rounded-2xl bg-primary-soft text-primary dark:text-primary-bright">
         <ActivityIcon className="h-6 w-6" />
       </span>
-      <div className="text-[40px] font-extrabold leading-tight tracking-tight text-primary tabular dark:text-primary-bright">+{a.total.toLocaleString()} kcal</div>
+      <div className="text-[40px] font-extrabold leading-tight tracking-tight text-primary tabular dark:text-primary-bright">+{a.total.toLocaleString()} cal</div>
       <p className="text-sm text-fg-muted">{a.total > 0 ? "Your activity increased today's calorie allowance." : a.note ?? "No activity bonus today."}</p>
       <div className="my-2 border-t border-line" />
       {row("Base goal", a.base.calories.toLocaleString())}
       {a.mode !== "fixed" && row("Calories burned", burnedKcal === null || burnedKcal === undefined ? "—" : Math.round(burnedKcal).toLocaleString(), basisSub)}
-      {a.planned > 0 && row("Planned exercise", `+${a.planned.toLocaleString()} kcal`, "Provisional until the workout is done")}
+      {a.planned > 0 && row("Planned exercise", `+${a.planned.toLocaleString()} cal`, "Provisional until the workout is done")}
       {baseline > 0 && row("Already in your base goal", `− ${Math.round(baseline).toLocaleString()}`)}
       {row("Added back", `${Math.round(a.detail.pct)}%`)}
       {a.capped && row("Daily maximum", "Applied")}
@@ -320,7 +320,7 @@ export function ManageActivitySheet({
             <div className="flex items-center gap-3 rounded-2xl bg-muted px-3 py-2.5 text-sm">
               <ActivityIcon className="h-5 w-5 shrink-0 text-blue-600 dark:text-blue-400" />
               <span className="flex-1 tabular">
-                {imp.active_kcal !== null ? `${Math.round(imp.active_kcal).toLocaleString()} active kcal` : ""}
+                {imp.active_kcal !== null ? `${Math.round(imp.active_kcal).toLocaleString()} active cal` : ""}
                 {imp.active_kcal !== null && imp.steps !== null ? " · " : ""}
                 {imp.steps !== null ? `${imp.steps.toLocaleString()} steps` : ""}
                 <span className="block text-[11px] text-fg-subtle">All-day from {SOURCE_NAME[imp.source]}. Already includes your workouts; steps never add calories on their own.</span>

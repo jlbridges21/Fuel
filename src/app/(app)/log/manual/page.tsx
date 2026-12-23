@@ -110,7 +110,7 @@ export default function ManualPage() {
           <div className="space-y-3">
             <div className="grid grid-cols-2 gap-2">
               {ADVANCED.map((k) => (
-                <Field key={k} label={`${NUTRIENT_META[k].label} (${NUTRIENT_META[k].unit})`} htmlFor={`m-${k}`}>
+                <Field key={k} label={`${NUTRIENT_META[k].label}${k === "calories" ? "" : ` (${NUTRIENT_META[k].unit})`}`} htmlFor={`m-${k}`}>
                   <Input id={`m-${k}`} inputMode="decimal" value={f[k] ?? ""} onChange={(e) => set(k, e.target.value.replace(/[^\d.]/g, ""))} />
                 </Field>
               ))}
