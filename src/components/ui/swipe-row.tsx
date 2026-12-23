@@ -94,6 +94,8 @@ export function SwipeRow({ children, actionLabel, onAction, disabled, className,
       </button>
       <div
         onPointerDown={down}
+        // With a mouse, a row that is a link would be picked up instead of swiped.
+        onDragStart={(e) => e.preventDefault()}
         onPointerMove={move}
         onPointerUp={up}
         onPointerCancel={() => ((g.current = null), setDragging(false), setX(0))}
