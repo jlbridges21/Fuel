@@ -71,7 +71,8 @@ On December 23, 2026, on branch `ios-app`:
 | Website build, admin included | Builds. No secret patterns found in the browser files. The unsigned Release iPhone app builds too, without the test-only switches |
 
 **Used by hand in the Simulator, with the local test stack and fake AI:**
-- Every screen in light, dark and large text on iPhone SE, 17e and 18 Pro Max. Reduce Motion (screens fade instead of sliding).
+- iPhone 17e: every screen in light, dark and large text. iPhone 18 Pro Max: every screen in light, the main ones in dark and in large text. iPhone SE: every pop-up sheet in large text, the main screens in dark, and sign-in in light. Reduce Motion (screens fade instead of sliding).
+- Not tried by hand while signed out: the widget and Control Center buttons, Log Water and Log a Meal. They use the same "sign in first" check as Calories Left.
 - Camera: food, several angles with a note, label, barcode, photo picker, access not asked yet, access denied. The uploaded photo held no location, date or camera details.
 - Scans: closing the app mid-scan, no connection, a very slow connection, restarting before the connection returned, and all nine results a card can show. Each gave one meal and one scan used.
 - Deleting by swiping and Undo, also on a slow connection and with a sheet open. The exact row came back.
