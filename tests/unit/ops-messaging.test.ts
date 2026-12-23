@@ -76,6 +76,18 @@ describe("render", () => {
     expect(r.text).not.toMatch(/unsubscribe/i);
   });
 
+  it("keeps the address on one small last line, and out of previews", () => {
+    const tpl = { subject: "x", blocks, category: "marketing" as const };
+    const r = renderEmail(tpl, values, { appUrl: "https://a", postalAddress: "1 Main St\nOxford, MS 38655", unsubscribeUrl: "https://a/u" });
+    expect(r.html).toMatch(/font-size:10px[^>]*>Point &amp; Eat, 1 Main St, Oxford, MS 38655<\/div><\/td>/);
+    expect(r.html.match(/1 Main St/g)).toHaveLength(1);
+    expect(r.html.indexOf("1 Main St")).toBeGreaterThan(r.html.indexOf("Unsubscribe"));
+    expect(r.text.trimEnd().endsWith("Point & Eat, 1 Main St, Oxford, MS 38655")).toBe(true);
+    const p = renderEmail(tpl, values, { appUrl: "https://a", postalAddress: "1 Main St", preview: true });
+    expect(p.html + p.text).not.toContain("1 Main St");
+    expect(p.html).toContain(POSTAL_PLACEHOLDER);
+  });
+
   it("refuses marketing without an address unless previewing", () => {
     expect(() => renderEmail({ subject: "x", blocks, category: "marketing" }, values, { appUrl: "https://a", postalAddress: null })).toThrow(MissingPostalAddressError);
     const r = renderEmail({ subject: "x", blocks, category: "marketing" }, values, { appUrl: "https://a", postalAddress: "", preview: true });

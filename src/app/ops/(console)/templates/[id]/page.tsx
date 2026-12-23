@@ -244,7 +244,7 @@ function Editor({ template, emailConfigured, postalSet }: { template: TemplateRo
       {!emailConfigured && <NotConfigured what="sending email" env={["RESEND_API_KEY", "EMAIL_FROM"]}>Previews still work.</NotConfigured>}
       {!postalSet && draft.category === "marketing" && (
         <NotConfigured what="marketing footer address" env="COMPANY_POSTAL_ADDRESS">
-          The preview shows a placeholder; real marketing sends are blocked until it&apos;s set.
+          Previews and tests always show a placeholder; real marketing sends are blocked until it&apos;s set.
         </NotConfigured>
       )}
 

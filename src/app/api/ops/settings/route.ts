@@ -9,7 +9,7 @@ export const GET = handler(async () => {
   await requireStaff();
   return ok({
     settings: await getOpsSettings(),
-    sender: { from: opsEnv.emailFrom ?? null, replyTo: opsEnv.emailReplyTo ?? null, postalAddress: opsEnv.companyPostalAddress ?? null },
+    sender: { from: opsEnv.emailFrom ?? null, replyTo: opsEnv.emailReplyTo ?? null, postalAddressSet: Boolean(opsEnv.companyPostalAddress) },
   });
 });
 

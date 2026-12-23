@@ -94,7 +94,7 @@ Add these in Vercel → Project → Settings → Environment Variables (Producti
 | `EMAIL_REPLY_TO` | Replies | e.g. `support@pointandeat.com` |
 | `RESEND_WEBHOOK_SECRET` | Delivery/open/click/bounce tracking | Resend → Webhooks → Add endpoint `https://admin.pointandeat.com/api/webhooks/resend`, all email events → copy the signing secret (`whsec_…`) |
 | `EMAIL_UNSUBSCRIBE_SECRET` | Signing unsubscribe links | `openssl rand -hex 32` (never change it once emails are out, or old links stop working) |
-| `COMPANY_POSTAL_ADDRESS` | Marketing email footer (CAN-SPAM). Marketing email is held until set | Your business mailing address or a PO box |
+| `COMPANY_POSTAL_ADDRESS` | Marketing email footer (CAN-SPAM). Marketing email is held until set. Shown only in real marketing emails, never in account emails, previews, tests or the admin | On one line. A PO box or a registered private mailbox is allowed and keeps a home address private |
 | `REVENUECAT_WEBHOOK_AUTH` | Billing webhook | Any long random string; paste the same value in RevenueCat → Project → Integrations → Webhooks → Authorization header |
 | `REVENUECAT_API_KEY` | Optional "Sync with RevenueCat" button | RevenueCat → Project → API keys → Secret API key (`sk_…`, used with the REST v1 subscribers endpoint) |
 

@@ -256,6 +256,9 @@ export async function sendEmail(args: SendEmailArgs): Promise<SendResult> {
 
     // Configuration.
     if (!opsIntegrations.email) return await skip(id, "not_configured", "RESEND_API_KEY and EMAIL_FROM are required.");
+    // Marketing footer (address + unsubscribe) if either the send or its template is marketing.
+    const isTest = category === "test";
+    const footer: TemplateCategory = isMarketing || tpl.category === "marketing" ? "marketing" : "transactional";
     if (isMarketing && !opsEnv.companyPostalAddress) return await skip(id, "not_configured", "COMPANY_POSTAL_ADDRESS is required for marketing email.");
     if (isMarketing && !args.userId) return await skip(id, "no_email", "Marketing email needs a user to unsubscribe.");
 
@@ -272,9 +275,9 @@ export async function sendEmail(args: SendEmailArgs): Promise<SendResult> {
     let rendered;
     try {
       rendered = renderEmail(
-        { subject: tpl.subject, preheader: tpl.preheader, blocks: tpl.blocks, category: tpl.category },
+        { subject: tpl.subject, preheader: tpl.preheader, blocks: tpl.blocks, category: footer },
         values,
-        { appUrl: serverEnv.appUrl, postalAddress: opsEnv.companyPostalAddress, unsubscribeUrl: unsubToken ? unsubscribePageUrl(unsubToken) : null, preview: !isMarketing },
+        { appUrl: serverEnv.appUrl, postalAddress: isTest ? null : opsEnv.companyPostalAddress, unsubscribeUrl: unsubToken ? unsubscribePageUrl(unsubToken) : null, preview: isTest },
       );
     } catch (e) {
       if (e instanceof MissingPostalAddressError) return await skip(id, "not_configured", e.message);

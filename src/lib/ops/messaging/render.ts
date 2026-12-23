@@ -12,7 +12,10 @@ const LINE = "#e2e8f0";
 const BG = "#f4f7fb";
 const FONT = "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif";
 
-export const POSTAL_PLACEHOLDER = "[postal address not set]";
+/** Stands in for the real address in previews and test sends, which don't legally need it. */
+export const POSTAL_PLACEHOLDER = "[mailing address goes here]";
+/** The address is small and last, but stays readable: the law needs it to be there, not hidden. */
+const FINE_PRINT = "#7c8aa0";
 
 export interface RenderableTemplate {
   subject: string;
@@ -24,11 +27,14 @@ export interface RenderableTemplate {
 export interface RenderOptions {
   /** App origin, e.g. https://app.pointandeat.com (logo and relative image URLs). */
   appUrl: string;
-  /** COMPANY_POSTAL_ADDRESS. Required for real marketing sends. */
+  /**
+   * COMPANY_POSTAL_ADDRESS. Required for real marketing sends, and used nowhere
+   * else: it may be a home address, so previews and tests show a placeholder.
+   */
   postalAddress: string | null | undefined;
   /** Signed one-click unsubscribe page URL (marketing only). */
   unsubscribeUrl?: string | null;
-  /** Editor/test previews: show a visible placeholder instead of a missing address. */
+  /** Editor previews and test sends: always show the placeholder, never the real address. */
   preview?: boolean;
 }
 
@@ -109,17 +115,15 @@ function blockText(b: Block, values: MergeValues, appUrl: string): string | null
 export function renderEmail(tpl: RenderableTemplate, values: MergeValues, opts: RenderOptions): RenderedEmail {
   const appUrl = opts.appUrl.replace(/\/$/, "");
   const marketing = tpl.category === "marketing";
-  let postal = opts.postalAddress?.trim() || null;
-  if (marketing && !postal) {
-    if (!opts.preview) throw new MissingPostalAddressError();
-    postal = POSTAL_PLACEHOLDER;
-  }
+  const address = opts.postalAddress?.trim().replace(/\s*\r?\n\s*/g, ", ") || null;
+  if (marketing && !address && !opts.preview) throw new MissingPostalAddressError();
+  const postal = opts.preview ? POSTAL_PLACEHOLDER : address;
   const subject = applyMerge(tpl.subject, values, { html: false }).replace(/[\r\n]+/g, " ").trim();
   const preheader = applyMerge(tpl.preheader ?? "", values, { html: false }).replace(/[\r\n]+/g, " ").trim();
   const unsubscribeUrl = opts.unsubscribeUrl ?? "#";
 
   const footerHtml = marketing
-    ? `You're getting this because you have a Point &amp; Eat account.<br><a href="${escapeHtml(unsubscribeUrl)}" style="color:${MUTED};text-decoration:underline;">Unsubscribe</a> from these emails.<br><br>Point &amp; Eat · ${escapeHtml(postal!).replace(/\r?\n/g, "<br>")}`
+    ? `You're getting this because you have a Point &amp; Eat account.<br><a href="${escapeHtml(unsubscribeUrl)}" style="color:${MUTED};text-decoration:underline;">Unsubscribe</a> from these emails.<div style="padding-top:20px;font-size:10px;line-height:1.5;color:${FINE_PRINT};">Point &amp; Eat, ${escapeHtml(postal!)}</div>`
     : `This is a service email about your Point &amp; Eat account.`;
 
   const body = tpl.blocks.map((b) => blockHtml(b, values, appUrl)).join("\n");
@@ -130,8 +134,10 @@ export function renderEmail(tpl: RenderableTemplate, values: MergeValues, opts: 
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="x-apple-disable-message-reformatting">
 <meta name="color-scheme" content="light">
+<meta name="format-detection" content="telephone=no,date=no,address=no,email=no,url=no">
 <title>${escapeHtml(subject)}</title>
 <style>
+a[x-apple-data-detectors] { color: inherit !important; text-decoration: none !important; font-size: inherit !important; }
 @media (max-width: 620px) {
   .pe-container { width: 100% !important; }
   .pe-card { border-radius: 0 !important; }
@@ -163,7 +169,7 @@ ${body}
 
   const lines = tpl.blocks.map((b) => blockText(b, values, appUrl)).filter((l): l is string => l !== null);
   const footerText = marketing
-    ? `You're getting this because you have a Point & Eat account.\nUnsubscribe: ${unsubscribeUrl}\n\nPoint & Eat · ${postal}`
+    ? `You're getting this because you have a Point & Eat account.\nUnsubscribe: ${unsubscribeUrl}\n\nPoint & Eat, ${postal}`
     : "This is a service email about your Point & Eat account.";
   const text = `${lines.join("\n\n")}\n\n—\n${footerText}\n`;
 

@@ -10,7 +10,7 @@ import type { OpsSettings } from "@/lib/ops/state";
 
 interface Resp {
   settings: OpsSettings;
-  sender: { from: string | null; replyTo: string | null; postalAddress: string | null };
+  sender: { from: string | null; replyTo: string | null; postalAddressSet: boolean };
 }
 
 function NumberField({ id, label, hint, value, onChange, min, max, step = 1, suffix }: { id: string; label: string; hint?: string; value: number; onChange: (n: number) => void; min: number; max: number; step?: number; suffix?: string }) {
@@ -115,7 +115,7 @@ export default function DefaultsPage() {
               </div>
               <div>
                 <dt className="text-xs text-fg-muted">Marketing footer address (COMPANY_POSTAL_ADDRESS)</dt>
-                <dd className="whitespace-pre-line font-medium">{q.data.sender.postalAddress ?? <span className="text-warning">Not set — marketing email is held until it is</span>}</dd>
+                <dd className="font-medium">{q.data.sender.postalAddressSet ? "Set (hidden here; only real marketing emails show it)" : <span className="text-warning">Not set — marketing email is held until it is</span>}</dd>
               </div>
             </dl>
           </Panel>
