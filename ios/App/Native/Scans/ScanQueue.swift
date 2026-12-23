@@ -53,6 +53,11 @@ final class ScanQueue: NSObject {
         super.init()
     }
 
+    #if DEBUG
+    /// For tests: nothing of this queue is sent any more.
+    func close() { session.invalidateAndCancel() }
+    #endif
+
     // MARK: What's in the queue
 
     /// Everything of this person's that the pages should show.

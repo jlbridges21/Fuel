@@ -26,6 +26,7 @@ final class ScanTests: XCTestCase {
     private var store: ScanStore!
     private var context: AppContext?
     private var key: DeviceKey?
+    private var queues: [ScanQueue] = []
     private let photo = Data([0xFF, 0xD8, 1, 2, 3])
 
     override func setUp() async throws {
@@ -38,6 +39,9 @@ final class ScanTests: XCTestCase {
     }
 
     override func tearDown() async throws {
+        // A retry that's still waiting would otherwise arrive during the next test.
+        queues.forEach { $0.close() }
+        queues = []
         AppContext.save(context)
         DeviceKey.save(key)
         try? FileManager.default.removeItem(at: store.root)
@@ -46,7 +50,9 @@ final class ScanTests: XCTestCase {
     private func queue() -> ScanQueue {
         let c = URLSessionConfiguration.ephemeral
         c.protocolClasses = [FakeServer.self]
-        return ScanQueue(store: store, configuration: c)
+        let q = ScanQueue(store: store, configuration: c)
+        queues.append(q)
+        return q
     }
 
     private func until(_ what: String, _ done: () -> Bool) async throws {
@@ -116,7 +122,7 @@ final class ScanTests: XCTestCase {
         q.sendAll()
         try q.add(QueuedScan(userId: "anna", kind: "text", description: "toast"), photos: [])
         try await Task.sleep(for: .milliseconds(500))
-        XCTAssertTrue(FakeServer.seen.isEmpty)
+        XCTAssertTrue(FakeServer.seen.isEmpty, "\(FakeServer.seen)")
         XCTAssertEqual(q.unsent("anna"), 2) // still safe for when they're back
         XCTAssertEqual(q.list("ben"), [])
     }
