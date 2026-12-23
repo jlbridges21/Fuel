@@ -5,7 +5,7 @@ import { isValidTimeZone } from "@/lib/dates";
 import { appleSubject, hasPassword } from "@/lib/apple";
 import { hasAcceptedTerms } from "@/lib/consent";
 import { apnsEnv, integrations, serverEnv, stravaEnv } from "@/lib/env";
-import { scanAllowance } from "@/lib/plans";
+import { planStatus } from "@/lib/plans";
 import { createAdminClient } from "@/lib/supabase/server";
 
 export const GET = handler(async () => {
@@ -15,7 +15,7 @@ export const GET = handler(async () => {
     supabase.from("nutrition_goals").select("*").order("effective_from", { ascending: true }),
     aiAvailability(profile.id).catch(() => null),
     supabase.from("activity_settings").select("*").order("effective_from"),
-    scanAllowance(profile.id).catch(() => null),
+    planStatus(profile.id).catch(() => null),
     // Password sign-up has the 18+ and Terms checkbox; Apple's sheet doesn't, so those people are asked in the app.
     user.app_metadata?.provider === "apple" && !user.user_metadata?.terms_accepted_at ? hasAcceptedTerms(profile.id).then((v) => !v).catch(() => false) : false,
   ]);
@@ -26,7 +26,7 @@ export const GET = handler(async () => {
     activitySettings: activitySettings.data ?? [],
     ai: ai ?? { features: {}, budgetBlocked: false, budgetResetsAt: null, consent: "unasked", maxPhotos: 3, maxRecordingSeconds: 60 },
     /** Plan and free-trial scans (remaining is null when unlimited). */
-    plan: plan ?? { plan: "trial", limit: null, used: 0, remaining: null },
+    plan: plan ?? { plan: "trial", limit: null, used: 0, remaining: null, subscription: null },
     /** Admins: unread feedback/support messages (shown as badges). */
     supportUnread: profile.role === "super_admin" ? await supportUnread() : 0,
     /** Strava's retention limit, so Home applies the same cut-off as the server. */

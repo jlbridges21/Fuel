@@ -7,10 +7,13 @@ import { createAdminClient } from "../../supabase/server";
 import { getOpsSettings } from "../state";
 import { UUID_RE, candidateUserIds, mapRevenueCatEvent } from "./mapper";
 import { mapSubscriberSnapshot, type V1SubscriberResponse } from "./snapshot";
+import type { SubscriptionView } from "@/lib/subscription-types";
 import type { MapContext, MappedEvent, PeriodType, RcEvent, RcWebhookBody } from "./types";
 
 /** Statuses that still give the user access (when the period hasn't ended). */
 const ENTITLED_STATUSES = ["active", "trialing", "in_grace", "cancelled_pending"];
+/** Rows written by a sync before the webhook told us Apple's own id for the subscription. */
+const SYNTHETIC = "rc-sync:";
 
 type Plan = "trial" | "monthly" | "annual" | "comp";
 
@@ -88,6 +91,39 @@ async function applyTransfer(admin: SupabaseClient, mapped: MappedEvent, toUser:
   await reconcilePlan(admin, toUser, null);
 }
 
+const STATUS_EVENTS = ["INITIAL_PURCHASE", "RENEWAL", "CANCELLATION", "UNCANCELLATION", "EXPIRATION", "BILLING_ISSUE", "SUBSCRIPTION_EXTENDED", "SUBSCRIPTION_PAUSED", "REFUND", "NON_RENEWING_PURCHASE"];
+
+/** RevenueCat doesn't promise order. True when something newer about the same subscription was already applied. */
+async function isOutdated(admin: SupabaseClient, e: RcEvent, userId: string): Promise<boolean> {
+  const at = isoMs(e.event_timestamp_ms);
+  if (!at || !e.original_transaction_id) return false;
+  const newer = check(
+    await admin
+      .from("revenuecat_events")
+      .select("payload")
+      .eq("user_id", userId)
+      .in("type", STATUS_EVENTS)
+      .gt("event_at", at)
+      .not("processed_at", "is", null)
+      .is("error", null)
+      .order("event_at", { ascending: false })
+      .limit(50),
+  ) as Array<{ payload: RcWebhookBody }>;
+  return newer.some((r) => r.payload?.event?.original_transaction_id === e.original_transaction_id);
+}
+
+/** The purchase was already saved by a sync under a made-up id: give that row Apple's id, so there is one row per subscription. */
+async function adoptSyntheticRow(admin: SupabaseClient, userId: string, sub: { store: string; product_id: string; original_transaction_id: string }) {
+  const synthetic = check(
+    await admin.from("subscriptions").select("id").eq("user_id", userId).eq("store", sub.store).eq("product_id", sub.product_id).like("original_transaction_id", `${SYNTHETIC}%`),
+  ) as Array<{ id: string }>;
+  if (!synthetic.length) return;
+  const real = check(await admin.from("subscriptions").select("id").eq("store", sub.store).eq("original_transaction_id", sub.original_transaction_id).maybeSingle());
+  const spare = synthetic.map((s) => s.id);
+  if (!real) check(await admin.from("subscriptions").update({ original_transaction_id: sub.original_transaction_id }).eq("id", spare.shift()!));
+  if (spare.length) check(await admin.from("subscriptions").delete().in("id", spare));
+}
+
 /** Apply one RevenueCat event for a known user. Idempotent (unique keys everywhere). Throws on DB errors. */
 export async function applyRevenueCatEvent(e: RcEvent, userId: string): Promise<ApplyResult> {
   const admin = createAdminClient();
@@ -102,7 +138,13 @@ export async function applyRevenueCatEvent(e: RcEvent, userId: string): Promise<
     return result;
   }
 
-  if (mapped.subscription) {
+  const outdated = await isOutdated(admin, e, userId);
+  if (mapped.subscription) await adoptSyntheticRow(admin, userId, mapped.subscription);
+  if (mapped.subscription && outdated) {
+    // Keep the newer state; the payment and events below still count.
+    const found = await admin.from("subscriptions").select("id").eq("store", mapped.subscription.store).eq("original_transaction_id", mapped.subscription.original_transaction_id).maybeSingle();
+    result.subscriptionId = (found.data as { id: string } | null)?.id ?? null;
+  } else if (mapped.subscription) {
     const row = check(
       await admin
         .from("subscriptions")
@@ -125,7 +167,12 @@ export async function applyRevenueCatEvent(e: RcEvent, userId: string): Promise<
     );
   }
 
-  if (mapped.planChange) result.plan = await reconcilePlan(admin, userId, mapped.planChange.to);
+  if (mapped.planChange && !outdated) {
+    // A payment for a period that is already over gives nothing now.
+    const end = mapped.subscription?.current_period_end;
+    const over = mapped.planChange.to !== "trial" && Boolean(end) && Date.parse(end!) <= Date.now();
+    result.plan = await reconcilePlan(admin, userId, over ? "trial" : mapped.planChange.to);
+  }
 
   for (const ev of mapped.events) {
     if (await track(userId, ev.name, ev.props, { source: "revenuecat", occurredAt: ev.occurredAt, dedupeKey: ev.dedupeKey })) result.eventsTracked++;
@@ -177,7 +224,10 @@ export async function ingestRevenueCatWebhook(body: RcWebhookBody): Promise<Inge
     return { status: "processed", matched: userId !== null, userId };
   }
   if (!userId) return { status: "stored", matched: false, userId: null };
-  return processEvent(admin, e, userId);
+  const done = await processEvent(admin, e, userId);
+  // RevenueCat advises reading the customer again after any event: it settles order, transfers and grace periods.
+  if (opsEnv.revenuecatApiKey) await syncSubscriber(userId).catch((err) => logAppError("app", "RevenueCat sync after a webhook failed", { userId, detail: { event_id: e.id, error: (err instanceof Error ? err.message : String(err)).slice(0, 200) } }));
+  return done;
 }
 
 async function processEvent(admin: SupabaseClient, e: RcEvent, userId: string): Promise<IngestResult> {
@@ -231,7 +281,7 @@ export interface SyncResult {
  */
 export async function syncSubscriber(userId: string): Promise<SyncResult> {
   const key = opsEnv.revenuecatApiKey;
-  if (!key) throw new HttpError(400, "not_configured", "Add REVENUECAT_API_KEY to enable Sync now.");
+  if (!key) throw new HttpError(503, "not_configured", "Add REVENUECAT_API_KEY to enable Sync now.");
   let res: Response;
   try {
     res = await fetch(`${opsEnv.revenuecatApiBase}/v1/subscribers/${encodeURIComponent(userId)}`, {
@@ -248,8 +298,12 @@ export async function syncSubscriber(userId: string): Promise<SyncResult> {
   const admin = createAdminClient();
 
   const existing = check(await admin.from("subscriptions").select("store, product_id, original_transaction_id").eq("user_id", userId)) as Array<{ store: string; product_id: string; original_transaction_id: string }>;
+  // Apple's own ids first, so a leftover made-up row is never preferred.
+  existing.sort((a, b) => Number(a.original_transaction_id.startsWith(SYNTHETIC)) - Number(b.original_transaction_id.startsWith(SYNTHETIC)));
   for (const r of snap.rows) {
     const match = existing.find((x) => x.store === r.patch.store && x.product_id === r.patch.product_id);
+    // After a plan change RevenueCat still lists the old plan. Apple treats both as one subscription, and so do we.
+    if (!match && !ENTITLED_STATUSES.includes(r.patch.status) && existing.some((x) => x.store === r.patch.store)) continue;
     check(
       await admin
         .from("subscriptions")
@@ -266,3 +320,49 @@ export async function syncSubscriber(userId: string): Promise<SyncResult> {
   return { subscriptions: snap.rows.length, planBefore: plan.before, planAfter: plan.after, activeEntitlements: snap.activeEntitlements };
 }
 
+
+const HOUR = 3_600_000;
+
+/** The subscription worth showing to its owner: a working one if there is one, else the latest. */
+export async function currentSubscription(userId: string): Promise<SubscriptionView | null> {
+  const rows = check(
+    await createAdminClient().from("subscriptions").select("product_id, status, billing_period, current_period_end, will_renew, store, updated_at").eq("user_id", userId).order("current_period_end", { ascending: false, nullsFirst: true }).limit(20),
+  ) as Array<SubscriptionView & { updated_at: string }>;
+  const live = rows.find((r) => ENTITLED_STATUSES.includes(r.status) && (!r.current_period_end || Date.parse(r.current_period_end) > Date.now()));
+  const r = live ?? rows[0];
+  return r ? { product_id: r.product_id, status: r.status, billing_period: r.billing_period, current_period_end: r.current_period_end, will_renew: r.will_renew, store: r.store } : null;
+}
+
+/**
+ * A paid plan whose period is over and that nobody told us about (a lost or
+ * late webhook). Asks RevenueCat; if it can't answer, access stays for a day
+ * (the renewal may just be late) and then ends. Plans an admin set by hand have
+ * no subscription and are left alone. Returns the plan to go by.
+ */
+export async function settlePlan(userId: string, plan: Plan): Promise<Plan> {
+  if (plan !== "monthly" && plan !== "annual") return plan;
+  const admin = createAdminClient();
+  const rows = check(await admin.from("subscriptions").select("status, current_period_end, updated_at").eq("user_id", userId)) as Array<{ status: string; current_period_end: string | null; updated_at: string }>;
+  if (!rows.length) return plan;
+  const now = Date.now();
+  if (rows.some((r) => ENTITLED_STATUSES.includes(r.status) && (!r.current_period_end || Date.parse(r.current_period_end) > now))) return plan;
+  const ended = Math.max(...rows.map((r) => (r.current_period_end ? Date.parse(r.current_period_end) : 0)));
+  const checked = Math.max(...rows.map((r) => Date.parse(r.updated_at)));
+  if (opsEnv.revenuecatApiKey && now - checked > 10 * 60_000) {
+    const r = await syncSubscriber(userId).catch(() => null);
+    if (r?.planAfter) return r.planAfter;
+  }
+  if (now - ended < 24 * HOUR) return plan;
+  return (await reconcilePlan(admin, userId, "trial")).after ?? plan;
+}
+
+/** Daily: the same check for everyone whose paid period is over, so admin numbers don't wait for them to open the app. */
+export async function settleOverduePlans(limit = 200): Promise<number> {
+  const admin = createAdminClient();
+  const due = check(
+    await admin.from("subscriptions").select("user_id, profiles!inner(plan)").in("profiles.plan", ["monthly", "annual"]).lt("current_period_end", new Date(Date.now() - 24 * HOUR).toISOString()).order("current_period_end").limit(limit),
+  ) as unknown as Array<{ user_id: string; profiles: { plan: Plan } }>;
+  let changed = 0;
+  for (const [id, plan] of new Map(due.map((d) => [d.user_id, d.profiles.plan]))) if ((await settlePlan(id, plan).catch(() => plan)) !== plan) changed++;
+  return changed;
+}

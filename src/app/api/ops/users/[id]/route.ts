@@ -4,6 +4,7 @@ import { opsIntegrations } from "@/lib/env";
 import { track } from "@/lib/events";
 import { audit } from "@/lib/ops/audit";
 import { requireStaff, type OpsContext } from "@/lib/ops/auth";
+import { reconcilePlan } from "@/lib/ops/billing/apply";
 import { enrollUser, exitEnrollment } from "@/lib/ops/automations/api";
 import { resendMessage } from "@/lib/ops/messaging/send";
 import { assertNotLastOwner, setOpsRole } from "@/lib/ops/team";
@@ -100,8 +101,10 @@ async function runAction(ctx: OpsContext, id: string, body: UserAction, req: Req
       const plan = grant ? "comp" : "trial";
       const { error } = await admin.from("profiles").update({ plan, plan_updated_at: now, plan_updated_by: ctx.profile.id }).eq("id", id);
       if (error) throw error;
-      await audit(ctx, { action: `user.${body.action}`, ...target, before: { plan: p.plan }, after: { plan } }, req);
-      return { plan };
+      // Someone who also pays keeps what they paid for.
+      const after = grant ? plan : ((await reconcilePlan(admin, id, null)).after ?? plan);
+      await audit(ctx, { action: `user.${body.action}`, ...target, before: { plan: p.plan }, after: { plan: after } }, req);
+      return { plan: after };
     }
     case "enroll": {
       await loadProfile(id);

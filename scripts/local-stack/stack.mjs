@@ -15,6 +15,7 @@ import http2 from "node:http2";
 import os from "node:os";
 import path from "node:path";
 import pg from "pg";
+import { handleRevenueCat, handleRevenueCatTest } from "./revenuecat.mjs";
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), "../..");
 export const JWT_SECRET = "fuel-local-test-jwt-secret-0123456789abcdef";
@@ -217,6 +218,7 @@ async function handleTest(req, res, url) {
     await new Promise((r) => setTimeout(r, 1100));
     return send(res, 200, {});
   }
+  if (p.startsWith("/revenuecat/")) return handleRevenueCatTest(res, p, q, { send, appUrl: process.env.FUEL_APP_URL ?? "http://localhost:3100" });
   return send(res, 404, {});
 }
 let accessNotBefore = 0;
@@ -493,6 +495,7 @@ const server = http.createServer(async (req, res) => {
       return res.end(ics);
     }
     if (url.pathname.startsWith("/test/")) return await handleTest(req, res, url);
+    if (/^\/(revenuecat\/)?v1\//.test(url.pathname)) return await handleRevenueCat(req, res, url, { send, body });
     if (url.pathname.startsWith("/apple/")) return await handleApple(req, res, url);
     if (url.pathname.startsWith("/rest/v1")) return await proxyRest(req, res, url);
     if (url.pathname.startsWith("/auth/v1")) return await handleAuth(req, res, url);

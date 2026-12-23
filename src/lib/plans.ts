@@ -1,5 +1,7 @@
 import "server-only";
 import type { AiFeature } from "./ai/settings";
+import { currentSubscription, settlePlan } from "./ops/billing/apply";
+import type { SubscriptionView } from "./subscription-types";
 import { createAdminClient } from "./supabase/server";
 
 export const PLANS = ["trial", "monthly", "annual", "comp"] as const;
@@ -47,7 +49,8 @@ export async function scanAllowance(userId: string): Promise<ScanAllowance> {
   const { data: p, error } = await createAdminClient().from("profiles").select("plan, trial_scan_limit, role").eq("id", userId).maybeSingle();
   // Before the plans migration has run (no plan column yet), never limit anyone.
   if (error || !p) return { plan: "comp", limit: null, used: 0, remaining: null };
-  const plan = ((p.plan as Plan | undefined) ?? "trial") as Plan;
+  const saved = ((p.plan as Plan | undefined) ?? "trial") as Plan;
+  const plan = await settlePlan(userId, saved).catch(() => saved);
   if (plan !== "trial" || p.role === "super_admin") return { plan, limit: null, used: 0, remaining: null };
   const limit = (p.trial_scan_limit as number | undefined) ?? 50;
   const { count } = await createAdminClient()
@@ -58,4 +61,14 @@ export async function scanAllowance(userId: string): Promise<ScanAllowance> {
     .in("status", ["success", "pending"]);
   const used = count ?? 0;
   return { plan, limit, used, remaining: Math.max(0, limit - used) };
+}
+
+export interface PlanStatus extends ScanAllowance {
+  subscription: SubscriptionView | null;
+}
+
+/** Plan, free scans and subscription, for the person's own screens. */
+export async function planStatus(userId: string): Promise<PlanStatus> {
+  const allowance = await scanAllowance(userId);
+  return { ...allowance, subscription: allowance.plan === "comp" ? null : await currentSubscription(userId).catch(() => null) };
 }

@@ -79,6 +79,8 @@ export async function aiAvailability(userId: string) {
   return {
     features: out,
     budgetBlocked: blockedByBudget,
+    /** Share of this month's AI allowance used, 0 to 1. */
+    budgetUsed: settings.budget.perUserMonthlyUsd > 0 ? Math.min(1, spent / settings.budget.perUserMonthlyUsd) : 1,
     budgetResetsAt: budgetResetsAt().toISOString(),
     consent,
     maxPhotos: settings.limits.maxPhotos,

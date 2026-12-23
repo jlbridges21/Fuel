@@ -1,5 +1,6 @@
 import "server-only";
 import { logAppError } from "./api";
+import { settleOverduePlans } from "./ops/billing/apply";
 import { purgeOldScans } from "./scans";
 import { purgeExpiredStrava, processStravaEvents } from "./health/strava";
 import { syncAllCalendars } from "./training/server";
@@ -16,7 +17,7 @@ import { createAdminClient } from "./supabase/server";
  */
 export async function runCleanup() {
   const admin = createAdminClient();
-  const result = { expiredPhotos: 0, deletedMealPhotos: 0, orphans: 0, staleReservations: 0, cacheRows: 0, stravaExpired: 0, stravaEvents: 0, trainingCalendars: 0, scans: 0, errors: 0 };
+  const result = { expiredPhotos: 0, deletedMealPhotos: 0, orphans: 0, staleReservations: 0, cacheRows: 0, stravaExpired: 0, stravaEvents: 0, trainingCalendars: 0, scans: 0, plansEnded: 0, errors: 0 };
   const nowIso = new Date().toISOString();
   await admin.from("maintenance_runs").upsert({ job: "cleanup", last_run_at: nowIso });
 
@@ -76,6 +77,8 @@ export async function runCleanup() {
   await admin.from("deleted_items").delete().lt("deleted_at", new Date(Date.now() - 30 * 86_400_000).toISOString());
   await admin.from("device_keys").delete().lt("revoked_at", new Date(Date.now() - 30 * 86_400_000).toISOString());
   result.scans = await purgeOldScans().catch(() => 0);
+  // Subscriptions whose ending never reached us.
+  result.plansEnded = await settleOverduePlans().catch(() => 0);
 
   // 5. Strava: retention limit (API policy) and any webhook events that weren't processed yet
   try {
