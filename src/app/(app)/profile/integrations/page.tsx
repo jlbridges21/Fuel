@@ -119,7 +119,6 @@ export default function IntegrationsPage() {
               status={healthHere && apple?.method === "native" ? apple : undefined}
               primaryHref="/profile/integrations/iphone-health"
               primaryLabel={healthHere ? "Settings" : "Connect"}
-              onManage={() => router.push("/profile/integrations/iphone-health")}
               testId="apple-native-card"
             />
           )}
@@ -193,7 +192,8 @@ function IntegrationCard({
   onPrimary?: () => void;
   primaryLabel: string;
   busy?: boolean;
-  onManage: () => void;
+  /** Left out when the main button already opens the settings. */
+  onManage?: () => void;
   extra?: string;
 }) {
   const s = status?.status;
@@ -224,10 +224,10 @@ function IntegrationCard({
           </Button>
         ) : (
           <a href={primaryHref} className="flex h-9 flex-1 items-center justify-center gap-1.5 rounded-xl bg-primary text-sm font-semibold text-white">
-            {live && <RefreshCw className="h-4 w-4" />} {primaryLabel}
+            {live && onManage && <RefreshCw className="h-4 w-4" />} {primaryLabel}
           </a>
         )}
-        {(live || s === "pending") && (
+        {onManage && (live || s === "pending") && (
           <Button size="sm" variant="secondary" onClick={onManage}>
             Manage
           </Button>
