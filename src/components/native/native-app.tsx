@@ -96,7 +96,10 @@ export function NativeApp({ children }: { children: ReactNode }) {
     requestAnimationFrame(() => requestAnimationFrame(() => void hideLaunchScreen()));
   }, [show, session.state]);
 
-  useLayoutEffect(() => screenChanged(pathname), [pathname]);
+  // Not before the page can be shown: signed out, the tab bar would flash over the launch screen.
+  useLayoutEffect(() => {
+    if (show) screenChanged(pathname);
+  }, [pathname, show]);
   useShell();
   useNativeLinks(loaded && Boolean(userId));
   useKeyboard();
