@@ -1,6 +1,32 @@
 import AppIntents
 import Foundation
 
+struct ScanFoodIntent: AppIntent {
+    static let title: LocalizedStringResource = "Scan Food"
+    static let description = IntentDescription("Opens the Point & Eat camera.")
+    static let openAppWhenRun = true
+
+    @MainActor func perform() async throws -> some IntentResult {
+        AppLinks.scan()
+        return .result()
+    }
+}
+
+struct LogWaterIntent: AppIntent {
+    static let title: LocalizedStringResource = "Log Water"
+    static let description = IntentDescription("Adds water to today in Point & Eat.")
+    static let openAppWhenRun = false
+
+    @Parameter(title: "Amount", description: "Leave empty for one glass.")
+    var amount: Measurement<UnitVolume>?
+
+    static var parameterSummary: some ParameterSummary { Summary("Log \(\.$amount) of water") }
+
+    func perform() async throws -> some IntentResult & ProvidesDialog {
+        .result(dialog: "\(try await WaterLog.add(amount))")
+    }
+}
+
 struct DescribeMealIntent: AppIntent {
     static let title: LocalizedStringResource = "Log a Meal"
     static let description = IntentDescription("Describe what you ate and Point & Eat works out the calories and macros.")

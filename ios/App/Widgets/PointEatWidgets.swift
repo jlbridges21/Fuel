@@ -82,7 +82,7 @@ struct ScanWidget: Widget {
 @available(iOS 18.0, *)
 struct ScanControl: ControlWidget {
     var body: some ControlWidgetConfiguration {
-        StaticControlConfiguration(kind: "com.pointandeat.scan") { ControlWidgetButton(action: ScanFoodIntent()) { Label("Scan Food", systemImage: "camera.viewfinder") } }
+        StaticControlConfiguration(kind: "com.pointandeat.scan") { ControlWidgetButton(action: ScanButtonIntent()) { Label("Scan Food", systemImage: "camera.viewfinder") } }
             .displayName("Scan Food")
             .description("Opens the Point & Eat camera.")
     }
@@ -91,7 +91,7 @@ struct ScanControl: ControlWidget {
 @available(iOS 18.0, *)
 struct WaterControl: ControlWidget {
     var body: some ControlWidgetConfiguration {
-        StaticControlConfiguration(kind: "com.pointandeat.water") { ControlWidgetButton(action: LogWaterIntent()) { Label("Log Water", systemImage: "drop.fill") } }
+        StaticControlConfiguration(kind: "com.pointandeat.water") { ControlWidgetButton(action: WaterButtonIntent()) { Label("Log Water", systemImage: "drop.fill") } }
             .displayName("Log Water")
             .description("Adds one glass of water.")
     }

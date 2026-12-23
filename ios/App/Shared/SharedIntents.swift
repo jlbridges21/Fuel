@@ -1,10 +1,14 @@
 import AppIntents
 import Foundation
 
-/// Actions that widgets and Control Center can also use. The rest are in Native/Intents.
-struct ScanFoodIntent: AppIntent {
+/**
+ The buttons on widgets and in Control Center. Siri's own actions are separate
+ types in Native/Intents: an action that is also in the widget is looked up
+ there by iOS when the app is closed, and only the app has the shortcuts list.
+ */
+struct ScanButtonIntent: AppIntent {
     static let title: LocalizedStringResource = "Scan Food"
-    static let description = IntentDescription("Opens the Point & Eat camera.")
+    static let isDiscoverable = false
     static let openAppWhenRun = true
 
     @MainActor func perform() async throws -> some IntentResult {
@@ -15,19 +19,19 @@ struct ScanFoodIntent: AppIntent {
     }
 }
 
-struct LogWaterIntent: AppIntent {
+struct WaterButtonIntent: AppIntent {
     static let title: LocalizedStringResource = "Log Water"
-    static let description = IntentDescription("Adds water to today in Point & Eat.")
+    static let isDiscoverable = false
     static let openAppWhenRun = false
 
-    @Parameter(title: "Amount", description: "Leave empty for one glass.")
-    var amount: Measurement<UnitVolume>?
-
-    static var parameterSummary: some ParameterSummary { Summary("Log \(\.$amount) of water") }
-
-    init() {}
-
     func perform() async throws -> some IntentResult & ProvidesDialog {
+        .result(dialog: "\(try await WaterLog.add(nil))")
+    }
+}
+
+enum WaterLog {
+    /// Adds water to today and says so. No amount means one glass.
+    static func add(_ amount: Measurement<UnitVolume>?) async throws -> String {
         guard let context = AppContext.load() else { throw IntentProblem.signedOut }
         let metric = context.units == "metric"
         let ml = amount.map { $0.converted(to: .milliliters).value } ?? (metric ? 250 : 8 * 29.5735)
@@ -39,8 +43,8 @@ struct LogWaterIntent: AppIntent {
             do { try await PEClient.send("/api/water", method: "POST", json: body) } catch PEClient.Failure.offline { try await PEClient.send("/api/water", method: "POST", json: body) }
         }
         let logged = metric ? "\(Int(ml.rounded())) milliliters" : "\(Int((ml / 29.5735).rounded())) ounces"
-        guard let today = try? await TodayStore.refresh() else { return .result(dialog: "Logged \(logged) of water.") }
-        return .result(dialog: "Logged \(logged) of water. That's \(today.waterText) today.")
+        guard let today = try? await TodayStore.refresh() else { return "Logged \(logged) of water." }
+        return "Logged \(logged) of water. That's \(today.waterText) today."
     }
 }
 

@@ -141,7 +141,7 @@ private struct MediumView: View {
             VStack(spacing: 8) {
                 // A link opens the camera sooner than an intent does.
                 Link(destination: URL(string: "pointandeat://scan")!) { action("Scan", "camera.fill", filled: true) }.accessibilityLabel("Scan food")
-                Button(intent: LogWaterIntent()) { action(n.waterMl > 0 ? n.waterText : "Water", "drop.fill", filled: false).contentTransition(.numericText()) }
+                Button(intent: WaterButtonIntent()) { action(n.waterMl > 0 ? n.waterText : "Water", "drop.fill", filled: false).contentTransition(.numericText()) }
                     .privacySensitive()
                     .accessibilityLabel("Log a glass of water. \(n.waterText) so far today.")
             }
