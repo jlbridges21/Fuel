@@ -66,7 +66,7 @@ export const POST = handler(async (req: Request) => {
   if (text.length > MAX_BYTES) throw new HttpError(413, "too_large", "Sync data too large.");
   const admin = createAdminClient();
   const { data: cred } = await admin.from("health_sync_credentials").select("id, user_id, integration_id, revoked_at").eq("token_hash", sha256(token)).maybeSingle();
-  if (!cred || cred.revoked_at) throw new HttpError(401, "revoked", "This sync key was disconnected. Set up Apple Health again in Point & Eat.");
+  if (!cred || cred.revoked_at) throw new HttpError(401, "revoked", "This shortcut is no longer connected. If you use the Point & Eat iPhone app, it syncs Apple Health for you and you can delete the shortcut. Otherwise set up Apple Health again in Point & Eat.");
 
   const { count } = await admin.from("health_sync_logs").select("id", { count: "exact", head: true }).eq("integration_id", cred.integration_id).gte("created_at", new Date(Date.now() - 10 * 60_000).toISOString());
   if ((count ?? 0) >= 30) throw new HttpError(429, "rate_limited", "Syncing too often. Try again in a few minutes.");

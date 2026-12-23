@@ -4,6 +4,7 @@ import { syncGarmin } from "@/lib/health/garmin";
 import { isAuthorizedCron } from "@/lib/cron";
 import { integrations } from "@/lib/env";
 import { sendDueReminders as sendDue } from "@/lib/reminders";
+import { dueScans, runScan } from "@/lib/scans";
 import { createAdminClient } from "@/lib/supabase/server";
 
 export const maxDuration = 60;
@@ -25,6 +26,8 @@ export async function GET(req: Request) {
       );
     return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   }
+  // Scans whose worker died and whose phone is gone. The app and the cards on Home pick the rest up sooner.
+  await Promise.all((await dueScans({ limit: 4 }).catch(() => [])).map((id) => runScan(id)));
   const garmin = await backgroundGarminSync();
   if (!integrations.push) return NextResponse.json({ ok: true, garmin, skipped: "push not configured" });
   const admin = createAdminClient();

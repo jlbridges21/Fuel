@@ -18,6 +18,8 @@ export const DELETE = handler(async (req: Request, ctx: { params: Promise<{ prov
   if (deleteData) {
     await admin.from("daily_activity").delete().eq("user_id", profile.id).eq("source", provider);
     await admin.from("weight_entries").delete().eq("user_id", profile.id).eq("source", provider);
+    // Asked to be forgotten, so no undo copies either.
+    await admin.from("deleted_items").delete().eq("user_id", profile.id).eq("kind", "weight").eq("data->>source", provider);
     await admin.from("exercise_entries").delete().eq("user_id", profile.id).eq("source", provider);
   }
   return ok({ disconnected: true });

@@ -1,10 +1,11 @@
 import { z } from "zod";
-import { check, handler, ok, parseJson, requireUser } from "@/lib/api";
+import { check, handler, ok, parseJson } from "@/lib/api";
+import { requireUserOrDevice } from "@/lib/device";
 import { resolveLogTime } from "@/lib/meals";
 import { isoDateStr, timeStr } from "@/lib/validation";
 
 export const POST = handler(async (req: Request) => {
-  const { profile, supabase } = await requireUser();
+  const { profile, supabase } = await requireUserOrDevice();
   const body = await parseJson(req, z.object({ amount_ml: z.number().positive().max(5000), local_date: isoDateStr, time: timeStr.optional(), client_request_id: z.uuid().optional() }));
   const t = resolveLogTime(profile, body.local_date, body.time);
   if (body.client_request_id) {

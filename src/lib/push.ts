@@ -18,6 +18,16 @@ export interface PushSubRow {
   user_agent?: string | null;
 }
 
+export interface PushPayload {
+  title: string;
+  body: string;
+  url: string;
+  /** iPhone: groups related notifications together. */
+  thread?: string;
+  /** iPhone: the finished scan. The app stays quiet about it while it's open. */
+  scan?: string;
+}
+
 export type PushResult = { id: string; device: string; ok: true } | { id: string; device: string; ok: false; status: number | null; reason: string; removed: boolean };
 
 let configured = false;
@@ -58,7 +68,7 @@ function apnsReason(status: number | null, reason: string, gone: boolean): strin
  * through Apple's push service. Every sender in the app goes through here. Updates success/failure bookkeeping
  * and deletes devices the push service says are gone.
  */
-export async function sendPush(subs: PushSubRow[], payload: { title: string; body: string; url: string }, ttlSeconds = 3600): Promise<PushResult[]> {
+export async function sendPush(subs: PushSubRow[], payload: PushPayload, ttlSeconds = 3600): Promise<PushResult[]> {
   const admin = createAdminClient();
   const body = JSON.stringify(payload);
   const results: PushResult[] = [];
@@ -94,7 +104,7 @@ export async function sendPush(subs: PushSubRow[], payload: { title: string; bod
   return results;
 }
 
-async function sendToIphone(admin: ReturnType<typeof createAdminClient>, apple: ApnsConnection, s: PushSubRow, payload: { title: string; body: string; url: string }, ttlSeconds: number): Promise<PushResult> {
+async function sendToIphone(admin: ReturnType<typeof createAdminClient>, apple: ApnsConnection, s: PushSubRow, payload: PushPayload, ttlSeconds: number): Promise<PushResult> {
   const device = "iPhone app";
   if (!apnsEnv.configured) return { id: s.id, device, ok: false, status: null, reason: "iPhone notifications aren't configured on this server.", removed: false };
   const r = await apple.deliver(s.endpoint.slice("apns:".length), s.environment ?? "production", payload, ttlSeconds);

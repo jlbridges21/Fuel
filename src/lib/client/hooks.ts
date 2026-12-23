@@ -8,6 +8,7 @@ import type { AppSettings } from "@/lib/ai/settings";
 import { todayIn } from "@/lib/dates";
 import type { GoalRow } from "@/lib/nutrition/goals";
 import type { FoodEntry } from "@/lib/nutrition/types";
+import type { ScanView } from "@/lib/scan-types";
 import { api } from "./api";
 
 export interface MeResponse {
@@ -112,6 +113,8 @@ export interface DayResponse {
   weights: Array<{ weight_kg: number; local_date: string; source: string }>;
   integrations: Array<{ provider: "apple_health" | "garmin" | "strava"; status: string; last_success_at: string | null; error: boolean }>;
   duplicates: DuplicatePair[];
+  /** Photos being analyzed, or needing something from the person. */
+  scans?: ScanView[];
   completed: boolean;
   loggedDates: string[];
   streak: number;

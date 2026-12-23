@@ -44,44 +44,59 @@ export async function loadUserImages(supabase: SupabaseClient, userId: string, b
   return out;
 }
 
-export async function analyzeAndLog(args: {
+interface MealArgs {
   supabase: SupabaseClient;
   profile: Profile;
-  ctx: LogContext;
-  method: LogMethod;
   feature: "photo" | "text";
-  description?: string;
+  description?: string | null;
   images?: ImageInput[];
-  photoPaths?: string[];
-  photoSizes?: Record<string, number>;
-}): Promise<MealFlowResult> {
-  const { supabase, profile, ctx } = args;
-  const dup = await existingByRequest(supabase, ctx.client_request_id);
-  if (dup) return { status: "logged", entry: dup, duplicate: true };
+  scanId?: string;
+}
 
+const hasFood = (d: MealAnalysis) => d.contains_food && d.ingredients.length > 0;
+
+/** The AI step on its own: what's in the photo or description. Saves nothing. */
+export async function estimateMeal({ supabase, profile, feature, description, images, scanId }: MealArgs): Promise<MealAnalysis> {
   const memory = await foodMemoryContext(supabase, profile);
   const parts: string[] = [];
-  if (args.images?.length) {
-    parts.push(args.images.length > 1 ? `${args.images.length} photos of the SAME meal from different angles.` : "Photo of a meal.");
+  if (images?.length) {
+    parts.push(images.length > 1 ? `${images.length} photos of the SAME meal from different angles.` : "Photo of a meal.");
   }
-  if (args.description?.trim()) parts.push(`User description: """${args.description.trim().slice(0, 1500)}"""`);
+  if (description?.trim()) parts.push(`User description: """${description.trim().slice(0, 1500)}"""`);
   if (memory) parts.push(memory);
   parts.push(`Units preference: ${profile.units}.`);
 
   const { data } = await runStructured({
-    feature: args.feature,
+    feature,
     userId: profile.id,
     system: MEAL_SYSTEM,
     turns: [{ role: "user", content: parts.join("\n\n") }],
-    images: args.images,
+    images,
     schema: mealAnalysisSchema,
     schemaName: "meal_analysis",
+    scanId,
+    useful: hasFood,
   });
+  return data;
+}
 
-  if (!data.contains_food || data.ingredients.length === 0) {
+/** Turn an AI answer into a logged meal. Safe to repeat: the request id allows only one. */
+export async function logEstimate(args: {
+  supabase: SupabaseClient;
+  profile: Profile;
+  requestId: string;
+  time: ReturnType<typeof resolveLogTime>;
+  method: LogMethod;
+  description?: string | null;
+  data: MealAnalysis;
+  photoPaths?: string[];
+  photoSizes?: Record<string, number>;
+}): Promise<MealFlowResult> {
+  const { supabase, profile, data } = args;
+  if (!hasFood(data)) {
     return {
       status: "no_food",
-      message: args.images?.length ? "We couldn't spot any food in this photo." : "We couldn't identify food in that description.",
+      message: args.photoPaths?.length ? "We couldn't spot any food in this photo." : "We couldn't identify food in that description.",
       questions: data.clarification_questions,
     };
   }
@@ -96,12 +111,11 @@ export async function analyzeAndLog(args: {
   if (adjustment) ingredients = scaleIngredients(ingredients, adjustment.factor);
   const score = finalConfidence(data.confidence_score, similarCount(name, history), Boolean(adjustment));
 
-  const time = resolveLogTime(profile, ctx.local_date, ctx.time, ctx.meal_type);
   const res = await saveNewEntry(supabase, {
-    client_request_id: ctx.client_request_id,
+    client_request_id: args.requestId,
     name,
     description: data.description || args.description || null,
-    time,
+    time: args.time,
     method: args.method,
     confidence: confidenceLabel(score),
     ai_meta: {
@@ -113,11 +127,24 @@ export async function analyzeAndLog(args: {
     },
     ingredients,
   });
-  if (args.photoPaths?.length && !res.duplicate) await attachPhotos(supabase, profile.id, res.id, args.photoPaths, args.photoSizes);
-  if (data.suggested_preferences.length && profile.preferences?.personalization !== false) {
+  // Also when the meal was already there: an earlier attempt may have stopped before the photo was linked.
+  if (args.photoPaths?.length) await attachPhotos(supabase, profile.id, res.id, args.photoPaths, args.photoSizes);
+  if (!res.duplicate && data.suggested_preferences.length && profile.preferences?.personalization !== false) {
     await saveSuggestedPreferences(supabase, profile.id, data.suggested_preferences).catch(() => undefined);
   }
   return { status: "logged", entry: await getEntry(supabase, res.id), duplicate: res.duplicate };
+}
+
+export async function analyzeAndLog(args: Omit<MealArgs, "scanId"> & { ctx: LogContext; method: LogMethod; photoPaths?: string[]; photoSizes?: Record<string, number> }): Promise<MealFlowResult> {
+  const dup = await existingByRequest(args.supabase, args.ctx.client_request_id);
+  if (dup) return { status: "logged", entry: dup, duplicate: true };
+  const data = await estimateMeal(args);
+  return logEstimate({
+    ...args,
+    data,
+    requestId: args.ctx.client_request_id,
+    time: resolveLogTime(args.profile, args.ctx.local_date, args.ctx.time, args.ctx.meal_type),
+  });
 }
 
 export const confidenceLabel = (score: number) => (score >= 8 ? "high" : score >= 5 ? "medium" : "low");

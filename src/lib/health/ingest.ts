@@ -66,6 +66,8 @@ export async function ingest(args: {
   days: DayRow[];
   weights?: WeightRow[];
   workouts?: WorkoutRow[];
+  /** False = leave the person's choice of main activity source alone. */
+  choosePrimary?: boolean;
 }) {
   const admin = createAdminClient();
   const today = todayIn(args.timezone);
@@ -102,6 +104,9 @@ export async function ingest(args: {
     // Stable source id prevents duplicates; manual corrections/exclusions are never overwritten.
     const { data: existing } = await admin.from("weight_entries").select("id, excluded").eq("user_id", args.userId).eq("source", args.provider).eq("external_id", w.external_id).maybeSingle();
     if (existing) continue;
+    // Deleted here on purpose: a later sync doesn't bring it back.
+    const { data: removed } = await admin.from("deleted_items").select("id").eq("user_id", args.userId).eq("kind", "weight").eq("data->>external_id", w.external_id).limit(1);
+    if (removed?.length) continue;
     // Likely duplicate of a manual weigh-in the same day with the same value → skip.
     const { data: manual } = await admin.from("weight_entries").select("weight_kg").eq("user_id", args.userId).eq("local_date", local).eq("source", "manual");
     if ((manual ?? []).some((m) => Math.abs(Number(m.weight_kg) - w.weight_kg) < 0.15)) continue;
@@ -169,7 +174,7 @@ export async function ingest(args: {
   const now = new Date().toISOString();
   await admin.from("health_integrations").update({ status: "connected", last_success_at: now, last_attempt_at: now, last_error: null, updated_at: now }).eq("id", args.integrationId);
   await admin.from("health_sync_logs").insert({ user_id: args.userId, integration_id: args.integrationId, provider: args.provider, status: "success", records });
-  await ensurePrimarySource(args.userId, args.provider, today);
+  if (args.choosePrimary !== false) await ensurePrimarySource(args.userId, args.provider, today);
   return { records, results };
 }
 

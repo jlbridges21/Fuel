@@ -93,6 +93,8 @@ interface RunArgs {
   turns: ChatTurn[];
   images?: ImageInput[];
   highDetail?: boolean;
+  /** The durable scan this request belongs to, so an interrupted one is never counted twice. */
+  scanId?: string;
 }
 
 interface Reservation {
@@ -105,7 +107,7 @@ interface Reservation {
   started: number;
 }
 
-async function reserve(feature: AiFeature, userId: string, settings: AppSettings, est: { promptChars: number; images: number; audioSeconds?: number }): Promise<Reservation> {
+async function reserve(feature: AiFeature, userId: string, settings: AppSettings, est: { promptChars: number; images: number; audioSeconds?: number }, scanId?: string): Promise<Reservation> {
   const ref = settings.models[feature];
   if (!settings.features[feature]) throw new AiUnavailableError("disabled", "This AI feature is turned off by the administrator.");
   // Nothing is sent to an AI provider without this person's recorded permission.
@@ -148,6 +150,7 @@ async function reserve(feature: AiFeature, userId: string, settings: AppSettings
     if (r.reason === "rate_limited") throw new AiUnavailableError("rate_limited", "You're going a bit fast. Please wait a minute and try again.");
     throw new AiUnavailableError("budget", aiLimitMessage(budgetResetsAt()));
   }
+  if (scanId) await createAdminClient().from("ai_usage_logs").update({ scan_id: scanId }).eq("id", r.id!);
   return { logId: r.id!, requestId, price, estimated, started: Date.now(), feature, userId };
 }
 
@@ -184,7 +187,14 @@ async function finalize(res: Reservation, status: "success" | "error", usage: Pr
  * Run a structured AI request with budget reservation, usage logging,
  * server-side Zod validation and one bounded retry on invalid output.
  */
-export async function runStructured<T extends z.ZodType>(args: RunArgs & { schema: T; schemaName: string }): Promise<{ data: z.infer<T>; requestId: string }> {
+export async function runStructured<T extends z.ZodType>(
+  args: RunArgs & {
+    schema: T;
+    schemaName: string;
+    /** False = the AI answered but found nothing to use. The person isn't charged a free scan for it (the cost still counts toward the budget). */
+    useful?: (data: z.infer<T>) => boolean;
+  },
+): Promise<{ data: z.infer<T>; requestId: string }> {
   const settings = await loadSettings();
   const ref = settings.models[args.feature];
   const jsonSchema = toProviderJsonSchema(args.schema);
@@ -192,7 +202,7 @@ export async function runStructured<T extends z.ZodType>(args: RunArgs & { schem
 
   let lastError: AiUnavailableError | null = null;
   for (let attempt = 0; attempt < 2; attempt++) {
-    const res = await reserve(args.feature, args.userId, settings, { promptChars, images: args.images?.length ?? 0 });
+    const res = await reserve(args.feature, args.userId, settings, { promptChars, images: args.images?.length ?? 0 }, args.scanId);
     let usage: ProviderUsage | null = null;
     try {
       const out = serverEnv.mockAi
@@ -212,7 +222,8 @@ export async function runStructured<T extends z.ZodType>(args: RunArgs & { schem
         lastError = new AiUnavailableError("invalid_output", "The AI returned an unexpected result. Please try again.");
         continue; // one bounded retry
       }
-      await finalize(res, "success", usage, { images: args.images?.length });
+      if (args.useful && !args.useful(parsed.data)) await finalize(res, "error", usage, { images: args.images?.length, errorCategory: "nothing_found" });
+      else await finalize(res, "success", usage, { images: args.images?.length });
       return { data: parsed.data, requestId: res.requestId };
     } catch (e) {
       const pe = e instanceof AiProviderError ? e : new AiProviderError("unknown", "Unexpected AI error");

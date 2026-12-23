@@ -1,5 +1,6 @@
 import "server-only";
 import { logAppError } from "./api";
+import { purgeOldScans } from "./scans";
 import { purgeExpiredStrava, processStravaEvents } from "./health/strava";
 import { syncAllCalendars } from "./training/server";
 import { createAdminClient } from "./supabase/server";
@@ -15,7 +16,7 @@ import { createAdminClient } from "./supabase/server";
  */
 export async function runCleanup() {
   const admin = createAdminClient();
-  const result = { expiredPhotos: 0, deletedMealPhotos: 0, orphans: 0, staleReservations: 0, cacheRows: 0, stravaExpired: 0, stravaEvents: 0, trainingCalendars: 0, errors: 0 };
+  const result = { expiredPhotos: 0, deletedMealPhotos: 0, orphans: 0, staleReservations: 0, cacheRows: 0, stravaExpired: 0, stravaEvents: 0, trainingCalendars: 0, scans: 0, errors: 0 };
   const nowIso = new Date().toISOString();
   await admin.from("maintenance_runs").upsert({ job: "cleanup", last_run_at: nowIso });
 
@@ -56,7 +57,8 @@ export async function runCleanup() {
     const old = (files ?? []).filter((f) => f.created_at && new Date(f.created_at).getTime() < dayAgo).map((f) => `${u.id}/${f.name}`);
     if (!old.length) continue;
     const { data: refs } = await admin.from("food_entry_photos").select("storage_path").in("storage_path", old);
-    const referenced = new Set((refs ?? []).map((r) => r.storage_path));
+    const { data: scans } = await admin.from("scans").select("photo_paths").eq("user_id", u.id).in("status", ["queued", "processing", "review", "no_food", "failed"]);
+    const referenced = new Set([...(refs ?? []).map((r) => r.storage_path as string), ...(scans ?? []).flatMap((s) => s.photo_paths as string[])]);
     const orphans = old.filter((p) => !referenced.has(p));
     if (orphans.length) {
       const { error } = await admin.storage.from("meal-photos").remove(orphans);
@@ -71,6 +73,9 @@ export async function runCleanup() {
   const { count } = await admin.from("nutrition_cache").delete({ count: "exact" }).lt("expires_at", nowIso);
   result.cacheRows = count ?? 0;
   await admin.from("oauth_states").delete().lt("expires_at", nowIso);
+  await admin.from("deleted_items").delete().lt("deleted_at", new Date(Date.now() - 30 * 86_400_000).toISOString());
+  await admin.from("device_keys").delete().lt("revoked_at", new Date(Date.now() - 30 * 86_400_000).toISOString());
+  result.scans = await purgeOldScans().catch(() => 0);
 
   // 5. Strava: retention limit (API policy) and any webhook events that weren't processed yet
   try {

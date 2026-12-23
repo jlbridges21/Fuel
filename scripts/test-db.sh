@@ -26,6 +26,7 @@ done
 
 # Every migration from the admin platform on must be safe to run twice.
 "${PSQL[@]}" -f supabase/migrations/20261222000001_ios_foundation.sql >/dev/null 2>&1 && echo "  PASS: the iPhone foundation migration can be run twice"
+"${PSQL[@]}" -f supabase/migrations/20261223000001_ios_native.sql >/dev/null 2>&1 && echo "  PASS: the native iPhone migration can be run twice"
 
 # Real parallel connections: 12 simultaneous $0.50 requests against a $2 limit let exactly 4 through.
 "${PSQL[@]}" <<'SQL'

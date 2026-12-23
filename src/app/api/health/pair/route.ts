@@ -23,6 +23,8 @@ export const POST = handler(async (req: Request) => {
     if (row) await admin.from("health_pairing_codes").update({ attempts: row.attempts + 1 }).eq("id", row.id);
     throw new HttpError(400, "invalid_code", "That code is invalid or expired. Get a new code in Point & Eat → Profile → Integrations.");
   }
+  const { data: app } = await admin.from("health_integrations").select("id").eq("user_id", row.user_id).eq("provider", "apple_health").eq("method", "native").eq("status", "connected").maybeSingle();
+  if (app) throw new HttpError(409, "native", "The Point & Eat iPhone app already syncs Apple Health for you, so this shortcut isn't needed.");
   // Single use: mark redeemed atomically.
   const { data: claimed } = await admin.from("health_pairing_codes").update({ redeemed_at: new Date().toISOString() }).eq("id", row.id).is("redeemed_at", null).select("id");
   if (!claimed?.length) throw new HttpError(400, "invalid_code", "That code was already used. Get a new code in Point & Eat.");

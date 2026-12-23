@@ -3,6 +3,7 @@ import { check, handler, isoDate, ok, parseQuery, requireUser } from "@/lib/api"
 import { addDaysIso, todayIn } from "@/lib/dates";
 import { ENTRY_SELECT, hydrateEntries } from "@/lib/meals";
 import { loggingStreak } from "@/lib/nutrition/trends";
+import { openScans, scanViews } from "@/lib/scans";
 import { createAdminClient } from "@/lib/supabase/server";
 import { trainingDays } from "@/lib/training/server";
 
@@ -12,7 +13,7 @@ export const GET = handler(async (req: Request) => {
   const { date } = parseQuery(req.url, z.object({ date: isoDate }));
   const today = todayIn(profile.timezone);
 
-  const [entries, water, exercise, status, logged, imported, plan, lastWeight, integ, dups] = await Promise.all([
+  const [entries, water, exercise, status, logged, imported, plan, lastWeight, integ, dups, scans] = await Promise.all([
     supabase.from("food_entries").select(ENTRY_SELECT).eq("local_date", date).is("deleted_at", null).order("logged_at"),
     supabase.from("water_entries").select("*").eq("local_date", date).order("logged_at"),
     supabase.from("exercise_entries").select("*").eq("local_date", date).order("logged_at"),
@@ -28,6 +29,7 @@ export const GET = handler(async (req: Request) => {
     supabase.from("weight_entries").select("weight_kg, local_date, source").eq("excluded", false).order("measured_at", { ascending: false }).limit(2),
     createAdminClient().from("health_integrations").select("provider, status, last_success_at, last_error").eq("user_id", profile.id),
     supabase.from("workout_duplicates").select("id, manual_id, imported_id, confidence, status, resolution, notified").eq("local_date", date),
+    openScans(profile.id, date).then(scanViews).catch(() => []),
   ]);
 
   const loggedDates = new Set((check(logged) ?? []).map((r: { local_date: string }) => r.local_date));
@@ -47,6 +49,8 @@ export const GET = handler(async (req: Request) => {
     weights: (lastWeight.data ?? []).map((w) => ({ ...w, weight_kg: Number(w.weight_kg) })),
     integrations: (integ.data ?? []).map((i) => ({ provider: i.provider, status: i.status, last_success_at: i.last_success_at, error: Boolean(i.last_error) })),
     duplicates: dups.data ?? [],
+    /** Photos being analyzed, or needing something from the person. */
+    scans,
     completed: Boolean(status.data?.completed),
     loggedDates: [...loggedDates].filter((d) => d >= addDaysIso(date, -21) && d <= addDaysIso(date, 21)),
     streak: loggingStreak(loggedDates, today),

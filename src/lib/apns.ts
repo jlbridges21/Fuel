@@ -8,6 +8,8 @@ export interface ApnsMessage {
   title: string;
   body: string;
   url: string;
+  thread?: string;
+  scan?: string;
 }
 export interface ApnsReply {
   status: number | null;
@@ -62,6 +64,7 @@ export class ApnsConnection {
           "apns-priority": "10",
           "apns-expiration": String(Math.floor(Date.now() / 1000) + ttlSeconds),
           "content-type": "application/json",
+          ...(message.scan ? { "apns-collapse-id": message.scan } : {}),
         });
       } catch (e) {
         return finish({ status: null, reason: (e as Error).message.slice(0, 100) });
@@ -81,7 +84,7 @@ export class ApnsConnection {
         }
         finish({ status: status || null, reason });
       });
-      req.end(JSON.stringify({ aps: { alert: { title: message.title, body: message.body }, sound: "default" }, url: message.url }));
+      req.end(JSON.stringify({ aps: { alert: { title: message.title, body: message.body }, sound: "default", ...(message.thread ? { "thread-id": message.thread } : {}) }, url: message.url, ...(message.scan ? { scan: message.scan } : {}) }));
     });
   }
 
