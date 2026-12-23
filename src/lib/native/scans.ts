@@ -4,6 +4,7 @@
  * pages. A scan first exists only on the phone; once the server has it, the
  * server's word counts. On the website there is no queue, only the server's part.
  */
+import { outOfScans } from "../client/paywall";
 import { useSyncExternalStore } from "react";
 import type { Confidence } from "@/lib/nutrition/types";
 import { scanIsOpen, type ScanStatus, type ScanView } from "@/lib/scan-types";
@@ -130,6 +131,7 @@ export const openIds = (local: LocalScan[], server: ScanView[]) => [...new Set([
 let wantsCode: ((code: string | null) => void) | null = null;
 
 export async function openCamera(o: { mode?: CameraMode; day?: string; dayLabel?: string; library?: boolean } = {}) {
+  if (o.mode !== "barcode" && outOfScans()) return;
   wantsCode?.(null);
   wantsCode = null;
   await (await native()).Scans.openCamera(o);

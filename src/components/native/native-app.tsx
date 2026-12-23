@@ -11,6 +11,7 @@ import { keepSaved, loadSavedData } from "@/lib/native/cache";
 import { nativeConfig } from "@/lib/native/flag";
 import { resolveAppLink } from "@/lib/native/links";
 import { native } from "@/lib/native/native";
+import { setPurchaser, watchPurchases } from "@/lib/native/purchases";
 import { refreshPushRegistration } from "@/lib/native/push";
 import { cleanPath as clean, installHistory, onShell, screenChanged, tellShell } from "@/lib/native/shell";
 import { loadNativeSession, useNativeSession } from "@/lib/native/session";
@@ -51,6 +52,7 @@ export function NativeApp({ children }: { children: ReactNode }) {
       void setOutboxOwner(null).catch(() => undefined);
       // The camera, widgets and Siri know nobody is signed in.
       void native().then((p) => p.Scans.setContext({})).catch(() => undefined);
+      void setPurchaser(null);
       setReadyFor("out");
       return;
     }
@@ -63,7 +65,8 @@ export function NativeApp({ children }: { children: ReactNode }) {
       await loadSavedData(qc, userId);
       await setOutboxOwner(userId).catch(() => undefined);
       if (cancelled) return;
-      stop = keepSaved(qc, userId);
+      const parts = [keepSaved(qc, userId), watchPurchases(qc, userId)];
+      stop = () => parts.forEach((p) => p());
       setReadyFor(userId);
       void sendPendingApple();
       void refreshPushRegistration();

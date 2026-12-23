@@ -3,6 +3,7 @@ import { AI_CONSENT_NEEDED_EVENT } from "../consent-info";
 import { NATIVE } from "../native/flag";
 import { tellShell } from "../native/shell";
 import { apiFetch } from "./http";
+import { openPaywall } from "./paywall";
 
 export class ApiError extends Error {
   constructor(
@@ -34,6 +35,7 @@ export async function api<T = unknown>(path: string, init?: RequestInit & { json
   }
   const data = (await res.json().catch(() => ({}))) as Record<string, unknown>;
   if (!res.ok) {
+    if (data.code === "ai_trial_ended") openPaywall("trial_ended");
     if (data.code === "ai_consent") window.dispatchEvent(new Event(AI_CONSENT_NEEDED_EVENT));
     // The iPhone app returns to sign-in by itself, and only when the session is really over.
     if (res.status === 401 && !NATIVE && typeof window !== "undefined") {

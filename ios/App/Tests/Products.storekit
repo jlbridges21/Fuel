@@ -1,0 +1,31 @@
+{
+  "appPolicies" : { "eula" : "", "policies" : [ { "locale" : "en_US", "policyText" : "", "policyURL" : "https://www.pointandeat.com/privacy" } ] },
+  "identifier" : "7E1F0A52",
+  "nonRenewingSubscriptions" : [ ],
+  "products" : [ ],
+  "settings" : { "_applicationInternalID" : "1000000001", "_developerTeamID" : "", "_failTransactionsEnabled" : false, "_locale" : "en_US", "_storefront" : "USA", "_storeKitErrors" : [ ], "_timeRate" : 0 },
+  "subscriptionGroups" : [
+    {
+      "id" : "21500001",
+      "localizations" : [ ],
+      "name" : "Point & Eat",
+      "subscriptions" : [
+        {
+          "adHocOffers" : [ ], "codeOffers" : [ ], "displayPrice" : "39.99", "familyShareable" : false, "groupNumber" : 1,
+          "internalID" : "6500000002", "introductoryOffer" : null,
+          "localizations" : [ { "description" : "AI photo, label, voice and text logging", "displayName" : "Point & Eat Annual", "locale" : "en_US" } ],
+          "productID" : "com.pointandeat.app.annual", "recurringSubscriptionPeriod" : "P1Y", "referenceName" : "Annual",
+          "subscriptionGroupID" : "21500001", "type" : "RecurringSubscription", "winbackOffers" : [ ]
+        },
+        {
+          "adHocOffers" : [ ], "codeOffers" : [ ], "displayPrice" : "6.99", "familyShareable" : false, "groupNumber" : 1,
+          "internalID" : "6500000001", "introductoryOffer" : null,
+          "localizations" : [ { "description" : "AI photo, label, voice and text logging", "displayName" : "Point & Eat Monthly", "locale" : "en_US" } ],
+          "productID" : "com.pointandeat.app.monthly", "recurringSubscriptionPeriod" : "P1M", "referenceName" : "Monthly",
+          "subscriptionGroupID" : "21500001", "type" : "RecurringSubscription", "winbackOffers" : [ ]
+        }
+      ]
+    }
+  ],
+  "version" : { "major" : 4, "minor" : 0 }
+}

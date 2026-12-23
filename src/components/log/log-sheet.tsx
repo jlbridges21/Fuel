@@ -8,6 +8,7 @@ import { Sheet } from "@/components/ui/sheet";
 import { cn } from "@/components/ui/primitives";
 import { WaterQuickAdd } from "@/components/home/water-card";
 import { useMe, useSelectedDate } from "@/lib/client/hooks";
+import { outOfScans } from "@/lib/client/paywall";
 import { useAiConsent } from "@/lib/client/ai-consent";
 import { prettyDate, todayIn } from "@/lib/dates";
 import { NATIVE } from "@/lib/native/flag";
@@ -66,12 +67,14 @@ export function LogSheet({ open, onOpenChange }: { open: boolean; onOpenChange: 
     }
     onOpenChange(false);
     const camera = NATIVE ? CAMERA[m.key] : undefined;
+    if (m.ai && outOfScans()) return;
     if (!camera) return router.push(m.href!);
     if (camera.mode !== "barcode" && !(await consent.ensure())) return;
     await openCamera({ ...camera, ...(historical ? { day: date!, dayLabel: prettyDate(date!) } : {}) });
   };
 
   const scanEnabled = ai.photo !== false;
+  const left = me.data?.plan?.remaining;
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange} title={view === "water" ? "Log water" : "Log food"} description={historical ? `Logging for ${prettyDate(date!)}` : undefined}>
@@ -89,7 +92,8 @@ export function LogSheet({ open, onOpenChange }: { open: boolean; onOpenChange: 
             </span>
             <span className="flex-1">
               <span className="block text-lg font-bold">Scan Food</span>
-              <span className="block text-sm text-white/80">{scanEnabled ? "Snap a photo — we'll do the rest" : "AI scanning is unavailable right now"}</span>
+              <span className="block text-sm text-white/80">{scanEnabled ? "Snap a photo, and we'll do the rest" : "AI scanning is unavailable right now"}</span>
+              {scanEnabled && typeof left === "number" && <span className="block text-sm font-semibold">{left === 0 ? "No free scans left" : `${left} free ${left === 1 ? "scan" : "scans"} left`}</span>}
             </span>
           </button>
 

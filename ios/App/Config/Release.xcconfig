@@ -5,3 +5,6 @@ PE_CONFIGURATION = Release
 PE_API_URL = https:/$()/app.pointandeat.com
 PE_SUPABASE_URL = https:/$()/ggdktrdzxvywzqvkdugp.supabase.co
 PE_SUPABASE_KEY = sb_publishable_zgSh-b67bADFb7nsZA3kVQ_GDTIV63W
+// RevenueCat's public key for the iPhone app (starts with "appl_"). Blank means nothing can be bought.
+// RevenueCat -> your project -> API keys -> the App Store app. See docs/ios-launch.md. Never a key starting "sk_".
+PE_REVENUECAT_KEY =

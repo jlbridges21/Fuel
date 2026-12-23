@@ -4,5 +4,8 @@ PE_CONFIGURATION = Debug
 PE_API_URL = http:/$()/localhost:3100
 PE_SUPABASE_URL = http:/$()/127.0.0.1:54321
 PE_SUPABASE_KEY = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpYXQiOjE3OTU4MjgyOTgsImV4cCI6MjExMTE4ODI5OCwiaXNzIjoiZnVlbC1sb2NhbCIsInJvbGUiOiJhbm9uIn0.fVDQiiIO0xqVqe6Kzba_NmjeiUku_trUWiIqL_yD1RU
+// Stand-ins for RevenueCat, on the same test stack.
+PE_REVENUECAT_KEY = appl_localtest
+PE_REVENUECAT_PROXY = http:/$()/127.0.0.1:54321
 // To try a Debug build against other servers, override any value in Config/Local.xcconfig (not in git).
 #include? "Local.xcconfig"

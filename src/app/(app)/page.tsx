@@ -8,6 +8,7 @@ import { TravelPrompt } from "@/components/home/travel-prompt";
 import { ScanCards, useScanCards } from "@/components/home/scan-cards";
 import { EmptyFeed, FoodFeed } from "@/components/home/food-feed";
 import { PendingSync, QuickAdd } from "@/components/home/quick-add";
+import { LowScans } from "@/components/billing/paywall";
 import { InstallCard } from "@/components/home/install-card";
 import { CalorieCard, MacroCards, NutritionDetails } from "@/components/home/nutrition-cards";
 import { WaterCard } from "@/components/home/water-card";
@@ -83,6 +84,7 @@ export default function HomePage() {
 
       <div className="relative z-10 -mt-14 space-y-3 px-4">
         <InstallCard />
+        <LowScans />
         {date !== today && (
           <button onClick={() => setDate(today)} className="w-full rounded-2xl bg-card px-4 py-2.5 text-sm font-semibold text-primary shadow-[var(--shadow)] dark:text-primary-bright">
             Viewing {prettyDate(date)} · Back to today

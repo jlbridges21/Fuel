@@ -1,4 +1,5 @@
 "use client";
+import { X } from "lucide-react";
 import { useEffect, type ReactNode } from "react";
 import { Drawer } from "vaul";
 import { coverTabBar } from "@/lib/native/shell";
@@ -13,6 +14,7 @@ export function Sheet({
   children,
   className,
   dismissible = true,
+  onClose,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -21,6 +23,8 @@ export function Sheet({
   children: ReactNode;
   className?: string;
   dismissible?: boolean;
+  /** Adds a close button in the corner. */
+  onClose?: () => void;
 }) {
   useEffect(() => (open ? coverTabBar() : undefined), [open]);
   return (
@@ -38,12 +42,17 @@ export function Sheet({
           )}
         >
           <div className="mx-auto mt-2.5 h-1.5 w-10 shrink-0 rounded-full bg-line" aria-hidden />
-          <div className="px-5 pb-2 pt-3">
+          <div className={cn("relative px-5 pb-2 pt-3", onClose && "pr-16")}>
             <Drawer.Title className="text-lg font-bold tracking-tight">{title}</Drawer.Title>
             {description ? (
               <Drawer.Description className="text-sm text-fg-muted">{description}</Drawer.Description>
             ) : (
               <Drawer.Description className="sr-only">{title}</Drawer.Description>
+            )}
+            {onClose && (
+              <button onClick={onClose} aria-label="Close" className="absolute right-3 top-0 flex h-11 w-11 items-center justify-center rounded-full bg-muted text-fg">
+                <X className="h-5 w-5" />
+              </button>
             )}
           </div>
           <div className="pb-safe overflow-y-auto overscroll-contain px-5 pb-5">{children}</div>

@@ -58,6 +58,10 @@
 	<string>$(PE_CONFIGURATION)</string>
 	<key>PEKeychainGroup</key>
 	<string>$(AppIdentifierPrefix)com.pointandeat.shared</string>
+	<key>PERevenueCatKey</key>
+	<string>$(PE_REVENUECAT_KEY)</string>
+	<key>PERevenueCatProxy</key>
+	<string>$(PE_REVENUECAT_PROXY)</string>
 	<key>PESentryDSN</key>
 	<string>$(PE_SENTRY_DSN)</string>
 	<key>PESupabaseKey</key>

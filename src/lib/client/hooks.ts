@@ -9,12 +9,13 @@ import { todayIn } from "@/lib/dates";
 import type { GoalRow } from "@/lib/nutrition/goals";
 import type { FoodEntry } from "@/lib/nutrition/types";
 import type { ScanView } from "@/lib/scan-types";
+import type { SubscriptionView } from "@/lib/subscription-types";
 import { api } from "./api";
 
 export interface MeResponse {
   stravaRetentionDays?: number;
   /** Plan and free-trial scans; remaining is null when unlimited. */
-  plan?: { plan: "trial" | "monthly" | "annual" | "comp"; limit: number | null; used: number; remaining: number | null };
+  plan?: { plan: "trial" | "monthly" | "annual" | "comp"; limit: number | null; used: number; remaining: number | null; subscription?: SubscriptionView | null };
   /** Admins only: unread feedback/support messages. */
   supportUnread?: number;
   profile: {
@@ -58,7 +59,7 @@ export interface MeResponse {
   } | null;
   goals: GoalRow[];
   activitySettings: ActivitySettings[];
-  ai: { features: Partial<Record<keyof AppSettings["features"], boolean>>; budgetBlocked: boolean; budgetResetsAt: string | null; consent: AiConsentState; maxPhotos: number; maxRecordingSeconds: number };
+  ai: { features: Partial<Record<keyof AppSettings["features"], boolean>>; budgetBlocked: boolean; budgetUsed?: number; budgetResetsAt: string | null; consent: AiConsentState; maxPhotos: number; maxRecordingSeconds: number };
   auth: { hasPassword: boolean; apple: boolean; privateEmail: boolean; termsNeeded: boolean };
   integrations: { push: boolean; nativePush: boolean; vapidPublicKey: string | null; transcription: boolean };
 }

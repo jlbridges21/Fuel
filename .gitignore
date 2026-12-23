@@ -58,3 +58,4 @@ next-env.d.ts
 /ios/DerivedData/
 xcuserdata/
 .swiftpm/
+/ios/App/App/config *.xml

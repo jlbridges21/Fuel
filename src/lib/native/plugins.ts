@@ -5,6 +5,7 @@
  */
 import { registerPlugin } from "@capacitor/core";
 import type { HealthPlugin } from "./health";
+import type { PurchasesPlugin } from "./purchases";
 import type { ScansPlugin } from "./scans";
 
 export interface SecurePlugin {
@@ -42,6 +43,7 @@ export const Secure = registerPlugin<SecurePlugin>("PointEatSecure", { web: web(
 export const Store = registerPlugin<StorePlugin>("PointEatStore", { web: web("PointEatStore") as never });
 export const Scans = registerPlugin<ScansPlugin>("PointEatScans", { web: web("PointEatScans") as never });
 export const Health = registerPlugin<HealthPlugin>("PointEatHealth", { web: web("PointEatHealth") as never });
+export const Purchases = registerPlugin<PurchasesPlugin>("PointEatPurchases", { web: web("PointEatPurchases") as never });
 export const Apple = registerPlugin<ApplePlugin>("PointEatApple", { web: web("PointEatApple") as never });
 
 export { App } from "@capacitor/app";

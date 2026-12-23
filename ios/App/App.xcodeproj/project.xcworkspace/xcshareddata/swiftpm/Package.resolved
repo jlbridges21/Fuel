@@ -1,5 +1,5 @@
 {
-  "originHash" : "889bbc19c7eebb8d87187dbdfd735c8bc39dd04e6f564ec5e632005fc6380a39",
+  "originHash" : "41193f1863b1a60cec9a2019cee7b36836fe5dda4f8f06eee65ccc627a140ae0",
   "pins" : [
     {
       "identity" : "ion-ios-filesystem",
@@ -8,6 +8,15 @@
       "state" : {
         "revision" : "549c18ad9d9bb70d05df37cc3f6f7aa7f5d0ee52",
         "version" : "2.0.1"
+      }
+    },
+    {
+      "identity" : "purchases-ios-spm",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/RevenueCat/purchases-ios-spm.git",
+      "state" : {
+        "revision" : "f745267fbb8bc105f55f78585bcfd9d288b29c83",
+        "version" : "5.114.0"
       }
     },
     {

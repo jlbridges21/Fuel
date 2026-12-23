@@ -1,5 +1,6 @@
 "use client";
 import { AiConsentSheet } from "@/components/ai-consent";
+import { Paywall } from "@/components/billing/paywall";
 import { TermsGate } from "@/components/auth/terms-gate";
 import { NATIVE } from "@/lib/native/flag";
 import { cleanPath, hasShell, isTab, onShell } from "@/lib/native/shell";
@@ -18,6 +19,7 @@ import { applyTheme } from "@/components/providers";
 import { Button, cn } from "@/components/ui/primitives";
 import { useMe, useOnline } from "@/lib/client/hooks";
 import { api, haptic } from "@/lib/client/api";
+import { setScansLeft } from "@/lib/client/paywall";
 import { flushOutbox, setOutboxOwner, useOutbox } from "@/lib/client/outbox";
 import { trackPushOpened, useAppOpened } from "@/lib/client/track";
 import { toast } from "sonner";
@@ -65,6 +67,8 @@ export function AppShell({ children }: { children: ReactNode }) {
   const online = useOnline();
   const [logOpen, setLogOpen] = useState(false);
   useAppOpened(Boolean(me.data));
+  const scansLeft = me.data?.plan?.remaining ?? null;
+  useEffect(() => setScansLeft(scansLeft), [scansLeft]);
   useEffect(() => {
     const onVisible = () => {
       if (document.visibilityState === "visible") {
@@ -190,6 +194,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       <LogSheet open={logOpen} onOpenChange={setLogOpen} />
       <GlobalSheets />
       <AiConsentSheet />
+      <Paywall />
     </div>
   );
 }

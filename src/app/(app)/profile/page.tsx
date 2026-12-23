@@ -1,5 +1,5 @@
 "use client";
-import { Bell, Brain, Dumbbell, Inbox, MessageSquare, Watch, ChevronRight, HelpCircle, LogOut, Settings2, Shield, ShieldCheck, Target, UserRound } from "lucide-react";
+import { Bell, Brain, CreditCard, Dumbbell, Inbox, MessageSquare, Watch, ChevronRight, HelpCircle, LogOut, Settings2, Shield, ShieldCheck, Target, UserRound } from "lucide-react";
 import { PlateRings } from "@/components/home/brand-header";
 import { Card, ListRow, PageHeader, Section, Skeleton } from "@/components/ui/primitives";
 import { useMe } from "@/lib/client/hooks";
@@ -62,6 +62,15 @@ export default function ProfilePage() {
 
         <Section title="Account">
           <Card className="divide-y divide-line overflow-hidden">
+            {me.data.plan && (
+              <ListRow
+                href="/profile/plan"
+                icon={<CreditCard className="h-5 w-5" />}
+                title="Plan"
+                subtitle={me.data.plan.remaining !== null ? `Free trial · ${me.data.plan.remaining} ${me.data.plan.remaining === 1 ? "scan" : "scans"} left` : PLAN_LABEL[me.data.plan.plan]}
+                right={chev}
+              />
+            )}
             <ListRow href="/profile/account" icon={<UserRound className="h-5 w-5" />} title="Account" subtitle="Name, sign-in, delete account" right={chev} />
             {!NATIVE && profile.role === "super_admin" && (
               <ListRow

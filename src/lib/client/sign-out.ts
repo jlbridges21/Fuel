@@ -7,6 +7,8 @@ import { NATIVE } from "../native/flag";
 import { eraseSavedData } from "../native/cache";
 import { forgetThisIphone } from "../native/push";
 import { native } from "../native/native";
+import { closePaywall } from "./paywall";
+import { setPurchaser } from "../native/purchases";
 import { resetScans } from "../native/scans";
 import { api } from "./api";
 import { endNativeSession, nativeSession } from "../native/session";
@@ -49,6 +51,8 @@ export function useEraseDevice() {
     if (NATIVE) {
       if (userId) await eraseScans(userId);
       if (userId) await eraseSavedData(userId).catch(() => undefined);
+      closePaywall();
+      await setPurchaser(null);
       await endNativeSession();
     }
     await clearOutbox();

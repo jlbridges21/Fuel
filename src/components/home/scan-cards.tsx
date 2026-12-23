@@ -9,6 +9,7 @@ import { Sheet } from "@/components/ui/sheet";
 import { useAiConsent } from "@/lib/client/ai-consent";
 import { api, errorMessage, haptic } from "@/lib/client/api";
 import { useMe, useRefreshNutrition } from "@/lib/client/hooks";
+import { openPaywall } from "@/lib/client/paywall";
 import { formatTime } from "@/lib/dates";
 import { NATIVE } from "@/lib/native/flag";
 import { useNativePush } from "@/lib/native/push";
@@ -24,9 +25,9 @@ export function useScanCards(day: ScanView[] | undefined, date: string): ScanCar
   return useMemo(() => mergeScans(local.filter((l) => l.local_date === date), withServer(day ?? [], server).concat(Object.values(server).filter((s) => s.local_date === date && local.some((l) => l.id === s.id) && !day?.some((d) => d.id === s.id))), fileUrl).filter((s) => s.status !== "done" || s.local), [day, date, local, server]);
 }
 
-type Step = "describe" | "retry" | "retake" | "allow" | "other" | "confirm";
+type Step = "plans" | "describe" | "retry" | "retake" | "allow" | "other" | "confirm";
 /** What each outcome says, and the one or two things worth doing about it. */
-export function scanCopy(s: Pick<ScanCardData, "status" | "code" | "message" | "kind" | "trying">, online: boolean): { title: string; body: string; steps: Step[]; busy?: boolean } {
+export function scanCopy(s: Pick<ScanCardData, "status" | "code" | "message" | "kind" | "trying">, online: boolean, plan: { sells: boolean; canScan: boolean } = { sells: false, canScan: false }): { title: string; body: string; steps: Step[]; busy?: boolean } {
   const label = s.kind === "label";
   if (s.status === "waiting") {
     if (!online) return { title: "Waiting for a connection", body: label ? "We'll read this label as soon as you're back online." : "Saved. We'll log this as soon as you're back online.", steps: label ? [] : ["describe"] };
@@ -43,6 +44,8 @@ export function scanCopy(s: Pick<ScanCardData, "status" | "code" | "message" | "
     case "ai_consent":
       return { title: "Allow AI to scan this", body: "Your photo hasn't been analyzed. AI needs your permission first.", steps: ["allow", "other"] };
     case "ai_trial_ended":
+      if (plan.canScan) return { title: "Ready when you are", body: "You have scans again. This one hasn't been analyzed yet.", steps: ["retry"] };
+      if (plan.sells) return { title: "You've used your free scans", body: "Pick a plan to analyze this, or log it another way for free.", steps: ["plans", "other"] };
       return { title: "You've used your free scans", body: "Search, barcodes and favorites are still free.", steps: ["other"] };
     case "ai_budget":
       return { title: "Monthly AI limit reached", body: s.message ?? "Search, barcodes and favorites still work.", steps: ["other"] };
@@ -72,6 +75,8 @@ export function ScanCards({ cards, timeZone, onLog }: { cards: ScanCardData[]; t
     const t = setTimeout(() => setStalled(sending), 25_000);
     return () => clearTimeout(t);
   }, [sending]);
+  const left = me.data?.plan?.remaining;
+  const canScan = left === null || (left ?? 0) > 0;
   if (!cards.length || !userId) return null;
 
   const show = (s: ScanView | null) => s && setScans((st) => ({ server: { ...st.server, [s.id]: s } }));
@@ -113,6 +118,7 @@ export function ScanCards({ cards, timeZone, onLog }: { cards: ScanCardData[]; t
       }
     });
   const step: Record<Step, { label: string; run: (s: ScanCardData) => void }> = {
+    plans: { label: "See plans", run: () => openPaywall("scan") },
     describe: { label: "Describe it", run: (s) => (setText(s.description ?? ""), setDescribing(s)) },
     retry: { label: "Try again", run: (s) => void retry(s) },
     retake: { label: "New photo", run: (s) => (void remove(s), NATIVE ? void openCamera({ mode: s.kind === "label" ? "label" : "food" }) : router.push(s.kind === "label" ? "/log/label" : "/log/scan")) },
@@ -124,7 +130,7 @@ export function ScanCards({ cards, timeZone, onLog }: { cards: ScanCardData[]; t
   return (
     <div className="scroll-mb-32 space-y-2.5" data-testid="scan-cards">
       {cards.map((s) => {
-        const c = scanCopy(s.status === "waiting" && stalled.includes(s.id) ? { ...s, trying: Math.max(s.trying, 2) } : s, online);
+        const c = scanCopy(s.status === "waiting" && stalled.includes(s.id) ? { ...s, trying: Math.max(s.trying, 2) } : s, online, { sells: NATIVE, canScan });
         const problem = !c.busy && s.status !== "waiting" && s.status !== "review";
         return (
           <Card key={s.id} className="fade-up scroll-mb-32 p-2.5" data-testid="scan-card" data-status={s.status}>

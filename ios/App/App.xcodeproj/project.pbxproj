@@ -22,6 +22,7 @@
 		AE1000000000000000000007 /* StorePlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = AE0000000000000000000007 /* StorePlugin.swift */; };
 		AE1000000000000000000008 /* ApplePlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = AE0000000000000000000008 /* ApplePlugin.swift */; };
 		AE20000000000000000000AA /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = AE20000000000000000000AB /* PrivacyInfo.xcprivacy */; };
+		AE40000000000000000000AC /* RevenueCat in Frameworks */ = {isa = PBXBuildFile; productRef = AE40000000000000000000AD /* RevenueCat */; };
 		AE20000000000000000000AC /* Sentry in Frameworks */ = {isa = PBXBuildFile; productRef = AE20000000000000000000AD /* Sentry */; };
 		AE30000000000000000000B1 /* PointEatWidgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = AE30000000000000000000A1 /* PointEatWidgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 /* End PBXBuildFile section */
@@ -114,6 +115,7 @@
 			files = (
 				4D22ABE92AF431CB00220026 /* CapApp-SPM in Frameworks */,
 				AE20000000000000000000AC /* Sentry in Frameworks */,
+				AE40000000000000000000AC /* RevenueCat in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -226,6 +228,7 @@
 			packageProductDependencies = (
 				4D22ABE82AF431CB00220026 /* CapApp-SPM */,
 				AE20000000000000000000AD /* Sentry */,
+				AE40000000000000000000AD /* RevenueCat */,
 			);
 			productName = App;
 			productReference = 504EC3041FED79650016851F /* App.app */;
@@ -313,6 +316,7 @@
 			packageReferences = (
 				D4C12C0A2AAA248700AAC8A2 /* XCLocalSwiftPackageReference "CapApp-SPM" */,
 				AE20000000000000000000AE /* XCRemoteSwiftPackageReference "sentry-cocoa" */,
+				AE40000000000000000000AE /* XCRemoteSwiftPackageReference "purchases-ios-spm" */,
 			);
 			productRefGroup = 504EC3051FED79650016851F /* Products */;
 			projectDirPath = "";
@@ -370,7 +374,7 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "set -e\nPLIST=\"${TARGET_BUILD_DIR}/${INFOPLIST_PATH}\"\nif [ ! -f \"${SRCROOT}/App/public/index.html\" ]; then\n  echo \"error: The app's pages are missing. Run: npm run ios:sync\"; exit 1\nfi\nif [ \"${CONFIGURATION}\" = \"Release\" ]; then\n  case \"${PE_SUPABASE_URL}\" in https://*) ;; *) echo \"error: Set PE_SUPABASE_URL in ios/App/Config/Release.xcconfig (docs/ios-launch.md, Owner steps)\"; exit 1;; esac\n  if [ -z \"${PE_SUPABASE_KEY}\" ]; then echo \"error: Set PE_SUPABASE_KEY in ios/App/Config/Release.xcconfig (docs/ios-launch.md, Owner steps)\"; exit 1; fi\n  case \"${PE_API_URL}\" in https://*) ;; *) echo \"error: PE_API_URL must start with https://\"; exit 1;; esac\nelse\n  # Only development builds may talk to plain-http servers on this Mac.\n  /usr/libexec/PlistBuddy -c \"Delete :NSAppTransportSecurity\" \"$PLIST\" 2>/dev/null || true\n  /usr/libexec/PlistBuddy -c \"Add :NSAppTransportSecurity:NSAllowsLocalNetworking bool true\" \"$PLIST\"\nfi\n";
+			shellScript = "set -e\nPLIST=\"${TARGET_BUILD_DIR}/${INFOPLIST_PATH}\"\nif [ ! -f \"${SRCROOT}/App/public/index.html\" ]; then\n  echo \"error: The app's pages are missing. Run: npm run ios:sync\"; exit 1\nfi\nif [ \"${CONFIGURATION}\" = \"Release\" ]; then\n  case \"${PE_SUPABASE_URL}\" in https://*) ;; *) echo \"error: Set PE_SUPABASE_URL in ios/App/Config/Release.xcconfig (docs/ios-launch.md, Owner steps)\"; exit 1;; esac\n  if [ -z \"${PE_SUPABASE_KEY}\" ]; then echo \"error: Set PE_SUPABASE_KEY in ios/App/Config/Release.xcconfig (docs/ios-launch.md, Owner steps)\"; exit 1; fi\n  case \"${PE_API_URL}\" in https://*) ;; *) echo \"error: PE_API_URL must start with https://\"; exit 1;; esac\n  case \"${PE_REVENUECAT_KEY}\" in\n    appl_*) ;;\n    \"\") if [ \"${ACTION}\" = \"install\" ]; then echo \"error: Set PE_REVENUECAT_KEY in ios/App/Config/Release.xcconfig, or nobody can subscribe (docs/ios-launch.md)\"; exit 1; fi; echo \"warning: PE_REVENUECAT_KEY is blank, so plans can't be bought in this build\";;\n    *) echo \"error: PE_REVENUECAT_KEY must be RevenueCat's public App Store key, which starts with appl_\"; exit 1;;\n  esac\n  if [ -n \"${PE_REVENUECAT_PROXY}\" ]; then echo \"error: PE_REVENUECAT_PROXY is for Debug builds only\"; exit 1; fi\nelse\n  # Only development builds may talk to plain-http servers on this Mac.\n  /usr/libexec/PlistBuddy -c \"Delete :NSAppTransportSecurity\" \"$PLIST\" 2>/dev/null || true\n  /usr/libexec/PlistBuddy -c \"Add :NSAppTransportSecurity:NSAllowsLocalNetworking bool true\" \"$PLIST\"\nfi\n";
 		};
 /* End PBXShellScriptBuildPhase section */
 
@@ -714,9 +718,22 @@
 				version = 9.38.0;
 			};
 		};
+		AE40000000000000000000AE /* XCRemoteSwiftPackageReference "purchases-ios-spm" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/RevenueCat/purchases-ios-spm.git";
+			requirement = {
+				kind = exactVersion;
+				version = 5.114.0;
+			};
+		};
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
+		AE40000000000000000000AD /* RevenueCat */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = AE40000000000000000000AE /* XCRemoteSwiftPackageReference "purchases-ios-spm" */;
+			productName = RevenueCat;
+		};
 		AE20000000000000000000AD /* Sentry */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = AE20000000000000000000AE /* XCRemoteSwiftPackageReference "sentry-cocoa" */;

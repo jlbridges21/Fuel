@@ -19,6 +19,10 @@ if (file.endsWith(".env.e2e")) {
     APNS_KEY_ID: "TESTPUSH01",
     APNS_PRIVATE_KEY: key,
     APNS_BASE_URL: `http://127.0.0.1:${process.env.FUEL_STACK_APNS_PORT ?? 54322}`,
+    // RevenueCat's stand-in (scripts/local-stack/revenuecat.mjs).
+    REVENUECAT_API_BASE_URL: `${stack}/revenuecat`,
+    REVENUECAT_API_KEY: "sk_local_test",
+    REVENUECAT_WEBHOOK_AUTH: "local-test-webhook",
     APP_TEST_ORIGIN: "http://localhost:3200",
     // Never report test errors to a real Sentry project.
     NEXT_PUBLIC_SENTRY_DSN: "",
