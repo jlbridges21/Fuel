@@ -115,6 +115,17 @@ final class ScanQueue: NSObject {
         onChange?()
     }
 
+    /// What became of a scan, if it's settled soon enough to tell someone who is waiting.
+    func outcome(_ id: String, within seconds: Double) async -> [String: Any]? {
+        let until = Date(timeIntervalSinceNow: seconds)
+        while Date.now < until {
+            try? await Task.sleep(for: .seconds(1))
+            guard let data = try? await PEClient.send("/api/scans/\(id)"), let scan = (try? JSONSerialization.jsonObject(with: data) as? [String: Any])?["scan"] as? [String: Any], let status = scan["status"] as? String else { continue }
+            if status != "queued", status != "processing" { return scan }
+        }
+        return nil
+    }
+
     private func update(_ s: QueuedScan) {
         try? store.save(s)
         onChange?()
@@ -217,6 +228,7 @@ final class ScanQueue: NSObject {
             }
             if now == "queued" || now == "processing" { return check(s) }
             announce(s, json)
+            Task { try? await TodayStore.refresh() } // the widgets show the new meal too
             onChange?()
             return
         }

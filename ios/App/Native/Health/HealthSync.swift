@@ -165,7 +165,10 @@ final class HealthSync {
         now.daysSent = snapshot
         now.save(user)
         let counts = try? JSONSerialization.jsonObject(with: answer) as? [String: Any]
-        if (counts?["records"] as? Int ?? 0) + (counts?["removed"] as? Int ?? 0) > 0 { onImport?() }
+        if (counts?["records"] as? Int ?? 0) + (counts?["removed"] as? Int ?? 0) > 0 {
+            onImport?()
+            _ = try? await TodayStore.refresh()
+        }
     }
 
     private func addDays(_ id: HKQuantityTypeIdentifier, _ unit: HKUnit, _ key: String, from: Date, into days: inout [String: [String: Any]]) async throws {

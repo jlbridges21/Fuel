@@ -42,8 +42,9 @@ final class HealthPlugin: CAPPlugin, CAPBridgedPlugin {
         run(call) { try await $0.choose($1, kinds) }
     }
 
-    /// Anything logged in the app reaches Health right away.
+    /// Anything logged in the app reaches Health and the widgets right away.
     @objc func sync(_ call: CAPPluginCall) {
+        Task { try? await TodayStore.refresh() }
         Task { @MainActor in
             HealthSync.shared.watch()
             if let user = AppContext.load()?.userId, !HealthSync.shared.state(user).on.isEmpty { HealthSync.shared.sync() }
