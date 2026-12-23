@@ -135,16 +135,16 @@ function MealInner() {
           </div>
         )}
         <div className="pt-safe absolute inset-x-0 top-0 flex items-center justify-between px-3 py-2">
-          <button onClick={() => (isNew ? router.replace("/") : router.back())} className="flex h-10 w-10 items-center justify-center rounded-full bg-black/35 text-white backdrop-blur" aria-label="Back">
+          <button onClick={() => (isNew ? router.replace("/") : router.back())} className="flex h-11 w-11 items-center justify-center rounded-full bg-black/35 text-white backdrop-blur" aria-label="Back">
             <ChevronLeft className="h-6 w-6" />
           </button>
-          <button onClick={() => setMenuOpen(true)} className="flex h-10 w-10 items-center justify-center rounded-full bg-black/35 text-white backdrop-blur" aria-label="More actions">
+          <button onClick={() => setMenuOpen(true)} className="flex h-11 w-11 items-center justify-center rounded-full bg-black/35 text-white backdrop-blur" aria-label="More actions">
             <MoreHorizontal className="h-5 w-5" />
           </button>
         </div>
       </div>
 
-      <div className="-mt-6 space-y-4 rounded-t-[28px] bg-bg px-4 pt-5">
+      <div className="relative -mt-6 space-y-4 rounded-t-[28px] bg-bg px-4 pt-5">
         {isNew && (
           <div className="fade-up flex items-center gap-2 rounded-2xl bg-success/10 px-3 py-2.5 text-sm font-medium text-success">
             <Check className="h-4 w-4" />

@@ -159,7 +159,7 @@ export function BarcodeScanner({ onFound, notFoundExtra, compact, initialCode }:
         }}
       >
         <Input inputMode="numeric" placeholder="Enter barcode number" value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 14))} aria-label="Barcode number" />
-        <Button type="submit" disabled={!/^\d{6,14}$/.test(code)}>
+        <Button type="submit" className="shrink-0 whitespace-nowrap" disabled={!/^\d{6,14}$/.test(code)}>
           Look up
         </Button>
       </form>
