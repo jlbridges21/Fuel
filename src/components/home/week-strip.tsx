@@ -69,7 +69,7 @@ export function WeekStrip({ date, today, onSelect, tone = "default" }: { date: s
         <button onClick={() => shiftWeek(-1)} className={arrow} aria-label="Previous week">
           <ChevronLeft className="h-5 w-5" />
         </button>
-        <div className="grid flex-1 grid-cols-7 gap-1">
+        <div className="fixed-text grid flex-1 grid-cols-7 gap-1">
           {days.map((d) => {
             const selected = d === date;
             const future = d > today;
@@ -147,12 +147,12 @@ export function MonthPicker({ open, onOpenChange, date, today, onSelect }: { ope
             <ChevronRight className="h-5 w-5" />
           </button>
         </div>
-        <div className="grid grid-cols-7 text-center text-[11px] font-medium text-fg-subtle">
+        <div className="fixed-text grid grid-cols-7 text-center text-[11px] font-medium text-fg-subtle">
           {["S", "M", "T", "W", "T", "F", "S"].map((d, i) => (
             <span key={i}>{d}</span>
           ))}
         </div>
-        <div className="grid grid-cols-7 gap-1">
+        <div className="fixed-text grid grid-cols-7 gap-1">
           {cells.map((c) => {
             const d = format(c, "yyyy-MM-dd");
             const inMonth = c.getMonth() === month.getMonth();

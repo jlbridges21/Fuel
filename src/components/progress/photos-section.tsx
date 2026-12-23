@@ -75,7 +75,7 @@ export function PhotosSection() {
       ) : photos.length === 0 ? (
         <p className="text-sm text-fg-muted">Optional — add front, side or back photos to see changes over time.</p>
       ) : (
-        <div className="grid grid-cols-3 gap-2">
+        <div className="keep-columns grid grid-cols-3 gap-2">
           {photos.map((p) => (
             <button
               key={p.id}
@@ -134,7 +134,7 @@ export function PhotosSection() {
       </Sheet>
 
       <Sheet open={compare.length === 2} onOpenChange={(o) => !o && setCompare([])} title="Compare">
-        <div className="grid grid-cols-2 gap-2">
+        <div className="keep-columns grid grid-cols-2 gap-2">
           {[...compare]
             .sort((a, b) => a.taken_on.localeCompare(b.taken_on))
             .map((p) => (

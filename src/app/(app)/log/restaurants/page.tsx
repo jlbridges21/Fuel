@@ -138,7 +138,7 @@ export default function RestaurantsPage() {
             {CHAINS.map((c) => (
               <button key={c.id} type="button" onClick={() => setChain(c)} className="flex items-center gap-2.5 rounded-2xl border border-line bg-card p-3 text-left transition active:scale-[0.98]">
                 <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-muted text-sm font-bold text-fg-muted">{c.name.replace(/[^A-Za-z]/g, "").slice(0, 2).toUpperCase()}</span>
-                <span className="min-w-0 flex-1 truncate text-sm font-semibold">{c.name}</span>
+                <span className="line-clamp-2 min-w-0 flex-1 break-words text-sm font-semibold leading-tight">{c.name}</span>
                 <ChevronRight className="h-4 w-4 shrink-0 text-fg-subtle" />
               </button>
             ))}

@@ -106,7 +106,7 @@ function Connect({ status }: { status: HealthStatus }) {
   return (
     <Card className="space-y-4 p-5">
       <div className="flex items-center gap-3">
-        <span className="flex h-12 w-12 items-center justify-center rounded-2xl text-white" style={{ background: STRAVA_ORANGE }}>
+        <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl text-white" style={{ background: STRAVA_ORANGE }}>
           <Watch className="h-6 w-6" />
         </span>
         <div>

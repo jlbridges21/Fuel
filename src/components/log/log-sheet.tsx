@@ -93,7 +93,7 @@ export function LogSheet({ open, onOpenChange }: { open: boolean; onOpenChange: 
             </span>
           </button>
 
-          <div className="grid grid-cols-3 gap-2">
+          <div className="keep-columns grid grid-cols-3 gap-2">
             {SECONDARY.map((m) => {
               const disabled = m.ai ? ai[m.ai] === false : false;
               const Icon = m.icon;
@@ -116,7 +116,7 @@ export function LogSheet({ open, onOpenChange }: { open: boolean; onOpenChange: 
           </div>
 
           <p className="pt-1 text-[12px] font-semibold uppercase tracking-wide text-fg-muted">Health & activity</p>
-          <div className="grid grid-cols-3 gap-2">
+          <div className="keep-columns grid grid-cols-3 gap-2">
             <button onClick={() => (onOpenChange(false), openSheet({ kind: "weigh" }))} className="flex flex-col items-center gap-1.5 rounded-2xl border border-line bg-card px-2 py-3.5 text-[13px] font-medium transition active:scale-[0.97]">
               <Scale className="h-6 w-6 text-primary dark:text-primary-bright" />
               Weigh In

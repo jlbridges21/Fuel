@@ -140,7 +140,7 @@ export function Switch({ checked, onChange, label, disabled, id }: { checked: bo
 
 export function Segmented<T extends string>({ value, onChange, options, className, size = "md" }: { value: T; onChange: (v: T) => void; options: Array<{ value: T; label: ReactNode }>; className?: string; size?: "sm" | "md" }) {
   return (
-    <div role="radiogroup" className={cn("flex rounded-2xl bg-muted p-1", className)}>
+    <div role="radiogroup" className={cn("segmented flex rounded-2xl bg-muted p-1", className)}>
       {options.map((o) => (
         <button
           key={o.value}

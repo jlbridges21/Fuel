@@ -55,7 +55,7 @@ export function ProgressRing({
           style={{ transition: "stroke-dashoffset 700ms cubic-bezier(.2,.8,.2,1)" }}
         />
       </svg>
-      {children && <div className="absolute inset-0 flex flex-col items-center justify-center">{children}</div>}
+      {children && <div className="fixed-text absolute inset-0 flex flex-col items-center justify-center">{children}</div>}
     </div>
   );
 }

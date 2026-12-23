@@ -29,6 +29,8 @@ final class TabBarView: UIView, UILargeContentViewerInteractionDelegate {
         if #available(iOS 26, *) {
             let glass = UIGlassEffect()
             glass.isInteractive = false
+            // Labels must stay readable over a bright photo in dark mode, and a dark one in light mode.
+            glass.tintColor = UIColor { $0.userInterfaceStyle == .dark ? UIColor(red: 0.06, green: 0.08, blue: 0.14, alpha: 0.72) : UIColor(white: 1, alpha: 0.45) }
             bar = UIVisualEffectView(effect: glass)
             floating = true
         } else {

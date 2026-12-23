@@ -10,6 +10,7 @@
  * Nothing about servers or keys is baked in. Xcode's Debug and Release
  * settings supply those when the app starts (ios/App/Config/*.xcconfig).
  */
+import { scaleText } from "./scale-text.mjs";
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
@@ -88,6 +89,9 @@ for (const dir of ["brand", "icons"]) {
   const base = path.join(OUT, dir);
   if (fs.existsSync(base)) for (const f of walk(base)) if (!code.includes(`/${path.relative(OUT, f)}`)) fs.rmSync(f);
 }
+
+// Text follows the iPhone's text size setting (TextSize in ShellViewController.swift).
+for (const f of walk(OUT).filter((f) => f.endsWith(".css"))) fs.writeFileSync(f, scaleText(fs.readFileSync(f, "utf8")));
 
 const files = walk(OUT).map((f) => path.relative(OUT, f));
 const need = ["index.html", "login.html", "signup.html", "meal.html", "progress.html", "onboarding.html", "profile/account.html", "privacy.html"];

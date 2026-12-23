@@ -394,8 +394,12 @@ final class ShellViewController: UIViewController, PageChannelDelegate, UIGestur
     }
 }
 
-/// Follows the text size chosen in Settings. Beyond this the layouts would stop being usable.
+/// Follows the text size chosen in Settings: the pages multiply their font sizes by these (see scaleText in scripts/build-ios-web.mjs).
+/// Titles are already big, so they grow less, as iOS's own do. Beyond this the layouts would stop being usable.
 enum TextSize {
-    static var scale: CGFloat { min(max(UIFontMetrics(forTextStyle: .body).scaledValue(for: 17) / 17, 0.88), 1.55) }
-    static var script: String { "document.documentElement.style.webkitTextSizeAdjust='\(Int(scale * 100))%';document.documentElement.toggleAttribute('data-large-text',\(scale > 1.2));" }
+    static var scale: CGFloat { min(max(UIFontMetrics(forTextStyle: .body).scaledValue(for: 17) / 17, 0.88), 1.6) }
+    static var script: String {
+        let title = scale > 1 ? 1 + (scale - 1) * 0.4 : scale
+        return "document.documentElement.style.setProperty('--ts','\(scale)');document.documentElement.style.setProperty('--tt','\(title)');document.documentElement.toggleAttribute('data-large-text',\(scale > 1.2));"
+    }
 }

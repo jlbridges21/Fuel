@@ -53,7 +53,7 @@ function CoachScreen() {
     const now = messages.length + (sending ? 0.5 : 0);
     if (seen.current === now) return;
     seen.current = now;
-    bottom.current?.scrollIntoView({ behavior: "smooth", block: "end" });
+    bottom.current?.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "end" });
   }, [messages, sending]);
 
   const send = async (text: string) => {
@@ -166,7 +166,7 @@ function CoachScreen() {
           e.preventDefault();
           void send(input);
         }}
-        className="sticky bottom-[calc(env(safe-area-inset-bottom)+4.5rem)] z-10 bg-bg/90 px-4 pb-3 pt-2 backdrop-blur-xl"
+        className="above-tabs sticky bottom-[calc(env(safe-area-inset-bottom)+4.5rem)] z-10 bg-bg/90 px-4 pb-3 pt-2 backdrop-blur-xl"
       >
         <div className="flex items-end gap-2 rounded-3xl border border-line bg-card p-1.5 pl-4 shadow-[var(--shadow)]">
           <textarea

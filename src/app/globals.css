@@ -446,6 +446,125 @@ html[data-native] :is(input, textarea, [contenteditable], .selectable, .markdown
 html[data-native] :is(input, select, textarea) {
   font-size: max(16px, 1em);
 }
+/* Fingers need 44 points. Smaller controls keep their look and get a larger area around them. In the base layer, so a control's own position wins. */
+@layer base {
+  html[data-native] :where(button, a.flex, a.inline-flex, a.block, a[aria-label], header a) {
+    position: relative;
+  }
+  html[data-native] :where(button, a.flex, a.inline-flex, a.block, a[aria-label], header a)::after {
+    content: "";
+    position: absolute;
+    inset-block: min(0px, calc((100% - 44px) / 2));
+    inset-inline: min(0px, calc((100% - 44px) / 2));
+  }
+}
+/* Those areas must not make a sideways row scroll up and down. */
+html[data-native] .no-scrollbar.overflow-x-auto {
+  overflow-y: hidden;
+  padding-block: 5px;
+}
+/*
+ * Text follows the iPhone's text size setting: the app build multiplies every
+ * font size by --ts (or --tt for titles), which the native side sets.
+ */
+/* The app meets the 4.5:1 contrast guideline for text; the brand colours stay as they are in charts and rings. */
+html[data-native] {
+  --text-muted: #56657b;
+  --text-subtle: #66758b;
+}
+html[data-native].dark {
+  --text-muted: #a3b0c4;
+  --text-subtle: #8291a8;
+}
+html[data-native]:not(.dark) .text-warning {
+  color: #b45309;
+}
+html[data-native]:not(.dark) .text-success {
+  color: #15803d;
+}
+html[data-native]:not(.dark) .text-protein {
+  color: #c93a1a;
+}
+html[data-native]:not(.dark) .text-carbs {
+  color: #946000;
+}
+html[data-native]:not(.dark) .text-fat {
+  color: #0b7a61;
+}
+html[data-native]:not(.dark) .text-water {
+  color: #0374a8;
+}
+html[data-native].dark .text-danger {
+  color: #f87171;
+}
+html[data-native].dark .text-success {
+  color: #4ade80;
+}
+html[data-native].dark .prose-site,
+html[data-native].dark .prose-site :is(h2, h3, strong, th) {
+  color: var(--text);
+}
+html[data-native].dark .prose-site a {
+  color: var(--primary-bright);
+}
+html[data-native].dark .prose-site :is(th, blockquote) {
+  background: var(--card-muted);
+}
+/* iPhones with a home button have no bottom safe area; buttons still need room there. */
+html[data-native] .pb-safe {
+  padding-bottom: max(env(safe-area-inset-bottom), 16px);
+}
+html[data-native] body {
+  font-size: 1rem;
+}
+/* The tab bar floats, so what scrolls behind Coach's message box would show again below it. */
+html[data-native]:not([data-keyboard]) .above-tabs::after {
+  content: "";
+  position: absolute;
+  inset: 100% 0 auto;
+  height: 8rem;
+  background: var(--bg);
+}
+html[data-native] .fixed-text {
+  /* Drawn to fit a fixed shape; the same numbers are written out beside them. */
+  --ts: 1;
+  --tt: 1;
+}
+html[data-large-text] button.h-8:not(.w-8),
+html[data-large-text] button.h-9:not(.w-9),
+html[data-large-text] button.h-10:not(.w-10),
+html[data-large-text] button.h-11:not(.w-11),
+html[data-large-text] button.h-14:not(.w-14) {
+  height: auto;
+  min-height: 44px;
+  padding-block: 8px;
+}
+html[data-large-text] header .h-14 {
+  height: auto;
+  min-height: 3.5rem;
+  padding-block: 4px;
+}
+html[data-large-text] .segmented {
+  flex-wrap: wrap;
+}
+html[data-large-text] .segmented > button {
+  flex: 1 0 auto;
+  padding-inline: 10px;
+}
+/* One column (or two) where three no longer fit. */
+html[data-large-text] .grid-cols-3:not(.keep-columns) {
+  grid-template-columns: minmax(0, 1fr);
+}
+html[data-large-text] .grid-cols-4:not(.keep-columns) {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+html[data-large-text] .grid-cols-2:not(.keep-columns) {
+  grid-template-columns: minmax(0, 1fr);
+}
+html[data-large-text] .truncate {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
 html[data-native] img {
   -webkit-user-drag: none;
 }

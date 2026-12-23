@@ -222,7 +222,7 @@ function MealInner() {
               </button>
             ) : null}
           </div>
-          <div className="mt-4 grid grid-cols-3 gap-2">
+          <div className="mt-4 keep-columns grid grid-cols-3 gap-2">
             {(["protein_g", "carbs_g", "fat_g"] as const).map((k) => (
               <div key={k} className="rounded-2xl bg-muted px-3 py-2.5">
                 <div className={cn("text-lg font-bold tabular", k === "protein_g" ? "text-protein" : k === "carbs_g" ? "text-carbs" : "text-fat")}>{fmt(k, totals[k])}g</div>

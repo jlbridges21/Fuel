@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { PageBack } from "@/components/native/page-back";
+import { NATIVE } from "@/lib/native/flag";
 import Image from "next/image";
 import Link from "next/link";
 
@@ -12,13 +14,18 @@ export const metadata: Metadata = { title: "Support" };
 export default function SupportPage() {
   const support = process.env.NEXT_PUBLIC_SUPPORT_EMAIL || "support@pointandeat.com";
   return (
-    <div className="pt-safe pb-safe min-h-dvh bg-bg px-5">
-      <article className="mx-auto max-w-2xl space-y-6 py-10 text-[15px] leading-relaxed">
+    <div className={NATIVE ? "pb-safe min-h-dvh bg-bg" : "pt-safe pb-safe min-h-dvh bg-bg px-5"}>
+      <PageBack title="Support" />
+      <article className={NATIVE ? "mx-auto max-w-2xl space-y-6 px-5 pb-10 text-[15px] leading-relaxed" : "mx-auto max-w-2xl space-y-6 py-10 text-[15px] leading-relaxed"}>
         <header className="space-y-3">
-          <Link href="/" className="inline-flex items-center gap-2 font-extrabold">
-            <Image src="/icons/mark.svg" alt="" width={28} height={28} /> Point & Eat
-          </Link>
-          <h1 className="font-display text-3xl font-extrabold">Support</h1>
+          {!NATIVE && (
+            <>
+              <Link href="/" className="inline-flex items-center gap-2 font-extrabold">
+                <Image src="/icons/mark.svg" alt="" width={28} height={28} /> Point & Eat
+              </Link>
+              <h1 className="font-display text-3xl font-extrabold">Support</h1>
+            </>
+          )}
           <p>Point & Eat is a nutrition and calorie tracking app. We&apos;re happy to help with your account, logging, goals or connected services.</p>
         </header>
 

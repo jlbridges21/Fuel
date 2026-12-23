@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import { PageBack } from "@/components/native/page-back";
 import { Markdown } from "@/components/site/markdown";
+import { NATIVE } from "@/lib/native/flag";
 import { LEGAL } from "@/lib/site/config";
 import { getLegal } from "@/lib/site/content";
 
@@ -15,13 +17,18 @@ export const metadata: Metadata = { title: "Privacy Policy" };
 export default function PrivacyPolicyPage() {
   const body = getLegal("privacy").replace(/^\*\*Point & Eat [^*]+\.\*\*[^\n]*\n/m, "");
   return (
-    <div className="pt-safe pb-safe min-h-dvh bg-white px-5 text-[#0a1b4d]">
-      <article className="mx-auto max-w-2xl py-10">
-        <Link href="/" className="inline-flex items-center gap-2 py-1 font-extrabold">
-          <Image src="/icons/mark.svg" alt="" width={28} height={28} /> Point &amp; Eat
-        </Link>
-        <h1 className="font-display mt-3 text-3xl font-extrabold">Privacy Policy</h1>
-        <p className="mb-6 mt-2 text-sm text-[#4a5878]">
+    <div className={NATIVE ? "pb-safe min-h-dvh bg-bg text-fg" : "pt-safe pb-safe min-h-dvh bg-white px-5 text-[#0a1b4d]"}>
+      <PageBack title="Privacy Policy" />
+      <article className={NATIVE ? "mx-auto max-w-2xl px-5 pb-10" : "mx-auto max-w-2xl py-10"}>
+        {!NATIVE && (
+          <>
+            <Link href="/" className="inline-flex items-center gap-2 py-1 font-extrabold">
+              <Image src="/icons/mark.svg" alt="" width={28} height={28} /> Point &amp; Eat
+            </Link>
+            <h1 className="font-display mt-3 text-3xl font-extrabold">Privacy Policy</h1>
+          </>
+        )}
+        <p className={NATIVE ? "mb-6 text-sm text-fg-muted" : "mb-6 mt-2 text-sm text-[#4a5878]"}>
           Effective {LEGAL.effectiveDate} · Version {LEGAL.version}
         </p>
         <Markdown>{body}</Markdown>

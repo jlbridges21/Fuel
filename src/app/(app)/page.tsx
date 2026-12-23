@@ -91,7 +91,7 @@ export default function HomePage() {
         {day.isLoading ? (
           <>
             <Skeleton className="h-36 rounded-[var(--radius-card)]" />
-            <div className="grid grid-cols-3 gap-3">
+            <div className="keep-columns grid grid-cols-3 gap-3">
               <Skeleton className="h-36 rounded-[var(--radius-card)]" />
               <Skeleton className="h-36 rounded-[var(--radius-card)]" />
               <Skeleton className="h-36 rounded-[var(--radius-card)]" />
@@ -162,7 +162,7 @@ function HomeSkeleton() {
       </div>
       <div className="relative -mt-14 space-y-3 px-4">
       <Skeleton className="h-36 rounded-[var(--radius-card)]" />
-      <div className="grid grid-cols-3 gap-3">
+      <div className="keep-columns grid grid-cols-3 gap-3">
         <Skeleton className="h-36" />
         <Skeleton className="h-36" />
         <Skeleton className="h-36" />

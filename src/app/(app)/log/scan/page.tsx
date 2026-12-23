@@ -113,7 +113,7 @@ function ScanFlow() {
       <PageHeader title="Review photo" back />
       <HistoricalBanner />
       <div className="space-y-4 px-4">
-        <div className="grid grid-cols-3 gap-2">
+        <div className="keep-columns grid grid-cols-3 gap-2">
           {shots.map((s, i) => (
             <div key={s.url} className="relative aspect-square overflow-hidden rounded-2xl bg-muted">
               {/* eslint-disable-next-line @next/next/no-img-element */}

@@ -98,7 +98,7 @@ export default function AccountPage() {
               </Button>
             )}
             <Field label="Email">
-              <Input value={p.email} disabled />
+              <Input value={p.email} disabled aria-label="Email" />
             </Field>
           </Card>
         </Section>

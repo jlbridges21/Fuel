@@ -132,7 +132,7 @@ const MACROS: Array<{ key: "protein_g" | "carbs_g" | "fat_g"; label: string; col
 
 export function MacroCards({ totals, targets, mode }: { totals: Totals; targets: Pick<DayTargets, "protein_g" | "carbs_g" | "fat_g"> | null; mode: "remaining" | "consumed" }) {
   return (
-    <div className="grid grid-cols-3 gap-3">
+    <div className="keep-columns grid grid-cols-3 gap-3">
       {MACROS.map((m) => {
         const eaten = totals[m.key] ?? 0;
         const goal = targets ? targets[m.key] : null;
@@ -150,7 +150,7 @@ export function MacroCards({ totals, targets, mode }: { totals: Totals; targets:
             <div key={mode} className="toggle-fade text-[11px] text-fg-muted tabular">
               {mode === "remaining" && left !== null ? (over ? "over" : "left") : "eaten"}
             </div>
-            <div className="text-[11px] text-fg-subtle tabular">
+            <div className="text-center text-[11px] text-fg-subtle tabular">
               {Math.round(eaten)}
               {goal !== null ? ` / ${Math.round(goal)}g` : "g"}
             </div>

@@ -131,13 +131,13 @@ export function ActivityCard({ me, day, date, today, adjustment }: { me: MeRespo
           <span className="font-semibold">What&apos;s your activity plan today?</span>
         </div>
         <div className="grid grid-cols-3 gap-2">
-          <Button variant="secondary" size="sm" onClick={() => setPlan("rest")}>
+          <Button variant="secondary" size="sm" className="whitespace-nowrap px-1" onClick={() => setPlan("rest")}>
             😌 Rest day
           </Button>
-          <Button size="sm" onClick={() => setPlan("workout")}>
+          <Button size="sm" className="whitespace-nowrap px-1" onClick={() => setPlan("workout")}>
             💪 Workout
           </Button>
-          <Button variant="secondary" size="sm" onClick={() => setPlan("unsure", true)}>
+          <Button variant="secondary" size="sm" className="whitespace-nowrap px-1" onClick={() => setPlan("unsure", true)}>
             Not sure
           </Button>
         </div>
