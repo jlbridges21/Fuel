@@ -1,8 +1,8 @@
 # Point & Eat for iPhone: launch guide
 
-Prompt 1 of 3 built the foundation described here, on branch `ios-app`. Prompt 2 adds the native experience (camera, background scanning, Apple Health, widgets, Siri). Prompt 3 adds payments, final QA and the App Store package. It was merged into `main` on December 22, 2026, before anything was pushed, deployed or run against production.
+Prompt 1 of 3 built the foundation (live since December 22, 2026). Prompt 2 added the native experience: camera, snap and go, offline photos, Apple Health, widgets, Siri and Control Center. **Prompt 2 is on branch `ios-app` and is not merged, pushed or deployed.** Prompt 3 adds payments, final QA and the App Store package.
 
-**Owner: jump to [Owner steps](#owner-steps).**
+**Owner: jump to [Owner steps](#owner-steps).** With a real iPhone in hand: [Real-iPhone test](#real-iphone-test).
 
 ## How it works
 
@@ -22,10 +22,27 @@ Prompt 1 of 3 built the foundation described here, on branch `ios-app`. Prompt 2
 | Crash reports | Sentry in the pages and in Swift, off until a DSN is set. `src/lib/crash.ts` removes messages, addresses, bodies and anything that could be personal. |
 | App updates | `GET /api/app/version`, set in the app's **Admin** page → "iPhone app versions". A failed check never blocks anyone. |
 
-### For the next two sessions
-- **Widgets** may read the shared Keychain session but must not refresh it. Supabase replaces the refresh token on each use, so a widget refreshing it would sign the app out. Have the app save what the widget shows.
+### The native experience (prompt 2)
+
+| Topic | Decision |
+|---|---|
+| Shell | `ios/App/Native/Shell`. One web view inside a native frame: tab bar, back swipe, screen transitions, pull to refresh, haptics. Pages talk to it through `src/lib/native/shell.ts`. Each tab keeps its place. |
+| Text size | iOS text size becomes the CSS variables `--ts` and `--tt`. `scripts/scale-text.mjs` makes every font size follow them when the app's pages are built; the website is unchanged. |
+| Camera | `Native/Camera`, one camera for Food, Barcode and Label. Photos are shrunk and stripped of location and camera details on the phone. The system photo picker needs no library permission. |
+| Scans | `Native/Scans`. The photo is saved on the phone first, then sent by an iOS background upload. The id is chosen on the phone and becomes the meal's id, so retries give one meal and one charge. The server does the work in `src/lib/scans.ts` after replying. Interrupted scans are picked up by the app, by Home, or by the existing 5-minute job. |
+| Device key | Background uploads, widgets and Siri use a limited key per phone (`device_keys`, `src/lib/device.ts`), not the sign-in session. It can scan, log water, read today's numbers and sync Health, nothing else. Signing out ends it. |
+| Undo | Deleting keeps a copy for a while (`deleted_items`; meals are hidden, not deleted). Undo puts back the same row with the same id. |
+| Apple Health | `Native/Health`. Reads only what is new since the last run. Everything we write is marked with our id, so it is updated, deleted and never read back in. Imports go through the same duplicate check as Garmin and Strava (`src/lib/health`). Connecting takes over from the old Shortcut. |
+| Widgets, Siri, Control Center | `ios/App/Widgets`, `ios/App/Shared`, `Native/Intents`. The app saves today's numbers for them in the shared App Group. **Siri actions must exist only in the app, never in the widget**, or iOS can't find them while the app is closed (`tests/unit/ios-intents.test.ts`). |
+| Time zone | The account's time zone decides which day it is. After travelling, Home asks which one to use. |
+| Builds | The Swift scripts build from a copy in `~/Library/Caches/PointAndEat`, because Xcode can hang on folders iCloud syncs. If a pages build hangs, `find . -flags +dataless` lists files iCloud has removed from this Mac. |
+
+### For the next session
+- **Widgets** never refresh the sign-in session: Supabase replaces the refresh token on each use, which would sign the app out.
 - **Payments**: account deletion already warns that an Apple subscription continues and links to where it is cancelled. Call RevenueCat's `logIn` with the Supabase user id.
-- **Privacy labels** (App Store Connect) and `PrivacyInfo.xcprivacy` must be updated when Apple Health or purchases are added.
+- **Privacy labels** (App Store Connect) must match `PrivacyInfo.xcprivacy`, which already lists Health and Fitness. Check it again when purchases are added.
+- **App review** will ask about Apple Health: the reason texts are in `Info.plist`, the screen is Profile → Integrations & activity → Apple Health.
+- A scan refused for payment reasons shows on the card with `ai_trial_ended` or `ai_budget`. Prompt 3 can point that button at the plans screen.
 - Keep internal `fuel` names (storage keys, env vars, the health crypto salt). Renaming them breaks existing data.
 
 ### Commands
@@ -34,41 +51,72 @@ Prompt 1 of 3 built the foundation described here, on branch `ios-app`. Prompt 2
 | Start the local stack, then the app server | `npm run stack` and `npm run dev:e2e` (two Terminal tabs) |
 | Rebuild the pages and the Simulator app | `npm run ios:build` |
 | Copy new pages into Xcode only | `npm run ios:sync` |
+| Rebuild only the Swift parts | `scripts/ios-swift-build.sh` |
+| Swift tests (a Simulator must be open) | `scripts/ios-test.sh` |
 | Test | `npm run typecheck`, `npm run lint`, `npm test`, `npm run test:db`, `npm run test:e2e` |
 
-The browser tests expect a freshly started local stack. Addresses ending in `@codes.test` need an emailed code; read it at `http://127.0.0.1:54321/test/mailbox?kind=signup&email=…`.
+The browser tests expect a freshly started local stack: stop `npm run stack` with Ctrl-C and start it again before each full run. Addresses ending in `@codes.test` need an emailed code; read it at `http://127.0.0.1:54321/test/mailbox?kind=signup&email=…`.
 
 ## What was checked
 
-On December 22, 2026:
+On December 23, 2026, on branch `ios-app`:
 
 | Check | Result |
 |---|---|
-| Typecheck and lint | No errors (lint has 31 older-style warnings) |
-| Unit tests | 444 of 444 pass |
-| Database tests | All pass, including parallel requests against one person's AI limit and running the new migration twice |
-| Browser tests | 73 of 73 pass. They cover emailed codes, token access, other-origin blocking, disabled accounts, AI permission, the per-person limit, Apple push, both kinds of deletion, and the app's real pages with stand-ins for the native parts (`tests/e2e/ios-app.spec.ts`) |
-| Website build, admin included | Builds. No secrets in the browser files |
-| iPhone app, Debug | Builds and runs in the Simulator |
-| iPhone app, Release | Builds for iPhone unsigned with the real Supabase and Sentry values (2026-12-22), and stops with a clear message when the Supabase ones are blank |
+| Typecheck and lint | No errors |
+| Unit tests | 474 of 474 pass |
+| Swift tests | 27 of 27 pass (offline queue, retries, Health, widget numbers and pictures) |
+| Database tests | All pass, including running the new migration twice |
+| Browser tests | 90 of 90 pass, including repeated scans, Undo and offline |
+| Website build, admin included | Builds. No secret patterns found in the browser files. The unsigned Release iPhone app builds too, without the test-only switches |
 
-The "camera turns fully off" failure was a real bug: the camera was kept on standby for ten minutes everywhere, when only the installed web app needs that. It now switches off.
-
-**By hand in the Simulator (iPhone 18 Pro, local stack), looking at screenshots:** sign-up with a code including a wrong one; onboarding; AI permission, "Not now"; logging food; closing and relaunching; opening offline with everything still there; logging offline, which later synced exactly once; turning on notifications and tapping one with the app closed (opened Progress); CSV export through the share sheet; password reset with a code; sign-out; account deletion (wrong password refused, the right one removed the account and all local files); the "Please update" and softer reminder screens; dark mode. No sign-in tokens were found in the app's files.
+**Used by hand in the Simulator, with the local test stack and fake AI:**
+- Every screen in light, dark and large text on iPhone SE, 17e and 18 Pro Max. Reduce Motion (screens fade instead of sliding).
+- Camera: food, several angles with a note, label, barcode, photo picker, access not asked yet, access denied. The uploaded photo held no location, date or camera details.
+- Scans: closing the app mid-scan, no connection, a very slow connection, restarting before the connection returned, and all nine results a card can show. Each gave one meal and one scan used.
+- Deleting by swiping and Undo, also on a slow connection and with a sheet open. The exact row came back.
+- Signing out with an unsent photo: it warns, erases it, and the next person sees nothing.
+- Midnight, and changing time zone in both directions.
+- Apple Health: Apple's permission sheet, reading and later deletions, writing a meal and water once each, editing, turning one type off, and removing everything we wrote.
+- Home Screen widgets and their buttons, Control Center's Scan Food, and Scan Food, Log Water, Log a Meal and Calories Left from Spotlight. Signed out, Calories Left says to sign in first.
 
 ## Not verified, and why
 
 | What | Why |
 |---|---|
-| Anything on a real iPhone, including start speed, email code AutoFill from Mail, and Keychain sharing | No Apple Developer signing on this Mac |
-| Real Sign in with Apple | Needs the Apple Developer setup and a signed-in Apple Account. The app reaches Apple's own prompt; the rest was tested with a stand-in for Apple's servers |
-| Push delivered by Apple | Needs the APNs key. Tested against a local stand-in and with the Simulator's own notifications |
-| Supabase's other production settings | The owner confirmed the sign-up and reset code emails work live (2026-12-22); nothing else in production was checked |
-| Scanning a real barcode or photographing a meal in the app | The Simulator has no camera. Prompt 2 replaces this screen with a native camera |
-| Readable Sentry reports | Test errors from the website code, the app's pages and a Swift crash all reached Sentry on 2026-12-22 (local server and Simulator). Not yet seen from the live website or a real iPhone. Released builds show shortened names until source maps and dSYM files are uploaded |
+| The real camera, flash, lenses, focus, and reading a real barcode | The Simulator has no camera. A stand-in picture was used |
+| How haptics feel | The Simulator has none |
+| Health arriving while the app is closed, and Apple Watch data | Needs a real iPhone |
+| Lock Screen widgets on a real Lock Screen, and numbers hiding when locked | The Simulator can't edit the Lock Screen. The widget pictures were checked, and the numbers are marked private |
+| Action Button and speaking to Siri | The Simulator has neither. The same actions were run from Spotlight |
+| VoiceOver by ear | Every control's label and order was read from the accessibility list, not listened to |
+| Start speed | Test builds in the Simulator are much slower than a phone |
+| Real Sign in with Apple, push delivered by Apple, anything signed | Needs the Apple Developer setup |
 | Real AI answers and costs | Tests use fake AI so they cost nothing |
 
+## Real-iPhone test
+
+About 25 minutes, after owner steps 2 to 8. Use a test account. Write down anything that differs.
+
+1. **Start.** Close the app and open it. The logo should give way to Home in about 2 seconds, with no black or white flash.
+2. **Camera.** Tap **+** → camera. It asks first and explains why. Check that it opens in about a second, pinch zoom, tap to focus, flash, and 0.5× if your phone has it. Take a photo: you are back on Home at once and the green camera dot goes away.
+3. **Barcode and label.** Scan a packaged food, then photograph its Nutrition Facts.
+4. **Haptics.** You should feel a light tap for the shutter, a found barcode, and a deleted item. Nothing should buzz while scrolling.
+5. **Snap and lock.** Allow notifications in Profile → Reminders. Take a photo and lock the phone at once. A notification should arrive, and tapping it opens the meal.
+6. **Airplane mode.** Take two photos, swipe the app away, open it again: both are waiting. Turn airplane mode off: each becomes one meal at the right time.
+7. **Apple Health.** Profile → Integrations & activity → Apple Health → Continue → allow. Log a meal and find it in the Health app (Browse → Nutrition). Delete it here: it disappears there.
+8. **Health in the background.** Swipe up to the Home Screen but don't close the app. Add a weight in the Health app, wait 15 minutes, then open Point & Eat: it is there. If not, check Settings → General → Background App Refresh. With an Apple Watch, do the same with a short workout, and check it counts once if Garmin or Strava also has it.
+9. **Lock Screen widgets.** Hold the Lock Screen → Customize → add Point & Eat. Lock the phone and cover the Face ID camera: the numbers should be hidden. If they aren't, look at Settings → Face ID & Passcode → Lock Screen widgets.
+10. **Home Screen widgets.** Add the small and medium ones. Log a meal: they update within a minute. Tap Water on the medium one.
+11. **Siri.** Swipe the app away, then say "Log water in Point & Eat", "How many calories do I have left in Point & Eat" and "Scan food with Point & Eat".
+12. **Action Button and Control Center.** Settings → Action Button → Shortcut → Point & Eat → Scan Food, then hold the button. In Control Center, press **+** → Add a Control → Point & Eat.
+13. **VoiceOver.** Turn it on, then log water and open the camera without looking. Every button should say what it does.
+14. **Signed out.** Sign out. The widgets show no numbers, and Siri says to sign in first.
+
 ## Known issues
+- Siri and Spotlight started from a fully closed app took about 10 seconds in the Simulator, and one start showed a white screen for up to a second. Step 1 and 11 of the real-iPhone test check this.
+- iOS decides when to wake the app for Health. Steps and active energy arrive at most hourly.
+- Apple never says whether reading Health was refused, so the screen can only say that data may be missing.
 - The daily cleanup checks each person's 200 oldest stored photos for leftovers per run, so a very large backlog takes several days.
 - On account deletion, emails already sent stay in Resend's own logs (its API cannot delete them). A late RevenueCat event may still arrive for a deleted user id.
 - The offline notice relies on iOS reporting "no connection". On Wi-Fi without internet, saved data still shows but the notice may not.
@@ -77,24 +125,28 @@ The "camera turns fully off" failure was a real bug: the camera was kept on stan
 
 ## Owner steps
 
-Do these in order. Steps 1 to 5 put the server side live; steps 6 to 10 are for the iPhone app.
+Do these in order. **New since prompt 2:** steps 1 to 3 have new parts, and step 11 needs your OK on a sentence in the privacy policy.
 
 ### 1. Merge the code
-Done on December 22, 2026: `ios-app` is merged into `main` on this Mac. It goes live only when `main` is pushed (step 4).
+The foundation is live. Prompt 2 waits on branch `ios-app`. **Run the new database file (step 2) first**, then tell Claude Code "merge ios-app into main and push".
 
 ### 2. Update the database (before deploying)
 1. Go to **supabase.com/dashboard** and open the Point & Eat project.
 2. Left menu → **SQL Editor** → **New query**.
 3. Two earlier files must already have been run: `20261212000001_open_signup_plans_waitlist.sql` and `20261214000001_admin_platform.sql`. If you aren't sure, run each again in that order; running them twice is safe.
-4. Open `supabase/migrations/20261222000001_ios_foundation.sql`, copy everything, paste it, and press **Run**. You should see "Success". The website that is live now keeps working.
+4. Open `supabase/migrations/20261222000001_ios_foundation.sql`, copy everything, paste it, and press **Run**. You should see "Success". The website that is live now keeps working. (Done December 22, 2026.)
+5. **New:** do the same with `supabase/migrations/20261223000001_ios_native.sql`. It adds scans, Undo and the iPhone's Apple Health connection. Running it twice is safe, and the live website keeps working.
 
 ### 3. Set up Apple (needs the paid Apple Developer Program)
 1. Go to **developer.apple.com/account**. Under **Membership details**, copy your **Team ID** (10 characters).
 2. Go to **Certificates, Identifiers & Profiles** → **Identifiers** → **+** → **App IDs** → **Continue** → **App** → **Continue**.
    - Description: `Point and Eat`
    - Bundle ID: **Explicit**, `com.pointandeat.app`
-   - Tick **Push Notifications** and **Sign in with Apple** (leave it as a primary App ID).
+   - Tick **Push Notifications**, **Sign in with Apple** (leave it as a primary App ID), **App Groups** and **HealthKit**. Under HealthKit, leave "Clinical Health Records" off.
    - **Continue** → **Register**.
+   - Again **Identifiers** → **+** → **App IDs** → **App**. Description: `Point and Eat Widgets`. Bundle ID: **Explicit**, `com.pointandeat.app.widgets`. Tick **App Groups** only. **Register**.
+   - **Identifiers** → **+** → **App Groups**. Description: `Point and Eat Shared`. Identifier: `group.com.pointandeat.shared`. **Register**.
+   - Open each of the two App IDs → **App Groups** → **Configure** → tick `group.com.pointandeat.shared` → **Continue** → **Save**.
 3. **Keys** → **+**. Name: `Point and Eat Sign in`. Tick **Sign in with Apple** → **Configure** → choose the App ID above → **Save** → **Continue** → **Register** → **Download**. Copy the **Key ID**.
 4. **Keys** → **+** again. Name: `Point and Eat Push`. Tick **Apple Push Notifications service (APNs)**. Press **Configure** and choose **Sandbox & Production** and **Team Scoped**. If Apple only lets you pick one environment, choose **Production**: TestFlight and App Store installs will get notifications, but builds run straight from Xcode will not. Register, download and copy its **Key ID**.
 5. Each `.p8` file downloads only once. Keep both somewhere safe, such as a password manager. Never email them or add them to the code.
@@ -181,10 +233,10 @@ Still to do: in `ios/App/Config/Shared.xcconfig`, set `DEVELOPMENT_TEAM = ` to y
    open ios/App/App.xcodeproj
    ```
 2. **Xcode** → **Settings** → **Accounts** → **+** → sign in with your Apple Developer account.
-3. Click the blue **App** at the top left → target **App** → **Signing & Capabilities** → tick **Automatically manage signing** and choose your team.
+3. Click the blue **App** at the top left → target **App** → **Signing & Capabilities** → tick **Automatically manage signing** and choose your team. Do the same for the target **PointEatWidgets**. Under **App** you should see HealthKit with **Background Delivery** ticked.
 4. To use the real service: **Product** → **Scheme** → **Edit Scheme** → **Run** → **Build Configuration** → **Release**.
 5. Plug in your iPhone, choose it at the top of the window and press the **▶** button. If the phone asks, turn on **Settings → Privacy & Security → Developer Mode**.
-6. Check: sign up and see if the keyboard offers the code from Mail; Sign in with Apple, including Hide My Email; Profile → Reminders → Enable, then send a test notification; airplane mode; deleting a test account.
+6. Do the [Real-iPhone test](#real-iphone-test) above. Also check: sign up and see if the keyboard offers the code from Mail; Sign in with Apple, including Hide My Email; Profile → Reminders → Enable, then send a test notification; airplane mode; deleting a test account.
 
 ### 9. Turn on crash reports
 Done 2026-12-22: the Sentry projects `point-and-eat-web` and `point-and-eat-ios` exist with **Prevent Storing of IP Addresses** on, and the iPhone DSN is in `ios/App/Config/Shared.xcconfig`. Sentry collects crashes and app freezes only: no speed tracking, logs or screen recordings.
@@ -198,15 +250,15 @@ Still to do, for the website:
 - `src/lib/site/config.ts`: set `appStoreUrl` in `LAUNCH` to your App Store link. "Please update" opens it.
 - In the app's **Admin** page → **iPhone app versions**, leave both boxes blank until you need them. "Minimum" blocks older versions, so use it only for a serious problem.
 
-### 11. Ask a lawyer to confirm
-The policies describe what the app does, but a lawyer has not reviewed them.
-- That **Point & Eat, LLC** is registered exactly like that, and in which state. The Terms use Mississippi law.
-- A mailing address for the policies and marketing emails. None is shown today (`COMPANY.address` in `src/lib/site/config.ts`).
-- The liability limit (12 months of payments or $100, whichever is greater), and that there is no arbitration, class-action or court-location clause.
-- The health and "not medical advice" wording, and the 18+ rule.
-- Which health-privacy laws apply (such as Washington's My Health My Data Act) and whether the separate notice is enough.
-- What your Anthropic and OpenAI agreements say about keeping and training on data, and where every service stores data.
-- How long deleted data can stay in backups. Check this with Supabase as well.
-- Notice and consent rules for price changes, before payments are added in prompt 3.
-- Whether to use Apple's standard license agreement or your own Terms.
-- The use of other companies' names, such as restaurants and Strava, and any trademark claim to "Point & Eat".
+### 11. Approve one change to the privacy policy
+A lawyer has reviewed the policies (confirmed by the owner, December 2026). One part no longer matches the app, and it was **not** changed without asking. Ask your lawyer, then tell Claude Code "use the new Apple Health wording". It should be live before the app is submitted.
+
+In `src/content/legal/privacy.md`, section 2, replace "Apple Health data you send with an iPhone Shortcut" with:
+
+> Apple Health data (weight, workouts, steps and active energy, only the types you turn on)
+
+In section 8, replace "We use activity from Garmin and Apple Health only to show it to you and adjust your targets." with:
+
+> We use data from Garmin and Apple Health only to show it to you, adjust your targets and, if you allow AI features, include your totals in coach answers and weekly summaries. If you turn it on, the iPhone app also saves the meals, water and weight you log to Apple Health. We never use Apple Health data for advertising or sell it.
+
+Still worth asking the lawyer before prompt 3 adds payments: notice and consent rules for price changes, and whether to use Apple's standard license agreement or your own Terms.
