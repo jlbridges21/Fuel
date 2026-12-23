@@ -568,3 +568,8 @@ html[data-large-text] .truncate {
 html[data-native] img {
   -webkit-user-drag: none;
 }
+
+/* An open sheet turns off taps on everything behind it; messages (and their Undo) sit in front. */
+[data-sonner-toaster] {
+  pointer-events: auto;
+}

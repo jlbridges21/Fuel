@@ -124,7 +124,7 @@ final class ShellViewController: UIViewController, PageChannelDelegate, UIGestur
         tabBar.frame = CGRect(x: 0, y: view.bounds.height - h, width: view.bounds.width, height: h)
         heroFill.frame = CGRect(x: 0, y: -1000, width: view.bounds.width, height: 1000)
         // The page draws under the status bar, so bring the spinner below it.
-        refresher.bounds.origin.y = -view.safeAreaInsets.top + 6
+        refresher.layer.sublayerTransform = CATransform3DMakeTranslation(0, view.safeAreaInsets.top - 2, 0)
     }
 
     override var childForStatusBarStyle: UIViewController? { pages }

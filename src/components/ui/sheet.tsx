@@ -28,6 +28,10 @@ export function Sheet({
       <Drawer.Portal>
         <Drawer.Overlay className="fixed inset-0 z-50 bg-black/40 backdrop-blur-[2px]" />
         <Drawer.Content
+          // Messages such as "Water deleted · Undo" sit above the sheet: using one must not close it.
+          onPointerDownOutside={(e) => {
+            if ((e.target as Element | null)?.closest?.("[data-sonner-toaster]")) e.preventDefault();
+          }}
           className={cn(
             "fixed inset-x-0 bottom-0 z-50 mx-auto flex max-h-[92dvh] max-w-xl flex-col rounded-t-[28px] border border-line bg-elevated outline-none",
             className,
